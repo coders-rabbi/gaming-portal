@@ -1,0 +1,345 @@
+"use client";
+
+import React, { useState } from 'react';
+import Image, { type StaticImageData } from 'next/image';
+import { Gamepad2 } from 'lucide-react';
+import mathChallengeImg from '@/src/assets/images/thumb_math_challenge_1796111282969.jpg';
+import brainPuzzleImg from '@/src/assets/images/thumb_brain_puzzle_1796111282766.jpg';
+import wordMasterImg from '@/src/assets/images/thumb_word_master_1796111282833.jpg';
+import memoryMatchImg from '@/src/assets/images/thumb_memory_match_1796111282968.jpg';
+import scienceExplorerImg from '@/src/assets/images/thumb_science_explorer_1796111284455.jpg';
+import type { Game } from '@/types/portal';
+
+const GENERATED_THUMBNAILS: Record<NonNullable<Game['imageKey']>, StaticImageData> = {
+  'math-challenge': mathChallengeImg,
+  'brain-puzzle': brainPuzzleImg,
+  'word-master': wordMasterImg,
+  'memory-match': memoryMatchImg,
+  'science-explorer': scienceExplorerImg,
+};
+
+interface GameThumbnailProps {
+  game: Game;
+  priority?: boolean;
+  className?: string;
+}
+
+export function GameThumbnail({ game, priority = false, className = '' }: GameThumbnailProps) {
+  const [imgError, setImgError] = useState(false);
+
+  if (game.imageKey && !imgError) {
+    const src = GENERATED_THUMBNAILS[game.imageKey];
+    return (
+      <div className={`relative w-full h-full overflow-hidden bg-[#E8F1FF] ${className}`}>
+        <Image
+          src={src}
+          alt={`${game.title} game illustration`}
+          fill
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.04]"
+          priority={priority}
+          referrerPolicy="no-referrer"
+          onError={() => setImgError(true)}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div className={`relative w-full h-full overflow-hidden ${className}`}>
+      <VectorGameCover game={game} />
+    </div>
+  );
+}
+
+function VectorGameCover({ game }: { game: Game }) {
+  const theme = game.illustrationTheme;
+
+  switch (theme) {
+    case 'color-sort':
+      return (
+        <svg viewBox="0 0 400 225" className="w-full h-full transition-transform duration-300 ease-out group-hover:scale-[1.04]" aria-label={`${game.title} cover art`}>
+          <defs>
+            <linearGradient id="cs-bg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#E0F2FE" />
+              <stop offset="100%" stopColor="#BAE6FD" />
+            </linearGradient>
+          </defs>
+          <rect width="400" height="225" fill="url(#cs-bg)" />
+          <circle cx="52" cy="45" r="24" fill="#FFD54F" opacity="0.45" />
+          <circle cx="355" cy="185" r="36" fill="#55C8F5" opacity="0.35" />
+          {/* 4 sorting tubes */}
+          {[80, 150, 220, 290].map((x, idx) => (
+            <g key={x} transform={`translate(${x}, 42)`}>
+              <rect x="0" y="0" width="38" height="142" rx="19" fill="#FFFFFF" fillOpacity="0.88" stroke="#3563E9" strokeWidth="3" />
+              <circle cx="19" cy="118" r="13" fill={['#3563E9', '#FFD54F', '#48C78E', '#55C8F5'][idx % 4]} />
+              <circle cx="19" cy="90" r="13" fill={['#48C78E', '#3563E9', '#FFD54F', '#3563E9'][idx % 4]} />
+              <circle cx="19" cy="62" r="13" fill={['#FFD54F', '#48C78E', '#55C8F5', '#48C78E'][idx % 4]} />
+              <circle cx="14" cy="58" r="3.5" fill="#FFFFFF" opacity="0.65" />
+              <circle cx="14" cy="86" r="3.5" fill="#FFFFFF" opacity="0.65" />
+              <circle cx="14" cy="114" r="3.5" fill="#FFFFFF" opacity="0.65" />
+            </g>
+          ))}
+          <circle cx="239" cy="24" r="12" fill="#FFD54F" stroke="#172554" strokeWidth="2" />
+        </svg>
+      );
+
+    case 'fraction-factory':
+      return (
+        <svg viewBox="0 0 400 225" className="w-full h-full transition-transform duration-300 ease-out group-hover:scale-[1.04]" aria-label={`${game.title} cover art`}>
+          <rect width="400" height="225" fill="#FFF8E1" />
+          <rect x="0" y="170" width="400" height="55" fill="#FFD54F" opacity="0.35" />
+          {/* Fraction Pie 1 */}
+          <g transform="translate(125, 108)">
+            <circle r="54" fill="#FFFFFF" stroke="#172554" strokeWidth="3" />
+            <path d="M0,0 L0,-54 A54,54 0 0,1 54,0 Z" fill="#3563E9" stroke="#172554" strokeWidth="2.5" />
+            <path d="M0,0 L54,0 A54,54 0 0,1 0,54 Z" fill="#55C8F5" stroke="#172554" strokeWidth="2.5" />
+            <path d="M0,0 L0,54 A54,54 0 0,1 -54,0 Z" fill="#48C78E" stroke="#172554" strokeWidth="2.5" />
+            <path d="M0,0 L-54,0 A54,54 0 0,1 0,-54 Z" fill="#FFD54F" stroke="#172554" strokeWidth="2.5" />
+          </g>
+          {/* Floating Slice & Fraction Tiles */}
+          <g transform="translate(275, 112)">
+            <path d="M0,0 L-10,-52 A52,52 0 0,1 46,-24 Z" fill="#3563E9" stroke="#172554" strokeWidth="3" />
+            <rect x="-42" y="12" width="84" height="44" rx="10" fill="#FFFFFF" stroke="#3563E9" strokeWidth="2.5" />
+            <text x="0" y="40" textAnchor="middle" fill="#172554" fontSize="22" fontWeight="700">3 / 4</text>
+          </g>
+        </svg>
+      );
+
+    case 'logic-maze':
+      return (
+        <svg viewBox="0 0 400 225" className="w-full h-full transition-transform duration-300 ease-out group-hover:scale-[1.04]" aria-label={`${game.title} cover art`}>
+          <rect width="400" height="225" fill="#172554" />
+          {/* Grid */}
+          {[0, 1, 2, 3, 4].map((row) =>
+            [0, 1, 2, 3, 4, 5, 6].map((col) => (
+              <rect
+                key={`${row}-${col}`}
+                x={58 + col * 42}
+                y={28 + row * 34}
+                width="36"
+                height="28"
+                rx="6"
+                fill={(row === 2 && col >= 1 && col <= 4) || (col === 4 && row >= 1 && row <= 2) ? '#3563E9' : '#233876'}
+              />
+            ))
+          )}
+          {/* Rover */}
+          <rect x="104" y="96" width="28" height="28" rx="8" fill="#55C8F5" stroke="#FFFFFF" strokeWidth="2.5" />
+          <circle cx="114" cy="108" r="3" fill="#172554" />
+          <circle cx="123" cy="108" r="3" fill="#172554" />
+          {/* Target Star Flag */}
+          <circle cx="244" cy="76" r="13" fill="#FFD54F" />
+          <path d="M244 67 L247 73 L253 74 L248 78 L249 84 L244 81 L239 84 L240 78 L235 74 L241 73 Z" fill="#172554" />
+          {/* Arrow Blocks */}
+          <rect x="64" y="176" width="38" height="24" rx="6" fill="#48C78E" />
+          <rect x="110" y="176" width="38" height="24" rx="6" fill="#FFD54F" />
+          <rect x="156" y="176" width="38" height="24" rx="6" fill="#55C8F5" />
+        </svg>
+      );
+
+    case 'planet-orbit':
+      return (
+        <svg viewBox="0 0 400 225" className="w-full h-full transition-transform duration-300 ease-out group-hover:scale-[1.04]" aria-label={`${game.title} cover art`}>
+          <rect width="400" height="225" fill="#0F1D47" />
+          <circle cx="52" cy="38" r="2" fill="#FFFFFF" />
+          <circle cx="340" cy="45" r="2.5" fill="#FFD54F" />
+          <circle cx="310" cy="180" r="2" fill="#FFFFFF" />
+          <circle cx="70" cy="175" r="2.5" fill="#55C8F5" />
+          {/* Orbits */}
+          <ellipse cx="200" cy="112" rx="74" ry="42" fill="none" stroke="#55C8F5" strokeWidth="1.5" strokeDasharray="5 5" opacity="0.6" />
+          <ellipse cx="200" cy="112" rx="135" ry="74" fill="none" stroke="#3563E9" strokeWidth="2" opacity="0.8" />
+          {/* Sun */}
+          <circle cx="200" cy="112" r="28" fill="#FFD54F" />
+          <circle cx="200" cy="112" r="36" fill="#FFD54F" opacity="0.22" />
+          {/* Planets */}
+          <circle cx="128" cy="104" r="12" fill="#55C8F5" />
+          <circle cx="298" cy="64" r="18" fill="#48C78E" />
+          <ellipse cx="298" cy="64" rx="28" ry="8" fill="none" stroke="#FFD54F" strokeWidth="3" transform="rotate(-18 298 64)" />
+          <circle cx="96" cy="164" r="14" fill="#3563E9" stroke="#55C8F5" strokeWidth="2" />
+        </svg>
+      );
+
+    case 'spelling-safari':
+      return (
+        <svg viewBox="0 0 400 225" className="w-full h-full transition-transform duration-300 ease-out group-hover:scale-[1.04]" aria-label={`${game.title} cover art`}>
+          <rect width="400" height="225" fill="#DCFCE7" />
+          <path d="M0,155 Q120,125 240,152 T400,145 L400,225 L0,225 Z" fill="#48C78E" />
+          <circle cx="330" cy="50" r="26" fill="#FFD54F" />
+          {/* Letter signposts */}
+          {['Z', 'E', 'B', 'R', 'A'].map((char, idx) => (
+            <g key={char} transform={`translate(${54 + idx * 60}, ${idx % 2 === 0 ? 74 : 84})`}>
+              <rect x="18" y="42" width="8" height="44" fill="#92400E" />
+              <rect x="0" y="0" width="44" height="48" rx="10" fill={idx === 2 ? '#FFD54F' : '#FFFFFF'} stroke="#172554" strokeWidth="2.5" />
+              <text x="22" y="32" textAnchor="middle" fill="#172554" fontSize="24" fontWeight="800">{char}</text>
+            </g>
+          ))}
+        </svg>
+      );
+
+    case 'junior-chess':
+      return (
+        <svg viewBox="0 0 400 225" className="w-full h-full transition-transform duration-300 ease-out group-hover:scale-[1.04]" aria-label={`${game.title} cover art`}>
+          <rect width="400" height="225" fill="#EEF3FC" />
+          {/* Chessboard */}
+          <g transform="translate(88, 28)">
+            {[0, 1, 2, 3].map((r) =>
+              [0, 1, 2, 3, 4, 5].map((c) => (
+                <rect
+                  key={`${r}-${c}`}
+                  x={c * 37}
+                  y={r * 42}
+                  width="37"
+                  height="42"
+                  fill={(r + c) % 2 === 0 ? '#FFFFFF' : '#3563E9'}
+                  stroke="#CBD5E1"
+                  strokeWidth="1"
+                />
+              ))
+            )}
+            {/* Crown King & Rook Silhouettes */}
+            <circle cx="92" cy="105" r="14" fill="#FFD54F" stroke="#172554" strokeWidth="2.5" />
+            <path d="M79 116 L105 116 L100 98 L92 106 L84 98 Z" fill="#FFD54F" stroke="#172554" strokeWidth="2" />
+            <rect x="155" y="48" width="24" height="32" rx="4" fill="#48C78E" stroke="#172554" strokeWidth="2.5" />
+          </g>
+        </svg>
+      );
+
+    case 'pattern-studio':
+      return (
+        <svg viewBox="0 0 400 225" className="w-full h-full transition-transform duration-300 ease-out group-hover:scale-[1.04]" aria-label={`${game.title} cover art`}>
+          <rect width="400" height="225" fill="#F5F8FF" />
+          <g transform="translate(65, 30)">
+            {[0, 1, 2].map((r) =>
+              [0, 1, 2, 3, 4].map((c) => {
+                const colors = ['#3563E9', '#55C8F5', '#FFD54F', '#48C78E', '#3563E9'];
+                return (
+                  <g key={`${r}-${c}`} transform={`translate(${c * 56}, ${r * 56})`}>
+                    <rect width="48" height="48" rx="10" fill={colors[(r + c) % colors.length]} />
+                    <circle cx="24" cy="24" r="11" fill="#FFFFFF" fillOpacity="0.45" />
+                  </g>
+                );
+              })
+            )}
+          </g>
+        </svg>
+      );
+
+    case 'eco-guardians':
+      return (
+        <svg viewBox="0 0 400 225" className="w-full h-full transition-transform duration-300 ease-out group-hover:scale-[1.04]" aria-label={`${game.title} cover art`}>
+          <rect width="400" height="225" fill="#E0F7FA" />
+          <path d="M0,155 Q110,115 220,150 T400,138 L400,225 L0,225 Z" fill="#48C78E" />
+          <path d="M0,188 Q160,166 260,194 T400,182 L400,225 L0,225 Z" fill="#55C8F5" />
+          <circle cx="318" cy="54" r="24" fill="#FFD54F" />
+          {/* Trees */}
+          <rect x="90" y="102" width="12" height="44" rx="4" fill="#78350F" />
+          <circle cx="96" cy="92" r="28" fill="#16A34A" />
+          <rect x="164" y="114" width="10" height="36" rx="4" fill="#78350F" />
+          <circle cx="169" cy="105" r="22" fill="#22C55E" />
+          {/* Windmill */}
+          <rect x="260" y="78" width="8" height="72" fill="#FFFFFF" stroke="#172554" strokeWidth="2" />
+          <circle cx="264" cy="78" r="6" fill="#3563E9" />
+          <path d="M264 78 L264 40 M264 78 L296 96 M264 78 L232 96" stroke="#3563E9" strokeWidth="5" strokeLinecap="round" />
+        </svg>
+      );
+
+    case 'number-ninja':
+      return (
+        <svg viewBox="0 0 400 225" className="w-full h-full transition-transform duration-300 ease-out group-hover:scale-[1.04]" aria-label={`${game.title} cover art`}>
+          <rect width="400" height="225" fill="#EFF6FF" />
+          <rect x="55" y="34" width="290" height="44" rx="12" fill="#172554" />
+          <text x="200" y="63" textAnchor="middle" fill="#FFD54F" fontSize="20" fontWeight="700">MULTIPLES OF 6</text>
+          {[
+            { x: 95, y: 144, num: '12', bg: '#3563E9', text: '#FFFFFF' },
+            { x: 200, y: 132, num: '18', bg: '#48C78E', text: '#FFFFFF' },
+            { x: 305, y: 146, num: '24', bg: '#FFD54F', text: '#172554' },
+          ].map((lantern) => (
+            <g key={lantern.num} transform={`translate(${lantern.x}, ${lantern.y})`}>
+              <circle r="34" fill={lantern.bg} stroke="#172554" strokeWidth="2.5" />
+              <text x="0" y="8" textAnchor="middle" fill={lantern.text} fontSize="22" fontWeight="800">{lantern.num}</text>
+            </g>
+          ))}
+        </svg>
+      );
+
+    case 'story-forge':
+      return (
+        <svg viewBox="0 0 400 225" className="w-full h-full transition-transform duration-300 ease-out group-hover:scale-[1.04]" aria-label={`${game.title} cover art`}>
+          <rect width="400" height="225" fill="#FEF9C3" />
+          <path d="M70 50 Q200 32 200 62 L200 182 Q135 164 70 176 Z" fill="#FFFFFF" stroke="#172554" strokeWidth="3" />
+          <path d="M330 50 Q200 32 200 62 L200 182 Q265 164 330 176 Z" fill="#FFFFFF" stroke="#172554" strokeWidth="3" />
+          <circle cx="135" cy="108" r="24" fill="#55C8F5" />
+          <path d="M123 108 L135 90 L147 108 L135 126 Z" fill="#FFD54F" stroke="#172554" strokeWidth="2" />
+          <rect x="224" y="86" width="80" height="10" rx="5" fill="#3563E9" />
+          <rect x="224" y="108" width="64" height="10" rx="5" fill="#48C78E" />
+          <rect x="224" y="130" width="72" height="10" rx="5" fill="#CBD5E1" />
+        </svg>
+      );
+
+    case 'pixel-painter':
+      return (
+        <svg viewBox="0 0 400 225" className="w-full h-full transition-transform duration-300 ease-out group-hover:scale-[1.04]" aria-label={`${game.title} cover art`}>
+          <rect width="400" height="225" fill="#E0F2FE" />
+          <rect x="115" y="24" width="170" height="170" rx="14" fill="#FFFFFF" stroke="#3563E9" strokeWidth="3" />
+          {[0, 1, 2, 3, 4].map((r) =>
+            [0, 1, 2, 3, 4].map((c) => {
+              const isHeart =
+                (r === 1 && (c === 1 || c === 3)) ||
+                (r === 2 && c >= 0 && c <= 4) ||
+                (r === 3 && c >= 1 && c <= 3) ||
+                (r === 4 && c === 2);
+              return (
+                <rect
+                  key={`${r}-${c}`}
+                  x={130 + c * 28}
+                  y={39 + r * 28}
+                  width="24"
+                  height="24"
+                  rx="4"
+                  fill={isHeart ? (c === 2 ? '#FFD54F' : '#3563E9') : '#EEF3FC'}
+                />
+              );
+            })
+          )}
+        </svg>
+      );
+
+    case 'mind-vault':
+      return (
+        <svg viewBox="0 0 400 225" className="w-full h-full transition-transform duration-300 ease-out group-hover:scale-[1.04]" aria-label={`${game.title} cover art`}>
+          <rect width="400" height="225" fill="#1E3A8A" />
+          <rect x="95" y="34" width="210" height="156" rx="18" fill="#3563E9" stroke="#55C8F5" strokeWidth="3" />
+          {[0, 1, 2].map((idx) => (
+            <g key={idx} transform={`translate(${122 + idx * 58}, 74)`}>
+              <rect width="42" height="72" rx="10" fill="#FFFFFF" />
+              <text x="21" y="45" textAnchor="middle" fill="#172554" fontSize="28" fontWeight="800">
+                {['7', '3', '9'][idx]}
+              </text>
+            </g>
+          ))}
+          <circle cx="200" cy="48" r="8" fill="#FFD54F" />
+        </svg>
+      );
+
+    case 'sky-quest':
+      return (
+        <svg viewBox="0 0 400 225" className="w-full h-full transition-transform duration-300 ease-out group-hover:scale-[1.04]" aria-label={`${game.title} cover art`}>
+          <rect width="400" height="225" fill="#DBEAFE" />
+          <path d="M105 112 L210 74 L305 130" stroke="#172554" strokeWidth="4" strokeDasharray="7 5" fill="none" />
+          <ellipse cx="105" cy="122" rx="46" ry="22" fill="#48C78E" stroke="#172554" strokeWidth="2.5" />
+          <ellipse cx="210" cy="82" rx="42" ry="20" fill="#FFD54F" stroke="#172554" strokeWidth="2.5" />
+          <ellipse cx="305" cy="138" rx="48" ry="22" fill="#55C8F5" stroke="#172554" strokeWidth="2.5" />
+          <rect x="198" y="46" width="24" height="24" rx="6" fill="#3563E9" />
+        </svg>
+      );
+
+    default:
+      return (
+        <div className="w-full h-full bg-gradient-to-br from-[#3563E9] via-[#55C8F5] to-[#48C78E] flex flex-col items-center justify-center text-white p-4">
+          <Gamepad2 className="w-10 h-10 mb-2 opacity-90" />
+          <span className="font-heading font-semibold text-sm text-center">{game.title}</span>
+        </div>
+      );
+  }
+}

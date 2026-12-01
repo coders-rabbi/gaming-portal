@@ -1,0 +1,6 @@
+{
+  "name": "BrightPlay — Play for Fun with Learn",
+  "description": "A modern, playful, and safe educational gaming portal for children aged 5 to 15. Discover math, science, puzzle, word, memory, and strategy games designed to make learning fun.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,48 @@
+import { HeroSection } from '@/components/portal/HeroSection';
+import { AdvertisementPlaceholder } from '@/components/portal/AdvertisementPlaceholder';
+import { FeaturedGames } from '@/components/portal/FeaturedGames';
+import { CategoryGrid } from '@/components/portal/CategoryGrid';
+import { NewGames } from '@/components/portal/NewGames';
+import { PopularGames } from '@/components/portal/PopularGames';
+import { EducationalSection } from '@/components/portal/EducationalSection';
+
+export default function HomePage() {
+  return (
+    <div>
+      <HeroSection />
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Homepage Banner Advertisement Placeholder */}
+        <div className="pt-8">
+          <AdvertisementPlaceholder variant="banner" />
+        </div>
+
+        <FeaturedGames />
+
+        <div className="border-t border-[#E2E8F0]" />
+
+        <CategoryGrid />
+
+        <div className="border-t border-[#E2E8F0]" />
+
+        <NewGames />
+
+        <div className="border-t border-[#E2E8F0]" />
+
+        {/* Popular Games + Desktop Sidebar Ad */}
+        <div className="py-10 sm:py-12 grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
+          <div className="xl:col-span-9 [&>section]:py-0">
+            <PopularGames />
+          </div>
+          <div className="xl:col-span-3 xl:pt-16">
+            <AdvertisementPlaceholder variant="sidebar" />
+          </div>
+        </div>
+
+        <div className="border-t border-[#E2E8F0]" />
+
+        <EducationalSection />
+      </div>
+    </div>
+  );
+}
