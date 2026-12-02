@@ -30,7 +30,7 @@ export function HeroSection() {
             </p>
 
             <h1 className="mt-2.5 font-heading text-3xl sm:text-4xl lg:text-[46px] font-bold tracking-tight text-[#172554] leading-[1.12] text-balance">
-              Play for Fun with Learn
+              Play for Fun having Learn
             </h1>
 
             <p className="mt-4 text-base sm:text-[17px] text-[#64748B] leading-relaxed max-w-xl">

@@ -15,7 +15,7 @@ export function Footer() {
               Bright<span className="text-[#3563E9]">Play</span>
             </Link>
             <p className="text-sm font-semibold text-[#3563E9]">
-              Play for Fun with Learn
+              Play for Fun having Learn
             </p>
             <p className="text-sm text-[#64748B] leading-relaxed max-w-sm">
               A safe, colorful, and curated educational gaming portal built for curious learners aged 5 to 15.

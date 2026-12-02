@@ -1,28 +1,28 @@
-export type AgeGroup = 'All' | '5-7' | '8-11' | '12-15';
+export type AgeGroup = "All" | "5-7" | "8-11" | "12-15";
 
 export type CategorySlug =
-  | 'math-games'
-  | 'puzzle-games'
-  | 'brain-games'
-  | 'memory-games'
-  | 'science-games'
-  | 'adventure-games'
-  | 'strategy-games'
-  | 'word-games'
-  | 'logic-games'
-  | 'creative-games';
+  | "math-games"
+  | "puzzle-games"
+  | "brain-games"
+  | "memory-games"
+  | "science-games"
+  | "adventure-games"
+  | "strategy-games"
+  | "word-games"
+  | "logic-games"
+  | "creative-games";
 
 export type CategoryIconKey =
-  | 'Calculator'
-  | 'Puzzle'
-  | 'Brain'
-  | 'Layers'
-  | 'FlaskConical'
-  | 'Compass'
-  | 'Crown'
-  | 'BookOpen'
-  | 'Cpu'
-  | 'Palette';
+  | "Calculator"
+  | "Puzzle"
+  | "Brain"
+  | "Layers"
+  | "FlaskConical"
+  | "Compass"
+  | "Crown"
+  | "BookOpen"
+  | "Cpu"
+  | "Palette";
 
 export interface Category {
   slug: CategorySlug;
@@ -38,19 +38,20 @@ export interface Category {
 }
 
 export type GameIllustrationTheme =
-  | 'color-sort'
-  | 'fraction-factory'
-  | 'logic-maze'
-  | 'planet-orbit'
-  | 'spelling-safari'
-  | 'junior-chess'
-  | 'pattern-studio'
-  | 'eco-guardians'
-  | 'number-ninja'
-  | 'story-forge'
-  | 'pixel-painter'
-  | 'mind-vault'
-  | 'sky-quest';
+  | "color-sort"
+  | "fraction-factory"
+  | "logic-maze"
+  | "planet-orbit"
+  | "spelling-safari"
+  | "junior-chess"
+  | "pattern-studio"
+  | "eco-guardians"
+  | "number-ninja"
+  | "story-forge"
+  | "pixel-painter"
+  | "mind-vault"
+  | "sky-quest"
+  | "sky-helicopter";
 
 export interface Game {
   id: string;
@@ -60,8 +61,8 @@ export interface Game {
   fullDescription: string;
   categorySlug: CategorySlug;
   categoryName: string;
-  ageRange: '5–7' | '8–11' | '12–15' | '6–12' | '7–14' | '5–10' | '9–15';
-  ageGroupBucket: Exclude<AgeGroup, 'All'>;
+  ageRange: "5–7" | "8–11" | "12–15" | "6–12" | "7–14" | "5–10" | "9–15";
+  ageGroupBucket: Exclude<AgeGroup, "All">;
   playCount: number;
   playCountLabel: string;
   rating: number;
@@ -69,12 +70,22 @@ export interface Game {
   isNew?: boolean;
   isPopular?: boolean;
   addedDaysAgo: number;
-  imageKey?: 'math-challenge' | 'brain-puzzle' | 'word-master' | 'memory-match' | 'science-explorer';
+  imageKey?:
+    | "math-challenge"
+    | "brain-puzzle"
+    | "word-master"
+    | "memory-match"
+    | "science-explorer";
   illustrationTheme?: GameIllustrationTheme;
   howToPlay: string[];
   learningOutcomes: string[];
   estimatedMinutes: string;
-  difficulty: 'Beginner' | 'Intermediate' | 'Challenge';
+  difficulty: "Beginner" | "Intermediate" | "Challenge";
+  source?: "internal" | "zip" | "external";
+  gameUrl?: string; // থাকলে iframe, না থাকলে "Coming Soon"
+  thumbnailUrl?: string;
+  coverUrl?: string;
+  developerName?: string;
 }
 
 export interface EducationalPillar {
@@ -84,7 +95,14 @@ export interface EducationalPillar {
   targetCategorySlug: CategorySlug;
   skillsCount: string;
   accentHex: string;
-  theme: 'math' | 'vocabulary' | 'knowledge' | 'science' | 'problem-solving' | 'memory';
+  theme:
+    | "math"
+    | "vocabulary"
+    | "knowledge"
+    | "science"
+    | "problem-solving"
+    | "memory"
+    | "sky-helicopter";
 }
 
 export interface RecentPlayRecord {
@@ -97,7 +115,7 @@ export interface UserProfile {
   name: string;
   username: string;
   email: string;
-  ageGroup: '5–7' | '8–11' | '12–15';
+  ageGroup: "5–7" | "8–11" | "12–15";
   gradeLevel: string;
   favoriteSubject: string;
   memberSince: string;
@@ -108,14 +126,14 @@ export interface UserProfile {
  * Scalable contracts reserved for future Developer Portal integration.
  * Not rendered or wired in this frontend-only phase.
  */
-export type PortalAccountRole = 'learner' | 'parent' | 'educator' | 'developer';
+export type PortalAccountRole = "learner" | "parent" | "educator" | "developer";
 
 export type GameSubmissionStatus =
-  | 'draft'
-  | 'in_review'
-  | 'changes_requested'
-  | 'approved'
-  | 'published';
+  | "draft"
+  | "in_review"
+  | "changes_requested"
+  | "approved"
+  | "published";
 
 export interface DeveloperGameSubmission {
   submissionId: string;
