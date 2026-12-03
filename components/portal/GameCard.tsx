@@ -24,7 +24,7 @@ export function GameCard({ game, index = 0, priority = false }: GameCardProps) {
         delay: Math.min(index * 0.04, 0.24),
         ease: [0.16, 1, 0.3, 1],
       }}
-      className="group relative aspect-video h-full w-full overflow-hidden rounded-xl bg-[#121F4A] ring-1 ring-white/10 hover:ring-[#FFD54F]/70 shadow-[0_8px_20px_rgba(0,0,0,0.25)] hover:shadow-[0_16px_34px_rgba(0,0,0,0.45)] hover:-translate-y-1 transition-all duration-200"
+      className="group relative aspect-video h-full w-full overflow-hidden rounded-xl bg-surface ring-1 ring-line hover:ring-[#FFD54F]/70 shadow-[0_8px_20px_rgba(0,0,0,0.25)] hover:shadow-[0_16px_34px_rgba(0,0,0,0.45)] hover:-translate-y-1 transition-all duration-200"
     >
       <Link
         href={`/games/${game.slug}`}

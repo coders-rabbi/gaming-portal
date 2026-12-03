@@ -100,24 +100,24 @@ export function EducationalSection() {
           >
             <Link
               href={`/categories/${pillar.targetCategorySlug}`}
-              className="group h-full flex flex-col justify-between p-5 rounded-xl bg-[#121F4A] border border-white/10 hover:-translate-y-1 hover:bg-[#1B2B5E] hover:shadow-[0_14px_30px_rgba(0,0,0,0.35)] hover:border-[#FFD54F]/60 transition-all duration-200"
+              className="group h-full flex flex-col justify-between p-5 rounded-xl bg-surface border border-line hover:-translate-y-1 hover:bg-soft hover:shadow-[0_14px_30px_rgba(0,0,0,0.35)] hover:border-[#FFD54F]/60 transition-all duration-200"
             >
               <div className="flex items-start gap-4">
                 <EducationalIllustration theme={pillar.theme} />
                 <div className="min-w-0 flex-1">
-                  <h3 className="font-heading text-lg font-bold text-white group-hover:text-[#FFD54F] transition-colors">
+                  <h3 className="font-heading text-lg font-bold text-ink group-hover:text-highlight transition-colors">
                     {pillar.title}
                   </h3>
-                  <p className="text-xs font-mono tabular-nums text-[#A7B4D6] mt-0.5">
+                  <p className="text-xs font-mono tabular-nums text-subtle mt-0.5">
                     {pillar.skillsCount}
                   </p>
-                  <p className="mt-2.5 text-sm text-[#A7B4D6] leading-relaxed">
+                  <p className="mt-2.5 text-sm text-subtle leading-relaxed">
                     {pillar.description}
                   </p>
                 </div>
               </div>
 
-              <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[#FFD54F]">
+              <div className="mt-4 pt-3 border-t border-line flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-highlight">
                 <span>Explore activities</span>
                 <ArrowRight
                   className="w-4 h-4 transition-transform group-hover:translate-x-1"

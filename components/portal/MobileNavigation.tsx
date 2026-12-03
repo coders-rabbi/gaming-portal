@@ -36,10 +36,10 @@ export function MobileNavigation() {
       >
         <Menu className="w-5 h-5" aria-hidden="true" />
       </SheetTrigger>
-      <SheetContent side="right" className="w-[300px] sm:w-[340px] bg-[#121F4A] p-0 flex flex-col">
-        <SheetHeader className="px-5 py-4 border-b border-white/10 text-left">
-          <SheetTitle className="font-heading text-xl font-bold tracking-tight text-white">
-            Bright<span className="text-[#55C8F5]">Play</span>
+      <SheetContent side="right" className="w-[300px] sm:w-[340px] bg-surface p-0 flex flex-col">
+        <SheetHeader className="px-5 py-4 border-b border-line text-left">
+          <SheetTitle className="font-heading text-xl font-bold tracking-tight text-ink">
+            Bright<span className="text-link">Play</span>
           </SheetTitle>
         </SheetHeader>
 
@@ -55,8 +55,8 @@ export function MobileNavigation() {
                 onClick={() => setOpen(false)}
                 className={`flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold transition-colors ${
                   isActive
-                    ? 'bg-[#243670] text-[#55C8F5]'
-                    : 'text-white hover:bg-[#1B2B5E]'
+                    ? 'bg-soft-2 text-link'
+                    : 'text-ink hover:bg-soft'
                 }`}
               >
                 <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />

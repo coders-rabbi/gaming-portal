@@ -81,16 +81,16 @@ export function AllGamesClient() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
       {/* Page Heading */}
       <div className="mb-8">
-        <h1 className="font-display uppercase text-3xl sm:text-4xl font-bold text-white">
+        <h1 className="font-display uppercase text-3xl sm:text-4xl font-bold text-ink">
           All Educational Games
         </h1>
-        <p className="mt-2 text-sm sm:text-base text-[#A7B4D6] max-w-2xl">
+        <p className="mt-2 text-sm sm:text-base text-subtle max-w-2xl">
           Browse our full collection of child-friendly learning games across math, science, puzzles, words, memory, and creative play.
         </p>
       </div>
 
       {/* Controls Toolbar */}
-      <div className="bg-[#121F4A] rounded-2xl border border-white/10 p-4 sm:p-5 shadow-[0_2px_10px_rgba(23,37,84,0.03)] mb-8 space-y-4">
+      <div className="bg-surface rounded-2xl border border-line p-4 sm:p-5 shadow-[0_2px_10px_rgba(23,37,84,0.03)] mb-8 space-y-4">
         <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
           <div className="flex-1 max-w-xl">
             <SearchBar
@@ -105,7 +105,7 @@ export function AllGamesClient() {
 
           <div className="flex flex-wrap items-center gap-2.5">
             {/* Age Group Selector */}
-            <div className="flex items-center gap-1 p-1 bg-[#1B2B5E] rounded-lg border border-white/10">
+            <div className="flex items-center gap-1 p-1 bg-soft rounded-lg border border-line">
               {(['All', '5-7', '8-11', '12-15'] as AgeGroup[]).map((age) => (
                 <button
                   key={age}
@@ -117,7 +117,7 @@ export function AllGamesClient() {
                   className={`px-2.5 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     selectedAge === age
                       ? 'bg-[#FFD54F] text-[#172554] shadow-xs'
-                      : 'text-[#A7B4D6] hover:text-white'
+                      : 'text-subtle hover:text-ink'
                   }`}
                 >
                   {age === 'All' ? 'All Ages' : `Ages ${age}`}
@@ -132,7 +132,7 @@ export function AllGamesClient() {
             >
               <SelectTrigger
                 aria-label="Sort games"
-                className="w-[155px] h-10 rounded-xl bg-[#121F4A] border-white/15 text-sm font-medium text-white"
+                className="w-[155px] h-10 rounded-xl bg-surface border-line-strong text-sm font-medium text-ink"
               >
                 <SelectValue placeholder="Sort by" />
               </SelectTrigger>
@@ -156,7 +156,7 @@ export function AllGamesClient() {
             className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               selectedCategory === 'all'
                 ? 'bg-[#FFD54F] text-[#172554]'
-                : 'bg-[#1B2B5E] text-[#A7B4D6] hover:text-white hover:bg-[#243670]'
+                : 'bg-soft text-subtle hover:text-ink hover:bg-soft-2'
             }`}
           >
             All Categories
@@ -172,7 +172,7 @@ export function AllGamesClient() {
               className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 selectedCategory === cat.slug
                   ? 'bg-[#FFD54F] text-[#172554]'
-                  : 'bg-[#1B2B5E] text-[#A7B4D6] hover:text-white hover:bg-[#243670]'
+                  : 'bg-soft text-subtle hover:text-ink hover:bg-soft-2'
               }`}
             >
               {cat.name}
@@ -184,16 +184,16 @@ export function AllGamesClient() {
       {/* Main Content + Sidebar Ad */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-8">
         <div className="xl:col-span-9">
-          <div className="mb-4 flex items-center justify-between text-xs sm:text-sm text-[#A7B4D6]">
+          <div className="mb-4 flex items-center justify-between text-xs sm:text-sm text-subtle">
             <span>
-              Showing <strong className="text-white font-mono tabular-nums">{visibleGames.length}</strong> of{' '}
-              <strong className="text-white font-mono tabular-nums">{filteredGames.length}</strong> games
+              Showing <strong className="text-ink font-mono tabular-nums">{visibleGames.length}</strong> of{' '}
+              <strong className="text-ink font-mono tabular-nums">{filteredGames.length}</strong> games
             </span>
             {(query || selectedCategory !== 'all' || selectedAge !== 'All') && (
               <button
                 type="button"
                 onClick={resetFilters}
-                className="font-semibold text-[#55C8F5] hover:underline cursor-pointer"
+                className="font-semibold text-link hover:underline cursor-pointer"
               >
                 Clear filters
               </button>
@@ -201,14 +201,14 @@ export function AllGamesClient() {
           </div>
 
           {filteredGames.length === 0 ? (
-            <div className="bg-[#121F4A] rounded-2xl border border-white/10 py-16 px-6 text-center">
-              <div className="w-12 h-12 rounded-xl bg-[#243670] text-[#55C8F5] flex items-center justify-center mx-auto mb-4">
+            <div className="bg-surface rounded-2xl border border-line py-16 px-6 text-center">
+              <div className="w-12 h-12 rounded-xl bg-soft-2 text-link flex items-center justify-center mx-auto mb-4">
                 <SearchX className="w-6 h-6" aria-hidden="true" />
               </div>
-              <h2 className="font-heading text-xl font-bold text-white">
+              <h2 className="font-heading text-xl font-bold text-ink">
                 No matching games found
               </h2>
-              <p className="mt-2 text-sm text-[#A7B4D6] max-w-md mx-auto">
+              <p className="mt-2 text-sm text-subtle max-w-md mx-auto">
                 Try searching a different keyword like Math, Science, Puzzle, or clear your active filters to explore all games.
               </p>
               <Button
@@ -229,7 +229,7 @@ export function AllGamesClient() {
                     type="button"
                     onClick={() => setVisibleCount((prev) => prev + LOAD_STEP)}
                     variant="outline"
-                    className="h-11 px-7 rounded-xl border-[#FFD54F] bg-transparent text-[#FFD54F] hover:bg-[#FFD54F] hover:text-[#172554] font-semibold transition-colors cursor-pointer"
+                    className="h-11 px-7 rounded-xl border-[#FFD54F] bg-transparent text-highlight hover:bg-[#FFD54F] hover:text-[#172554] font-semibold transition-colors cursor-pointer"
                   >
                     Load More Games
                   </Button>

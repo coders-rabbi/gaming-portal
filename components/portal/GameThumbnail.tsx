@@ -38,7 +38,7 @@ export function GameThumbnail({
     const src = GENERATED_THUMBNAILS[game.imageKey];
     return (
       <div
-        className={`relative w-full h-full overflow-hidden bg-[#1B2B5E] ${className}`}
+        className={`relative w-full h-full overflow-hidden bg-soft ${className}`}
       >
         <Image
           src={src}
@@ -820,7 +820,7 @@ function VectorGameCover({ game }: { game: Game }) {
 
     default:
       return (
-        <div className="w-full h-full bg-gradient-to-br from-[#3563E9] via-[#55C8F5] to-[#48C78E] flex flex-col items-center justify-center text-white p-4">
+        <div className="w-full h-full bg-gradient-to-br from-[#3563E9] via-[#55C8F5] to-[#48C78E] flex flex-col items-center justify-center text-ink p-4">
           <Gamepad2 className="w-10 h-10 mb-2 opacity-90" />
           <span className="font-heading font-semibold text-sm text-center">
             {game.title}

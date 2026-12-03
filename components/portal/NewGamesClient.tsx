@@ -40,16 +40,16 @@ export function NewGamesClient() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
       {/* Header Banner */}
-      <div className="bg-[#121F4A] rounded-2xl border border-white/10 p-6 sm:p-8 shadow-[0_2px_10px_rgba(23,37,84,0.03)] mb-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="bg-surface rounded-2xl border border-line p-6 sm:p-8 shadow-[0_2px_10px_rgba(23,37,84,0.03)] mb-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#6EE7A8]">
+          <div className="inline-flex items-center gap-2 text-xs font-semibold text-success">
             <Sparkles className="w-4 h-4 text-[#48C78E]" aria-hidden="true" />
             <span>Fresh Releases · Updated Weekly</span>
           </div>
-          <h1 className="font-display uppercase text-3xl sm:text-4xl font-bold text-white">
+          <h1 className="font-display uppercase text-3xl sm:text-4xl font-bold text-ink">
             New Educational Games
           </h1>
-          <p className="text-sm sm:text-base text-[#A7B4D6] max-w-2xl">
+          <p className="text-sm sm:text-base text-subtle max-w-2xl">
             Explore the latest math, logic, science, and creative adventures recently added to BrightPlay.
           </p>
         </div>
@@ -71,7 +71,7 @@ export function NewGamesClient() {
           className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
             selectedCategory === 'all'
               ? 'bg-[#FFD54F] text-[#172554]'
-              : 'bg-[#121F4A] border border-white/10 text-[#A7B4D6] hover:text-white'
+              : 'bg-surface border border-line text-subtle hover:text-ink'
           }`}
         >
           All New Releases
@@ -84,7 +84,7 @@ export function NewGamesClient() {
             className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               selectedCategory === cat.slug
                 ? 'bg-[#FFD54F] text-[#172554]'
-                : 'bg-[#121F4A] border border-white/10 text-[#A7B4D6] hover:text-white'
+                : 'bg-surface border border-line text-subtle hover:text-ink'
             }`}
           >
             {cat.name}
@@ -93,14 +93,14 @@ export function NewGamesClient() {
       </div>
 
       {newestGames.length === 0 ? (
-        <div className="bg-[#121F4A] rounded-2xl border border-white/10 py-16 px-6 text-center">
-          <div className="w-12 h-12 rounded-xl bg-[#243670] text-[#55C8F5] flex items-center justify-center mx-auto mb-4">
+        <div className="bg-surface rounded-2xl border border-line py-16 px-6 text-center">
+          <div className="w-12 h-12 rounded-xl bg-soft-2 text-link flex items-center justify-center mx-auto mb-4">
             <SearchX className="w-6 h-6" aria-hidden="true" />
           </div>
-          <h2 className="font-heading text-xl font-bold text-white">
+          <h2 className="font-heading text-xl font-bold text-ink">
             No new games match that search
           </h2>
-          <p className="mt-2 text-sm text-[#A7B4D6]">
+          <p className="mt-2 text-sm text-subtle">
             Clear your search or select All New Releases to see every latest game.
           </p>
           <Button

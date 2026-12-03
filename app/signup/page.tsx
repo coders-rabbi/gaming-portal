@@ -54,30 +54,30 @@ export default function SignUpPage() {
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-        className="w-full max-w-md bg-[#121F4A] rounded-2xl border border-white/10 p-6 sm:p-8 shadow-[0_10px_30px_rgba(23,37,84,0.06)]"
+        className="w-full max-w-md bg-surface rounded-2xl border border-line p-6 sm:p-8 shadow-[0_10px_30px_rgba(23,37,84,0.06)]"
       >
         <div className="text-center mb-6">
           <Link
             href="/"
-            className="inline-block font-heading text-2xl font-bold text-white"
+            className="inline-block font-heading text-2xl font-bold text-ink"
           >
-            Bright<span className="text-[#55C8F5]">Play</span>
+            Bright<span className="text-link">Play</span>
           </Link>
-          <h1 className="mt-3 font-display uppercase text-2xl font-bold text-white">
+          <h1 className="mt-3 font-display uppercase text-2xl font-bold text-ink">
             Create Your Account
           </h1>
-          <p className="mt-1 text-sm text-[#A7B4D6]">
+          <p className="mt-1 text-sm text-subtle">
             Save favorite learning games and personalize age recommendations.
           </p>
         </div>
 
         {submitted ? (
           <div className="rounded-xl bg-[#48C78E]/15 border border-[#48C78E]/40 p-5 text-center space-y-3">
-            <CheckCircle2 className="w-8 h-8 text-[#6EE7A8] mx-auto" aria-hidden="true" />
-            <h2 className="font-heading text-lg font-bold text-white">
+            <CheckCircle2 className="w-8 h-8 text-success mx-auto" aria-hidden="true" />
+            <h2 className="font-heading text-lg font-bold text-ink">
               Account Preview Created
             </h2>
-            <p className="text-xs sm:text-sm text-[#A7B4D6]">
+            <p className="text-xs sm:text-sm text-subtle">
               Registration is a frontend UI preview. Explore your personalized dashboard now!
             </p>
             <Link
@@ -90,11 +90,11 @@ export default function SignUpPage() {
         ) : (
           <form onSubmit={handleSubmit} noValidate className="space-y-4">
             <div className="space-y-1.5">
-              <Label htmlFor="signup-name" className="text-sm font-semibold text-white">
+              <Label htmlFor="signup-name" className="text-sm font-semibold text-ink">
                 Learner Name
               </Label>
               <div className="relative">
-                <User className="w-4 h-4 text-[#A7B4D6] absolute left-3.5 top-3.5" aria-hidden="true" />
+                <User className="w-4 h-4 text-subtle absolute left-3.5 top-3.5" aria-hidden="true" />
                 <Input
                   id="signup-name"
                   type="text"
@@ -105,20 +105,20 @@ export default function SignUpPage() {
                   }}
                   placeholder="Maya Lin"
                   aria-invalid={Boolean(errors.name)}
-                  className="h-11 pl-10 rounded-xl bg-[#0A1330]/60 border-white/15"
+                  className="h-11 pl-10 rounded-xl bg-page/60 border-line-strong"
                 />
               </div>
               {errors.name && (
-                <p className="text-xs font-medium text-[#FB7185]">{errors.name}</p>
+                <p className="text-xs font-medium text-danger">{errors.name}</p>
               )}
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="signup-email" className="text-sm font-semibold text-white">
+              <Label htmlFor="signup-email" className="text-sm font-semibold text-ink">
                 Email Address
               </Label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-[#A7B4D6] absolute left-3.5 top-3.5" aria-hidden="true" />
+                <Mail className="w-4 h-4 text-subtle absolute left-3.5 top-3.5" aria-hidden="true" />
                 <Input
                   id="signup-email"
                   type="email"
@@ -129,16 +129,16 @@ export default function SignUpPage() {
                   }}
                   placeholder="parent@example.com"
                   aria-invalid={Boolean(errors.email)}
-                  className="h-11 pl-10 rounded-xl bg-[#0A1330]/60 border-white/15"
+                  className="h-11 pl-10 rounded-xl bg-page/60 border-line-strong"
                 />
               </div>
               {errors.email && (
-                <p className="text-xs font-medium text-[#FB7185]">{errors.email}</p>
+                <p className="text-xs font-medium text-danger">{errors.email}</p>
               )}
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-sm font-semibold text-white">
+              <Label className="text-sm font-semibold text-ink">
                 Age Group
               </Label>
               <div className="grid grid-cols-3 gap-2">
@@ -149,8 +149,8 @@ export default function SignUpPage() {
                     onClick={() => setAgeGroup(group)}
                     className={`h-10 rounded-xl border text-xs font-semibold transition-colors cursor-pointer ${
                       ageGroup === group
-                        ? 'border-[#FFD54F] bg-[#243670] text-[#55C8F5]'
-                        : 'border-white/15 bg-[#121F4A] text-[#A7B4D6] hover:text-white'
+                        ? 'border-[#FFD54F] bg-soft-2 text-link'
+                        : 'border-line-strong bg-surface text-subtle hover:text-ink'
                     }`}
                   >
                     Ages {group}
@@ -160,11 +160,11 @@ export default function SignUpPage() {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="signup-password" className="text-sm font-semibold text-white">
+              <Label htmlFor="signup-password" className="text-sm font-semibold text-ink">
                 Password
               </Label>
               <div className="relative">
-                <Lock className="w-4 h-4 text-[#A7B4D6] absolute left-3.5 top-3.5" aria-hidden="true" />
+                <Lock className="w-4 h-4 text-subtle absolute left-3.5 top-3.5" aria-hidden="true" />
                 <Input
                   id="signup-password"
                   type="password"
@@ -175,20 +175,20 @@ export default function SignUpPage() {
                   }}
                   placeholder="At least 6 characters"
                   aria-invalid={Boolean(errors.password)}
-                  className="h-11 pl-10 rounded-xl bg-[#0A1330]/60 border-white/15"
+                  className="h-11 pl-10 rounded-xl bg-page/60 border-line-strong"
                 />
               </div>
               {errors.password && (
-                <p className="text-xs font-medium text-[#FB7185]">{errors.password}</p>
+                <p className="text-xs font-medium text-danger">{errors.password}</p>
               )}
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="signup-confirm-password" className="text-sm font-semibold text-white">
+              <Label htmlFor="signup-confirm-password" className="text-sm font-semibold text-ink">
                 Confirm Password
               </Label>
               <div className="relative">
-                <Lock className="w-4 h-4 text-[#A7B4D6] absolute left-3.5 top-3.5" aria-hidden="true" />
+                <Lock className="w-4 h-4 text-subtle absolute left-3.5 top-3.5" aria-hidden="true" />
                 <Input
                   id="signup-confirm-password"
                   type="password"
@@ -201,11 +201,11 @@ export default function SignUpPage() {
                   }}
                   placeholder="Re-enter your password"
                   aria-invalid={Boolean(errors.confirmPassword)}
-                  className="h-11 pl-10 rounded-xl bg-[#0A1330]/60 border-white/15"
+                  className="h-11 pl-10 rounded-xl bg-page/60 border-line-strong"
                 />
               </div>
               {errors.confirmPassword && (
-                <p className="text-xs font-medium text-[#FB7185]">{errors.confirmPassword}</p>
+                <p className="text-xs font-medium text-danger">{errors.confirmPassword}</p>
               )}
             </div>
 
@@ -218,7 +218,7 @@ export default function SignUpPage() {
 
             <div className="relative py-2 flex items-center gap-3">
               <Separator className="flex-1" />
-              <span className="text-xs text-[#A7B4D6] whitespace-nowrap">or sign up with</span>
+              <span className="text-xs text-subtle whitespace-nowrap">or sign up with</span>
               <Separator className="flex-1" />
             </div>
 
@@ -226,9 +226,9 @@ export default function SignUpPage() {
               type="button"
               variant="outline"
               onClick={completeSignIn}
-              className="w-full h-11 rounded-xl border-white/15 bg-[#121F4A] hover:bg-[#1B2B5E] text-white font-semibold gap-2.5 cursor-pointer"
+              className="w-full h-11 rounded-xl border-line-strong bg-surface hover:bg-soft text-ink font-semibold gap-2.5 cursor-pointer"
             >
-              <span className="w-5 h-5 rounded-full bg-[#243670] text-[#55C8F5] font-heading font-bold text-xs flex items-center justify-center">
+              <span className="w-5 h-5 rounded-full bg-soft-2 text-link font-heading font-bold text-xs flex items-center justify-center">
                 G
               </span>
               <span>Sign up with Google</span>
@@ -236,9 +236,9 @@ export default function SignUpPage() {
           </form>
         )}
 
-        <p className="mt-6 text-center text-sm text-[#A7B4D6]">
+        <p className="mt-6 text-center text-sm text-subtle">
           Already have an account?{' '}
-          <Link href="/login" className="font-semibold text-[#55C8F5] hover:underline">
+          <Link href="/login" className="font-semibold text-link hover:underline">
             Sign in
           </Link>
         </p>

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Outfit, Plus_Jakarta_Sans, JetBrains_Mono, Oswald } from 'next/font/google';
 import './globals.css';
+import { THEME_INIT_SCRIPT } from '@/lib/theme';
 import { PortalProvider } from '@/components/portal/PortalProvider';
 import { Header } from '@/components/portal/Header';
 import { Footer } from '@/components/portal/Footer';
@@ -59,9 +60,13 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${outfit.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} ${oswald.variable}`}
     >
-      <body suppressHydrationWarning className="min-h-screen flex flex-col bg-[#0A1330] text-white">
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
+      <body suppressHydrationWarning className="min-h-screen flex flex-col bg-page text-ink">
         <PortalProvider>
           <Header />
           <main className="flex-1">{children}</main>

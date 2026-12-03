@@ -29,31 +29,31 @@ export default function ForgotPasswordPage() {
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-        className="w-full max-w-md bg-[#121F4A] rounded-2xl border border-white/10 p-6 sm:p-8 shadow-[0_10px_30px_rgba(23,37,84,0.06)]"
+        className="w-full max-w-md bg-surface rounded-2xl border border-line p-6 sm:p-8 shadow-[0_10px_30px_rgba(23,37,84,0.06)]"
       >
         <div className="mb-6">
           <Link
             href="/login"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#A7B4D6] hover:text-[#55C8F5] transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-subtle hover:text-link transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Back to Login</span>
           </Link>
-          <h1 className="mt-4 font-display uppercase text-2xl font-bold text-white">
+          <h1 className="mt-4 font-display uppercase text-2xl font-bold text-ink">
             Reset Your Password
           </h1>
-          <p className="mt-1 text-sm text-[#A7B4D6]">
+          <p className="mt-1 text-sm text-subtle">
             Enter the email linked to your BrightPlay account and we&apos;ll send a reset preview link.
           </p>
         </div>
 
         {sent ? (
           <div className="rounded-xl bg-[#48C78E]/15 border border-[#48C78E]/40 p-5 text-center space-y-3">
-            <CheckCircle2 className="w-8 h-8 text-[#6EE7A8] mx-auto" aria-hidden="true" />
-            <h2 className="font-heading text-lg font-bold text-white">
+            <CheckCircle2 className="w-8 h-8 text-success mx-auto" aria-hidden="true" />
+            <h2 className="font-heading text-lg font-bold text-ink">
               Check Your Inbox
             </h2>
-            <p className="text-xs sm:text-sm text-[#A7B4D6]">
+            <p className="text-xs sm:text-sm text-subtle">
               If an account exists for <strong>{email}</strong>, password reset instructions would arrive shortly.
             </p>
             <Link
@@ -66,11 +66,11 @@ export default function ForgotPasswordPage() {
         ) : (
           <form onSubmit={handleSubmit} noValidate className="space-y-4">
             <div className="space-y-1.5">
-              <Label htmlFor="reset-email" className="text-sm font-semibold text-white">
+              <Label htmlFor="reset-email" className="text-sm font-semibold text-ink">
                 Email Address
               </Label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-[#A7B4D6] absolute left-3.5 top-3.5" aria-hidden="true" />
+                <Mail className="w-4 h-4 text-subtle absolute left-3.5 top-3.5" aria-hidden="true" />
                 <Input
                   id="reset-email"
                   type="email"
@@ -81,10 +81,10 @@ export default function ForgotPasswordPage() {
                   }}
                   placeholder="parent@example.com"
                   aria-invalid={Boolean(error)}
-                  className="h-11 pl-10 rounded-xl bg-[#0A1330]/60 border-white/15"
+                  className="h-11 pl-10 rounded-xl bg-page/60 border-line-strong"
                 />
               </div>
-              {error && <p className="text-xs font-medium text-[#FB7185]">{error}</p>}
+              {error && <p className="text-xs font-medium text-danger">{error}</p>}
             </div>
 
             <Button

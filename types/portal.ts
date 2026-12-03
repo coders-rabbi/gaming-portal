@@ -111,6 +111,20 @@ export interface RecentPlayRecord {
   sessionMinutes: number;
 }
 
+export interface WalletTransaction {
+  id: string;
+  label: string;
+  tokens: number;
+  coins: number;
+  at: string;
+}
+
+export interface Wallet {
+  coins: number;
+  tokens: number;
+  history: WalletTransaction[];
+}
+
 export interface UserProfile {
   name: string;
   username: string;

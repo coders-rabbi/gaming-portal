@@ -58,9 +58,9 @@ export function AdCard() {
   return (
     <aside
       aria-label="Advertisement"
-      className="col-span-full md:col-span-1 h-full flex flex-col justify-center overflow-hidden rounded-xl bg-[#121F4A] ring-1 ring-white/10"
+      className="col-span-full md:col-span-1 h-full flex flex-col justify-center overflow-hidden rounded-xl bg-surface ring-1 ring-line"
     >
-      <p className="py-1.5 text-center text-[10px] font-semibold uppercase tracking-[0.2em] text-[#A7B4D6]">
+      <p className="py-1.5 text-center text-[10px] font-semibold uppercase tracking-[0.2em] text-subtle">
         Advertisement
       </p>
       <FitAd />

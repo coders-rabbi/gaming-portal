@@ -11,7 +11,7 @@ export const CATEGORIES: Category[] = [
     iconKey: 'Calculator',
     accentHex: '#3563E9',
     softBgClass: 'bg-[#3563E9]/25',
-    iconColorClass: 'text-[#8FAAFF]',
+    iconColorClass: 'text-[#8FAAFF] light:text-[#2851CC]',
     ageFocus: 'Ages 5–15',
   },
   {
@@ -24,7 +24,7 @@ export const CATEGORIES: Category[] = [
     iconKey: 'Puzzle',
     accentHex: '#55C8F5',
     softBgClass: 'bg-[#55C8F5]/15',
-    iconColorClass: 'text-[#7DD3FC]',
+    iconColorClass: 'text-[#7DD3FC] light:text-[#0369A1]',
     ageFocus: 'Ages 5–14',
   },
   {
@@ -37,7 +37,7 @@ export const CATEGORIES: Category[] = [
     iconKey: 'Brain',
     accentHex: '#F59E0B',
     softBgClass: 'bg-[#FFD54F]/25',
-    iconColorClass: 'text-[#FFD54F]',
+    iconColorClass: 'text-[#FFD54F] light:text-[#B45309]',
     ageFocus: 'Ages 7–15',
   },
   {
@@ -50,7 +50,7 @@ export const CATEGORIES: Category[] = [
     iconKey: 'Layers',
     accentHex: '#48C78E',
     softBgClass: 'bg-[#48C78E]/15',
-    iconColorClass: 'text-[#6EE7A8]',
+    iconColorClass: 'text-[#6EE7A8] light:text-[#15803D]',
     ageFocus: 'Ages 5–12',
   },
   {
@@ -63,7 +63,7 @@ export const CATEGORIES: Category[] = [
     iconKey: 'FlaskConical',
     accentHex: '#48C78E',
     softBgClass: 'bg-[#48C78E]/15',
-    iconColorClass: 'text-[#5EEAD4]',
+    iconColorClass: 'text-[#5EEAD4] light:text-[#0F766E]',
     ageFocus: 'Ages 6–15',
   },
   {
@@ -76,7 +76,7 @@ export const CATEGORIES: Category[] = [
     iconKey: 'Compass',
     accentHex: '#3563E9',
     softBgClass: 'bg-[#3563E9]/25',
-    iconColorClass: 'text-[#8FAAFF]',
+    iconColorClass: 'text-[#8FAAFF] light:text-[#2851CC]',
     ageFocus: 'Ages 7–15',
   },
   {
@@ -89,7 +89,7 @@ export const CATEGORIES: Category[] = [
     iconKey: 'Crown',
     accentHex: '#F59E0B',
     softBgClass: 'bg-[#FFD54F]/25',
-    iconColorClass: 'text-[#FFD54F]',
+    iconColorClass: 'text-[#FFD54F] light:text-[#B45309]',
     ageFocus: 'Ages 8–15',
   },
   {
@@ -102,7 +102,7 @@ export const CATEGORIES: Category[] = [
     iconKey: 'BookOpen',
     accentHex: '#55C8F5',
     softBgClass: 'bg-[#55C8F5]/15',
-    iconColorClass: 'text-[#7DD3FC]',
+    iconColorClass: 'text-[#7DD3FC] light:text-[#0369A1]',
     ageFocus: 'Ages 5–14',
   },
   {
@@ -115,7 +115,7 @@ export const CATEGORIES: Category[] = [
     iconKey: 'Cpu',
     accentHex: '#3563E9',
     softBgClass: 'bg-[#3563E9]/25',
-    iconColorClass: 'text-[#93C5FD]',
+    iconColorClass: 'text-[#93C5FD] light:text-[#1D4ED8]',
     ageFocus: 'Ages 7–15',
   },
   {
@@ -128,7 +128,7 @@ export const CATEGORIES: Category[] = [
     iconKey: 'Palette',
     accentHex: '#48C78E',
     softBgClass: 'bg-[#48C78E]/15',
-    iconColorClass: 'text-[#6EE7A8]',
+    iconColorClass: 'text-[#6EE7A8] light:text-[#15803D]',
     ageFocus: 'Ages 5–13',
   },
 ];

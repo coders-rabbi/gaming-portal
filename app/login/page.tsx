@@ -45,30 +45,30 @@ export default function LoginPage() {
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-        className="w-full max-w-md bg-[#121F4A] rounded-2xl border border-white/10 p-6 sm:p-8 shadow-[0_10px_30px_rgba(23,37,84,0.06)]"
+        className="w-full max-w-md bg-surface rounded-2xl border border-line p-6 sm:p-8 shadow-[0_10px_30px_rgba(23,37,84,0.06)]"
       >
         <div className="text-center mb-6">
           <Link
             href="/"
-            className="inline-block font-heading text-2xl font-bold text-white"
+            className="inline-block font-heading text-2xl font-bold text-ink"
           >
-            Bright<span className="text-[#55C8F5]">Play</span>
+            Bright<span className="text-link">Play</span>
           </Link>
-          <h1 className="mt-3 font-display uppercase text-2xl font-bold text-white">
+          <h1 className="mt-3 font-display uppercase text-2xl font-bold text-ink">
             Welcome Back
           </h1>
-          <p className="mt-1 text-sm text-[#A7B4D6]">
+          <p className="mt-1 text-sm text-subtle">
             Sign in to view your saved favorites and recent learning progress.
           </p>
         </div>
 
         {submitted ? (
           <div className="rounded-xl bg-[#48C78E]/15 border border-[#48C78E]/40 p-5 text-center space-y-3">
-            <CheckCircle2 className="w-8 h-8 text-[#6EE7A8] mx-auto" aria-hidden="true" />
-            <h2 className="font-heading text-lg font-bold text-white">
+            <CheckCircle2 className="w-8 h-8 text-success mx-auto" aria-hidden="true" />
+            <h2 className="font-heading text-lg font-bold text-ink">
               Login Preview Ready
             </h2>
-            <p className="text-xs sm:text-sm text-[#A7B4D6]">
+            <p className="text-xs sm:text-sm text-subtle">
               Authentication is frontend-only in this preview phase. Continue to explore your learner dashboard!
             </p>
             <div className="pt-2 flex flex-col gap-2">
@@ -81,7 +81,7 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => setSubmitted(false)}
-                className="text-xs font-semibold text-[#A7B4D6] hover:text-white cursor-pointer"
+                className="text-xs font-semibold text-subtle hover:text-ink cursor-pointer"
               >
                 Back to form
               </button>
@@ -90,11 +90,11 @@ export default function LoginPage() {
         ) : (
           <form onSubmit={handleSubmit} noValidate className="space-y-4">
             <div className="space-y-1.5">
-              <Label htmlFor="login-email" className="text-sm font-semibold text-white">
+              <Label htmlFor="login-email" className="text-sm font-semibold text-ink">
                 Email Address
               </Label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-[#A7B4D6] absolute left-3.5 top-3.5" aria-hidden="true" />
+                <Mail className="w-4 h-4 text-subtle absolute left-3.5 top-3.5" aria-hidden="true" />
                 <Input
                   id="login-email"
                   type="email"
@@ -105,28 +105,28 @@ export default function LoginPage() {
                   }}
                   placeholder="explorer@brightplay.edu"
                   aria-invalid={Boolean(errors.email)}
-                  className="h-11 pl-10 rounded-xl bg-[#0A1330]/60 border-white/15"
+                  className="h-11 pl-10 rounded-xl bg-page/60 border-line-strong"
                 />
               </div>
               {errors.email && (
-                <p className="text-xs font-medium text-[#FB7185]">{errors.email}</p>
+                <p className="text-xs font-medium text-danger">{errors.email}</p>
               )}
             </div>
 
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <Label htmlFor="login-password" className="text-sm font-semibold text-white">
+                <Label htmlFor="login-password" className="text-sm font-semibold text-ink">
                   Password
                 </Label>
                 <Link
                   href="/forgot-password"
-                  className="text-xs font-semibold text-[#55C8F5] hover:underline"
+                  className="text-xs font-semibold text-link hover:underline"
                 >
                   Forgot password?
                 </Link>
               </div>
               <div className="relative">
-                <Lock className="w-4 h-4 text-[#A7B4D6] absolute left-3.5 top-3.5" aria-hidden="true" />
+                <Lock className="w-4 h-4 text-subtle absolute left-3.5 top-3.5" aria-hidden="true" />
                 <Input
                   id="login-password"
                   type="password"
@@ -137,11 +137,11 @@ export default function LoginPage() {
                   }}
                   placeholder="Enter your password"
                   aria-invalid={Boolean(errors.password)}
-                  className="h-11 pl-10 rounded-xl bg-[#0A1330]/60 border-white/15"
+                  className="h-11 pl-10 rounded-xl bg-page/60 border-line-strong"
                 />
               </div>
               {errors.password && (
-                <p className="text-xs font-medium text-[#FB7185]">{errors.password}</p>
+                <p className="text-xs font-medium text-danger">{errors.password}</p>
               )}
             </div>
 
@@ -154,7 +154,7 @@ export default function LoginPage() {
 
             <div className="relative py-2 flex items-center gap-3">
               <Separator className="flex-1" />
-              <span className="text-xs text-[#A7B4D6] whitespace-nowrap">or continue with</span>
+              <span className="text-xs text-subtle whitespace-nowrap">or continue with</span>
               <Separator className="flex-1" />
             </div>
 
@@ -163,9 +163,9 @@ export default function LoginPage() {
               type="button"
               variant="outline"
               onClick={completeSignIn}
-              className="w-full h-11 rounded-xl border-white/15 bg-[#121F4A] hover:bg-[#1B2B5E] text-white font-semibold gap-2.5 cursor-pointer"
+              className="w-full h-11 rounded-xl border-line-strong bg-surface hover:bg-soft text-ink font-semibold gap-2.5 cursor-pointer"
             >
-              <span className="w-5 h-5 rounded-full bg-[#243670] text-[#55C8F5] font-heading font-bold text-xs flex items-center justify-center">
+              <span className="w-5 h-5 rounded-full bg-soft-2 text-link font-heading font-bold text-xs flex items-center justify-center">
                 G
               </span>
               <span>Continue with Google</span>
@@ -173,9 +173,9 @@ export default function LoginPage() {
           </form>
         )}
 
-        <p className="mt-6 text-center text-sm text-[#A7B4D6]">
+        <p className="mt-6 text-center text-sm text-subtle">
           New to BrightPlay?{' '}
-          <Link href="/signup" className="font-semibold text-[#55C8F5] hover:underline">
+          <Link href="/signup" className="font-semibold text-link hover:underline">
             Create an account
           </Link>
         </p>

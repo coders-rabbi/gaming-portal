@@ -61,7 +61,7 @@ export function CategoryCard({ category, index = 0 }: CategoryCardProps) {
     >
       <Link
         href={`/categories/${category.slug}`}
-        className="group flex items-center gap-3.5 p-4 rounded-xl bg-[#121F4A] border border-white/10 hover:bg-[#1B2B5E] hover:shadow-[0_12px_28px_rgba(0,0,0,0.35)] hover:border-[#FFD54F]/60 transition-all duration-200 h-full"
+        className="group flex items-center gap-3.5 p-4 rounded-xl bg-surface border border-line hover:bg-soft hover:shadow-[0_12px_28px_rgba(0,0,0,0.35)] hover:border-[#FFD54F]/60 transition-all duration-200 h-full"
       >
         <div
           className={`w-11 h-11 rounded-xl ${category.softBgClass} ${category.iconColorClass} flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105`}
@@ -69,10 +69,10 @@ export function CategoryCard({ category, index = 0 }: CategoryCardProps) {
           <CategoryIcon iconKey={category.iconKey} className="w-5 h-5" />
         </div>
         <div className="min-w-0 flex-1">
-          <h3 className="font-heading text-sm sm:text-[15px] font-bold text-white group-hover:text-[#FFD54F] transition-colors truncate">
+          <h3 className="font-heading text-sm sm:text-[15px] font-bold text-ink group-hover:text-highlight transition-colors truncate">
             {category.name}
           </h3>
-          <p className="text-xs text-[#A7B4D6] mt-0.5 font-mono tabular-nums">
+          <p className="text-xs text-subtle mt-0.5 font-mono tabular-nums">
             {category.gameCount} games
           </p>
         </div>

@@ -4,9 +4,9 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Coins, Compass, Crown, Gamepad2, LayoutDashboard } from 'lucide-react';
 import { MobileNavigation } from '@/components/portal/MobileNavigation';
+import { ThemeToggle } from '@/components/portal/ThemeToggle';
 import { usePortal } from '@/components/portal/PortalProvider';
 import { CATEGORIES } from '@/data/categories';
-import { DEMO_WALLET } from '@/data/educational';
 
 const NAV_LINKS = [
   { href: '/games', label: 'All Games', icon: Gamepad2 },
@@ -18,7 +18,7 @@ const FOCUS_RING =
 
 export function Header() {
   const pathname = usePathname();
-  const { isLoggedIn, hydrated } = usePortal();
+  const { isLoggedIn, hydrated, wallet } = usePortal();
 
   return (
     <header className="sticky top-0 z-40 w-full text-white shadow-[0_4px_16px_rgba(15,29,71,0.18)]">
@@ -62,13 +62,13 @@ export function Header() {
                 <>
                   <WalletPill
                     label="Coins"
-                    value={DEMO_WALLET.coins}
+                    value={wallet.coins}
                     icon={<Coins className="w-3.5 h-3.5" aria-hidden="true" />}
                     iconClass="bg-[#FFD54F] text-[#172554]"
                   />
                   <WalletPill
                     label="Tokens"
-                    value={DEMO_WALLET.tokens}
+                    value={wallet.tokens}
                     icon={<Crown className="w-3.5 h-3.5" aria-hidden="true" />}
                     iconClass="bg-[#8B5CF6] text-white"
                   />
@@ -105,8 +105,10 @@ export function Header() {
       </div>
 
       {/* Category bar */}
-      <nav aria-label="Game categories" className="bg-[#1B2B5E] border-t border-white/10">
-        <ul className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-6 flex overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="bg-[#1B2B5E] border-t border-white/10">
+        <div className="max-w-7xl mx-auto pl-2 pr-3 sm:pl-4 sm:pr-6 lg:pl-6 lg:pr-8 flex items-center gap-2">
+        <nav aria-label="Game categories" className="flex-1 min-w-0">
+        <ul className="flex overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {CATEGORIES.map((category) => {
             const href = `/categories/${category.slug}`;
             const isActive = pathname === href;
@@ -128,7 +130,10 @@ export function Header() {
             );
           })}
         </ul>
-      </nav>
+        </nav>
+        <ThemeToggle />
+        </div>
+      </div>
     </header>
   );
 }
@@ -147,7 +152,11 @@ function WalletPill({ label, value, icon, iconClass }: WalletPillProps) {
   }).format(value);
 
   return (
-    <div className="inline-flex items-center gap-1.5 sm:gap-2 h-10 pl-1.5 pr-2.5 sm:pr-3.5 rounded-full bg-white/10 border border-white/15">
+    <Link
+      href="/dashboard?tab=topup"
+      title={`${label}: top up`}
+      className={`inline-flex items-center gap-1.5 sm:gap-2 h-10 pl-1.5 pr-2.5 sm:pr-3.5 rounded-full bg-white/10 border border-white/15 hover:bg-white/20 transition-colors ${FOCUS_RING}`}
+    >
       <span className={`w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center shrink-0 ${iconClass}`}>
         {icon}
       </span>
@@ -158,6 +167,6 @@ function WalletPill({ label, value, icon, iconClass }: WalletPillProps) {
         </span>
         <span className="sr-only sm:not-sr-only sm:mt-0.5 sm:text-[10px] text-white/60">{label}</span>
       </span>
-    </div>
+    </Link>
   );
 }

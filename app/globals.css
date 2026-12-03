@@ -3,8 +3,22 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+@custom-variant light (&:where([data-theme="light"] *));
 
 @theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-soft: var(--soft);
+  --color-soft-2: var(--soft-2);
+  --color-ink: var(--ink);
+  --color-subtle: var(--subtle);
+  --color-link: var(--link);
+  --color-highlight: var(--highlight);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-footer: var(--footer);
   --font-display: var(--font-oswald), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
@@ -53,6 +67,19 @@
 
 :root {
   color-scheme: dark;
+  --page: #0A1330;
+  --surface: #121F4A;
+  --soft: #1B2B5E;
+  --soft-2: #243670;
+  --ink: #FFFFFF;
+  --subtle: #A7B4D6;
+  --link: #55C8F5;
+  --highlight: #FFD54F;
+  --danger: #FB7185;
+  --success: #6EE7A8;
+  --line: rgb(255 255 255 / 0.1);
+  --line-strong: rgb(255 255 255 / 0.18);
+  --footer: #0F1D47;
   --background: #0A1330;
   --foreground: #FFFFFF;
   --card: #121F4A;
@@ -82,6 +109,45 @@
   --sidebar-ring: #FFD54F;
 }
 
+:root[data-theme="light"] {
+  color-scheme: light;
+  --page: #F5F8FF;
+  --surface: #FFFFFF;
+  --soft: #EEF3FC;
+  --soft-2: #E1EBFF;
+  --ink: #172554;
+  --subtle: #55647F;
+  --link: #2851CC;
+  --highlight: #A14A07;
+  --danger: #D31145;
+  --success: #127038;
+  --line: #E2E8F0;
+  --line-strong: #CBD5E1;
+  --footer: #FFFFFF;
+  --background: #F5F8FF;
+  --foreground: #172554;
+  --card: #FFFFFF;
+  --card-foreground: #172554;
+  --popover: #FFFFFF;
+  --popover-foreground: #172554;
+  --secondary: #E1EBFF;
+  --secondary-foreground: #172554;
+  --muted: #EEF3FC;
+  --muted-foreground: #55647F;
+  --accent: #E1EBFF;
+  --accent-foreground: #172554;
+  --destructive: #D31145;
+  --border: #E2E8F0;
+  --input: #CBD5E1;
+  --ring: #3563E9;
+  --sidebar: #FFFFFF;
+  --sidebar-foreground: #172554;
+  --sidebar-accent: #EEF3FC;
+  --sidebar-accent-foreground: #172554;
+  --sidebar-border: #E2E8F0;
+  --sidebar-ring: #3563E9;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -90,7 +156,7 @@
     @apply font-sans scroll-smooth;
   }
   body {
-    @apply bg-[#0A1330] text-white antialiased selection:bg-[#FFD54F]/40 selection:text-white;
+    @apply bg-page text-ink antialiased selection:bg-[#FFD54F]/40 selection:text-ink;
   }
   h1, h2, h3, h4, .font-heading {
     font-family: var(--font-heading);
@@ -105,7 +171,7 @@
     scroll-behavior: auto !important;
   }
 }
-/* Third-party ad frames stay transparent on the dark theme */
+/* Third-party ad frames stay transparent in both themes */
 iframe {
   color-scheme: normal;
 }

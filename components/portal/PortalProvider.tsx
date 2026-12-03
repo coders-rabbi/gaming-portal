@@ -11,14 +11,16 @@ import {
   DEFAULT_FAVORITE_SLUGS,
   DEFAULT_RECENT_PLAYS,
   DEFAULT_USER_PROFILE,
+  DEMO_WALLET,
 } from '@/data/educational';
-import type { RecentPlayRecord, UserProfile } from '@/types/portal';
+import type { RecentPlayRecord, UserProfile, Wallet, WalletTransaction } from '@/types/portal';
 
 interface PortalStoreState {
   favorites: string[];
   recentPlays: RecentPlayRecord[];
   profile: UserProfile;
   isLoggedIn: boolean;
+  wallet: Wallet;
 }
 
 interface PortalContextValue extends PortalStoreState {
@@ -28,6 +30,9 @@ interface PortalContextValue extends PortalStoreState {
   updateProfile: (patch: Partial<UserProfile>) => void;
   logIn: () => void;
   logOut: () => void;
+  depositTokens: (tokens: number, label: string) => void;
+  /** Returns false when the token balance is too low. */
+  buyCoins: (tokenCost: number, coins: number) => boolean;
   hydrated: boolean;
 }
 
@@ -39,11 +44,29 @@ const PROFILE_STORAGE_KEY = 'brightplay_profile_v1';
 
 const AUTH_STORAGE_KEY = 'brightplay_auth_v1';
 
+const WALLET_STORAGE_KEY = 'brightplay_wallet_v1';
+
+const DEFAULT_WALLET: Wallet = { ...DEMO_WALLET, history: [] };
+
+function withTransaction(wallet: Wallet, entry: Omit<WalletTransaction, 'id' | 'at'>): Wallet {
+  const transaction: WalletTransaction = {
+    ...entry,
+    id: `${Date.now()}-${wallet.history.length}`,
+    at: new Date().toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }),
+  };
+  return {
+    tokens: wallet.tokens + entry.tokens,
+    coins: wallet.coins + entry.coins,
+    history: [transaction, ...wallet.history].slice(0, 10),
+  };
+}
+
 const SERVER_SNAPSHOT: PortalStoreState = {
   favorites: DEFAULT_FAVORITE_SLUGS,
   recentPlays: DEFAULT_RECENT_PLAYS,
   profile: DEFAULT_USER_PROFILE,
   isLoggedIn: false,
+  wallet: DEFAULT_WALLET,
 };
 
 let clientSnapshotCache: PortalStoreState | null = null;
@@ -57,6 +80,7 @@ function readFromStorage(): PortalStoreState {
   let recentPlays = DEFAULT_RECENT_PLAYS;
   let profile = DEFAULT_USER_PROFILE;
   let isLoggedIn = false;
+  let wallet = DEFAULT_WALLET;
 
   try {
     const rawFavs = window.localStorage.getItem(FAVORITES_STORAGE_KEY);
@@ -77,11 +101,18 @@ function readFromStorage(): PortalStoreState {
       }
     }
     isLoggedIn = window.localStorage.getItem(AUTH_STORAGE_KEY) === 'true';
+    const rawWallet = window.localStorage.getItem(WALLET_STORAGE_KEY);
+    if (rawWallet) {
+      const parsed = JSON.parse(rawWallet);
+      if (Number.isFinite(parsed?.coins) && Number.isFinite(parsed?.tokens) && Array.isArray(parsed?.history)) {
+        wallet = parsed;
+      }
+    }
   } catch {
     // Ignore localStorage read errors
   }
 
-  clientSnapshotCache = { favorites, recentPlays, profile, isLoggedIn };
+  clientSnapshotCache = { favorites, recentPlays, profile, isLoggedIn, wallet };
   return clientSnapshotCache;
 }
 
@@ -95,6 +126,7 @@ function updateStore(updater: (prev: PortalStoreState) => PortalStoreState) {
     window.localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(next.recentPlays));
     window.localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(next.profile));
     window.localStorage.setItem(AUTH_STORAGE_KEY, String(next.isLoggedIn));
+    window.localStorage.setItem(WALLET_STORAGE_KEY, JSON.stringify(next.wallet));
   } catch {
     // Ignore localStorage write errors
   }
@@ -170,6 +202,19 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
     updateStore((prev) => ({ ...prev, isLoggedIn: false }));
   }, []);
 
+  const depositTokens = useCallback((tokens: number, label: string) => {
+    updateStore((prev) => ({ ...prev, wallet: withTransaction(prev.wallet, { label, tokens, coins: 0 }) }));
+  }, []);
+
+  const buyCoins = useCallback((tokenCost: number, coins: number) => {
+    if (readFromStorage().wallet.tokens < tokenCost) return false;
+    updateStore((prev) => ({
+      ...prev,
+      wallet: withTransaction(prev.wallet, { label: 'Bought coins', tokens: -tokenCost, coins }),
+    }));
+    return true;
+  }, []);
+
   return (
     <MotionConfig reducedMotion="user">
       <PortalContext.Provider
@@ -184,6 +229,9 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
           isLoggedIn: state.isLoggedIn,
           logIn,
           logOut,
+          wallet: state.wallet,
+          depositTokens,
+          buyCoins,
           hydrated,
         }}
       >
