@@ -33,7 +33,7 @@ export function SearchBar({
   return (
     <form onSubmit={handleSubmit} className={`relative flex items-center ${className}`}>
       <Search
-        className={`absolute left-3 text-[#64748B] pointer-events-none ${
+        className={`absolute left-3 text-[#A7B4D6] pointer-events-none ${
           compact ? 'w-4 h-4' : 'w-4 h-4'
         }`}
         aria-hidden="true"
@@ -44,7 +44,7 @@ export function SearchBar({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         aria-label={ariaLabel}
-        className={`w-full bg-white border-[#DCE5F2] text-[#172554] placeholder:text-[#64748B]/80 focus-visible:border-[#3563E9] focus-visible:ring-[#3563E9]/20 rounded-xl ${
+        className={`w-full bg-[#121F4A] border-white/15 text-white placeholder:text-[#A7B4D6]/80 focus-visible:border-[#FFD54F] focus-visible:ring-[#FFD54F]/20 rounded-xl ${
           compact ? 'h-9 pl-9 pr-8 text-sm' : 'h-11 pl-10 pr-9 text-sm sm:text-[15px]'
         }`}
       />
@@ -53,7 +53,7 @@ export function SearchBar({
           type="button"
           onClick={() => onChange('')}
           aria-label="Clear search"
-          className="absolute right-2.5 p-1 rounded-md text-[#64748B] hover:text-[#172554] hover:bg-[#EEF3FC] transition-colors"
+          className="absolute right-2.5 p-1 rounded-md text-[#A7B4D6] hover:text-white hover:bg-[#243670] transition-colors"
         >
           <X className="w-3.5 h-3.5" aria-hidden="true" />
         </button>

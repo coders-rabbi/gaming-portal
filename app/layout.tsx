@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Outfit, Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
+import { Outfit, Plus_Jakarta_Sans, JetBrains_Mono, Oswald } from 'next/font/google';
 import './globals.css';
 import { PortalProvider } from '@/components/portal/PortalProvider';
 import { Header } from '@/components/portal/Header';
@@ -16,6 +16,13 @@ const plusJakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
   variable: '--font-jakarta',
+  display: 'swap',
+});
+
+const oswald = Oswald({
+  subsets: ['latin'],
+  weight: ['600', '700'],
+  variable: '--font-oswald',
   display: 'swap',
 });
 
@@ -52,9 +59,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${outfit.variable} ${plusJakarta.variable} ${jetbrainsMono.variable}`}
+      className={`${outfit.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} ${oswald.variable}`}
     >
-      <body suppressHydrationWarning className="min-h-screen flex flex-col bg-[#F5F8FF] text-[#172554]">
+      <body suppressHydrationWarning className="min-h-screen flex flex-col bg-[#0A1330] text-white">
         <PortalProvider>
           <Header />
           <main className="flex-1">{children}</main>

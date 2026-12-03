@@ -19,6 +19,7 @@ import {
 import { GameThumbnail } from "@/components/portal/GameThumbnail";
 import { GameGrid } from "@/components/portal/GameGrid";
 import { AdvertisementPlaceholder } from "@/components/portal/AdvertisementPlaceholder";
+import { SidebarAds } from "@/components/portal/AdSlots";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { CategoryIcon } from "@/components/portal/CategoryCard";
 import { Button } from "@/components/ui/button";
@@ -92,10 +93,10 @@ export function GameDetailsClient({
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
       {/* Breadcrumb Navigation */}
-      <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-[#64748B] mb-5">
+      <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-[#A7B4D6] mb-5">
         <Link
           href="/games"
-          className="inline-flex items-center gap-1.5 font-semibold text-[#64748B] hover:text-[#3563E9] transition-colors"
+          className="inline-flex items-center gap-1.5 font-semibold text-[#A7B4D6] hover:text-[#55C8F5] transition-colors"
         >
           <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           <span>All Games</span>
@@ -103,25 +104,25 @@ export function GameDetailsClient({
         <span aria-hidden="true">/</span>
         <Link
           href={`/categories/${game.categorySlug}`}
-          className="font-semibold text-[#3563E9] hover:underline"
+          className="font-semibold text-[#55C8F5] hover:underline"
         >
           {game.categoryName}
         </Link>
         <span aria-hidden="true">/</span>
-        <span className="text-[#172554] font-medium truncate">
+        <span className="text-white font-medium truncate">
           {game.title}
         </span>
       </div>
 
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-8">
         {/* Main Game Stage & Info Column */}
         <div className="xl:col-span-9 space-y-6">
           <motion.section
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-            className={`bg-white rounded-2xl border border-[#E2E8F0] shadow-[0_6px_24px_rgba(23,37,84,0.06)] overflow-hidden transition-all ${
-              previewExpanded ? "ring-2 ring-[#3563E9]/35" : ""
+            className={`bg-[#121F4A] rounded-2xl border border-white/10 shadow-[0_6px_24px_rgba(23,37,84,0.06)] overflow-hidden transition-all ${
+              previewExpanded ? "ring-2 ring-[#FFD54F]/35" : ""
             }`}
           >
             {/* Visual Stage Viewport (এই div-ই ফুলস্ক্রিন হয়) */}
@@ -161,20 +162,20 @@ export function GameDetailsClient({
                   <div className="absolute inset-0 flex items-center justify-center p-4 sm:p-6">
                     {hasGame ? (
                       /* ---------- Play কার্ড ---------- */
-                      <div className="w-full max-w-md rounded-2xl bg-white/95 backdrop-blur-md border border-white/80 p-5 sm:p-7 text-center shadow-[0_18px_40px_rgba(23,37,84,0.28)]">
-                        <div className="w-12 h-12 rounded-xl bg-[#3563E9] text-white flex items-center justify-center mx-auto mb-3.5 shadow-sm">
+                      <div className="w-full max-w-md rounded-2xl bg-[#121F4A]/95 backdrop-blur-md border border-white/10 p-5 sm:p-7 text-center shadow-[0_18px_40px_rgba(23,37,84,0.28)]">
+                        <div className="w-12 h-12 rounded-xl bg-[#FFD54F] text-[#172554] flex items-center justify-center mx-auto mb-3.5 shadow-sm">
                           <Gamepad2 className="w-6 h-6" aria-hidden="true" />
                         </div>
-                        <h2 className="font-heading text-xl sm:text-2xl font-bold text-[#172554]">
+                        <h2 className="font-heading text-xl sm:text-2xl font-bold text-white">
                           {game.title}
                         </h2>
-                        <p className="mt-1.5 text-xs sm:text-sm text-[#64748B] leading-relaxed">
+                        <p className="mt-1.5 text-xs sm:text-sm text-[#A7B4D6] leading-relaxed">
                           Ready to play? Click the button to start the game.
                         </p>
                         <Button
                           type="button"
                           onClick={handlePlay}
-                          className="mt-4 h-11 px-6 rounded-xl bg-[#3563E9] hover:bg-[#2A50C4] text-white font-semibold gap-2 cursor-pointer"
+                          className="mt-4 h-11 px-6 rounded-xl bg-[#FFD54F] hover:bg-[#FFC928] text-[#172554] font-semibold gap-2 cursor-pointer"
                         >
                           <Play
                             className="w-4 h-4 fill-white"
@@ -185,17 +186,17 @@ export function GameDetailsClient({
                       </div>
                     ) : (
                       /* ---------- Coming Soon (আগের মতোই) ---------- */
-                      <div className="w-full max-w-md rounded-2xl bg-white/95 backdrop-blur-md border border-white/80 p-5 sm:p-7 text-center shadow-[0_18px_40px_rgba(23,37,84,0.28)]">
-                        <div className="w-12 h-12 rounded-xl bg-[#3563E9] text-white flex items-center justify-center mx-auto mb-3.5 shadow-sm">
+                      <div className="w-full max-w-md rounded-2xl bg-[#121F4A]/95 backdrop-blur-md border border-white/10 p-5 sm:p-7 text-center shadow-[0_18px_40px_rgba(23,37,84,0.28)]">
+                        <div className="w-12 h-12 rounded-xl bg-[#FFD54F] text-[#172554] flex items-center justify-center mx-auto mb-3.5 shadow-sm">
                           <Gamepad2 className="w-6 h-6" aria-hidden="true" />
                         </div>
-                        <p className="text-xs font-bold uppercase tracking-wider text-[#3563E9]">
+                        <p className="text-xs font-bold uppercase tracking-wider text-[#55C8F5]">
                           Game Preview
                         </p>
-                        <h2 className="mt-1 font-heading text-xl sm:text-2xl font-bold text-[#172554]">
+                        <h2 className="mt-1 font-heading text-xl sm:text-2xl font-bold text-white">
                           Coming Soon
                         </h2>
-                        <p className="mt-2 text-xs sm:text-sm text-[#64748B] leading-relaxed">
+                        <p className="mt-2 text-xs sm:text-sm text-[#A7B4D6] leading-relaxed">
                           Interactive gameplay for <strong>{game.title}</strong>{" "}
                           is scheduled for integration in the next release
                           phase. Explore instructions and skills below!
@@ -208,15 +209,15 @@ export function GameDetailsClient({
             </div>
 
             {/* Stage Control Bar */}
-            <div className="px-4 sm:px-6 py-4 bg-white border-t border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="px-4 sm:px-6 py-4 bg-[#121F4A] border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h1 className="font-heading text-2xl sm:text-[28px] font-bold text-[#172554]">
+                <h1 className="font-display uppercase text-2xl sm:text-[28px] font-bold text-white">
                   {game.title}
                 </h1>
-                <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:text-sm text-[#64748B]">
+                <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:text-sm text-[#A7B4D6]">
                   <Link
                     href={`/categories/${game.categorySlug}`}
-                    className="font-semibold text-[#3563E9] hover:underline"
+                    className="font-semibold text-[#55C8F5] hover:underline"
                   >
                     {game.categoryName}
                   </Link>
@@ -227,7 +228,7 @@ export function GameDetailsClient({
                   {game.rating > 0 && (
                     <>
                       <span aria-hidden="true">·</span>
-                      <span className="inline-flex items-center gap-1 font-medium text-[#172554] tabular-nums">
+                      <span className="inline-flex items-center gap-1 font-medium text-white tabular-nums">
                         <Star
                           className="w-3.5 h-3.5 fill-[#FFD54F] text-[#D97706]"
                           aria-hidden="true"
@@ -252,8 +253,8 @@ export function GameDetailsClient({
                   aria-pressed={favorited}
                   className={`h-10 px-4 rounded-xl font-semibold gap-2 cursor-pointer ${
                     favorited
-                      ? "border-[#E11D48]/35 bg-[#FFF1F2] text-[#E11D48] hover:bg-[#FFE4E6]"
-                      : "border-[#DCE5F2] text-[#172554] hover:bg-[#F5F8FF]"
+                      ? "border-[#E11D48]/35 bg-[#E11D48]/15 text-[#FB7185] hover:bg-[#E11D48]/25"
+                      : "border-white/15 text-white hover:bg-[#1B2B5E]"
                   }`}
                 >
                   <Heart
@@ -271,7 +272,7 @@ export function GameDetailsClient({
                     expandedNow ? "Exit fullscreen" : "Enter fullscreen"
                   }
                   title="Fullscreen"
-                  className="h-10 px-3.5 rounded-xl border-[#DCE5F2] text-[#172554] hover:bg-[#F5F8FF] gap-2 cursor-pointer"
+                  className="h-10 px-3.5 rounded-xl border-white/15 text-white hover:bg-[#1B2B5E] gap-2 cursor-pointer"
                 >
                   {expandedNow ? (
                     <>
@@ -295,29 +296,29 @@ export function GameDetailsClient({
           {/* Description & Instructions Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* About the Game */}
-            <section className="bg-white rounded-2xl border border-[#E2E8F0] p-6 shadow-[0_2px_10px_rgba(23,37,84,0.03)] space-y-4">
+            <section className="bg-[#121F4A] rounded-2xl border border-white/10 p-6 shadow-[0_2px_10px_rgba(23,37,84,0.03)] space-y-4">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-lg bg-[#E8F1FF] text-[#3563E9] flex items-center justify-center">
+                <div className="w-9 h-9 rounded-lg bg-[#243670] text-[#55C8F5] flex items-center justify-center">
                   <BookOpen className="w-4 h-4" aria-hidden="true" />
                 </div>
-                <h2 className="font-heading text-lg font-bold text-[#172554]">
+                <h2 className="font-heading text-lg font-bold text-white">
                   About This Game
                 </h2>
               </div>
 
-              <p className="text-sm sm:text-[15px] text-[#64748B] leading-relaxed">
+              <p className="text-sm sm:text-[15px] text-[#A7B4D6] leading-relaxed">
                 {game.fullDescription}
               </p>
 
-              <div className="pt-3 border-t border-[#F1F5F9]">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#64748B] mb-2.5">
+              <div className="pt-3 border-t border-white/10">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#A7B4D6] mb-2.5">
                   Skills You Will Practice
                 </p>
                 <ul className="space-y-1.5">
                   {game.learningOutcomes.map((skill) => (
                     <li
                       key={skill}
-                      className="flex items-center gap-2 text-sm font-medium text-[#172554]"
+                      className="flex items-center gap-2 text-sm font-medium text-white"
                     >
                       <Sparkles
                         className="w-3.5 h-3.5 text-[#48C78E] shrink-0"
@@ -331,17 +332,17 @@ export function GameDetailsClient({
             </section>
 
             {/* How to Play */}
-            <section className="bg-white rounded-2xl border border-[#E2E8F0] p-6 shadow-[0_2px_10px_rgba(23,37,84,0.03)] space-y-4">
+            <section className="bg-[#121F4A] rounded-2xl border border-white/10 p-6 shadow-[0_2px_10px_rgba(23,37,84,0.03)] space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-lg bg-[#48C78E]/15 text-[#15803D] flex items-center justify-center">
+                  <div className="w-9 h-9 rounded-lg bg-[#48C78E]/15 text-[#6EE7A8] flex items-center justify-center">
                     <ShieldCheck className="w-4 h-4" aria-hidden="true" />
                   </div>
-                  <h2 className="font-heading text-lg font-bold text-[#172554]">
+                  <h2 className="font-heading text-lg font-bold text-white">
                     How to Play
                   </h2>
                 </div>
-                <span className="inline-flex items-center gap-1 text-xs font-medium text-[#64748B]">
+                <span className="inline-flex items-center gap-1 text-xs font-medium text-[#A7B4D6]">
                   <Clock className="w-3.5 h-3.5" aria-hidden="true" />
                   {game.estimatedMinutes}
                 </span>
@@ -351,9 +352,9 @@ export function GameDetailsClient({
                 {game.howToPlay.map((step, index) => (
                   <li
                     key={step}
-                    className="flex items-start gap-3 text-sm text-[#64748B] leading-relaxed"
+                    className="flex items-start gap-3 text-sm text-[#A7B4D6] leading-relaxed"
                   >
-                    <span className="w-6 h-6 rounded-lg bg-[#F5F8FF] border border-[#DCE5F2] text-xs font-bold font-mono tabular-nums text-[#3563E9] flex items-center justify-center shrink-0 mt-0.5">
+                    <span className="w-6 h-6 rounded-lg bg-[#1B2B5E] border border-white/15 text-xs font-bold font-mono tabular-nums text-[#55C8F5] flex items-center justify-center shrink-0 mt-0.5">
                       {index + 1}
                     </span>
                     <span>{step}</span>
@@ -365,10 +366,10 @@ export function GameDetailsClient({
         </div>
 
         {/* Right Sidebar: Category Info + Sidebar Ad */}
-        <aside className="xl:col-span-3 space-y-6">
+        <aside className="xl:col-span-3 flex flex-col gap-6">
           {category && (
-            <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-[0_2px_10px_rgba(23,37,84,0.03)] space-y-3.5">
-              <p className="text-xs font-bold uppercase tracking-wider text-[#64748B]">
+            <div className="bg-[#121F4A] rounded-2xl border border-white/10 p-5 shadow-[0_2px_10px_rgba(23,37,84,0.03)] space-y-3.5">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#A7B4D6]">
                 Category Info
               </p>
               <div className="flex items-center gap-3">
@@ -381,47 +382,47 @@ export function GameDetailsClient({
                   />
                 </div>
                 <div>
-                  <h3 className="font-heading text-base font-bold text-[#172554]">
+                  <h3 className="font-heading text-base font-bold text-white">
                     {category.name}
                   </h3>
-                  <p className="text-xs text-[#64748B] font-mono tabular-nums">
+                  <p className="text-xs text-[#A7B4D6] font-mono tabular-nums">
                     {category.gameCount} games · {category.ageFocus}
                   </p>
                 </div>
               </div>
-              <p className="text-xs sm:text-sm text-[#64748B] leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#A7B4D6] leading-relaxed">
                 {category.description}
               </p>
               <Link
                 href={`/categories/${category.slug}`}
-                className="inline-flex items-center justify-center w-full h-10 rounded-xl bg-[#F5F8FF] border border-[#DCE5F2] text-xs font-semibold text-[#3563E9] hover:bg-[#E8F1FF] transition-colors"
+                className="inline-flex items-center justify-center w-full h-10 rounded-xl bg-[#1B2B5E] border border-white/15 text-xs font-semibold text-[#55C8F5] hover:bg-[#243670] transition-colors"
               >
                 Explore All {category.name}
               </Link>
             </div>
           )}
 
-          <AdvertisementPlaceholder variant="sidebar" />
+          <SidebarAds />
         </aside>
       </div>
 
       {/* Recommended Games */}
       <section
         aria-label="Recommended games"
-        className="mt-14 pt-10 border-t border-[#E2E8F0]"
+        className="mt-14 pt-10 border-t border-white/10"
       >
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h2 className="font-heading text-2xl font-bold text-[#172554]">
+            <h2 className="font-heading text-2xl font-bold text-white">
               Recommended Games
             </h2>
-            <p className="text-sm text-[#64748B] mt-1">
+            <p className="text-sm text-[#A7B4D6] mt-1">
               More playful challenges picked just for you.
             </p>
           </div>
           <Link
             href="/games"
-            className="text-sm font-semibold text-[#3563E9] hover:underline whitespace-nowrap shrink-0"
+            className="text-sm font-semibold text-[#55C8F5] hover:underline whitespace-nowrap shrink-0"
           >
             Browse All
           </Link>

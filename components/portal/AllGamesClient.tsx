@@ -6,8 +6,8 @@ import { SearchX } from 'lucide-react';
 import { GAMES } from '@/data/games';
 import { CATEGORIES } from '@/data/categories';
 import { SearchBar } from '@/components/portal/SearchBar';
-import { GameCard } from '@/components/portal/GameCard';
-import { AdvertisementPlaceholder } from '@/components/portal/AdvertisementPlaceholder';
+import { GameGrid } from '@/components/portal/GameGrid';
+import { SidebarAds } from '@/components/portal/AdSlots';
 import { Button } from '@/components/ui/button';
 import {
   Select,
@@ -81,16 +81,16 @@ export function AllGamesClient() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
       {/* Page Heading */}
       <div className="mb-8">
-        <h1 className="font-heading text-3xl sm:text-4xl font-bold tracking-tight text-[#172554]">
+        <h1 className="font-display uppercase text-3xl sm:text-4xl font-bold text-white">
           All Educational Games
         </h1>
-        <p className="mt-2 text-sm sm:text-base text-[#64748B] max-w-2xl">
+        <p className="mt-2 text-sm sm:text-base text-[#A7B4D6] max-w-2xl">
           Browse our full collection of child-friendly learning games across math, science, puzzles, words, memory, and creative play.
         </p>
       </div>
 
       {/* Controls Toolbar */}
-      <div className="bg-white rounded-2xl border border-[#E2E8F0] p-4 sm:p-5 shadow-[0_2px_10px_rgba(23,37,84,0.03)] mb-8 space-y-4">
+      <div className="bg-[#121F4A] rounded-2xl border border-white/10 p-4 sm:p-5 shadow-[0_2px_10px_rgba(23,37,84,0.03)] mb-8 space-y-4">
         <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
           <div className="flex-1 max-w-xl">
             <SearchBar
@@ -105,7 +105,7 @@ export function AllGamesClient() {
 
           <div className="flex flex-wrap items-center gap-2.5">
             {/* Age Group Selector */}
-            <div className="flex items-center gap-1 p-1 bg-[#F5F8FF] rounded-lg border border-[#E2E8F0]">
+            <div className="flex items-center gap-1 p-1 bg-[#1B2B5E] rounded-lg border border-white/10">
               {(['All', '5-7', '8-11', '12-15'] as AgeGroup[]).map((age) => (
                 <button
                   key={age}
@@ -116,8 +116,8 @@ export function AllGamesClient() {
                   }}
                   className={`px-2.5 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     selectedAge === age
-                      ? 'bg-[#3563E9] text-white shadow-xs'
-                      : 'text-[#64748B] hover:text-[#172554]'
+                      ? 'bg-[#FFD54F] text-[#172554] shadow-xs'
+                      : 'text-[#A7B4D6] hover:text-white'
                   }`}
                 >
                   {age === 'All' ? 'All Ages' : `Ages ${age}`}
@@ -132,7 +132,7 @@ export function AllGamesClient() {
             >
               <SelectTrigger
                 aria-label="Sort games"
-                className="w-[155px] h-10 rounded-xl bg-white border-[#DCE5F2] text-sm font-medium text-[#172554]"
+                className="w-[155px] h-10 rounded-xl bg-[#121F4A] border-white/15 text-sm font-medium text-white"
               >
                 <SelectValue placeholder="Sort by" />
               </SelectTrigger>
@@ -155,8 +155,8 @@ export function AllGamesClient() {
             }}
             className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               selectedCategory === 'all'
-                ? 'bg-[#172554] text-white'
-                : 'bg-[#F5F8FF] text-[#64748B] hover:text-[#172554] hover:bg-[#E8F1FF]'
+                ? 'bg-[#FFD54F] text-[#172554]'
+                : 'bg-[#1B2B5E] text-[#A7B4D6] hover:text-white hover:bg-[#243670]'
             }`}
           >
             All Categories
@@ -171,8 +171,8 @@ export function AllGamesClient() {
               }}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 selectedCategory === cat.slug
-                  ? 'bg-[#3563E9] text-white'
-                  : 'bg-[#F5F8FF] text-[#64748B] hover:text-[#172554] hover:bg-[#E8F1FF]'
+                  ? 'bg-[#FFD54F] text-[#172554]'
+                  : 'bg-[#1B2B5E] text-[#A7B4D6] hover:text-white hover:bg-[#243670]'
               }`}
             >
               {cat.name}
@@ -182,18 +182,18 @@ export function AllGamesClient() {
       </div>
 
       {/* Main Content + Sidebar Ad */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-8">
         <div className="xl:col-span-9">
-          <div className="mb-4 flex items-center justify-between text-xs sm:text-sm text-[#64748B]">
+          <div className="mb-4 flex items-center justify-between text-xs sm:text-sm text-[#A7B4D6]">
             <span>
-              Showing <strong className="text-[#172554] font-mono tabular-nums">{visibleGames.length}</strong> of{' '}
-              <strong className="text-[#172554] font-mono tabular-nums">{filteredGames.length}</strong> games
+              Showing <strong className="text-white font-mono tabular-nums">{visibleGames.length}</strong> of{' '}
+              <strong className="text-white font-mono tabular-nums">{filteredGames.length}</strong> games
             </span>
             {(query || selectedCategory !== 'all' || selectedAge !== 'All') && (
               <button
                 type="button"
                 onClick={resetFilters}
-                className="font-semibold text-[#3563E9] hover:underline cursor-pointer"
+                className="font-semibold text-[#55C8F5] hover:underline cursor-pointer"
               >
                 Clear filters
               </button>
@@ -201,46 +201,27 @@ export function AllGamesClient() {
           </div>
 
           {filteredGames.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-[#E2E8F0] py-16 px-6 text-center">
-              <div className="w-12 h-12 rounded-xl bg-[#E8F1FF] text-[#3563E9] flex items-center justify-center mx-auto mb-4">
+            <div className="bg-[#121F4A] rounded-2xl border border-white/10 py-16 px-6 text-center">
+              <div className="w-12 h-12 rounded-xl bg-[#243670] text-[#55C8F5] flex items-center justify-center mx-auto mb-4">
                 <SearchX className="w-6 h-6" aria-hidden="true" />
               </div>
-              <h2 className="font-heading text-xl font-bold text-[#172554]">
+              <h2 className="font-heading text-xl font-bold text-white">
                 No matching games found
               </h2>
-              <p className="mt-2 text-sm text-[#64748B] max-w-md mx-auto">
+              <p className="mt-2 text-sm text-[#A7B4D6] max-w-md mx-auto">
                 Try searching a different keyword like Math, Science, Puzzle, or clear your active filters to explore all games.
               </p>
               <Button
                 type="button"
                 onClick={resetFilters}
-                className="mt-6 h-10 px-5 rounded-xl bg-[#3563E9] text-white hover:bg-[#2851CC]"
+                className="mt-6 h-10 px-5 rounded-xl bg-[#FFD54F] text-[#172554] hover:bg-[#FFC928]"
               >
                 Reset All Filters
               </Button>
             </div>
           ) : (
             <>
-              <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-                {visibleGames.slice(0, 6).map((game, idx) => (
-                  <GameCard key={game.id} game={game} index={idx} priority={idx < 3} />
-                ))}
-              </div>
-
-              {/* Game Listing Inline Ad Placeholder */}
-              {visibleGames.length > 3 && (
-                <div className="my-7">
-                  <AdvertisementPlaceholder variant="listing" />
-                </div>
-              )}
-
-              {visibleGames.length > 6 && (
-                <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-                  {visibleGames.slice(6).map((game, idx) => (
-                    <GameCard key={game.id} game={game} index={idx} />
-                  ))}
-                </div>
-              )}
+              <GameGrid games={visibleGames} columns={3} priorityCount={3} ads={3} />
 
               {hasMore && (
                 <div className="mt-9 text-center">
@@ -248,7 +229,7 @@ export function AllGamesClient() {
                     type="button"
                     onClick={() => setVisibleCount((prev) => prev + LOAD_STEP)}
                     variant="outline"
-                    className="h-11 px-7 rounded-xl border-[#3563E9] text-[#3563E9] hover:bg-[#3563E9] hover:text-white font-semibold transition-colors cursor-pointer"
+                    className="h-11 px-7 rounded-xl border-[#FFD54F] bg-transparent text-[#FFD54F] hover:bg-[#FFD54F] hover:text-[#172554] font-semibold transition-colors cursor-pointer"
                   >
                     Load More Games
                   </Button>
@@ -258,8 +239,8 @@ export function AllGamesClient() {
           )}
         </div>
 
-        <div className="xl:col-span-3 space-y-6">
-          <AdvertisementPlaceholder variant="sidebar" />
+        <div className="xl:col-span-3 flex flex-col">
+          <SidebarAds />
         </div>
       </div>
     </div>

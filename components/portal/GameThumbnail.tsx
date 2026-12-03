@@ -10,7 +10,7 @@ import memoryMatchImg from "@/src/assets/images/thumb_memory_match_1796111282968
 import scienceExplorerImg from "@/src/assets/images/thumb_science_explorer_1796111284455.jpg";
 import type { Game } from "@/types/portal";
 
-const GENERATED_THUMBNAILS: Record<
+export const GENERATED_THUMBNAILS: Record<
   NonNullable<Game["imageKey"]>,
   StaticImageData
 > = {
@@ -38,7 +38,7 @@ export function GameThumbnail({
     const src = GENERATED_THUMBNAILS[game.imageKey];
     return (
       <div
-        className={`relative w-full h-full overflow-hidden bg-[#E8F1FF] ${className}`}
+        className={`relative w-full h-full overflow-hidden bg-[#1B2B5E] ${className}`}
       >
         <Image
           src={src}
@@ -69,6 +69,7 @@ function VectorGameCover({ game }: { game: Game }) {
       return (
         <svg
           viewBox="0 0 400 225"
+          preserveAspectRatio="xMidYMid slice"
           className="w-full h-full transition-transform duration-300 ease-out group-hover:scale-[1.04]"
           aria-label={`${game.title} cover art`}
         >
@@ -133,6 +134,7 @@ function VectorGameCover({ game }: { game: Game }) {
       return (
         <svg
           viewBox="0 0 400 225"
+          preserveAspectRatio="xMidYMid slice"
           className="w-full h-full transition-transform duration-300 ease-out group-hover:scale-[1.04]"
           aria-label={`${game.title} cover art`}
         >
@@ -209,6 +211,7 @@ function VectorGameCover({ game }: { game: Game }) {
       return (
         <svg
           viewBox="0 0 400 225"
+          preserveAspectRatio="xMidYMid slice"
           className="w-full h-full transition-transform duration-300 ease-out group-hover:scale-[1.04]"
           aria-label={`${game.title} cover art`}
         >
@@ -262,6 +265,7 @@ function VectorGameCover({ game }: { game: Game }) {
       return (
         <svg
           viewBox="0 0 400 225"
+          preserveAspectRatio="xMidYMid slice"
           className="w-full h-full transition-transform duration-300 ease-out group-hover:scale-[1.04]"
           aria-label={`${game.title} cover art`}
         >
@@ -323,6 +327,7 @@ function VectorGameCover({ game }: { game: Game }) {
       return (
         <svg
           viewBox="0 0 400 225"
+          preserveAspectRatio="xMidYMid slice"
           className="w-full h-full transition-transform duration-300 ease-out group-hover:scale-[1.04]"
           aria-label={`${game.title} cover art`}
         >
@@ -368,6 +373,7 @@ function VectorGameCover({ game }: { game: Game }) {
       return (
         <svg
           viewBox="0 0 400 225"
+          preserveAspectRatio="xMidYMid slice"
           className="w-full h-full transition-transform duration-300 ease-out group-hover:scale-[1.04]"
           aria-label={`${game.title} cover art`}
         >
@@ -463,6 +469,7 @@ function VectorGameCover({ game }: { game: Game }) {
       return (
         <svg
           viewBox="0 0 400 225"
+          preserveAspectRatio="xMidYMid slice"
           className="w-full h-full transition-transform duration-300 ease-out group-hover:scale-[1.04]"
           aria-label={`${game.title} cover art`}
         >
@@ -516,6 +523,7 @@ function VectorGameCover({ game }: { game: Game }) {
       return (
         <svg
           viewBox="0 0 400 225"
+          preserveAspectRatio="xMidYMid slice"
           className="w-full h-full transition-transform duration-300 ease-out group-hover:scale-[1.04]"
           aria-label={`${game.title} cover art`}
         >
@@ -560,6 +568,7 @@ function VectorGameCover({ game }: { game: Game }) {
       return (
         <svg
           viewBox="0 0 400 225"
+          preserveAspectRatio="xMidYMid slice"
           className="w-full h-full transition-transform duration-300 ease-out group-hover:scale-[1.04]"
           aria-label={`${game.title} cover art`}
         >
@@ -602,6 +611,7 @@ function VectorGameCover({ game }: { game: Game }) {
       return (
         <svg
           viewBox="0 0 400 225"
+          preserveAspectRatio="xMidYMid slice"
           className="w-full h-full transition-transform duration-300 ease-out group-hover:scale-[1.04]"
           aria-label={`${game.title} cover art`}
         >
@@ -651,6 +661,7 @@ function VectorGameCover({ game }: { game: Game }) {
       return (
         <svg
           viewBox="0 0 400 225"
+          preserveAspectRatio="xMidYMid slice"
           className="w-full h-full transition-transform duration-300 ease-out group-hover:scale-[1.04]"
           aria-label={`${game.title} cover art`}
         >
@@ -684,6 +695,7 @@ function VectorGameCover({ game }: { game: Game }) {
       return (
         <svg
           viewBox="0 0 400 225"
+          preserveAspectRatio="xMidYMid slice"
           className="w-full h-full transition-transform duration-300 ease-out group-hover:scale-[1.04]"
           aria-label={`${game.title} cover art`}
         >
@@ -725,6 +737,7 @@ function VectorGameCover({ game }: { game: Game }) {
       return (
         <svg
           viewBox="0 0 400 225"
+          preserveAspectRatio="xMidYMid slice"
           className="w-full h-full transition-transform duration-300 ease-out group-hover:scale-[1.04]"
           aria-label={`${game.title} cover art`}
         >
@@ -762,6 +775,7 @@ function VectorGameCover({ game }: { game: Game }) {
       return (
         <svg
           viewBox="0 0 400 225"
+          preserveAspectRatio="xMidYMid slice"
           className="w-full h-full transition-transform duration-300 ease-out group-hover:scale-[1.04]"
           aria-label={`${game.title} cover art`}
         >

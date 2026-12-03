@@ -1,109 +1,163 @@
 "use client";
 
-import React, { useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
-import { LayoutDashboard } from 'lucide-react';
-import { SearchBar } from '@/components/portal/SearchBar';
+import { usePathname } from 'next/navigation';
+import { Coins, Compass, Crown, Gamepad2, LayoutDashboard } from 'lucide-react';
 import { MobileNavigation } from '@/components/portal/MobileNavigation';
+import { usePortal } from '@/components/portal/PortalProvider';
+import { CATEGORIES } from '@/data/categories';
+import { DEMO_WALLET } from '@/data/educational';
 
-const DESKTOP_LINKS = [
-  { href: '/', label: 'Home' },
-  { href: '/games', label: 'All Games' },
-  { href: '/new-games', label: 'New Games' },
-  { href: '/categories', label: 'Categories' },
+const NAV_LINKS = [
+  { href: '/games', label: 'All Games', icon: Gamepad2 },
+  { href: '/categories', label: 'Categories', icon: Compass },
 ];
+
+const FOCUS_RING =
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD54F]';
 
 export function Header() {
   const pathname = usePathname();
-  const router = useRouter();
-  const [searchValue, setSearchValue] = useState('');
-
-  const handleHeaderSearch = (value: string) => {
-    if (value) {
-      router.push(`/games?q=${encodeURIComponent(value)}`);
-    } else {
-      router.push('/games');
-    }
-  };
+  const { isLoggedIn, hydrated } = usePortal();
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-[#E2E8F0]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4 lg:gap-6">
-        {/* Brand Wordmark */}
-        <Link
-          href="/"
-          className="font-heading text-xl sm:text-[22px] font-bold tracking-tight text-[#172554] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3563E9] rounded-md px-1"
-        >
-          Bright<span className="text-[#3563E9]">Play</span>
-        </Link>
+    <header className="sticky top-0 z-40 w-full text-white shadow-[0_4px_16px_rgba(15,29,71,0.18)]">
+      {/* Top bar */}
+      <div className="bg-[#0F1D47]">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-5 min-w-0">
+            <Link
+              href="/"
+              className={`font-heading text-lg sm:text-[22px] font-bold tracking-tight whitespace-nowrap shrink-0 rounded-md px-1 ${FOCUS_RING}`}
+            >
+              Bright<span className="text-[#55C8F5]">Play</span>
+            </Link>
 
-        {/* Primary Desktop Navigation */}
-        <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-6">
-          {DESKTOP_LINKS.map((link) => {
-            const isActive =
-              link.href === '/'
-                ? pathname === '/'
-                : pathname.startsWith(link.href);
+            <span className="hidden md:block h-7 w-px bg-white/15" aria-hidden="true" />
 
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={`relative py-1 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                  isActive
-                    ? 'text-[#3563E9]'
-                    : 'text-[#172554]/80 hover:text-[#3563E9]'
-                }`}
-              >
-                {link.label}
-                {isActive && (
-                  <span className="absolute inset-x-0 -bottom-[21px] h-0.5 bg-[#3563E9] rounded-full" />
-                )}
-              </Link>
-            );
-          })}
-        </nav>
-
-        {/* Search & Auth Controls */}
-        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
-          <div className="hidden md:block w-48 xl:w-64">
-            <SearchBar
-              value={searchValue}
-              onChange={setSearchValue}
-              onSubmit={handleHeaderSearch}
-              placeholder="Search games..."
-              compact
-            />
+            <nav aria-label="Main navigation" className="hidden md:flex items-center gap-2">
+              {NAV_LINKS.map(({ href, label, icon: Icon }) => {
+                const isActive = pathname.startsWith(href);
+                return (
+                  <Link
+                    key={href}
+                    href={href}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`inline-flex items-center gap-2 h-10 px-3 rounded-lg text-sm font-semibold transition-colors whitespace-nowrap ${FOCUS_RING} ${
+                      isActive ? 'bg-white/10 text-white' : 'text-white/80 hover:text-white hover:bg-white/10'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4" aria-hidden="true" />
+                    {label}
+                  </Link>
+                );
+              })}
+            </nav>
           </div>
 
-          <Link
-            href="/dashboard"
-            aria-label="Learner dashboard"
-            title="My Dashboard"
-            className="hidden sm:inline-flex items-center justify-center h-9 w-9 rounded-lg text-[#64748B] hover:text-[#3563E9] hover:bg-[#E8F1FF] transition-colors shrink-0"
-          >
-            <LayoutDashboard className="w-4 h-4" aria-hidden="true" />
-          </Link>
+          <div className="flex items-center gap-1 sm:gap-3 shrink-0">
+            {/* Hidden until the saved session is read, so the wrong state never flashes */}
+            <div className={`flex items-center gap-1.5 sm:gap-3 ${hydrated ? '' : 'invisible'}`}>
+              {isLoggedIn ? (
+                <>
+                  <WalletPill
+                    label="Coins"
+                    value={DEMO_WALLET.coins}
+                    icon={<Coins className="w-3.5 h-3.5" aria-hidden="true" />}
+                    iconClass="bg-[#FFD54F] text-[#172554]"
+                  />
+                  <WalletPill
+                    label="Tokens"
+                    value={DEMO_WALLET.tokens}
+                    icon={<Crown className="w-3.5 h-3.5" aria-hidden="true" />}
+                    iconClass="bg-[#8B5CF6] text-white"
+                  />
+                  <Link
+                    href="/dashboard"
+                    aria-label="My dashboard"
+                    title="My Dashboard"
+                    className={`inline-flex items-center justify-center h-10 w-10 rounded-full bg-[#FFD54F] text-[#172554] hover:bg-[#FFC928] transition-colors shrink-0 ${FOCUS_RING}`}
+                  >
+                    <LayoutDashboard className="w-4 h-4" aria-hidden="true" />
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <Link
+                    href="/login"
+                    className={`inline-flex items-center justify-center h-9 px-3.5 rounded-lg text-sm font-semibold hover:bg-white/10 transition-colors whitespace-nowrap ${FOCUS_RING}`}
+                  >
+                    Login
+                  </Link>
+                  <Link
+                    href="/signup"
+                    className={`inline-flex items-center justify-center h-9 px-4 rounded-lg bg-[#FFD54F] text-[#172554] text-sm font-bold hover:bg-[#FFC928] transition-colors whitespace-nowrap ${FOCUS_RING}`}
+                  >
+                    Sign Up
+                  </Link>
+                </>
+              )}
+            </div>
 
-          <div className="hidden sm:flex items-center gap-2 shrink-0">
-            <Link
-              href="/login"
-              className="inline-flex items-center justify-center h-9 px-3.5 rounded-lg text-sm font-semibold text-[#172554] hover:bg-[#EEF3FC] transition-colors whitespace-nowrap shrink-0"
-            >
-              Login
-            </Link>
-            <Link
-              href="/signup"
-              className="inline-flex items-center justify-center h-9 px-4 rounded-lg bg-[#3563E9] text-white text-sm font-semibold hover:bg-[#2851CC] transition-colors whitespace-nowrap shrink-0 shadow-xs"
-            >
-              Sign Up
-            </Link>
+            <MobileNavigation />
           </div>
-
-          <MobileNavigation />
         </div>
       </div>
+
+      {/* Category bar */}
+      <nav aria-label="Game categories" className="bg-[#1B2B5E] border-t border-white/10">
+        <ul className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-6 flex overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {CATEGORIES.map((category) => {
+            const href = `/categories/${category.slug}`;
+            const isActive = pathname === href;
+            return (
+              <li key={category.slug} className="shrink-0 lg:flex-1">
+                <Link
+                  href={href}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`relative flex items-center justify-center h-11 px-3 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FFD54F] ${
+                    isActive ? 'text-white' : 'text-white/60 hover:text-white'
+                  }`}
+                >
+                  {category.shortName}
+                  {isActive && (
+                    <span className="absolute left-1/2 -translate-x-1/2 bottom-0 h-[3px] w-8 rounded-t-full bg-[#FFD54F]" aria-hidden="true" />
+                  )}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
     </header>
+  );
+}
+
+interface WalletPillProps {
+  label: string;
+  value: number;
+  icon: React.ReactNode;
+  iconClass: string;
+}
+
+function WalletPill({ label, value, icon, iconClass }: WalletPillProps) {
+  const compact = new Intl.NumberFormat('en-US', {
+    notation: 'compact',
+    maximumFractionDigits: 1,
+  }).format(value);
+
+  return (
+    <div className="inline-flex items-center gap-1.5 sm:gap-2 h-10 pl-1.5 pr-2.5 sm:pr-3.5 rounded-full bg-white/10 border border-white/15">
+      <span className={`w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center shrink-0 ${iconClass}`}>
+        {icon}
+      </span>
+      <span className="flex flex-col leading-none tabular-nums">
+        <span className="text-xs sm:text-[13px] font-bold">
+          <span className="sm:hidden">{compact}</span>
+          <span className="hidden sm:inline">{value.toLocaleString('en-US')}</span>
+        </span>
+        <span className="sr-only sm:not-sr-only sm:mt-0.5 sm:text-[10px] text-white/60">{label}</span>
+      </span>
+    </div>
   );
 }

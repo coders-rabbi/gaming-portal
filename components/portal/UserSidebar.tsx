@@ -1,7 +1,9 @@
 "use client";
 
 import React from 'react';
-import { Clock, Heart, LayoutDashboard, User } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { Clock, Heart, LayoutDashboard, LogOut, User } from 'lucide-react';
+import { usePortal } from '@/components/portal/PortalProvider';
 
 export type DashboardTab = 'overview' | 'favorites' | 'recent' | 'profile';
 
@@ -29,8 +31,16 @@ export function UserSidebar({
   favoritesCount,
   recentCount,
 }: UserSidebarProps) {
+  const router = useRouter();
+  const { isLoggedIn, logOut } = usePortal();
+
+  const handleLogOut = () => {
+    logOut();
+    router.push('/');
+  };
+
   return (
-    <aside className="bg-white rounded-xl border border-[#E2E8F0] p-3 shadow-[0_2px_10px_rgba(23,37,84,0.03)]">
+    <aside className="bg-[#121F4A] rounded-xl border border-white/10 p-3 shadow-[0_2px_10px_rgba(23,37,84,0.03)]">
       <nav aria-label="Dashboard navigation" className="flex flex-row lg:flex-col gap-1.5 overflow-x-auto">
         {SIDEBAR_ITEMS.map((item) => {
           const Icon = item.icon;
@@ -49,8 +59,8 @@ export function UserSidebar({
               onClick={() => onSelectTab(item.id)}
               className={`flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-lg text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 isActive
-                  ? 'bg-[#3563E9] text-white'
-                  : 'text-[#172554] hover:bg-[#F5F8FF]'
+                  ? 'bg-[#FFD54F] text-[#172554]'
+                  : 'text-white hover:bg-[#1B2B5E]'
               }`}
             >
               <span className="flex items-center gap-2.5">
@@ -60,7 +70,7 @@ export function UserSidebar({
               {count !== null && (
                 <span
                   className={`text-xs font-mono tabular-nums ${
-                    isActive ? 'text-white/90' : 'text-[#64748B]'
+                    isActive ? 'text-[#172554]/80' : 'text-[#A7B4D6]'
                   }`}
                 >
                   {count}
@@ -69,6 +79,16 @@ export function UserSidebar({
             </button>
           );
         })}
+        {isLoggedIn && (
+          <button
+            type="button"
+            onClick={handleLogOut}
+            className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-sm font-semibold text-[#FB7185] hover:bg-[#E11D48]/15 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <LogOut className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>Log Out</span>
+          </button>
+        )}
       </nav>
     </aside>
   );

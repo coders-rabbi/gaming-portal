@@ -3,7 +3,7 @@ import { GameGrid } from '@/components/portal/GameGrid';
 import { SectionHeading } from '@/components/portal/SectionHeading';
 
 export function NewGames() {
-  const newGames = GAMES.filter((game) => game.isNew).slice(0, 4);
+  const newGames = GAMES.filter((game) => game.isNew).slice(0, 3);
 
   return (
     <section aria-labelledby="new-games-heading" className="py-10 sm:py-12">
@@ -13,7 +13,7 @@ export function NewGames() {
         actionLabel="View All"
         actionHref="/new-games"
       />
-      <GameGrid games={newGames} columns={4} showPlayCount={false} />
+      <GameGrid games={newGames} columns={4} ads={1} mobileAd={false} />
     </section>
   );
 }

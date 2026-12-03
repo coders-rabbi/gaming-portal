@@ -18,6 +18,7 @@ interface PortalStoreState {
   favorites: string[];
   recentPlays: RecentPlayRecord[];
   profile: UserProfile;
+  isLoggedIn: boolean;
 }
 
 interface PortalContextValue extends PortalStoreState {
@@ -25,6 +26,8 @@ interface PortalContextValue extends PortalStoreState {
   toggleFavorite: (slug: string) => void;
   recordGamePreview: (slug: string) => void;
   updateProfile: (patch: Partial<UserProfile>) => void;
+  logIn: () => void;
+  logOut: () => void;
   hydrated: boolean;
 }
 
@@ -34,10 +37,13 @@ const FAVORITES_STORAGE_KEY = 'brightplay_favorites_v1';
 const RECENT_STORAGE_KEY = 'brightplay_recent_v1';
 const PROFILE_STORAGE_KEY = 'brightplay_profile_v1';
 
+const AUTH_STORAGE_KEY = 'brightplay_auth_v1';
+
 const SERVER_SNAPSHOT: PortalStoreState = {
   favorites: DEFAULT_FAVORITE_SLUGS,
   recentPlays: DEFAULT_RECENT_PLAYS,
   profile: DEFAULT_USER_PROFILE,
+  isLoggedIn: false,
 };
 
 let clientSnapshotCache: PortalStoreState | null = null;
@@ -50,6 +56,7 @@ function readFromStorage(): PortalStoreState {
   let favorites = DEFAULT_FAVORITE_SLUGS;
   let recentPlays = DEFAULT_RECENT_PLAYS;
   let profile = DEFAULT_USER_PROFILE;
+  let isLoggedIn = false;
 
   try {
     const rawFavs = window.localStorage.getItem(FAVORITES_STORAGE_KEY);
@@ -69,11 +76,12 @@ function readFromStorage(): PortalStoreState {
         profile = { ...DEFAULT_USER_PROFILE, ...parsed };
       }
     }
+    isLoggedIn = window.localStorage.getItem(AUTH_STORAGE_KEY) === 'true';
   } catch {
     // Ignore localStorage read errors
   }
 
-  clientSnapshotCache = { favorites, recentPlays, profile };
+  clientSnapshotCache = { favorites, recentPlays, profile, isLoggedIn };
   return clientSnapshotCache;
 }
 
@@ -86,6 +94,7 @@ function updateStore(updater: (prev: PortalStoreState) => PortalStoreState) {
     window.localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(next.favorites));
     window.localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(next.recentPlays));
     window.localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(next.profile));
+    window.localStorage.setItem(AUTH_STORAGE_KEY, String(next.isLoggedIn));
   } catch {
     // Ignore localStorage write errors
   }
@@ -153,6 +162,14 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
     }));
   }, []);
 
+  const logIn = useCallback(() => {
+    updateStore((prev) => ({ ...prev, isLoggedIn: true }));
+  }, []);
+
+  const logOut = useCallback(() => {
+    updateStore((prev) => ({ ...prev, isLoggedIn: false }));
+  }, []);
+
   return (
     <MotionConfig reducedMotion="user">
       <PortalContext.Provider
@@ -164,6 +181,9 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
           recordGamePreview,
           profile: state.profile,
           updateProfile,
+          isLoggedIn: state.isLoggedIn,
+          logIn,
+          logOut,
           hydrated,
         }}
       >

@@ -1,5 +1,6 @@
 import { HeroSection } from '@/components/portal/HeroSection';
 import { AdvertisementPlaceholder } from '@/components/portal/AdvertisementPlaceholder';
+import { SidebarAds } from '@/components/portal/AdSlots';
 import { FeaturedGames } from '@/components/portal/FeaturedGames';
 import { CategoryGrid } from '@/components/portal/CategoryGrid';
 import { NewGames } from '@/components/portal/NewGames';
@@ -19,27 +20,27 @@ export default function HomePage() {
 
         <FeaturedGames />
 
-        <div className="border-t border-[#E2E8F0]" />
+        <div className="border-t border-white/10" />
 
         <CategoryGrid />
 
-        <div className="border-t border-[#E2E8F0]" />
+        <div className="border-t border-white/10" />
 
         <NewGames />
 
-        <div className="border-t border-[#E2E8F0]" />
+        <div className="border-t border-white/10" />
 
         {/* Popular Games + Desktop Sidebar Ad */}
-        <div className="py-10 sm:py-12 grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
+        <div className="py-10 sm:py-12 grid grid-cols-1 xl:grid-cols-12 gap-8">
           <div className="xl:col-span-9 [&>section]:py-0">
             <PopularGames />
           </div>
-          <div className="xl:col-span-3 xl:pt-16">
-            <AdvertisementPlaceholder variant="sidebar" />
+          <div className="xl:col-span-3 xl:pt-16 flex flex-col">
+            <SidebarAds />
           </div>
         </div>
 
-        <div className="border-t border-[#E2E8F0]" />
+        <div className="border-t border-white/10" />
 
         <EducationalSection />
       </div>

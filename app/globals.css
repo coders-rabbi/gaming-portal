@@ -5,6 +5,7 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --font-display: var(--font-oswald), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
@@ -51,33 +52,34 @@
 }
 
 :root {
-  --background: #F5F8FF;
-  --foreground: #172554;
-  --card: #FFFFFF;
-  --card-foreground: #172554;
-  --popover: #FFFFFF;
-  --popover-foreground: #172554;
-  --primary: #3563E9;
-  --primary-foreground: #FFFFFF;
-  --secondary: #E8F1FF;
-  --secondary-foreground: #172554;
-  --muted: #EEF3FC;
-  --muted-foreground: #64748B;
-  --accent: #E6F7FE;
-  --accent-foreground: #172554;
-  --destructive: #E11D48;
-  --border: #E2E8F0;
-  --input: #DCE5F2;
-  --ring: #3563E9;
+  color-scheme: dark;
+  --background: #0A1330;
+  --foreground: #FFFFFF;
+  --card: #121F4A;
+  --card-foreground: #FFFFFF;
+  --popover: #121F4A;
+  --popover-foreground: #FFFFFF;
+  --primary: #FFD54F;
+  --primary-foreground: #172554;
+  --secondary: #243670;
+  --secondary-foreground: #FFFFFF;
+  --muted: #1B2B5E;
+  --muted-foreground: #A7B4D6;
+  --accent: #243670;
+  --accent-foreground: #FFFFFF;
+  --destructive: #FB7185;
+  --border: #27356A;
+  --input: #34447D;
+  --ring: #FFD54F;
   --radius: 0.75rem;
-  --sidebar: #FFFFFF;
-  --sidebar-foreground: #172554;
-  --sidebar-primary: #3563E9;
-  --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #EEF3FC;
-  --sidebar-accent-foreground: #172554;
-  --sidebar-border: #E2E8F0;
-  --sidebar-ring: #3563E9;
+  --sidebar: #121F4A;
+  --sidebar-foreground: #FFFFFF;
+  --sidebar-primary: #FFD54F;
+  --sidebar-primary-foreground: #172554;
+  --sidebar-accent: #243670;
+  --sidebar-accent-foreground: #FFFFFF;
+  --sidebar-border: #27356A;
+  --sidebar-ring: #FFD54F;
 }
 
 @layer base {
@@ -88,7 +90,7 @@
     @apply font-sans scroll-smooth;
   }
   body {
-    @apply bg-[#F5F8FF] text-[#172554] antialiased selection:bg-[#55C8F5]/30 selection:text-[#172554];
+    @apply bg-[#0A1330] text-white antialiased selection:bg-[#FFD54F]/40 selection:text-white;
   }
   h1, h2, h3, h4, .font-heading {
     font-family: var(--font-heading);
@@ -102,4 +104,8 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+/* Third-party ad frames stay transparent on the dark theme */
+iframe {
+  color-scheme: normal;
 }

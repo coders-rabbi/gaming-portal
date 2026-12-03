@@ -10,8 +10,8 @@ export const CATEGORIES: Category[] = [
     gameCount: 28,
     iconKey: 'Calculator',
     accentHex: '#3563E9',
-    softBgClass: 'bg-[#3563E9]/10',
-    iconColorClass: 'text-[#3563E9]',
+    softBgClass: 'bg-[#3563E9]/25',
+    iconColorClass: 'text-[#8FAAFF]',
     ageFocus: 'Ages 5–15',
   },
   {
@@ -24,7 +24,7 @@ export const CATEGORIES: Category[] = [
     iconKey: 'Puzzle',
     accentHex: '#55C8F5',
     softBgClass: 'bg-[#55C8F5]/15',
-    iconColorClass: 'text-[#0284C7]',
+    iconColorClass: 'text-[#7DD3FC]',
     ageFocus: 'Ages 5–14',
   },
   {
@@ -37,7 +37,7 @@ export const CATEGORIES: Category[] = [
     iconKey: 'Brain',
     accentHex: '#F59E0B',
     softBgClass: 'bg-[#FFD54F]/25',
-    iconColorClass: 'text-[#B45309]',
+    iconColorClass: 'text-[#FFD54F]',
     ageFocus: 'Ages 7–15',
   },
   {
@@ -50,7 +50,7 @@ export const CATEGORIES: Category[] = [
     iconKey: 'Layers',
     accentHex: '#48C78E',
     softBgClass: 'bg-[#48C78E]/15',
-    iconColorClass: 'text-[#15803D]',
+    iconColorClass: 'text-[#6EE7A8]',
     ageFocus: 'Ages 5–12',
   },
   {
@@ -63,7 +63,7 @@ export const CATEGORIES: Category[] = [
     iconKey: 'FlaskConical',
     accentHex: '#48C78E',
     softBgClass: 'bg-[#48C78E]/15',
-    iconColorClass: 'text-[#0F766E]',
+    iconColorClass: 'text-[#5EEAD4]',
     ageFocus: 'Ages 6–15',
   },
   {
@@ -75,8 +75,8 @@ export const CATEGORIES: Category[] = [
     gameCount: 16,
     iconKey: 'Compass',
     accentHex: '#3563E9',
-    softBgClass: 'bg-[#3563E9]/10',
-    iconColorClass: 'text-[#3563E9]',
+    softBgClass: 'bg-[#3563E9]/25',
+    iconColorClass: 'text-[#8FAAFF]',
     ageFocus: 'Ages 7–15',
   },
   {
@@ -89,7 +89,7 @@ export const CATEGORIES: Category[] = [
     iconKey: 'Crown',
     accentHex: '#F59E0B',
     softBgClass: 'bg-[#FFD54F]/25',
-    iconColorClass: 'text-[#B45309]',
+    iconColorClass: 'text-[#FFD54F]',
     ageFocus: 'Ages 8–15',
   },
   {
@@ -102,7 +102,7 @@ export const CATEGORIES: Category[] = [
     iconKey: 'BookOpen',
     accentHex: '#55C8F5',
     softBgClass: 'bg-[#55C8F5]/15',
-    iconColorClass: 'text-[#0369A1]',
+    iconColorClass: 'text-[#7DD3FC]',
     ageFocus: 'Ages 5–14',
   },
   {
@@ -114,8 +114,8 @@ export const CATEGORIES: Category[] = [
     gameCount: 17,
     iconKey: 'Cpu',
     accentHex: '#3563E9',
-    softBgClass: 'bg-[#3563E9]/10',
-    iconColorClass: 'text-[#1D4ED8]',
+    softBgClass: 'bg-[#3563E9]/25',
+    iconColorClass: 'text-[#93C5FD]',
     ageFocus: 'Ages 7–15',
   },
   {
@@ -128,7 +128,7 @@ export const CATEGORIES: Category[] = [
     iconKey: 'Palette',
     accentHex: '#48C78E',
     softBgClass: 'bg-[#48C78E]/15',
-    iconColorClass: 'text-[#15803D]',
+    iconColorClass: 'text-[#6EE7A8]',
     ageFocus: 'Ages 5–13',
   },
 ];

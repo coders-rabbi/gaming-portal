@@ -74,6 +74,9 @@ export const DEFAULT_USER_PROFILE: UserProfile = {
   totalPlayedCount: 42,
 };
 
+/** Demo balances shown in the navbar after the frontend-only sign in. */
+export const DEMO_WALLET = { coins: 23000, tokens: 830 };
+
 export const DEFAULT_FAVORITE_SLUGS: string[] = [
   'math-challenge',
   'science-explorer',
