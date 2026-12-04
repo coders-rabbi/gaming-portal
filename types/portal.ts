@@ -51,7 +51,8 @@ export type GameIllustrationTheme =
   | "pixel-painter"
   | "mind-vault"
   | "sky-quest"
-  | "sky-helicopter";
+  | "sky-helicopter"
+  | "number-connect";
 
 export interface Game {
   id: string;
@@ -83,6 +84,7 @@ export interface Game {
   difficulty: "Beginner" | "Intermediate" | "Challenge";
   source?: "internal" | "zip" | "external";
   gameUrl?: string; // থাকলে iframe, না থাকলে "Coming Soon"
+  orientation?: "portrait"; // লম্বা বোর্ডের গেমের জন্য উঁচু প্লেয়ার
   thumbnailUrl?: string;
   coverUrl?: string;
   developerName?: string;

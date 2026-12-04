@@ -465,6 +465,59 @@ function VectorGameCover({ game }: { game: Game }) {
         </svg>
       );
 
+    case "number-connect":
+      return (
+        <svg
+          viewBox="0 0 400 225"
+          preserveAspectRatio="xMidYMid slice"
+          className="w-full h-full transition-transform duration-300 ease-out group-hover:scale-[1.04]"
+          aria-label={`${game.title} cover art`}
+        >
+          <rect width="400" height="225" fill="#1E1145" />
+          {/* Connection path */}
+          <polyline
+            points="120,140 165,70 235,70 280,140"
+            fill="none"
+            stroke="#FFFFFF"
+            strokeWidth="10"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            opacity="0.7"
+          />
+          {[
+            { x: 120, y: 140, num: "2", bg: "#FF4D8D" },
+            { x: 165, y: 70, num: "2", bg: "#FF4D8D" },
+            { x: 235, y: 70, num: "4", bg: "#9B5CFF" },
+            { x: 280, y: 140, num: "8", bg: "#FF9F1C" },
+          ].map((bubble) => (
+            <g key={bubble.x} transform={`translate(${bubble.x}, ${bubble.y})`}>
+              <circle r="28" fill={bubble.bg} stroke="#FFFFFF" strokeWidth="3" />
+              <text
+                y="9"
+                textAnchor="middle"
+                fill="#FFFFFF"
+                fontSize="26"
+                fontWeight="800"
+              >
+                {bubble.num}
+              </text>
+            </g>
+          ))}
+          {/* Merge result */}
+          <circle cx="200" cy="170" r="28" fill="#17C964" />
+          <text
+            x="200"
+            y="179"
+            textAnchor="middle"
+            fill="#FFFFFF"
+            fontSize="26"
+            fontWeight="800"
+          >
+            16
+          </text>
+        </svg>
+      );
+
     case "junior-chess":
       return (
         <svg

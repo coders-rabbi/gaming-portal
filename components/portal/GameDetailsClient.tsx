@@ -129,9 +129,11 @@ export function GameDetailsClient({
               className={`relative w-full overflow-hidden bg-[#172554] ${
                 isFullscreen
                   ? "h-full"
-                  : previewExpanded
-                    ? "aspect-[16/10] sm:aspect-[2/1]"
-                    : "aspect-video"
+                  : isPlaying && game.orientation === "portrait"
+                    ? "h-[82svh] min-h-[640px] max-h-[780px]"
+                    : previewExpanded
+                      ? "aspect-[16/10] sm:aspect-[2/1]"
+                      : "aspect-video"
               }`}
             >
               {hasGame && isPlaying ? (

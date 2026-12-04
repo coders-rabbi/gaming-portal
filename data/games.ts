@@ -608,6 +608,40 @@ export const GAMES: Game[] = [
     estimatedMinutes: "5–10 min",
     difficulty: "Beginner",
   },
+  {
+    id: "game-number-connect",
+    slug: "number-connect",
+    title: "Number Connect",
+    shortDescription:
+      "Drag across matching numbers to merge them into bigger tiles and set a new best score.",
+    fullDescription:
+      "Link neighbouring number bubbles in any direction, including diagonally, and watch them merge into a bigger power of two. Plan longer chains to grow your score, and use your limited undos wisely before the board runs out of moves.",
+    categorySlug: "math-games",
+    categoryName: "Math Games",
+    ageRange: "7–14",
+    ageGroupBucket: "8-11",
+    playCount: 0,
+    playCountLabel: "0 plays",
+    rating: 0,
+    isNew: true,
+    addedDaysAgo: 0,
+    illustrationTheme: "number-connect",
+    gameUrl: "https://number-connect.vercel.app/",
+    orientation: "portrait",
+    howToPlay: [
+      "Start a chain by dragging from one number to a neighbouring tile with the same value.",
+      "Keep dragging to a tile with the same number or its double, in any direction.",
+      "Release to merge the chain into one bigger tile and add it to your score.",
+      "Use Undo (3 per game) to take back a move. The game ends when no matching neighbours remain.",
+    ],
+    learningOutcomes: [
+      "Doubling & powers of two",
+      "Mental addition",
+      "Planning ahead",
+    ],
+    estimatedMinutes: "5–15 min",
+    difficulty: "Intermediate",
+  },
 ];
 
 export function getGameBySlug(slug: string): Game | undefined {
