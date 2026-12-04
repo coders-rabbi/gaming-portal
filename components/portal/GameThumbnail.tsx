@@ -518,6 +518,48 @@ function VectorGameCover({ game }: { game: Game }) {
         </svg>
       );
 
+    case "block-blaster":
+      return (
+        <svg
+          viewBox="0 0 400 225"
+          preserveAspectRatio="xMidYMid slice"
+          className="w-full h-full transition-transform duration-300 ease-out group-hover:scale-[1.04]"
+          aria-label={`${game.title} cover art`}
+        >
+          <rect width="400" height="225" fill="#2B1D3A" />
+          {/* Board with placed blocks */}
+          <g transform="translate(116, 28)">
+            <rect x="-8" y="-8" width="184" height="184" rx="14" fill="#1C1228" />
+            {[
+              "....",
+              "P..Y",
+              "PP.Y",
+              "CCGG",
+            ].map((row, r) =>
+              [...row].map((cell, c) => (
+                <rect
+                  key={`${r}-${c}`}
+                  x={c * 43}
+                  y={r * 43}
+                  width="39"
+                  height="39"
+                  rx="7"
+                  fill={
+                    { P: "#8B4FE0", Y: "#FFBE1F", C: "#12D6E0", G: "#7ED636", ".": "#3A2A4D" }[cell]
+                  }
+                />
+              )),
+            )}
+            {/* Falling piece */}
+            <g fill="#F4528F" stroke="#FFFFFF" strokeWidth="2.5">
+              <rect x="43" y="14" width="39" height="39" rx="7" />
+              <rect x="86" y="14" width="39" height="39" rx="7" />
+              <rect x="86" y="57" width="39" height="39" rx="7" />
+            </g>
+          </g>
+        </svg>
+      );
+
     case "junior-chess":
       return (
         <svg

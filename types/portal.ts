@@ -52,7 +52,8 @@ export type GameIllustrationTheme =
   | "mind-vault"
   | "sky-quest"
   | "sky-helicopter"
-  | "number-connect";
+  | "number-connect"
+  | "block-blaster";
 
 export interface Game {
   id: string;

@@ -642,6 +642,40 @@ export const GAMES: Game[] = [
     estimatedMinutes: "5–15 min",
     difficulty: "Intermediate",
   },
+  {
+    id: "game-block-blaster",
+    slug: "block-blaster",
+    title: "Block Blaster",
+    shortDescription:
+      "Drag colorful blocks onto the grid, clear full lines, and chain combos for a high score.",
+    fullDescription:
+      "Fit puzzle pieces onto an 8×8 board and blast away complete rows and columns. Pick Easy, Normal, or Hard mode, think ahead about the space each new set of three pieces will need, and chain clears together for combo bonuses.",
+    categorySlug: "puzzle-games",
+    categoryName: "Puzzle Games",
+    ageRange: "7–14",
+    ageGroupBucket: "8-11",
+    playCount: 0,
+    playCountLabel: "0 plays",
+    rating: 0,
+    isNew: true,
+    addedDaysAgo: 0,
+    illustrationTheme: "block-blaster",
+    gameUrl: "https://block-blaster-three.vercel.app/",
+    orientation: "portrait",
+    howToPlay: [
+      "Choose Easy, Normal, or Hard mode from the start screen.",
+      "Drag one of the three pieces onto any empty space on the board.",
+      "Fill a whole row or column to clear it. Clearing on back-to-back moves builds a combo.",
+      "The game ends when none of your remaining pieces can fit on the board.",
+    ],
+    learningOutcomes: [
+      "Spatial reasoning",
+      "Planning ahead",
+      "Pattern recognition",
+    ],
+    estimatedMinutes: "5–15 min",
+    difficulty: "Beginner",
+  },
 ];
 
 export function getGameBySlug(slug: string): Game | undefined {
