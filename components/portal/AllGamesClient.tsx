@@ -4,7 +4,6 @@ import React, { useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { SearchX } from 'lucide-react';
 import { GAMES } from '@/data/games';
-import { CATEGORIES } from '@/data/categories';
 import { SearchBar } from '@/components/portal/SearchBar';
 import { GameGrid } from '@/components/portal/GameGrid';
 import { SidebarAds } from '@/components/portal/AdSlots';
@@ -32,7 +31,6 @@ export function AllGamesClient() {
 
   const [prevUrlQuery, setPrevUrlQuery] = useState(urlQuery);
   const [query, setQuery] = useState(urlQuery);
-  const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedAge, setSelectedAge] = useState<AgeGroup>('All');
   const [sortBy, setSortBy] = useState<SortOption>(initialSort);
   const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE);
@@ -46,8 +44,6 @@ export function AllGamesClient() {
     const q = query.trim().toLowerCase();
 
     const matched = GAMES.filter((game) => {
-      const matchesCategory =
-        selectedCategory === 'all' || game.categorySlug === selectedCategory;
       const matchesAge =
         selectedAge === 'All' || game.ageGroupBucket === selectedAge;
       const matchesQuery =
@@ -56,7 +52,7 @@ export function AllGamesClient() {
         game.categoryName.toLowerCase().includes(q) ||
         game.shortDescription.toLowerCase().includes(q);
 
-      return matchesCategory && matchesAge && matchesQuery;
+      return matchesAge && matchesQuery;
     });
 
     return [...matched].sort((a, b) => {
@@ -64,14 +60,13 @@ export function AllGamesClient() {
       if (sortBy === 'newest') return a.addedDaysAgo - b.addedDaysAgo;
       return a.title.localeCompare(b.title);
     });
-  }, [query, selectedCategory, selectedAge, sortBy]);
+  }, [query, selectedAge, sortBy]);
 
   const visibleGames = filteredGames.slice(0, visibleCount);
   const hasMore = visibleCount < filteredGames.length;
 
   const resetFilters = () => {
     setQuery('');
-    setSelectedCategory('all');
     setSelectedAge('All');
     setSortBy('popular');
     setVisibleCount(INITIAL_VISIBLE);
@@ -90,7 +85,7 @@ export function AllGamesClient() {
       </div>
 
       {/* Controls Toolbar */}
-      <div className="bg-surface rounded-2xl border border-line p-4 sm:p-5 shadow-[0_2px_10px_rgba(23,37,84,0.03)] mb-8 space-y-4">
+      <div className="bg-surface rounded-2xl border border-line p-4 sm:p-5 shadow-[0_2px_10px_rgba(23,37,84,0.03)] mb-8">
         <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
           <div className="flex-1 max-w-xl">
             <SearchBar
@@ -145,40 +140,6 @@ export function AllGamesClient() {
           </div>
         </div>
 
-        {/* Category Filter Strip */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1">
-          <button
-            type="button"
-            onClick={() => {
-              setSelectedCategory('all');
-              setVisibleCount(INITIAL_VISIBLE);
-            }}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-              selectedCategory === 'all'
-                ? 'bg-[#FFD54F] text-[#172554]'
-                : 'bg-soft text-subtle hover:text-ink hover:bg-soft-2'
-            }`}
-          >
-            All Categories
-          </button>
-          {CATEGORIES.map((cat) => (
-            <button
-              key={cat.slug}
-              type="button"
-              onClick={() => {
-                setSelectedCategory(cat.slug);
-                setVisibleCount(INITIAL_VISIBLE);
-              }}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                selectedCategory === cat.slug
-                  ? 'bg-[#FFD54F] text-[#172554]'
-                  : 'bg-soft text-subtle hover:text-ink hover:bg-soft-2'
-              }`}
-            >
-              {cat.name}
-            </button>
-          ))}
-        </div>
       </div>
 
       {/* Main Content + Sidebar Ad */}
@@ -189,7 +150,7 @@ export function AllGamesClient() {
               Showing <strong className="text-ink font-mono tabular-nums">{visibleGames.length}</strong> of{' '}
               <strong className="text-ink font-mono tabular-nums">{filteredGames.length}</strong> games
             </span>
-            {(query || selectedCategory !== 'all' || selectedAge !== 'All') && (
+            {(query || selectedAge !== 'All') && (
               <button
                 type="button"
                 onClick={resetFilters}

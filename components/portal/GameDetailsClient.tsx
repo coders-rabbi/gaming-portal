@@ -17,6 +17,7 @@ import {
   Star,
 } from "lucide-react";
 import { GameThumbnail } from "@/components/portal/GameThumbnail";
+import { GameLoadingBar } from "@/components/portal/GameLoadingBar";
 import { GameGrid } from "@/components/portal/GameGrid";
 import { AdvertisementPlaceholder } from "@/components/portal/AdvertisementPlaceholder";
 import { SidebarAds } from "@/components/portal/AdSlots";
@@ -37,6 +38,7 @@ export function GameDetailsClient({
   const { isFavorite, toggleFavorite, recordGamePreview } = usePortal();
   const [previewExpanded, setPreviewExpanded] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [isFrameLoaded, setIsFrameLoaded] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
@@ -50,6 +52,7 @@ export function GameDetailsClient({
   // অন্য গেম পেজে গেলে প্লে অবস্থা রিসেট
   useEffect(() => {
     setIsPlaying(false);
+    setIsFrameLoaded(false);
     setPreviewExpanded(false);
   }, [game.slug]);
 
@@ -64,6 +67,7 @@ export function GameDetailsClient({
   const handlePlay = useCallback(() => setIsPlaying(true), []);
 
   const handleFrameLoad = useCallback(() => {
+    setIsFrameLoaded(true);
     // কীবোর্ড কী (Arrow/Space/W/S) সরাসরি গেমে পৌঁছানোর জন্য
     iframeRef.current?.focus();
   }, []);
@@ -138,17 +142,26 @@ export function GameDetailsClient({
             >
               {hasGame && isPlaying ? (
                 /* ---------- আসল গেম ---------- */
-                <iframe
-                  ref={iframeRef}
-                  src={game.gameUrl}
-                  title={game.title}
-                  tabIndex={0}
-                  onLoad={handleFrameLoad}
-                  allow="fullscreen; autoplay; gamepad"
-                  sandbox="allow-scripts allow-same-origin allow-pointer-lock"
-                  referrerPolicy="no-referrer"
-                  className="absolute inset-0 h-full w-full border-0 bg-[#0e131b]"
-                />
+                <>
+                  <iframe
+                    ref={iframeRef}
+                    src={game.gameUrl}
+                    title={game.title}
+                    tabIndex={0}
+                    onLoad={handleFrameLoad}
+                    allow="fullscreen; autoplay; gamepad"
+                    sandbox="allow-scripts allow-same-origin allow-pointer-lock"
+                    referrerPolicy="no-referrer"
+                    className="absolute inset-0 h-full w-full border-0 bg-[#0e131b]"
+                  />
+
+                  {/* গেম লোড না হওয়া পর্যন্ত প্রগ্রেস বার */}
+                  <GameLoadingBar
+                    key={game.slug}
+                    title={game.title}
+                    isLoaded={isFrameLoaded}
+                  />
+                </>
               ) : (
                 <>
                   <GameThumbnail game={game} priority />
