@@ -560,6 +560,42 @@ function VectorGameCover({ game }: { game: Game }) {
         </svg>
       );
 
+    case "bangladesh-highway":
+      return (
+        <svg
+          viewBox="0 0 400 225"
+          preserveAspectRatio="xMidYMid slice"
+          className="w-full h-full transition-transform duration-300 ease-out group-hover:scale-[1.04]"
+          aria-label={`${game.title} cover art`}
+        >
+          <rect width="400" height="225" fill="#38BDF8" />
+          <circle cx="320" cy="42" r="22" fill="#FFD54F" />
+          {/* Fields and road */}
+          <rect y="88" width="400" height="137" fill="#2F9E5B" />
+          <polygon points="176,88 224,88 360,225 40,225" fill="#374151" />
+          <g stroke="#FFFFFF" strokeLinecap="round">
+            <line x1="192" y1="96" x2="184" y2="112" strokeWidth="2" />
+            <line x1="174" y1="132" x2="158" y2="162" strokeWidth="4" />
+            <line x1="141" y1="190" x2="124" y2="220" strokeWidth="6" />
+            <line x1="208" y1="96" x2="216" y2="112" strokeWidth="2" />
+            <line x1="226" y1="132" x2="242" y2="162" strokeWidth="4" />
+            <line x1="259" y1="190" x2="276" y2="220" strokeWidth="6" />
+          </g>
+          {/* Traffic ahead */}
+          <rect x="160" y="104" width="24" height="16" rx="4" fill="#FFBE1F" />
+          {/* Player car (rear view) */}
+          <g transform="translate(200, 178)">
+            <rect x="-42" y="8" width="18" height="24" rx="5" fill="#111827" />
+            <rect x="24" y="8" width="18" height="24" rx="5" fill="#111827" />
+            <path d="M-28,-8 L-18,-30 L18,-30 L28,-8 Z" fill="#B91C1C" />
+            <path d="M-20,-9 L-13,-25 L13,-25 L20,-9 Z" fill="#BAE6FD" />
+            <rect x="-40" y="-10" width="80" height="32" rx="9" fill="#EF4444" />
+            <rect x="-33" y="-1" width="16" height="8" rx="3" fill="#FFD54F" />
+            <rect x="17" y="-1" width="16" height="8" rx="3" fill="#FFD54F" />
+          </g>
+        </svg>
+      );
+
     case "junior-chess":
       return (
         <svg
