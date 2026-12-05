@@ -54,7 +54,9 @@ export type GameIllustrationTheme =
   | "sky-helicopter"
   | "number-connect"
   | "block-blaster"
-  | "bangladesh-highway";
+  | "bangladesh-highway"
+  | "bike-racing"
+  | "word-game";
 
 export interface Game {
   id: string;

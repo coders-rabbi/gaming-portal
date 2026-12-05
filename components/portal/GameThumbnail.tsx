@@ -596,6 +596,76 @@ function VectorGameCover({ game }: { game: Game }) {
         </svg>
       );
 
+    case "bike-racing":
+      return (
+        <svg
+          viewBox="0 0 400 225"
+          preserveAspectRatio="xMidYMid slice"
+          className="w-full h-full transition-transform duration-300 ease-out group-hover:scale-[1.04]"
+          aria-label={`${game.title} cover art`}
+        >
+          <rect width="400" height="225" fill="#7DD3FC" />
+          {/* Mountains */}
+          <polygon points="0,92 60,34 128,92" fill="#64748B" />
+          <polygon points="268,92 338,28 400,86 400,92" fill="#64748B" />
+          {/* Grass and road */}
+          <rect y="88" width="400" height="137" fill="#4ADE80" />
+          <polygon points="178,88 222,88 372,225 28,225" fill="#374151" />
+          <g stroke="#FFFFFF" strokeLinecap="round">
+            <line x1="189" y1="100" x2="178" y2="116" strokeWidth="2" />
+            <line x1="160" y1="142" x2="136" y2="176" strokeWidth="4" />
+            <line x1="211" y1="100" x2="222" y2="116" strokeWidth="2" />
+            <line x1="240" y1="142" x2="264" y2="176" strokeWidth="4" />
+          </g>
+          {/* Traffic ahead */}
+          <rect x="170" y="100" width="18" height="13" rx="3" fill="#FFBE1F" />
+          {/* Player bike (rear view) */}
+          <g transform="translate(200, 150)">
+            <rect x="-9" y="30" width="18" height="40" rx="9" fill="#111827" />
+            <rect x="-17" y="18" width="34" height="22" rx="7" fill="#EF4444" />
+            <rect x="-31" y="6" width="62" height="6" rx="3" fill="#111827" />
+            <rect x="-17" y="-24" width="34" height="44" rx="12" fill="#2563EB" />
+            <circle cy="-36" r="16" fill="#FFD54F" />
+            <rect x="-7" y="24" width="14" height="6" rx="3" fill="#FCA5A5" />
+          </g>
+        </svg>
+      );
+
+    case "word-game":
+      return (
+        <svg
+          viewBox="0 0 400 225"
+          preserveAspectRatio="xMidYMid slice"
+          className="w-full h-full transition-transform duration-300 ease-out group-hover:scale-[1.04]"
+          aria-label={`${game.title} cover art`}
+        >
+          <rect width="400" height="225" fill="#3B1F7A" />
+          <circle cx="52" cy="40" r="60" fill="#4C1D95" />
+          <circle cx="356" cy="196" r="78" fill="#4C1D95" />
+          {/* Empty answer slots */}
+          <g fill="none" stroke="#C4B5FD" strokeWidth="3" strokeDasharray="7 6">
+            <rect x="98" y="46" width="60" height="62" rx="12" />
+            <rect x="170" y="46" width="60" height="62" rx="12" />
+            <rect x="242" y="46" width="60" height="62" rx="12" />
+          </g>
+          {/* Jumbled letter tiles */}
+          <g fontSize="34" fontWeight="700" textAnchor="middle" fill="#1E1B4B">
+            <g transform="translate(128, 160) rotate(-9)">
+              <rect x="-30" y="-31" width="60" height="62" rx="12" fill="#FBBF24" />
+              <text y="12">ক</text>
+            </g>
+            <g transform="translate(200, 152) rotate(6)">
+              <rect x="-30" y="-31" width="60" height="62" rx="12" fill="#FBBF24" />
+              <text y="12">A</text>
+            </g>
+            <g transform="translate(272, 163) rotate(-4)">
+              <rect x="-30" y="-31" width="60" height="62" rx="12" fill="#FBBF24" />
+              <text y="12">ম</text>
+            </g>
+          </g>
+        </svg>
+      );
+
     case "junior-chess":
       return (
         <svg
