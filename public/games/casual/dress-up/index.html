@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#ffb3d1">
+<title>পুতুল সাজাই - Dress Up</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;color:#5a2350;background:linear-gradient(160deg,#ffd9ea,#d9e8ff)}
+  #app{height:100%;height:100dvh;max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:8px;padding:8px}
+  #stage{flex:1;min-height:0;border-radius:20px;overflow:hidden;box-shadow:0 6px 18px rgba(90,35,80,.2);background:#fff}
+  #stage svg{width:100%;height:100%;display:block}
+  #panel{flex:0 0 auto;background:rgba(255,255,255,.75);border-radius:18px;padding:8px;display:flex;flex-direction:column;gap:7px}
+  .scroll{display:flex;gap:6px;overflow-x:auto;padding:2px}
+  .scroll::before,.scroll::after{content:"";margin:auto}
+  button{border:0;font-family:inherit;font-weight:800;color:#5a2350;cursor:pointer;flex:0 0 auto}
+  .tab{padding:7px 12px;border-radius:999px;background:#fff;font-size:15px}
+  .tab.on{background:#e8468f;color:#fff}
+  .choice{min-width:76px;padding:9px 10px;border-radius:14px;background:#fff;font-size:15px;border:3px solid transparent}
+  .choice.on{border-color:#e8468f;background:#fff0f7}
+  .dot{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.28)}
+  .dot.on{border-color:#5a2350;transform:scale(1.15)}
+  #colors{min-height:42px;align-items:center}
+  #tools{display:flex;gap:7px}
+  #tools button{flex:1;padding:10px 4px;border-radius:14px;background:#8b5cd6;color:#fff;box-shadow:0 4px 0 #5c35a0;font-size:14px}
+  button:active{transform:translateY(2px)}
+  @media (orientation:landscape) and (min-width:640px){
+    #app{flex-direction:row}
+    #panel{width:46%;justify-content:center}
+    .scroll{flex-wrap:wrap;justify-content:center;overflow:visible}
+    .scroll::before,.scroll::after{display:none}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage"></div>
+  <div id="panel">
+    <div class="scroll" id="tabs"></div>
+    <div class="scroll" id="choices"></div>
+    <div class="scroll" id="colors"></div>
+    <div id="tools">
+      <button id="random">🎲 যেমন খুশি</button>
+      <button id="reset">⟲ নতুন করে</button>
+      <button id="saveBtn">📸 ছবি তোলো</button>
+      <button id="mute">🔊 শব্দ</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var $ = function(id){ return document.getElementById(id); };
+  var STORE = 'dressUp.v1';
+
+  var SKIN = ['#ffe0c4','#f2c29b','#d99a6c','#b5764a','#8a5434'];
+  var HAIRC = ['#1c1410','#5a3420','#a0622d','#e0b04a','#c2408f','#3f6fd1'];
+  var CLOTH = ['#e63950','#ff8a1f','#f6c91f','#1f9d55','#18a8b8','#2f6fe0','#8b46d9','#ff5fa8','#ffffff','#333a4d'];
+
+  function path(d, fill, extra){ return '<path d="' + d + '" fill="' + fill + '" ' + (extra || '') + '/>'; }
+  function circle(x, y, r, fill, extra){ return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + fill + '" ' + (extra || '') + '/>'; }
+  var LINE = 'stroke="rgba(0,0,0,.28)" stroke-width="2.5" stroke-linejoin="round"';
+
+  /* each option: [label, draw(color) -> svg, optional backDraw(color) for parts behind the body] */
+  var PARTS = {
+    hair: { label:'💇 চুল', colors: HAIRC, options: [
+      ['ছোট', function(c){ return path('M138 135Q130 62 200 62Q270 62 262 135Q248 92 215 90Q190 112 150 108Q142 118 138 135Z', c, LINE); }],
+      ['লম্বা', function(c){ return path('M138 140Q132 62 200 62Q268 62 262 140Q245 95 200 90Q165 118 138 140Z', c, LINE); },
+        function(c){ return path('M140 110Q110 220 130 300Q200 325 270 300Q290 220 260 110Z', c, LINE); }],
+      ['দুই বেণী', function(c){ return path('M138 132Q132 64 200 62Q268 64 262 132Q240 88 202 100Q165 88 138 132Z', c, LINE); },
+        function(c){ var s = ''; [138, 262].forEach(function(x, i){ for (var k = 0; k < 5; k++) s += circle(x + (i ? 1 : -1) * k * 4, 160 + k * 24, 18 - k * 1.5, c, LINE); s += circle(x + (i ? 20 : -20), 278, 9, '#ff4f87'); }); return s; }],
+      ['খোঁপা', function(c){ return path('M138 138Q132 62 200 62Q268 62 262 138Q245 90 200 88Q155 90 138 138Z', c, LINE); },
+        function(c){ return circle(200, 55, 34, c, LINE) + circle(226, 48, 9, '#fff') + circle(226, 48, 4, '#ffcf33'); }],
+      ['কোঁকড়া', function(c){ var s = ''; [[145,115],[150,88],[170,70],[198,62],[226,70],[248,88],[256,115],[140,142],[262,142]].forEach(function(p){ s += circle(p[0], p[1], 21, c, LINE); }); return s; }]
+    ]},
+    outfit: { label:'👗 পোশাক', colors: CLOTH, options: [
+      ['ফ্রক', function(c){ return path('M168 205Q200 222 232 205L252 235L232 248L228 275L285 420Q200 450 115 420L172 275L168 248L148 235Z', c, LINE) + path('M172 275Q200 285 228 275', 'none', 'stroke="#fff" stroke-width="6"') + circle(160, 395, 7, '#fff') + circle(200, 410, 7, '#fff') + circle(240, 395, 7, '#fff'); }],
+      ['শাড়ি', function(c){ return path('M168 205Q200 222 232 205L250 250L228 258L252 505Q200 520 148 505L172 258L150 250Z', c, LINE) + path('M168 207L232 300L226 330L158 232Z', c, LINE) + path('M164 220L230 318', 'none', 'stroke="#ffd54a" stroke-width="7"') + path('M150 495Q200 510 250 495', 'none', 'stroke="#ffd54a" stroke-width="10"') + path('M190 330L182 500M205 330L205 505M220 330L228 500', 'none', 'stroke="rgba(0,0,0,.18)" stroke-width="3"'); }],
+      ['কামিজ', function(c){ return path('M176 330L170 505H196L200 360L204 505H230L224 330Z', '#f4f1ea', LINE) + path('M168 205Q200 222 232 205L255 262L234 270L229 260L248 400Q200 412 152 400L171 260L166 270L145 262Z', c, LINE) + path('M168 207Q150 300 130 380L150 384Q165 300 185 216Z', '#ffd54a', LINE) + circle(200, 240, 4, '#fff') + circle(200, 258, 4, '#fff') + circle(200, 276, 4, '#fff'); }],
+      ['পাঞ্জাবি', function(c){ return path('M174 330L170 508H196L200 370L204 508H230L226 330Z', '#f4f1ea', LINE) + path('M166 205Q200 218 234 205L268 300L248 308L232 262L240 400H160L168 262L152 308L132 300Z', c, LINE) + path('M200 214V300', 'none', 'stroke="#ffd54a" stroke-width="7"') + circle(200, 235, 3, '#5a2350') + circle(200, 260, 3, '#5a2350') + circle(200, 285, 3, '#5a2350'); }],
+      ['শার্ট-প্যান্ট', function(c){ return path('M164 318H236L232 505H206L200 380L194 505H168Z', '#33508f', LINE) + path('M166 205Q200 222 234 205L262 258L238 270L232 258V325H168V258L162 270L138 258Z', c, LINE) + path('M184 210L200 232L216 210', 'none', 'stroke="#fff" stroke-width="5"'); }]
+    ]},
+    shoes: { label:'👟 জুতা', colors: CLOTH, options: [
+      ['স্যান্ডেল', function(c){ return path('M158 535Q175 518 196 535V546H158ZM204 535Q225 518 242 535V546H204Z', c, LINE) + path('M168 524L190 536M232 524L210 536', 'none', 'stroke="' + c + '" stroke-width="5"'); }],
+      ['জুতা', function(c){ return path('M155 546Q152 515 180 515H196V546ZM245 546Q248 515 220 515H204V546Z', c, LINE); }],
+      ['বুট', function(c){ return path('M170 470H196V546H152Q150 522 170 520ZM204 470H230V520Q250 522 248 546H204Z', c, LINE); }],
+      ['খালি পা', function(){ return ''; }]
+    ]},
+    extra: { label:'👑 গয়না', colors: CLOTH, multi: true, options: [
+      ['মুকুট', function(){ return path('M162 78L158 34L182 55L200 24L218 55L242 34L238 78Z', '#ffcf33', LINE) + circle(200, 62, 6, '#e63950') + circle(178, 66, 4, '#2f6fe0') + circle(222, 66, 4, '#2f6fe0'); }],
+      ['চশমা', function(){ return '<g fill="rgba(180,225,255,.35)" stroke="#333" stroke-width="3.5"><circle cx="177" cy="133" r="17"/><circle cx="223" cy="133" r="17"/><path d="M194 133h12" fill="none"/></g>'; }],
+      ['টিপ', function(c){ return circle(200, 113, 6, c, LINE); }],
+      ['মালা', function(c){ var s = ''; for (var i = 0; i <= 10; i++) { var t = i / 10; s += circle(172 + 56 * t, 207 + Math.sin(t * Math.PI) * 38, 6, i % 2 ? '#fff' : c, LINE); } return s; }],
+      ['ফুল', function(c){ var s = ''; for (var i = 0; i < 5; i++) { var a = i * 1.2566; s += circle(250 + Math.cos(a) * 11, 98 + Math.sin(a) * 11, 9, c, LINE); } return s + circle(250, 98, 7, '#ffcf33'); }],
+      ['ব্যাগ', function(c){ return path('M268 345Q282 310 296 345', 'none', 'stroke="#6b4423" stroke-width="6"') + path('M258 342H306L314 392H250Z', c, LINE) + circle(282, 362, 6, '#ffcf33'); }],
+      ['বেলুন', function(c){ return path('M128 335Q100 270 82 190', 'none', 'stroke="#777" stroke-width="2"') + '<ellipse cx="76" cy="150" rx="34" ry="42" fill="' + c + '" ' + LINE + '/><ellipse cx="64" cy="134" rx="7" ry="12" fill="rgba(255,255,255,.6)"/>'; }]
+    ]},
+    skin: { label:'🎨 গায়ের রং', colors: SKIN, options: [] },
+    face: { label:'😊 মুখ', options: [
+      ['হাসি', function(){ return eyes() + path('M180 158Q200 178 220 158', 'none', 'stroke="#8a2c3b" stroke-width="5" stroke-linecap="round"'); }],
+      ['খুশি', function(){ return eyes() + path('M180 155Q200 192 220 155Z', '#8a2c3b'); }],
+      ['চোখ টিপ', function(){ return circle(177, 133, 7, '#222') + circle(179, 131, 2.5, '#fff') + path('M212 133Q223 124 234 133', 'none', 'stroke="#222" stroke-width="4" stroke-linecap="round"') + path('M182 160Q202 176 218 156', 'none', 'stroke="#8a2c3b" stroke-width="5" stroke-linecap="round"'); }],
+      ['অবাক', function(){ return eyes() + '<ellipse cx="200" cy="166" rx="9" ry="12" fill="#8a2c3b"/>'; }]
+    ]},
+    bg: { label:'🏞 পেছনে', options: [
+      ['বাগান', function(){ var s = '<rect x="-800" width="2000" height="600" fill="#bfe6ff"/><rect x="-800" y="470" width="2000" height="130" fill="#79c95a"/>' + circle(340, 70, 34, '#ffe45c'); [[40,500],[90,560],[330,500],[365,565],[300,560],[55,575]].forEach(function(p, i){ s += circle(p[0], p[1], 11, i % 2 ? '#ff5fa8' : '#fff') + circle(p[0], p[1], 4, '#ffcf33'); }); return s; }],
+      ['ঘর', function(){ return '<rect x="-800" width="2000" height="600" fill="#ffe8c9"/><rect x="-800" y="480" width="2000" height="120" fill="#b9814f"/><rect x="30" y="80" width="90" height="110" fill="#a9dcff" stroke="#fff" stroke-width="9"/><path d="M75 80v110M30 135h90" stroke="#fff" stroke-width="5"/><rect x="290" y="110" width="75" height="60" fill="#ff9ecb" stroke="#8a5a34" stroke-width="7"/>'; }],
+      ['রাত', function(){ var s = '<rect x="-800" width="2000" height="600" fill="#1d2257"/><rect x="-800" y="480" width="2000" height="120" fill="#2f4a3a"/>' + circle(330, 75, 32, '#fff3b0') + circle(316, 66, 28, '#1d2257'); [[40,50],[90,130],[60,260],[350,200],[310,300],[130,40],[370,380],[30,390]].forEach(function(p){ s += circle(p[0], p[1], 3, '#fff'); }); return s; }],
+      ['মেলা', function(){ var s = '<rect x="-800" width="2000" height="600" fill="#ffd6e8"/><rect x="-800" y="480" width="2000" height="120" fill="#e0b070"/><path d="M0 40Q200 100 400 40" fill="none" stroke="#5a2350" stroke-width="3"/>'; for (var i = 0; i < 9; i++) { var x = 12 + i * 46, y = 42 + Math.sin((i + 0.5) / 9 * Math.PI) * 26; s += path('M' + x + ' ' + y + 'h30l-15 34Z', CLOTH[i % 7]); } return s; }]
+    ]}
+  };
+  var NAMES = ['hair', 'outfit', 'shoes', 'extra', 'face', 'skin', 'bg'];
+
+  function eyes(){ return circle(177, 133, 7, '#222') + circle(179, 131, 2.5, '#fff') + circle(223, 133, 7, '#222') + circle(225, 131, 2.5, '#fff'); }
+
+  function fresh(){ return { pick:{ hair:1, outfit:0, shoes:0, face:0, bg:0 }, extra:[], color:{ hair:'#1c1410', outfit:'#ff5fa8', shoes:'#e63950', extra:'#e63950', skin:'#f2c29b' } }; }
+  var look = fresh(), tab = 'outfit', muted = false, AC = null;
+  try {
+    var old = JSON.parse(localStorage.getItem(STORE));
+    if (old && old.pick && old.color && Array.isArray(old.extra)) look = old;
+  } catch(e){}
+
+  function tone(f, f1, delay, dur){
+    if (muted) return;
+    try {
+      if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+      if (AC.state === 'suspended') AC.resume();
+      var t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain();
+      o.type = 'triangle'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+      g.gain.setValueAtTime(0.18, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + dur);
+    } catch(e){}
+  }
+
+  function doll(){
+    var c = look.color, p = look.pick;
+    function part(name){ return PARTS[name].options[p[name]][1](c[name]); }
+    var hair = PARTS.hair.options[p.hair];
+    var limb = 'fill="none" stroke="' + c.skin + '" stroke-linecap="round"';
+    var extras = look.extra.slice().sort().map(function(i){ return PARTS.extra.options[i][1](c.extra); }).join('');
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" preserveAspectRatio="xMidYMid meet">' +
+      part('bg') +
+      '<g>' +
+      '<ellipse cx="200" cy="548" rx="90" ry="14" fill="rgba(0,0,0,.18)"/>' +
+      (hair[2] ? hair[2](c.hair) : '') +
+      '<path d="M184 320V535M216 320V535" ' + limb + ' stroke-width="24"/>' +
+      '<path d="M170 222L132 338M230 222L270 338" ' + limb + ' stroke-width="22"/>' +
+      circle(131, 342, 13, c.skin) + circle(271, 342, 13, c.skin) +
+      path('M170 205H230L228 330H172Z', c.skin) +
+      '<rect x="186" y="175" width="28" height="36" rx="10" fill="' + c.skin + '"/>' +
+      part('shoes') + part('outfit') +
+      circle(140, 138, 12, c.skin) + circle(260, 138, 12, c.skin) +
+      circle(200, 128, 62, c.skin, LINE) +
+      circle(165, 155, 10, 'rgba(255,90,110,.28)') + circle(235, 155, 10, 'rgba(255,90,110,.28)') +
+      part('face') +
+      hair[1](c.hair) +
+      extras +
+      '</g></svg>';
+  }
+
+  function render(){
+    $('stage').innerHTML = doll();
+    $('tabs').innerHTML = ''; $('choices').innerHTML = ''; $('colors').innerHTML = '';
+    NAMES.forEach(function(n){
+      var b = document.createElement('button'); b.className = 'tab' + (n === tab ? ' on' : ''); b.textContent = PARTS[n].label;
+      b.onclick = function(){ tab = n; tone(500, 650, 0, 0.07); render(); };
+      $('tabs').appendChild(b);
+    });
+    var part = PARTS[tab];
+    part.options.forEach(function(o, i){
+      var on = part.multi ? look.extra.indexOf(i) >= 0 : look.pick[tab] === i;
+      var b = document.createElement('button'); b.className = 'choice' + (on ? ' on' : ''); b.textContent = o[0];
+      b.onclick = function(){
+        if (part.multi) { var k = look.extra.indexOf(i); if (k >= 0) look.extra.splice(k, 1); else look.extra.push(i); }
+        else look.pick[tab] = i;
+        tone(660, 990, 0, 0.12); changed();
+      };
+      $('choices').appendChild(b);
+    });
+    (part.colors || []).forEach(function(col){
+      var b = document.createElement('button'); b.className = 'dot' + (look.color[tab] === col ? ' on' : ''); b.style.background = col;
+      b.setAttribute('aria-label', 'রং ' + col);
+      b.onclick = function(){ look.color[tab] = col; tone(880, 1175, 0, 0.1); changed(); };
+      $('colors').appendChild(b);
+    });
+    var active = $('tabs').querySelector('.on');
+    if (active) $('tabs').scrollLeft = active.offsetLeft - $('tabs').offsetWidth / 2;
+  }
+  function changed(){
+    try { localStorage.setItem(STORE, JSON.stringify(look)); } catch(e){}
+    var x = $('choices').scrollLeft, y = $('colors').scrollLeft;
+    render();
+    $('choices').scrollLeft = x; $('colors').scrollLeft = y;
+  }
+
+  function int(n){ return Math.floor(Math.random() * n); }
+  $('random').onclick = function(){
+    ['hair', 'outfit', 'shoes', 'face', 'bg'].forEach(function(n){ look.pick[n] = int(PARTS[n].options.length); });
+    ['hair', 'outfit', 'shoes', 'extra', 'skin'].forEach(function(n){ look.color[n] = PARTS[n].colors[int(PARTS[n].colors.length)]; });
+    look.extra = PARTS.extra.options.map(function(o, i){ return i; }).filter(function(){ return Math.random() < 0.25; });
+    [523, 659, 784].forEach(function(f, i){ tone(f, f, i * 0.08, 0.18); });
+    changed();
+  };
+  $('reset').onclick = function(){ look = fresh(); tone(400, 200, 0, 0.2); changed(); };
+  $('saveBtn').onclick = function(){
+    var img = new Image();
+    img.onload = function(){
+      var c = document.createElement('canvas'); c.width = 800; c.height = 1200;
+      c.getContext('2d').drawImage(img, 0, 0, 800, 1200);
+      var a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'amar-putul.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      [784, 1047].forEach(function(f, i){ tone(f, f, i * 0.1, 0.2); });
+    };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(doll().replace('<svg ', '<svg width="800" height="1200" '));
+  };
+  $('mute').onclick = function(){ muted = !muted; this.textContent = muted ? '🔇 শব্দ' : '🔊 শব্দ'; };
+
+  render();
+})();
+</script>
+</body>
+</html>

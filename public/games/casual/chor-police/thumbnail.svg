@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="Chor Police Run">
+<title>Chor Police Run</title>
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6ec3ff"/><stop offset="1" stop-color="#ffe9c7"/></linearGradient></defs>
+<rect width="800" height="450" fill="url(#sky)"/>
+<path d="M0 190L130 60l130 130zM520 190L660 50l140 140z" fill="#6d6a8f"/>
+<rect y="190" width="800" height="260" fill="#79c25c"/>
+<path d="M350 190h100l230 260H120z" fill="#8d8276"/>
+<path d="M375 190L230 450M425 190L570 450" stroke="#d9dee6" stroke-width="9"/>
+<g fill="#ffd83b" stroke="#e8a400" stroke-width="6"><circle cx="400" cy="220" r="12"/><circle cx="400" cy="255" r="17"/><circle cx="560" cy="270" r="22"/></g>
+<g font-size="150" text-anchor="middle"><text x="330" y="360">🏃</text><text x="170" y="380">👮</text></g>
+<text x="400" y="425" font-family="Trebuchet MS,Arial" font-weight="900" font-size="56" fill="#fff" stroke="#1a3f6e" stroke-width="11" paint-order="stroke" text-anchor="middle">CHOR POLICE RUN</text>
+</svg>

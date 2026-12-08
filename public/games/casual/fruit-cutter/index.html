@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#5b3718">
+<title>ফল কাটা - Fruit Cutter</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{margin:0;height:100%;overflow:hidden;background:#4a2c12;font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;color:#fff}
+  canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+  #hud{position:fixed;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;gap:6px;font-weight:900;pointer-events:none}
+  .pill{background:rgba(0,0,0,.45);border:0;border-radius:999px;padding:6px 13px;font:inherit;font-size:15px;color:#fff;white-space:nowrap;pointer-events:auto}
+  button.pill{cursor:pointer}
+  .pill.hard{background:#d62839}
+  .screen{position:fixed;inset:0;background:rgba(20,10,2,.72);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+  .card{width:100%;max-width:360px;max-height:100%;overflow:auto;text-align:center;background:linear-gradient(#7a4a1f,#4a2c12);border:4px solid #ffd23f;border-radius:24px;padding:20px}
+  .card h1{margin:0 0 6px;font-size:30px}
+  .card p{margin:7px 0;line-height:1.5}
+  .card button{display:block;width:100%;margin-top:11px;border:0;border-radius:16px;padding:12px;font-family:inherit;font-size:20px;font-weight:900;color:#fff;background:#ee4b2b;box-shadow:0 5px 0 #9c2a13;cursor:pointer}
+  .card button small{display:block;font-size:13px;font-weight:600;opacity:.92}
+  .card button.g{background:#2a9d4b;box-shadow:0 5px 0 #17622d}
+  .card button.alt{background:rgba(255,255,255,.15);box-shadow:none;font-size:16px}
+  .hide{display:none!important}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">
+  <span class="pill" id="lvl"></span><span class="pill" id="score"></span><span class="pill" id="lives"></span>
+  <button class="pill" id="pause" aria-label="Pause">⏸</button><button class="pill" id="mute" aria-label="Sound">🔊</button>
+</div>
+<div class="screen" id="screen"><div class="card">
+  <h1 id="title"></h1><div id="text"></div><div id="buttons"></div>
+</div></div>
+
+<script>
+(function(){
+  'use strict';
+  var cv = document.getElementById('c'), g = cv.getContext('2d');
+  var $ = function(id){ return document.getElementById(id); };
+  var STORE = 'fruitCutter.v1';
+  var W, H, R;
+  var save = { level: 1, best: 0 };
+  try { save = Object.assign(save, JSON.parse(localStorage.getItem(STORE) || '{}')); } catch(e){}
+  function persist(){ try { localStorage.setItem(STORE, JSON.stringify(save)); } catch(e){} }
+
+  function resize(){
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = window.innerWidth; H = window.innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    R = Math.max(30, Math.min(58, Math.min(W, H) * 0.085));
+  }
+  window.addEventListener('resize', resize); resize();
+
+  function bn(n){ return String(n).replace(/\d/g, function(d){ return '০১২৩৪৫৬৭৮৯'[d]; }); }
+  function rand(a, b){ return a + Math.random() * (b - a); }
+  function pick(a){ return a[Math.floor(Math.random() * a.length)]; }
+
+  var FRUITS = [
+    { name:'তরমুজ', skin:'#1f8a3b', rind:'#c9f0b0', flesh:'#ef3e4a', seed:'#2b1208', k:1.2 },
+    { name:'কমলা',  skin:'#ff8a14', rind:'#ffe6bd', flesh:'#ffab2e', seg:true, k:0.95 },
+    { name:'আপেল',  skin:'#d7263d', rind:'#fff1d0', flesh:'#fff6de', seed:'#5a3420', k:0.95, leaf:true },
+    { name:'লেবু',  skin:'#f7d51d', rind:'#fff9cf', flesh:'#fdee6a', seg:true, k:0.85 },
+    { name:'কিউই',  skin:'#8a6a3a', rind:'#cbe87a', flesh:'#8fc93a', seed:'#1c1c10', k:0.85 },
+    { name:'আম',    skin:'#ffb703', rind:'#ffdd75', flesh:'#ffc933', k:1.05, leaf:true, oval:true },
+    { name:'ড্রাগন', skin:'#e0398c', rind:'#ffc2de', flesh:'#fdf2f7', seed:'#222', k:1.05 }
+  ];
+
+  /* ---------- sound ---------- */
+  var AC = null, muted = false, noiseBuf = null;
+  function ctx(){
+    if (muted) return null;
+    try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); return AC; } catch(e){ return null; }
+  }
+  function tone(f, f1, delay, dur, vol, type){
+    var a = ctx(); if (!a) return;
+    var t = a.currentTime + delay, o = a.createOscillator(), gn = a.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    gn.gain.setValueAtTime(vol, t); gn.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(gn); gn.connect(a.destination); o.start(t); o.stop(t + dur);
+  }
+  function noise(f0, f1, dur, vol){
+    var a = ctx(); if (!a) return;
+    if (!noiseBuf) { noiseBuf = a.createBuffer(1, a.sampleRate, a.sampleRate); var d = noiseBuf.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    var t = a.currentTime, n = a.createBufferSource(), bp = a.createBiquadFilter(), gn = a.createGain();
+    n.buffer = noiseBuf; bp.type = 'bandpass'; bp.frequency.setValueAtTime(f0, t); bp.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    gn.gain.setValueAtTime(vol, t); gn.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    n.connect(bp); bp.connect(gn); gn.connect(a.destination); n.start(t); n.stop(t + dur);
+  }
+  var sfx = {
+    slice: function(){ noise(3200, 700, 0.14, 0.7); tone(520, 180, 0.02, 0.12, 0.15, 'triangle'); },
+    swish: function(){ noise(900, 2600, 0.1, 0.18); },
+    boom: function(){ noise(500, 60, 0.7, 1); tone(120, 30, 0, 0.6, 0.5, 'sawtooth'); },
+    miss: function(){ tone(240, 140, 0, 0.22, 0.18, 'square'); },
+    combo: function(){ [784, 988, 1319].forEach(function(f, i){ tone(f, 0, i * 0.06, 0.18, 0.15, 'triangle'); }); },
+    win: function(){ [523, 659, 784, 1047].forEach(function(f, i){ tone(f, 0, i * 0.11, 0.3, 0.2, 'triangle'); }); }
+  };
+
+  /* ---------- levels: every 5th is HARD ---------- */
+  function isHard(n){ return n % 5 === 0; }
+  function config(kids, n){
+    if (kids) return { goal: 0, bombs: 0, gap: 1.15, max: 3, grav: 0.55, size: 1.18 };
+    var h = isHard(n), k = Math.min(n, 20);
+    return {
+      goal: h ? 30 + k * 2 : 12 + k * 3,
+      bombs: h ? 0.28 : n < 2 ? 0.05 : Math.min(0.1 + k * 0.008, 0.2),
+      gap: h ? 0.75 : Math.max(0.85, 1.45 - k * 0.05),
+      max: h ? 6 : Math.min(2 + Math.floor(k / 2), 4),
+      grav: h ? 1.12 : Math.min(0.8 + k * 0.025, 1),
+      size: h ? 0.88 : 1
+    };
+  }
+
+  var state = 'menu', kids = false, level = 1, cfg = config(false, 1);
+  var things = [], halves = [], juice = [], splats = [], popups = [], trail = [];
+  var score = 0, lives = 3, wave = 0.6, stroke = null, flash = 0, shake = 0;
+
+  function hud(){
+    $('lvl').textContent = kids ? '🧒 ছোটদের' : (isHard(level) ? '🔥 ' : '') + 'লেভেল ' + bn(level);
+    $('lvl').className = 'pill' + (!kids && isHard(level) ? ' hard' : '');
+    $('score').textContent = '🍉 ' + bn(score) + (kids ? '' : ' / ' + bn(cfg.goal));
+    $('lives').textContent = kids ? '😊' : '❤️'.repeat(lives) + '🤍'.repeat(3 - lives);
+  }
+  function card(title, html, buttons){
+    $('title').textContent = title; $('text').innerHTML = html; $('buttons').innerHTML = '';
+    buttons.forEach(function(b){
+      var el = document.createElement('button'); el.innerHTML = b[0]; if (b[2]) el.className = b[2];
+      el.onclick = b[1]; $('buttons').appendChild(el);
+    });
+    $('screen').classList.remove('hide');
+  }
+  function clearAll(){ things = []; halves = []; juice = []; splats = []; popups = []; trail = []; stroke = null; flash = 0; shake = 0; }
+  function start(isKids, n){
+    kids = isKids; level = n; cfg = config(kids, n); clearAll();
+    score = 0; lives = 3; wave = 0.5; state = 'play';
+    if (!kids) { save.level = n; persist(); }
+    $('screen').classList.add('hide'); hud(); sfx.swish();
+    if (!kids && isHard(n)) popups.push({ x: W / 2, y: H * 0.3, text: '🔥 কঠিন লেভেল!', color: '#ff8a75', t: 1.8, size: 34 });
+  }
+  function menu(){
+    state = 'menu'; clearAll(); cfg = config(false, save.level); level = save.level; score = 0; lives = 3; hud();
+    card('🍉 ফল কাটা 🔪', '<p>আঙুল বা মাউস টেনে উড়ন্ত ফল কেটে ফেলো!</p><p style="font-size:14px;opacity:.9">💣 বোমা কেটো না। ৩টি ফল মাটিতে পড়লে খেলা শেষ।<br>প্রতি ৫ম লেভেল কঠিন 🔥</p>' + (save.best ? '<p>এক লেভেলে সেরা: ' + bn(save.best) + '</p>' : ''), [
+      ['▶ লেভেল ' + bn(save.level) + ' খেলো', function(){ start(false, save.level); }],
+      ['🧒 ছোটদের খেলা<small>বোমা নেই, হার নেই, ধীরে ধীরে</small>', function(){ start(true, 1); }, 'g']
+    ].concat(save.level > 1 ? [['লেভেল ১ থেকে শুরু', function(){ start(false, 1); }, 'alt']] : []));
+  }
+
+  function toss(){
+    var count = 1 + Math.floor(Math.random() * cfg.max), grav = H * 1.05 * cfg.grav;
+    var hasFruit = false;
+    for (var i = 0; i < count; i++) {
+      var bomb = Math.random() < cfg.bombs && (hasFruit || i < count - 1);
+      if (!bomb) hasFruit = true;
+      var type = bomb ? null : pick(FRUITS);
+      var x = rand(W * 0.12, W * 0.88), peak = rand(H * 0.5, H * 0.78);
+      var vy = -Math.sqrt(2 * grav * (peak + R)), flight = -vy / grav;
+      things.push({ bomb: bomb, type: type, x: x, y: H + R + i * rand(10, 45), vx: (rand(W * 0.2, W * 0.8) - x) / (flight * 2), vy: vy, g: grav,
+        r: R * cfg.size * (bomb ? 0.9 : type.k), a: rand(0, 6.28), spin: rand(-3, 3) });
+    }
+  }
+
+  function splash(x, y, color, n){
+    for (var i = 0; i < n; i++) { var a = rand(0, 6.28), v = rand(60, 380); juice.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80, r: rand(2, 6), color: color, t: rand(0.4, 0.8) }); }
+    var dots = []; for (var k = 0; k < 7; k++) dots.push([rand(-R, R), rand(-R, R), rand(R * 0.08, R * 0.3)]);
+    splats.push({ x: x, y: y, color: color, dots: dots, t: 3 });
+    if (splats.length > 12) splats.shift();
+  }
+
+  function cut(o, angle){
+    if (o.bomb) {
+      flash = 1; shake = 0.6; sfx.boom();
+      splash(o.x, o.y, '#ffb020', 40);
+      return lose('💣 বোমা ফেটে গেছে!');
+    }
+    var nx = Math.cos(angle + Math.PI / 2), ny = Math.sin(angle + Math.PI / 2);
+    [1, -1].forEach(function(s){
+      halves.push({ type: o.type, r: o.r, x: o.x + nx * s * 4, y: o.y + ny * s * 4, vx: o.vx + nx * s * 120, vy: Math.min(o.vy, 0) * 0.4 + ny * s * 120 - 60,
+        g: o.g, cut: angle, side: s, a: 0, spin: s * rand(1.5, 4) });
+    });
+    splash(o.x, o.y, o.type.flesh, 16);
+    score++; sfx.slice();
+    stroke.count++;
+    if (stroke.count >= 3) {
+      score++; sfx.combo();
+      popups.push({ x: o.x, y: o.y - 30, text: bn(stroke.count) + ' কম্বো! 🔥', color: '#ffd23f', t: 1.1, size: 30 });
+    } else popups.push({ x: o.x, y: o.y - 20, text: o.type.name, color: '#fff', t: 0.7, size: 20 });
+  }
+
+  function lose(why){
+    state = 'over'; stroke = null; hud();
+    save.best = Math.max(save.best, score); persist();
+    var n = level, got = score;
+    setTimeout(function(){
+      if (state !== 'over') return;
+      card('খেলা শেষ!', '<p>' + why + '</p><p>কেটেছো <b>' + bn(got) + '</b> / ' + bn(cfg.goal) + '</p>', [
+        ['⟳ আবার চেষ্টা', function(){ start(false, n); }], ['☰ মেনু', menu, 'alt']]);
+    }, 900);
+  }
+  function win(){
+    state = 'over'; stroke = null;
+    var n = level, next = n + 1, left = lives;
+    save.level = next; save.best = Math.max(save.best, score); persist();
+    var got = score;
+    setTimeout(function(){
+      if (state !== 'over') return;
+      sfx.win();
+      card(isHard(n) ? '🔥 কঠিন লেভেল জয়!' : '🎉 লেভেল পার!', '<p style="font-size:36px;margin:0">' + '⭐'.repeat(left) + '☆'.repeat(3 - left) + '</p><p>কেটেছো <b>' + bn(got) + '</b> টি</p>' + (isHard(next) ? '<p style="color:#ffb199"><b>সামনে কঠিন লেভেল! 🔥</b></p>' : ''), [
+        ['লেভেল ' + bn(next) + ' ▶', function(){ start(false, next); }], ['☰ মেনু', menu, 'alt']]);
+    }, 700);
+  }
+
+  /* ---------- swiping ---------- */
+  function distToSegment(px, py, x1, y1, x2, y2){
+    var dx = x2 - x1, dy = y2 - y1, len = dx * dx + dy * dy;
+    var t = len ? Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / len)) : 0;
+    return Math.hypot(px - x1 - t * dx, py - y1 - t * dy);
+  }
+  cv.addEventListener('pointerdown', function(e){
+    if (stroke) return;
+    stroke = { id: e.pointerId, x: e.clientX, y: e.clientY, count: 0, swished: false };
+    trail = [{ x: e.clientX, y: e.clientY, t: 0.18 }];
+  });
+  cv.addEventListener('pointermove', function(e){
+    if (!stroke || e.pointerId !== stroke.id) return;
+    var x = e.clientX, y = e.clientY, px = stroke.x, py = stroke.y, len = Math.hypot(x - px, y - py);
+    if (len < 3) return;
+    stroke.x = x; stroke.y = y;
+    trail.push({ x: x, y: y, t: 0.18 });
+    if (state !== 'play') return;
+    if (!stroke.swished && len > 18) { stroke.swished = true; sfx.swish(); }
+    var angle = Math.atan2(y - py, x - px);
+    for (var i = things.length - 1; i >= 0 && stroke; i--) {
+      var o = things[i];
+      if (distToSegment(o.x, o.y, px, py, x, y) < o.r * (o.bomb ? 0.8 : 1.02)) { things.splice(i, 1); cut(o, angle); }
+    }
+    if (state !== 'play') return;
+    hud();
+    if (!kids && score >= cfg.goal) win();
+  });
+  function endStroke(e){ if (stroke && e.pointerId === stroke.id) stroke = null; }
+  window.addEventListener('pointerup', endStroke);
+  window.addEventListener('pointercancel', endStroke);
+
+  function pause(){
+    if (state !== 'play') return;
+    state = 'pause'; stroke = null;
+    card('⏸ থামানো আছে', '', [['▶ আবার খেলো', function(){ $('screen').classList.add('hide'); state = 'play'; }], ['☰ মেনু', menu, 'alt']]);
+  }
+  $('pause').onclick = pause;
+  $('mute').onclick = function(){ muted = !muted; this.textContent = muted ? '🔇' : '🔊'; };
+  document.addEventListener('visibilitychange', function(){ if (document.hidden) pause(); });
+
+  /* ---------- update ---------- */
+  function fly(o, dt){ o.vy += o.g * dt; o.x += o.vx * dt; o.y += o.vy * dt; o.a += o.spin * dt; }
+  function update(dt){
+    if (state === 'pause') return;
+    flash = Math.max(0, flash - dt * 1.6); shake = Math.max(0, shake - dt);
+    trail = trail.filter(function(p){ p.t -= dt; return p.t > 0; });
+    popups = popups.filter(function(p){ p.t -= dt; p.y -= 30 * dt; return p.t > 0; });
+    splats = splats.filter(function(s){ s.t -= dt; return s.t > 0; });
+    juice = juice.filter(function(j){ j.vy += 700 * dt; j.x += j.vx * dt; j.y += j.vy * dt; j.t -= dt; return j.t > 0; });
+    halves = halves.filter(function(h){ fly(h, dt); return h.y < H + h.r * 2; });
+    if (state !== 'play') { things.forEach(function(o){ fly(o, dt); }); return; }
+
+    wave -= dt;
+    if (wave <= 0 && things.length < cfg.max) { toss(); wave = cfg.gap; }
+    for (var i = things.length - 1; i >= 0; i--) {
+      var o = things[i];
+      fly(o, dt);
+      if (o.vy > 0 && o.y > H + o.r + 10) {
+        things.splice(i, 1);
+        if (!o.bomb && !kids) {
+          lives--; sfx.miss(); hud();
+          popups.push({ x: Math.max(60, Math.min(W - 60, o.x)), y: H - 60, text: '❌ পড়ে গেল', color: '#ff9d8f', t: 1, size: 22 });
+          if (lives <= 0) { lose('৩টি ফল পড়ে গেছে।'); break; }
+        }
+      }
+    }
+  }
+
+  /* ---------- drawing ---------- */
+  function circle(x, y, r, c){ g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill(); }
+  function body(t, r){
+    var rx = t.oval ? r * 0.86 : r, ry = t.oval ? r * 1.1 : r;
+    var gr = g.createRadialGradient(-r * 0.35, -r * 0.4, r * 0.1, 0, 0, r * 1.15);
+    gr.addColorStop(0, '#fff'); gr.addColorStop(0.18, t.skin); gr.addColorStop(1, t.skin);
+    g.fillStyle = gr; g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, 6.2832); g.fill();
+    var sh = g.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.5, 0, 0, r * 1.15);
+    sh.addColorStop(0.5, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,.35)');
+    g.fillStyle = sh; g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, 6.2832); g.fill();
+  }
+  function drawFruit(o){
+    var t = o.type, r = o.r;
+    g.save(); g.translate(o.x, o.y); g.rotate(o.a);
+    body(t, r);
+    if (t.name === 'তরমুজ') { g.strokeStyle = '#13602a'; g.lineWidth = r * 0.1; for (var i = -2; i <= 2; i++) { g.beginPath(); g.ellipse(0, 0, Math.abs(i) * r * 0.34 + r * 0.05, r * 0.94, 0, i < 0 ? Math.PI / 2 : -Math.PI / 2, i < 0 ? Math.PI * 1.5 : Math.PI / 2); g.stroke(); } }
+    if (t.name === 'ড্রাগন') { g.fillStyle = '#7ac74f'; for (var k = 0; k < 6; k++) { g.save(); g.rotate(k * 1.047); g.beginPath(); g.moveTo(r * 0.75, -r * 0.15); g.lineTo(r * 1.22, 0); g.lineTo(r * 0.75, r * 0.15); g.fill(); g.restore(); } }
+    if (t.leaf) { g.fillStyle = '#6b4423'; g.fillRect(-r * 0.05, -r * 1.2, r * 0.1, r * 0.3); g.fillStyle = '#3aa655'; g.beginPath(); g.ellipse(r * 0.28, -r * 1.08, r * 0.28, r * 0.13, -0.4, 0, 6.2832); g.fill(); }
+    g.restore();
+  }
+  function drawHalf(h){
+    var t = h.type, r = h.r;
+    g.save(); g.translate(h.x, h.y); g.rotate(h.cut + h.a);
+    g.beginPath(); g.rect(-r * 1.4, h.side > 0 ? 0 : -r * 1.4, r * 2.8, r * 1.4); g.clip();
+    circle(0, 0, r, t.skin); circle(0, 0, r * 0.88, t.rind); circle(0, 0, r * 0.74, t.flesh);
+    if (t.seg) { g.strokeStyle = t.rind; g.lineWidth = r * 0.07; for (var i = 0; i < 8; i++) { g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(i * 0.785) * r * 0.74, Math.sin(i * 0.785) * r * 0.74); g.stroke(); } }
+    if (t.seed) for (var k = 0; k < 10; k++) circle(Math.cos(k * 0.628 + 0.3) * r * 0.45, Math.sin(k * 0.628 + 0.3) * r * 0.45, r * 0.055, t.seed);
+    g.restore();
+  }
+  function drawBomb(o){
+    g.save(); g.translate(o.x, o.y); g.rotate(o.a * 0.4);
+    var pulse = 0.35 + 0.25 * Math.sin(o.a * 6);
+    circle(0, 0, o.r * 1.3, 'rgba(255,40,40,' + pulse * 0.5 + ')');
+    circle(0, 0, o.r, '#17171c'); circle(-o.r * 0.3, -o.r * 0.35, o.r * 0.18, 'rgba(255,255,255,.55)');
+    g.fillStyle = '#555a66'; g.fillRect(-o.r * 0.22, -o.r * 1.18, o.r * 0.44, o.r * 0.3);
+    g.strokeStyle = '#c9a06b'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, -o.r * 1.18); g.quadraticCurveTo(o.r * 0.2, -o.r * 1.6, o.r * 0.55, -o.r * 1.45); g.stroke();
+    circle(o.r * 0.55, -o.r * 1.45, o.r * rand(0.1, 0.2), pick(['#ffd23f', '#ff7a1a', '#fff']));
+    g.fillStyle = '#ff4d4d'; g.font = '900 ' + o.r + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('✕', 0, o.r * 0.05);
+    g.restore();
+  }
+  function draw(){
+    g.save();
+    if (shake > 0) g.translate(rand(-10, 10) * shake, rand(-10, 10) * shake);
+    // wooden board
+    var pw = Math.max(70, W / 8);
+    for (var i = 0, x = 0; x < W; i++, x += pw) {
+      g.fillStyle = i % 2 ? '#8a5628' : '#7c4c22'; g.fillRect(x - 10, -10, pw + 11, H + 20);
+      g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(x, -10, 3, H + 20);
+      g.fillStyle = 'rgba(255,220,170,.07)'; g.fillRect(x + pw * 0.3, -10, 5, H + 20); g.fillRect(x + pw * 0.65, -10, 9, H + 20);
+    }
+    splats.forEach(function(s){
+      g.globalAlpha = Math.min(0.5, s.t * 0.25);
+      circle(s.x, s.y, R * 0.55, s.color); s.dots.forEach(function(d){ circle(s.x + d[0], s.y + d[1], d[2], s.color); });
+    });
+    g.globalAlpha = 1;
+    halves.forEach(drawHalf);
+    things.forEach(function(o){ if (o.bomb) drawBomb(o); else drawFruit(o); });
+    juice.forEach(function(j){ g.globalAlpha = Math.min(1, j.t * 2); circle(j.x, j.y, j.r, j.color); });
+    g.globalAlpha = 1;
+    // blade
+    g.lineCap = 'round';
+    for (var k = 1; k < trail.length; k++) {
+      var a = trail[k - 1], b = trail[k];
+      g.strokeStyle = 'rgba(210,240,255,' + (b.t / 0.18) + ')'; g.lineWidth = 2 + (b.t / 0.18) * 9;
+      g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
+    }
+    popups.forEach(function(p){
+      g.globalAlpha = Math.min(1, p.t * 2);
+      g.font = '900 ' + p.size + 'px "Hind Siliguri","Noto Sans Bengali",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.lineWidth = 5; g.lineJoin = 'round'; g.strokeStyle = 'rgba(0,0,0,.55)'; g.strokeText(p.text, p.x, p.y); g.fillStyle = p.color; g.fillText(p.text, p.x, p.y);
+    });
+    g.globalAlpha = 1;
+    g.restore();
+    if (flash > 0) { g.fillStyle = 'rgba(255,255,255,' + flash * 0.85 + ')'; g.fillRect(0, 0, W, H); }
+  }
+
+  var last = null;
+  function frame(t){
+    var dt = last === null ? 0 : Math.min(0.035, (t - last) / 1000); last = t;
+    update(dt); draw();
+    requestAnimationFrame(frame);
+  }
+  menu();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

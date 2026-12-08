@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b1033">
+<title>Magic Sort</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Trebuchet MS",system-ui,sans-serif;color:#fff;
+    background:radial-gradient(120% 90% at 50% 0%,#24307a 0%,#0b1033 60%,#060824 100%)}
+  #app{height:100%;display:flex;flex-direction:column;align-items:center;max-width:560px;margin:0 auto;padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
+  header{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:6px}
+  .pill{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:6px 14px;font-weight:800;font-size:15px;white-space:nowrap}
+  #lvl{font-size:18px}
+  #lvl.hard{background:linear-gradient(135deg,#ff3d5a,#ff8a3d);border-color:#ffb199;box-shadow:0 0 18px rgba(255,61,90,.6);animation:pulse 1.4s infinite}
+  @keyframes pulse{50%{transform:scale(1.06)}}
+  #sub{margin:6px 0 0;font-size:13px;opacity:.75;min-height:18px;text-align:center}
+  #sub.hard{color:#ffb199;opacity:1;font-weight:700}
+  #board{flex:1;width:100%;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:var(--gy,26px) var(--gx,14px);position:relative;padding:16px 0}
+  .bottle{position:relative;width:var(--bw,46px);height:var(--bh,130px);cursor:pointer;transition:transform .18s ease;z-index:1;filter:drop-shadow(0 6px 5px rgba(0,0,0,.35))}
+  /* floor shadow */
+  .bottle::after{content:"";position:absolute;left:-6%;right:-6%;bottom:-10px;height:14px;border-radius:50%;
+    background:radial-gradient(ellipse at center,rgba(0,0,0,.55),rgba(0,0,0,0) 70%);z-index:-1;transform:scaleY(.8)}
+  /* glass body */
+  .bottle .glass{position:absolute;left:0;right:0;top:0;bottom:0;border-radius:9px 9px 28px 28px / 9px 9px 34px 34px;overflow:hidden;
+    display:flex;flex-direction:column-reverse;
+    background:linear-gradient(90deg,rgba(170,205,255,.30) 0%,rgba(255,255,255,.07) 20%,rgba(255,255,255,.03) 55%,rgba(150,190,255,.20) 85%,rgba(210,230,255,.38) 100%);
+    box-shadow:inset 0 0 0 2px rgba(205,225,255,.55),inset 5px 0 7px rgba(255,255,255,.28),inset -6px 0 9px rgba(120,160,255,.30),inset 0 -9px 12px rgba(255,255,255,.18),inset 0 8px 10px rgba(0,0,0,.18)}
+  /* glossy highlights */
+  .bottle .glass::before{content:"";position:absolute;left:12%;top:5%;bottom:20%;width:13%;border-radius:10px;z-index:3;pointer-events:none;
+    background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.25) 60%,rgba(255,255,255,0))}
+  .bottle .glass::after{content:"";position:absolute;right:11%;top:12%;bottom:26%;width:6%;border-radius:8px;z-index:3;pointer-events:none;background:rgba(255,255,255,.28)}
+  /* 3D rim / lip */
+  .bottle::before{content:"";position:absolute;left:-7%;right:-7%;top:-9px;height:13px;border-radius:50%/60%;z-index:4;pointer-events:none;
+    background:linear-gradient(180deg,#f4f9ff,#9fb9e8 55%,#6f8dc8);box-shadow:0 2px 3px rgba(0,0,0,.35),inset 0 -2px 3px rgba(40,70,140,.45)}
+  .layer{position:relative;width:100%;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:rgba(255,255,255,.85);text-shadow:0 1px 2px rgba(0,0,0,.5);
+    /* cylindrical shading over the colour */
+    background-image:linear-gradient(90deg,rgba(0,0,0,.38) 0%,rgba(255,255,255,.30) 20%,rgba(255,255,255,.04) 42%,rgba(0,0,0,.10) 70%,rgba(0,0,0,.42) 100%);
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.28),inset 0 -2px 3px rgba(0,0,0,.25);transition:height .3s}
+  .layer:first-child{border-radius:0 0 26px 26px / 0 0 32px 32px;box-shadow:inset 0 2px 0 rgba(255,255,255,.28),inset 0 -10px 12px rgba(0,0,0,.28)}
+  /* liquid surface ellipse on top layer */
+  .layer.top::before{content:"";position:absolute;left:0;right:0;top:-5px;height:10px;border-radius:50%;background-color:inherit;
+    background-image:radial-gradient(ellipse at 40% 40%,rgba(255,255,255,.65),rgba(255,255,255,0) 70%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+  .bottle.sel{transform:translateY(-18px)}
+  .bottle.done .glass{box-shadow:inset 0 0 0 2px #ffe066,inset 5px 0 7px rgba(255,255,255,.28),inset -6px 0 9px rgba(120,160,255,.30),0 0 16px rgba(255,224,102,.8)}
+  .bottle.done::before{background:linear-gradient(180deg,#fff6c4,#ffd24a 55%,#c9961a)}
+  .btn.icon{flex:0 0 52px;padding:11px 0;font-size:18px}
+  .bottle.moving{z-index:10;transition:transform .34s cubic-bezier(.4,0,.2,1);pointer-events:none}
+  .bottle.bad{animation:shake .3s}
+  @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+  .stream{position:absolute;width:8px;border-radius:4px;z-index:9;pointer-events:none;transition:height .22s;background-image:linear-gradient(90deg,rgba(0,0,0,.25),rgba(255,255,255,.55),rgba(0,0,0,.25))}
+  footer{width:100%;display:flex;gap:10px;justify-content:center;padding-top:4px}
+  .btn{flex:1;max-width:150px;border:0;border-radius:16px;padding:11px 6px;font-weight:800;font-size:14px;color:#fff;cursor:pointer;
+    background:linear-gradient(180deg,#5b7cff,#3a4fd6);box-shadow:0 4px 0 #24318f}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #24318f}
+  .btn:disabled{opacity:.4;pointer-events:none}
+  .btn small{display:block;font-weight:600;opacity:.8;font-size:11px}
+  #overlay{position:fixed;inset:0;background:rgba(5,8,30,.78);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+  #overlay.show{display:flex}
+  .card{background:linear-gradient(180deg,#2c3a8c,#1a2260);border:2px solid rgba(255,255,255,.25);border-radius:24px;padding:26px 24px;text-align:center;max-width:340px;width:100%;animation:pop .35s}
+  @keyframes pop{from{transform:scale(.7);opacity:0}}
+  .card h2{margin:0 0 6px;font-size:28px}
+  .card p{margin:0 0 18px;opacity:.85}
+  .card .btn{max-width:none;width:100%;margin-top:8px}
+  .card .btn.alt{background:rgba(255,255,255,.14);box-shadow:none}
+  .stars{font-size:40px;letter-spacing:4px;margin-bottom:6px}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="pill" id="moves">Moves 0</div>
+    <div class="pill" id="lvl">Level 1</div>
+    <div class="pill" id="best">Best —</div>
+  </header>
+  <p id="sub"></p>
+  <div id="board"></div>
+  <footer>
+    <button class="btn" id="undo">↩ Undo</button>
+    <button class="btn" id="restart">⟳ Restart</button>
+    <button class="btn icon" id="mute" aria-label="Sound">🔊</button>
+    <button class="btn" id="add">＋ Bottle<small id="addLeft"></small></button>
+  </footer>
+</div>
+
+<div id="overlay"><div class="card" id="card"></div></div>
+
+<script>
+(function(){
+  'use strict';
+  var CAP = 4;
+  var COLORS = ['#ef3b3b','#2f7bff','#27c25a','#ffd21f','#9b4dff','#ff8a1f','#ff5fb0','#1fd5e6','#8b5a2b','#b6ec3a','#0f8f7f','#e8e8f0'];
+  var STORE = 'magicSort.v1';
+
+  var save = load();
+  function load(){ try { return Object.assign({level:1,best:{}}, JSON.parse(localStorage.getItem(STORE)||'{}')); } catch(e){ return {level:1,best:{}}; } }
+  function persist(){ try { localStorage.setItem(STORE, JSON.stringify(save)); } catch(e){} }
+
+  /* ---------- level design: every 5th level is HARD ---------- */
+  function isHard(l){ return l % 5 === 0; }
+  function config(l){
+    var base = Math.min(3 + Math.floor((l - 1) / 3), 7);       // normal: 3..7 colours
+    if (isHard(l)) {
+      var c = Math.min(base + 3, 12);                          // hard: +3 colours
+      return { colors: c, empties: 2, hidden: true, extra: 1 };// mystery layers, only 1 spare bottle
+    }
+    return { colors: base, empties: 2, hidden: false, extra: 2 };
+  }
+
+  function rng(seed){ return function(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+  /* ---------- solver (guarantees solvable levels) ---------- */
+  function canPour(b, i, j){
+    var s = b[i], d = b[j];
+    if (i === j || !s.length || d.length >= CAP) return false;
+    if (d.length && d[d.length-1] !== s[s.length-1]) return false;
+    if (!d.length && s.every(function(x){return x === s[0];})) return false; // pointless
+    return true;
+  }
+  function pour(b, i, j){
+    var s = b[i], d = b[j], c = s[s.length-1], n = 0;
+    while (s.length && s[s.length-1] === c && d.length < CAP){ d.push(s.pop()); n++; }
+    return n;
+  }
+  function solved(b){ return b.every(function(x){ return !x.length || (x.length === CAP && x.every(function(c){return c === x[0];})); }); }
+  function solvable(start){
+    var seen = {}, nodes = 0, LIMIT = 40000;
+    function key(b){ return b.map(function(x){return x.join(',');}).sort().join('|'); }
+    function dfs(b){
+      if (solved(b)) return true;
+      if (++nodes > LIMIT) return false;
+      var k = key(b); if (seen[k]) return false; seen[k] = 1;
+      for (var i = 0; i < b.length; i++) for (var j = 0; j < b.length; j++) {
+        if (!canPour(b, i, j)) continue;
+        var nb = b.map(function(x){return x.slice();}); pour(nb, i, j);
+        if (dfs(nb)) return true;
+        if (nodes > LIMIT) return false;
+      }
+      return false;
+    }
+    return dfs(start.map(function(x){return x.slice();}));
+  }
+  function generate(l){
+    var cfg = config(l);
+    for (var attempt = 0; attempt < 60; attempt++) {
+      var r = rng(l * 9973 + attempt * 131 + 7), pool = [];
+      for (var c = 0; c < cfg.colors; c++) for (var k = 0; k < CAP; k++) pool.push(c);
+      for (var i = pool.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
+      var b = [];
+      for (var x = 0; x < cfg.colors; x++) b.push(pool.slice(x * CAP, x * CAP + CAP));
+      // reject already-sorted bottles
+      if (b.some(function(z){ return z.every(function(q){return q === z[0];}); })) continue;
+      for (var e = 0; e < cfg.empties; e++) b.push([]);
+      if (solvable(b)) return b;
+    }
+    // fallback: easy deterministic shuffle by rotating colours
+    var b2 = [];
+    for (var c2 = 0; c2 < cfg.colors; c2++) b2.push([]);
+    for (var layer = 0; layer < CAP; layer++) for (var c3 = 0; c3 < cfg.colors; c3++) b2[(c3 + layer) % cfg.colors].push(c3);
+    for (var e2 = 0; e2 < cfg.empties; e2++) b2.push([]);
+    return b2;
+  }
+
+
+  /* ---------- sound (WebAudio, no files) ---------- */
+  var AC = null, noiseBuf = null;
+  function ctx(){
+    if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){ return null; } }
+    if (AC.state === 'suspended') AC.resume();
+    return AC;
+  }
+  function noise(a){
+    if (!noiseBuf) { noiseBuf = a.createBuffer(1, a.sampleRate * 2, a.sampleRate); var d = noiseBuf.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    return noiseBuf;
+  }
+  function tone(a, type, f0, f1, t0, dur, vol){
+    var o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.setValueAtTime(f0, t0); if (f1) o.frequency.exponentialRampToValueAtTime(f1, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(a.destination); o.start(t0); o.stop(t0 + dur + 0.02);
+  }
+  var sfx = {
+    pick: function(){ var a = ctx(); if (!a || save.mute) return; tone(a, 'sine', 520, 820, a.currentTime, 0.09, 0.18); },
+    bad: function(){ var a = ctx(); if (!a || save.mute) return; tone(a, 'square', 170, 110, a.currentTime, 0.16, 0.10); },
+    pour: function(units){
+      var a = ctx(); if (!a || save.mute) return;
+      var t = a.currentTime, dur = 0.45 + 0.12 * units;
+      // water rush: band-passed noise with rising pitch as the target fills
+      var n = a.createBufferSource(); n.buffer = noise(a); n.loop = true;
+      var bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 3;
+      bp.frequency.setValueAtTime(380, t); bp.frequency.exponentialRampToValueAtTime(1200, t + dur);
+      var g = a.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.55, t + 0.06);
+      g.gain.setValueAtTime(0.55, t + dur - 0.1); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      n.connect(bp); bp.connect(g); g.connect(a.destination); n.start(t); n.stop(t + dur + 0.05);
+      // glug-glug bubbles
+      var cnt = 4 + units * 2;
+      for (var i = 0; i < cnt; i++) {
+        var bt = t + 0.04 + (dur - 0.1) * (i / cnt) + Math.random() * 0.03, f = 260 + 520 * (i / cnt) + Math.random() * 120;
+        tone(a, 'sine', f, f * 1.7, bt, 0.07 + Math.random() * 0.03, 0.16);
+      }
+    },
+    done: function(){ var a = ctx(); if (!a || save.mute) return; var t = a.currentTime + 0.05; [988, 1319, 1568].forEach(function(f, i){ tone(a, 'triangle', f, 0, t + i * 0.07, 0.22, 0.14); }); },
+    win: function(){ var a = ctx(); if (!a || save.mute) return; var t = a.currentTime; [523, 659, 784, 1047, 1319].forEach(function(f, i){ tone(a, 'triangle', f, 0, t + i * 0.11, 0.35, 0.2); tone(a, 'sine', f * 2, 0, t + i * 0.11, 0.25, 0.06); }); }
+  };
+  var muteBtn = document.getElementById('mute');
+  function paintMute(){ muteBtn.textContent = save.mute ? '🔇' : '🔊'; }
+  muteBtn.onclick = function(){ save.mute = !save.mute; persist(); paintMute(); if (!save.mute) sfx.pick(); };
+  paintMute();
+
+  /* ---------- game state ---------- */
+  var level, bottles, selected = -1, history = [], moves = 0, addsLeft = 0, busy = false, cfg;
+  var boardEl = document.getElementById('board');
+
+  function start(l){
+    level = l; cfg = config(l); save.level = l; persist();
+    bottles = generate(l); history = []; moves = 0; selected = -1; busy = false; addsLeft = cfg.extra;
+    document.getElementById('overlay').classList.remove('show');
+    render();
+  }
+
+  function layout(){
+    var n = bottles.length, w = Math.min(560, window.innerWidth) - 24;
+    var perRow = n <= 5 ? n : n <= 8 ? Math.ceil(n / 2) : Math.min(7, Math.ceil(n / Math.ceil(n / 7)));
+    var rows = Math.ceil(n / perRow);
+    var bw = Math.max(32, Math.min(52, Math.floor((w - (perRow - 1) * 12) / perRow)));
+    var availH = boardEl.clientHeight - 32;
+    var bh = Math.max(86, Math.min(150, Math.floor((availH - (rows - 1) * 30) / rows) - 14));
+    boardEl.style.setProperty('--bw', bw + 'px');
+    boardEl.style.setProperty('--bh', bh + 'px');
+    boardEl.style.maxWidth = (perRow * (bw + 14)) + 'px';
+    boardEl.style.margin = '0 auto';
+  }
+
+  function render(){
+    document.getElementById('moves').textContent = 'Moves ' + moves;
+    var lv = document.getElementById('lvl');
+    lv.textContent = isHard(level) ? '🔥 Level ' + level + ' · HARD' : 'Level ' + level;
+    lv.className = 'pill' + (isHard(level) ? ' hard' : '');
+    var sub = document.getElementById('sub');
+    sub.textContent = isHard(level) ? 'Hard level! More colours, hidden layers (?) and just 1 extra bottle.' : 'Tap a bottle, then tap where to pour. Next hard level: ' + (Math.floor(level / 5) + 1) * 5;
+    sub.className = isHard(level) ? 'hard' : '';
+    var b = save.best[level]; document.getElementById('best').textContent = 'Best ' + (b || '—');
+    document.getElementById('undo').disabled = !history.length;
+    document.getElementById('add').disabled = addsLeft <= 0 || bottles.length >= 14;
+    document.getElementById('addLeft').textContent = addsLeft + ' left';
+
+    layout();
+    boardEl.innerHTML = '';
+    bottles.forEach(function(arr, i){
+      var el = document.createElement('div');
+      el.className = 'bottle' + (i === selected ? ' sel' : '') + (arr.length === CAP && arr.every(function(c){return c === arr[0];}) ? ' done' : '');
+      el.dataset.i = i;
+      var glass = document.createElement('div'); glass.className = 'glass';
+      arr.forEach(function(c, idx){
+        var d = document.createElement('div'); d.className = 'layer';
+        var mystery = cfg.hidden && idx < arr.length - 1 && !uniformBelow(arr, idx);
+        d.style.height = (100 / CAP) + '%';
+        d.style.backgroundColor = mystery ? '#3b4378' : COLORS[c];
+        if (idx === arr.length - 1) d.classList.add('top');
+        if (mystery) d.textContent = '?';
+        glass.appendChild(d);
+      });
+      el.appendChild(glass);
+      el.addEventListener('click', function(){ tap(i); });
+      boardEl.appendChild(el);
+    });
+  }
+  // a hidden layer is revealed if it matches the colour directly above it (obvious from context)
+  function uniformBelow(arr, idx){ return arr[idx] === arr[idx + 1]; }
+
+  function tap(i){
+    if (busy) return;
+    if (selected === -1) {
+      if (bottles[i].length) { selected = i; sfx.pick(); render(); }
+      return;
+    }
+    if (selected === i) { selected = -1; render(); return; }
+    if (canPour(bottles, selected, i) || (bottles[selected].length && !bottles[i].length)) {
+      doPour(selected, i);
+    } else {
+      sfx.bad(); var el = boardEl.children[i]; el.classList.add('bad'); setTimeout(function(){ el.classList.remove('bad'); }, 320);
+      if (bottles[i].length) selected = i; else selected = -1;
+      setTimeout(render, 330);
+    }
+  }
+
+  function doPour(from, to){
+    if (!canPour(bottles, from, to)) { selected = -1; render(); return; }
+    busy = true;
+    var srcEl = boardEl.children[from], dstEl = boardEl.children[to];
+    var color = COLORS[bottles[from][bottles[from].length - 1]];
+    var units = Math.min(runLen(bottles[from]), CAP - bottles[to].length);
+    var dstLen = bottles[to].length;
+    // layout positions (unaffected by transforms)
+    var sw = srcEl.offsetWidth, sh = srcEl.offsetHeight, tw = dstEl.offsetWidth, th = dstEl.offsetHeight;
+    var dir = (dstEl.offsetLeft + tw / 2) >= (srcEl.offsetLeft + sw / 2) ? 1 : -1;   // 1 = target on the right
+    var pivotX = srcEl.offsetLeft + (dir > 0 ? sw : 0), pivotY = srcEl.offsetTop;      // the spout corner
+    var spoutX = dstEl.offsetLeft + tw / 2 + dir * 2, spoutY = dstEl.offsetTop - sh * 0.32;
+    var angle = dir * (units >= 3 ? 84 : 78);
+    srcEl.classList.remove('sel'); srcEl.classList.add('moving');
+    srcEl.style.transformOrigin = (dir > 0 ? '100%' : '0%') + ' 0%';
+    srcEl.style.transform = 'translate(' + (spoutX - pivotX) + 'px,' + (spoutY - pivotY) + 'px) rotate(' + angle + 'deg)';
+
+    var stream = document.createElement('div'); stream.className = 'stream';
+    var level = dstEl.offsetTop + th * (1 - (dstLen + units) / CAP) + 4;               // liquid surface after the pour
+    stream.style.backgroundColor = color; stream.style.left = (spoutX - 4) + 'px';
+    stream.style.top = spoutY + 'px'; stream.style.height = '0px';
+    boardEl.appendChild(stream);
+
+    // source: top run drains
+    var srcLayers = srcEl.querySelectorAll('.layer'), n = srcLayers.length;
+    // target: a new layer grows
+    var grow = document.createElement('div'); grow.className = 'layer'; grow.style.backgroundColor = color; grow.style.height = '0%';
+    grow.style.transition = 'height .45s linear';
+    dstEl.querySelector('.glass').appendChild(grow);
+    var oldTop = dstEl.querySelector('.layer.top'); if (oldTop) oldTop.classList.remove('top');
+
+    setTimeout(function(){ sfx.pour(units); }, 330);
+    setTimeout(function(){
+      stream.style.height = Math.max(10, level - spoutY) + 'px';
+      for (var k = 0; k < units; k++) { var L = srcLayers[n - 1 - k]; if (L) { L.style.transition = 'height .45s linear'; L.style.height = '0%'; L.style.boxShadow = 'none'; } }
+      grow.style.height = (units * 100 / CAP) + '%';
+      grow.classList.add('top');
+    }, 340);
+    setTimeout(function(){ stream.style.transition = 'height .15s'; stream.style.height = '0px'; stream.style.top = (level) + 'px'; }, 800);
+    setTimeout(function(){ srcEl.style.transform = ''; }, 880);
+    setTimeout(function(){
+      history.push({b:bottles.map(function(x){return x.slice();}),a:addsLeft});
+      pour(bottles, from, to); moves++; selected = -1; busy = false;
+      render();
+      var t = bottles[to];
+      if (t.length === CAP && t.every(function(c){return c === t[0];}) && !solved(bottles)) sfx.done();
+      checkWin();
+    }, 1180);
+  }
+
+  function runLen(arr){ var c = arr[arr.length-1], n = 0; for (var i = arr.length - 1; i >= 0 && arr[i] === c; i--) n++; return n; }
+
+  function checkWin(){
+    if (!solved(bottles)) return;
+    busy = true;
+    var b = save.best[level]; if (!b || moves < b) save.best[level] = moves;
+    save.level = level + 1; persist();
+    var par = config(level).colors * 3, stars = moves <= par ? 3 : moves <= par * 1.6 ? 2 : 1;
+    var next = level + 1, hardNext = isHard(next);
+    sfx.win();
+    setTimeout(function(){
+      document.getElementById('card').innerHTML =
+        '<div class="stars">' + '⭐'.repeat(stars) + '☆'.repeat(3 - stars) + '</div>' +
+        '<h2>' + (isHard(level) ? '🔥 Hard level cleared!' : 'Level complete!') + '</h2>' +
+        '<p>Solved in ' + moves + ' moves.' + (hardNext ? '<br><b style="color:#ffb199">Next one is a HARD level!</b>' : '') + '</p>' +
+        '<button class="btn" id="nextBtn">Level ' + next + (hardNext ? ' 🔥' : '') + ' ▶</button>' +
+        '<button class="btn alt" id="replayBtn">Replay</button>';
+      document.getElementById('overlay').classList.add('show');
+      document.getElementById('nextBtn').onclick = function(){ start(next); };
+      document.getElementById('replayBtn').onclick = function(){ start(level); };
+    }, 450);
+  }
+
+  document.getElementById('undo').onclick = function(){
+    if (busy || !history.length) return;
+    var h0 = history.pop(); bottles = h0.b; addsLeft = h0.a; moves = Math.max(0, moves - 1); selected = -1; render();
+  };
+  document.getElementById('restart').onclick = function(){ if (!busy) start(level); };
+  document.getElementById('add').onclick = function(){
+    if (busy || addsLeft <= 0 || bottles.length >= 14) return;
+    history.push({b:bottles.map(function(x){return x.slice();}),a:addsLeft});
+    bottles.push([]); addsLeft--; selected = -1; render();
+  };
+  window.addEventListener('resize', function(){ if (!busy) render(); });
+
+  var q = /[?&]level=(d+)/.exec(location.search);
+  start(q ? +q[1] : (save.level || 1));
+})();
+</script>
+</body>
+</html>

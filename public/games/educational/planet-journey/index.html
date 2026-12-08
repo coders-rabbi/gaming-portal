@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a2a">
+<title>গ্রহ ভ্রমণ - Planet Journey</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{margin:0;height:100%;overflow:hidden;background:#07071f;font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;color:#fff}
+  canvas{display:block;width:100%;height:100%;touch-action:none}
+  #mute{position:fixed;right:10px;bottom:10px;width:42px;height:42px;border:0;border-radius:50%;font-size:20px;background:rgba(255,255,255,.15);cursor:pointer;z-index:5}
+  .screen{position:fixed;inset:0;background:rgba(4,4,22,.76);display:flex;align-items:center;justify-content:center;padding:14px;z-index:10}
+  .card{width:100%;max-width:390px;max-height:100%;overflow:auto;text-align:center;background:linear-gradient(#232364,#12123a);border:3px solid #7aa2ff;border-radius:22px;padding:18px}
+  .card h1{margin:4px 0;font-size:27px}
+  .card p{margin:6px 0;line-height:1.5}
+  .card ul{text-align:left;margin:8px 0;padding-left:20px;line-height:1.55;font-size:15px}
+  .card button{display:block;width:100%;margin-top:9px;border:0;border-radius:14px;padding:11px;font-family:inherit;font-size:18px;font-weight:800;color:#fff;background:#ff7a2f;box-shadow:0 4px 0 #a8460d;cursor:pointer}
+  .card button.opt{background:#4a55c4;box-shadow:0 4px 0 #2b3285}
+  .card button.ok{background:#1fb673;box-shadow:0 4px 0 #0d6642}
+  .card button.no{background:#e0475b;box-shadow:0 4px 0 #8f1f30}
+  .card button.alt{background:rgba(255,255,255,.14);box-shadow:none}
+  #pic{width:130px;height:130px}
+  .hide{display:none!important}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<button id="mute" aria-label="Sound">🔊</button>
+<div class="screen" id="screen"><div class="card">
+  <canvas id="pic" width="260" height="260" style="width:130px;height:130px;margin:0 auto"></canvas>
+  <h1 id="title"></h1>
+  <div id="text"></div>
+  <div id="buttons"></div>
+</div></div>
+
+<script>
+(function(){
+  'use strict';
+  var cv = document.getElementById('c'), g = cv.getContext('2d');
+  var $ = function(id){ return document.getElementById(id); };
+  var STORE = 'planetJourney.v1';
+
+  var PLANETS = [
+    { name:'চাঁদ', c1:'#eeeeee', c2:'#8d8d96', craters:true,
+      facts:['চাঁদ পৃথিবীর একমাত্র প্রাকৃতিক উপগ্রহ।','পৃথিবী থেকে গড় দূরত্ব প্রায় ৩ লাখ ৮৪ হাজার কিলোমিটার।','চাঁদের মাধ্যাকর্ষণ পৃথিবীর ছয় ভাগের এক ভাগ।'],
+      q:'চাঁদ কিসের উপগ্রহ?', a:['পৃথিবীর','মঙ্গলের','সূর্যের'] },
+    { name:'শুক্র', c1:'#ffe3a1', c2:'#c9791f', bands:['#f2c76b','#e0a145'],
+      facts:['শুক্র সৌরজগতের সবচেয়ে উত্তপ্ত গ্রহ।','এটি বেশিরভাগ গ্রহের উল্টো দিকে ঘোরে।','ঘন মেঘ তাপ আটকে রাখে।'],
+      q:'সবচেয়ে উত্তপ্ত গ্রহ কোনটি?', a:['শুক্র','বুধ','মঙ্গল'] },
+    { name:'বুধ', c1:'#cfc4b6', c2:'#6f6358', craters:true,
+      facts:['বুধ সূর্যের সবচেয়ে কাছের গ্রহ।','এটি সৌরজগতের সবচেয়ে ছোট গ্রহ।','বুধে এক বছর হয় মাত্র ৮৮ দিনে।'],
+      q:'সূর্যের সবচেয়ে কাছের গ্রহ কোনটি?', a:['বুধ','শুক্র','পৃথিবী'] },
+    { name:'মঙ্গল', c1:'#ff9a6b', c2:'#a32f17', craters:true,
+      facts:['মাটিতে লোহার মরিচা থাকায় মঙ্গলকে লাল গ্রহ বলে।','সৌরজগতের সবচেয়ে উঁচু আগ্নেয়গিরি অলিম্পাস মন্স এখানে।','মঙ্গলের দুটি চাঁদ: ফোবোস ও ডিমোস।'],
+      q:'লাল গ্রহ কাকে বলা হয়?', a:['মঙ্গল','শনি','নেপচুন'] },
+    { name:'বৃহস্পতি', c1:'#f6dcb8', c2:'#a56a3a', bands:['#c98f5b','#efd3ad','#b5744a','#e8c295'], spot:true, hard:true,
+      facts:['বৃহস্পতি সৌরজগতের সবচেয়ে বড় গ্রহ।','এর লাল দাগটি আসলে একটি বিশাল ঝড়।','এখানে এক দিন হয় প্রায় ১০ ঘণ্টায়।'],
+      q:'সবচেয়ে বড় গ্রহ কোনটি?', a:['বৃহস্পতি','শনি','পৃথিবী'] },
+    { name:'শনি', c1:'#ffe9b0', c2:'#b8903f', bands:['#e6c675','#f5dd9c'], ring:'#e9d7a6',
+      facts:['শনির চারপাশে বরফ ও পাথরের সুন্দর বলয় আছে।','শনির গড় ঘনত্ব পানির চেয়েও কম।','শনির অনেকগুলো চাঁদ আছে, সবচেয়ে বড়টি টাইটান।'],
+      q:'সুন্দর বলয়ের জন্য বিখ্যাত কোন গ্রহ?', a:['শনি','বুধ','শুক্র'] },
+    { name:'ইউরেনাস', c1:'#cdfaf8', c2:'#3aa7b5', ring:'#bfeff0',
+      facts:['ইউরেনাস প্রায় কাত হয়ে, যেন গড়িয়ে গড়িয়ে ঘোরে।','মিথেন গ্যাসের কারণে একে নীলচে-সবুজ দেখায়।','সূর্যকে একবার ঘুরতে প্রায় ৮৪ বছর লাগে।'],
+      q:'কোন গ্রহ প্রায় কাত হয়ে ঘোরে?', a:['ইউরেনাস','মঙ্গল','বৃহস্পতি'] },
+    { name:'নেপচুন', c1:'#8fb6ff', c2:'#1d3a9e', bands:['#3f6fe0','#5a8bf0'],
+      facts:['নেপচুন সূর্য থেকে সবচেয়ে দূরের গ্রহ।','এখানে সৌরজগতের সবচেয়ে জোরালো বাতাস বয়।','সূর্যকে একবার ঘুরতে প্রায় ১৬৫ বছর লাগে।'],
+      q:'সূর্য থেকে সবচেয়ে দূরের গ্রহ কোনটি?', a:['নেপচুন','ইউরেনাস','শনি'] }
+  ];
+
+  var save = { stage: 0, best: 0 };
+  try { save = Object.assign(save, JSON.parse(localStorage.getItem(STORE) || '{}')); } catch(e){}
+  function persist(){ try { localStorage.setItem(STORE, JSON.stringify(save)); } catch(e){} }
+  function bn(n){ return String(n).replace(/\d/g, function(d){ return '০১২৩৪৫৬৭৮৯'[d]; }); }
+  function rand(a, b){ return a + Math.random() * (b - a); }
+
+  var W, H, stars = [];
+  function resize(){
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = innerWidth; H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    stars = [];
+    for (var i = 0; i < Math.round(W * H / 5000); i++) stars.push({ x: rand(0, W), y: rand(0, H), r: rand(0.4, 1.8), v: rand(20, 90) });
+  }
+  window.addEventListener('resize', resize); resize();
+
+  /* ---------- sound ---------- */
+  var AC = null, muted = false;
+  function tone(f, f1, delay, dur, vol, type){
+    if (muted) return;
+    try {
+      if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+      if (AC.state === 'suspended') AC.resume();
+      var t = AC.currentTime + delay, o = AC.createOscillator(), gn = AC.createGain();
+      o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+      gn.gain.setValueAtTime(vol, t); gn.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(gn); gn.connect(AC.destination); o.start(t); o.stop(t + dur);
+    } catch(e){}
+  }
+  var sfx = {
+    launch: function(){ tone(80, 520, 0, 0.8, 0.25, 'sawtooth'); },
+    star: function(){ tone(1175, 1760, 0, 0.12, 0.14, 'triangle'); },
+    fuel: function(){ tone(440, 880, 0, 0.25, 0.2); },
+    hit: function(){ tone(180, 40, 0, 0.35, 0.35, 'sawtooth'); },
+    win: function(){ [523, 659, 784, 1047].forEach(function(f, i){ tone(f, 0, i * 0.12, 0.3, 0.18, 'triangle'); }); },
+    wrong: function(){ tone(220, 150, 0, 0.25, 0.15, 'square'); }
+  };
+  $('mute').onclick = function(){ muted = !muted; this.textContent = muted ? '🔇' : '🔊'; };
+
+  /* ---------- drawing helpers ---------- */
+  function disc(c, x, y, r, color){ c.fillStyle = color; c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fill(); }
+  function planet(c, p, x, y, r){
+    function ring(front){
+      if (!p.ring) return;
+      c.strokeStyle = p.ring; c.lineWidth = r * 0.16; c.beginPath();
+      c.ellipse(x, y, r * 1.6, r * 0.42, -0.32, front ? 0 : Math.PI, front ? Math.PI : Math.PI * 2); c.stroke();
+    }
+    ring(false);
+    var gr = c.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r);
+    gr.addColorStop(0, p.c1); gr.addColorStop(1, p.c2);
+    disc(c, x, y, r, gr);
+    c.save(); c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.clip();
+    if (p.bands) { c.globalAlpha = 0.55; for (var i = 0; i < 7; i++) { c.fillStyle = p.bands[i % p.bands.length]; c.fillRect(x - r, y - r + i * r * 0.29 + r * 0.06, r * 2, r * 0.13); } c.globalAlpha = 1; }
+    if (p.craters) [[-0.3,-0.2,0.18],[0.35,0.25,0.24],[0.1,-0.5,0.1],[-0.45,0.4,0.12],[0.5,-0.2,0.09]].forEach(function(k){ disc(c, x + k[0] * r, y + k[1] * r, k[2] * r, 'rgba(0,0,0,.18)'); });
+    if (p.spot) { c.fillStyle = '#c4492f'; c.beginPath(); c.ellipse(x + r * 0.32, y + r * 0.3, r * 0.24, r * 0.15, 0, 0, 6.2832); c.fill(); }
+    var shade = c.createLinearGradient(x - r, y - r, x + r, y + r);
+    shade.addColorStop(0.45, 'rgba(0,0,0,0)'); shade.addColorStop(1, 'rgba(0,0,0,.55)');
+    c.fillStyle = shade; c.fillRect(x - r, y - r, r * 2, r * 2);
+    c.restore();
+    ring(true);
+  }
+  var EARTH = { c1:'#7fd0ff', c2:'#12489c' };
+  function earth(c, x, y, r){
+    planet(c, EARTH, x, y, r);
+    c.save(); c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.clip();
+    [[-0.35,-0.25,0.34],[-0.15,0.05,0.22],[0.35,0.3,0.3],[0.45,-0.45,0.2]].forEach(function(k){ disc(c, x + k[0] * r, y + k[1] * r, k[2] * r, 'rgba(60,170,80,.85)'); });
+    c.restore();
+  }
+
+  /* ---------- state ---------- */
+  var S = null, mode = 'menu', keys = {}, goalX = null, goalY = null;
+  function newStage(i){
+    var p = PLANETS[i], hard = !!p.hard;
+    S = { i: i, p: p, hard: hard, x: W / 2, y: H * 0.78, shield: S && S.shield > 0 ? S.shield : 3, fuel: 100, score: S ? S.score : 0,
+      time: 0, length: hard ? 34 : 18 + i * 2, items: [], nextRock: 1, nextStar: 0.6, nextFuel: 4, inv: 0, shake: 0 };
+  }
+  function launch(){ mode = 'fly'; $('screen').classList.add('hide'); goalX = goalY = null; sfx.launch(); }
+
+  function show(title, html, pic, buttons){
+    $('title').textContent = title; $('text').innerHTML = html;
+    var pc = $('pic').getContext('2d'); pc.clearRect(0, 0, 260, 260);
+    if (pic === 'earth') earth(pc, 130, 130, 100);
+    else if (pic) planet(pc, pic, 130, 130, pic.ring ? 74 : 104);
+    $('pic').classList.toggle('hide', !pic);
+    $('buttons').innerHTML = '';
+    buttons.forEach(function(b){
+      var el = document.createElement('button'); el.textContent = b[0]; if (b[2]) el.className = b[2];
+      el.onclick = function(){ b[1](el); }; $('buttons').appendChild(el);
+    });
+    $('screen').classList.remove('hide');
+  }
+
+  function menu(){
+    mode = 'menu'; S = null;
+    var i = Math.min(save.stage, PLANETS.length - 1);
+    newStage(i);
+    var buttons = [[(i ? '▶ ' + PLANETS[i].name + ' যাত্রা চালিয়ে যাও' : '🚀 যাত্রা শুরু'), function(){ launch(); }]];
+    if (i) buttons.push(['শুরু থেকে', function(){ save.stage = 0; persist(); S = null; newStage(0); launch(); }, 'alt']);
+    show('🚀 গ্রহ ভ্রমণ', '<p>রকেট চালিয়ে এক গ্রহ থেকে আরেক গ্রহে যাও, আর নতুন কিছু শেখো!</p><p style="font-size:14px;opacity:.85">আঙুল বা মাউস টেনে, অথবা অ্যারো কী দিয়ে রকেট চালাও।<br>পাথর এড়াও ☄️ · তারা কুড়াও ⭐ · জ্বালানি নাও ⛽</p>', 'earth', buttons);
+  }
+
+  function arrive(){
+    mode = 'card'; sfx.win();
+    var p = S.p;
+    show('🛬 ' + p.name + '-এ পৌঁছে গেছো!', '<ul>' + p.facts.map(function(f){ return '<li>' + f + '</li>'; }).join('') + '</ul>', p, [['❓ কুইজ দাও', quiz]]);
+  }
+  function quiz(){
+    var p = S.p, right = p.a[0], firstTry = true, done = false;
+    var opts = p.a.slice().sort(function(){ return Math.random() - 0.5; });
+    show('❓ কুইজ', '<p><b>' + p.q + '</b></p><p id="qmsg">&nbsp;</p>', p, opts.map(function(o){
+      return [o, function(el){
+        if (done) return;
+        if (o !== right) { firstTry = false; el.className = 'no'; $('qmsg').textContent = 'আবার চেষ্টা করো!'; sfx.wrong(); return; }
+        done = true; el.className = 'ok'; sfx.star();
+        if (firstTry) { S.score += 50; S.shield = Math.min(3, S.shield + 1); $('qmsg').textContent = '🎉 সঠিক! +৫০ পয়েন্ট, +১ ঢাল'; }
+        else $('qmsg').textContent = '✔ সঠিক!';
+        setTimeout(nextStage, 1400);
+      }, 'opt'];
+    }));
+  }
+  function nextStage(){
+    var n = S.i + 1;
+    save.best = Math.max(save.best, S.score);
+    if (n >= PLANETS.length) {
+      save.stage = 0; persist(); mode = 'card'; sfx.win();
+      show('🏆 অভিযান সফল!', '<p>তুমি সব গ্রহ ঘুরে এসেছো!</p><p>মোট পয়েন্ট: <b>' + bn(S.score) + '</b><br>সেরা: ' + bn(save.best) + '</p>', 'earth', [['⟳ আবার ভ্রমণ', function(){ S = null; newStage(0); launch(); }]]);
+      return;
+    }
+    save.stage = n; persist();
+    var score = S.score, shield = S.shield;
+    newStage(n); S.score = score; S.shield = shield; mode = 'card';
+    show('পরের গন্তব্য: ' + S.p.name, S.hard ? '<p style="color:#ffb199"><b>🔥 কঠিন পথ! সামনে ঘন গ্রহাণু বলয়।</b></p>' : '<p>রকেট তৈরি তো?</p>', S.p, [['🚀 উড়ে চলো', launch]]);
+  }
+  function fail(why){
+    mode = 'card'; save.best = Math.max(save.best, S.score); persist();
+    var i = S.i;
+    show('অভিযান থেমে গেল', '<p>' + why + '</p><p>পয়েন্ট: <b>' + bn(S.score) + '</b></p>', S.p,
+      [['⟳ আবার চেষ্টা', function(){ S = null; newStage(i); launch(); }], ['🏠 মেনু', menu, 'alt']]);
+  }
+
+  /* ---------- controls ---------- */
+  window.addEventListener('keydown', function(e){ keys[e.key] = true; if (/^Arrow/.test(e.key)) { goalX = goalY = null; e.preventDefault(); } });
+  window.addEventListener('keyup', function(e){ keys[e.key] = false; });
+  var down = false;
+  function steer(e){ goalX = e.clientX; goalY = e.clientY - (e.pointerType === 'touch' ? 60 : 0); }
+  cv.addEventListener('pointerdown', function(e){ down = true; steer(e); });
+  cv.addEventListener('pointermove', function(e){ if (down) steer(e); });
+  window.addEventListener('pointerup', function(){ down = false; });
+  window.addEventListener('pointercancel', function(){ down = false; });
+  window.addEventListener('blur', function(){ keys = {}; down = false; });
+
+  /* ---------- update ---------- */
+  function add(type, r, vy){ S.items.push({ type: type, x: rand(r + 6, W - r - 6), y: -r - 10, r: r, vy: vy, vx: type === 'rock' ? rand(-25, 25) : 0, a: rand(0, 6), spin: rand(-2, 2) }); }
+  function update(dt){
+    stars.forEach(function(s){ s.y += s.v * dt * (mode === 'fly' ? 2.4 : 0.4); if (s.y > H) { s.y = 0; s.x = rand(0, W); } });
+    if (mode !== 'fly') return;
+    S.time += dt; S.inv = Math.max(0, S.inv - dt); S.shake = Math.max(0, S.shake - dt);
+    S.fuel -= dt * 4.2;
+
+    var sp = 420 * dt;
+    if (keys.ArrowLeft) S.x -= sp; if (keys.ArrowRight) S.x += sp;
+    if (keys.ArrowUp) S.y -= sp; if (keys.ArrowDown) S.y += sp;
+    if (goalX !== null) { S.x += (goalX - S.x) * Math.min(1, dt * 9); S.y += (goalY - S.y) * Math.min(1, dt * 9); }
+    S.x = Math.max(24, Math.min(W - 24, S.x)); S.y = Math.max(110, Math.min(H - 50, S.y));
+
+    var arriving = S.time > S.length - 2.5;
+    S.nextRock -= dt; S.nextStar -= dt; S.nextFuel -= dt;
+    var wide = Math.max(1, Math.min(2.2, W / 420));
+    if (S.nextRock <= 0 && !arriving) {
+      add('rock', rand(14, 30), rand(150, 230) + S.i * 14 + (S.hard ? 60 : 0));
+      S.nextRock = (S.hard ? 0.32 : Math.max(0.42, 0.95 - S.i * 0.07)) / wide;
+    }
+    if (S.nextStar <= 0) { add('star', 13, 190); S.nextStar = rand(0.7, 1.4); }
+    if (S.nextFuel <= 0) { add('fuel', 16, 170); S.nextFuel = rand(4.5, 6.5); }
+
+    for (var k = S.items.length - 1; k >= 0; k--) {
+      var o = S.items[k];
+      o.y += o.vy * dt; o.x += o.vx * dt; o.a += o.spin * dt;
+      if (Math.hypot(o.x - S.x, o.y - S.y) < o.r * 0.85 + 17) {
+        if (o.type === 'star') { S.score += 10; sfx.star(); S.items.splice(k, 1); continue; }
+        if (o.type === 'fuel') { S.fuel = Math.min(100, S.fuel + 35); sfx.fuel(); S.items.splice(k, 1); continue; }
+        if (S.inv === 0) {
+          S.shield--; S.inv = 1.5; S.shake = 0.35; sfx.hit(); S.items.splice(k, 1);
+          if (S.shield <= 0) return fail('রকেটে বেশি ধাক্কা লেগেছে! ☄️');
+          continue;
+        }
+      }
+      if (o.y > H + 50) S.items.splice(k, 1);
+    }
+    if (S.fuel <= 0) { S.fuel = 0; return fail('জ্বালানি শেষ! ⛽'); }
+    if (S.time >= S.length) arrive();
+  }
+
+  /* ---------- draw ---------- */
+  function label(t, x, y, size, align, color){
+    g.font = '800 ' + size + 'px "Hind Siliguri","Noto Sans Bengali",sans-serif'; g.textAlign = align; g.textBaseline = 'middle'; g.fillStyle = color || '#fff'; g.fillText(t, x, y);
+  }
+  function rocket(x, y){
+    g.save(); g.translate(x, y);
+    var f = 18 + Math.random() * 14;
+    if (mode === 'fly') {
+      g.fillStyle = '#ff9f1c'; g.beginPath(); g.moveTo(-10, 24); g.lineTo(0, 24 + f); g.lineTo(10, 24); g.fill();
+      g.fillStyle = '#ffe66d'; g.beginPath(); g.moveTo(-5, 24); g.lineTo(0, 24 + f * 0.6); g.lineTo(5, 24); g.fill();
+    }
+    g.fillStyle = '#ff4d5a'; g.beginPath(); g.moveTo(-13, 6); g.lineTo(-24, 28); g.lineTo(-11, 22); g.fill(); g.beginPath(); g.moveTo(13, 6); g.lineTo(24, 28); g.lineTo(11, 22); g.fill();
+    var body = g.createLinearGradient(-15, 0, 15, 0); body.addColorStop(0, '#aeb8cc'); body.addColorStop(0.4, '#fff'); body.addColorStop(1, '#8d98b0');
+    g.fillStyle = body; g.beginPath(); g.moveTo(0, -32); g.quadraticCurveTo(20, -10, 13, 24); g.lineTo(-13, 24); g.quadraticCurveTo(-20, -10, 0, -32); g.fill();
+    g.fillStyle = '#ff4d5a'; g.beginPath(); g.moveTo(0, -32); g.quadraticCurveTo(8, -24, 10, -18); g.lineTo(-10, -18); g.quadraticCurveTo(-8, -24, 0, -32); g.fill();
+    disc(g, 0, -3, 8, '#2b62c9'); disc(g, -2, -5, 3, '#bfe0ff');
+    g.restore();
+  }
+  function draw(){
+    g.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+    var bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#12103a'); bg.addColorStop(1, '#05051a');
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    g.save();
+    if (S.shake > 0) g.translate(rand(-6, 6), rand(-6, 6));
+    stars.forEach(function(s){ disc(g, s.x, s.y, s.r, 'rgba(255,255,255,' + (0.35 + s.r / 3) + ')'); });
+
+    var prog = Math.min(1, S.time / S.length);
+    // destination grows as we get closer
+    var near = Math.max(0, (prog - 0.55) / 0.45), R = 26 + near * Math.min(W * 0.22, 110);
+    if (mode === 'fly' || mode === 'card') planet(g, S.p, W / 2, 70 + near * 90, R);
+    if (S.i === 0 && S.time < 4 && mode === 'fly') earth(g, W / 2, H + 40 + S.time * 90, Math.min(W * 0.5, 240));
+
+    S.items.forEach(function(o){
+      if (o.type === 'rock') {
+        g.save(); g.translate(o.x, o.y); g.rotate(o.a);
+        g.fillStyle = S.hard ? '#a8714f' : '#8c7f74'; g.beginPath();
+        for (var i = 0; i < 8; i++) { var an = i / 8 * 6.2832, rr = o.r * (i % 2 ? 0.8 : 1.05); g[i ? 'lineTo' : 'moveTo'](Math.cos(an) * rr, Math.sin(an) * rr); }
+        g.closePath(); g.fill();
+        disc(g, -o.r * 0.25, -o.r * 0.2, o.r * 0.22, 'rgba(0,0,0,.28)'); disc(g, o.r * 0.3, o.r * 0.25, o.r * 0.15, 'rgba(0,0,0,.28)');
+        g.restore();
+      } else {
+        disc(g, o.x, o.y, o.r + 6, o.type === 'star' ? 'rgba(255,220,80,.22)' : 'rgba(80,230,150,.28)');
+        label(o.type === 'star' ? '⭐' : '⛽', o.x, o.y + 1, o.r * 1.7, 'center');
+      }
+    });
+    if (!(S.inv > 0 && Math.floor(S.inv * 10) % 2)) rocket(S.x, S.y);
+    g.restore();
+
+    if (mode !== 'fly') return;
+    label((S.hard ? '🔥 ' : '🪐 ') + S.p.name, 12, 22, 19, 'left', S.hard ? '#ffb199' : '#fff');
+    label('⭐ ' + bn(S.score), W - 12, 22, 19, 'right', '#ffd23f');
+    label('🛡️'.repeat(S.shield), 12, 50, 17, 'left');
+    // fuel bar
+    label('⛽', W - 124, 50, 16, 'center');
+    g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(W - 110, 44, 98, 12);
+    g.fillStyle = S.fuel < 30 ? '#ff4d5a' : '#3ddc84'; g.fillRect(W - 110, 44, 98 * S.fuel / 100, 12);
+    // journey progress
+    g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(12, H - 22, W - 74, 8);
+    g.fillStyle = '#7aa2ff'; g.fillRect(12, H - 22, (W - 74) * prog, 8);
+    label('🚀', 12 + (W - 74) * prog, H - 34, 16, 'center');
+  }
+
+  var last = null;
+  function frame(t){
+    var dt = last === null ? 0 : Math.min(0.04, (t - last) / 1000); last = t;
+    update(dt); draw();
+    requestAnimationFrame(frame);
+  }
+  menu();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

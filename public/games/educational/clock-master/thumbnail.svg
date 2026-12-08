@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="Clock Master">
+<title>Clock Master</title>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a3bb8"/><stop offset="1" stop-color="#1b1148"/></linearGradient></defs>
+<rect width="800" height="450" fill="url(#bg)"/>
+<g transform="translate(400 185)">
+<circle r="150" fill="#ffb02e"/><circle r="134" fill="#fffdf4"/>
+<g font-family="Arial" font-weight="900" font-size="30" fill="#2a1b66" text-anchor="middle"><text y="-94">12</text><text x="104" y="11">3</text><text y="115">6</text><text x="-104" y="11">9</text></g>
+<line x2="-58" y2="-34" stroke="#e0475b" stroke-width="14" stroke-linecap="round"/>
+<line x2="82" y2="-48" stroke="#2272d9" stroke-width="9" stroke-linecap="round"/>
+<circle r="12" fill="#2a1b66"/>
+</g>
+<text x="400" y="412" font-family="Trebuchet MS,Arial" font-weight="900" font-size="52" fill="#fff" text-anchor="middle">CLOCK MASTER</text>
+</svg>

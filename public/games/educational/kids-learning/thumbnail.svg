@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9fdcff"/>
+      <stop offset="0.6" stop-color="#d9f4ff"/>
+      <stop offset="1" stop-color="#fff1c2"/>
+    </linearGradient>
+    <linearGradient id="grass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#86efac"/>
+      <stop offset="1" stop-color="#22c55e"/>
+    </linearGradient>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#0f172a" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+
+  <rect width="800" height="450" fill="url(#sky)"/>
+
+  <!-- সূর্য ও মেঘ -->
+  <circle cx="700" cy="78" r="44" fill="#fde047"/>
+  <circle cx="700" cy="78" r="58" fill="#fde047" opacity="0.25"/>
+  <g fill="#fff" opacity="0.95">
+    <ellipse cx="150" cy="70" rx="58" ry="22"/><ellipse cx="118" cy="62" rx="30" ry="22"/><ellipse cx="180" cy="58" rx="34" ry="26"/>
+    <ellipse cx="520" cy="52" rx="46" ry="17"/><ellipse cx="545" cy="44" rx="28" ry="20"/>
+  </g>
+
+  <!-- মাঠ -->
+  <path d="M0 360 C 180 330, 360 345, 520 338 S 760 330, 800 342 V 450 H 0 Z" fill="url(#grass)"/>
+
+  <!-- অক্ষরের ব্লক -->
+  <g filter="url(#sh)" font-family="'Nirmala UI','Hind Siliguri','Noto Sans Bengali',Arial,sans-serif" font-weight="800" text-anchor="middle">
+    <g transform="translate(70 238) rotate(-6)">
+      <rect width="118" height="118" rx="18" fill="#f43f5e"/>
+      <rect x="10" y="10" width="98" height="98" rx="12" fill="#fb7185"/>
+      <text x="59" y="88" font-size="78" fill="#fff">অ</text>
+    </g>
+    <g transform="translate(196 246) rotate(4)">
+      <rect width="118" height="118" rx="18" fill="#3b82f6"/>
+      <rect x="10" y="10" width="98" height="98" rx="12" fill="#60a5fa"/>
+      <text x="59" y="90" font-size="78" fill="#fff">A</text>
+    </g>
+    <g transform="translate(136 128) rotate(-2)">
+      <rect width="118" height="118" rx="18" fill="#f59e0b"/>
+      <rect x="10" y="10" width="98" height="98" rx="12" fill="#fbbf24"/>
+      <text x="59" y="88" font-size="74" fill="#fff">১</text>
+    </g>
+  </g>
+
+  <!-- আকৃতি -->
+  <g filter="url(#sh)">
+    <polygon points="380,120 420,190 340,190" fill="#22c55e" stroke="#16a34a" stroke-width="5" stroke-linejoin="round"/>
+    <circle cx="470" cy="150" r="34" fill="#a855f7"/>
+    <polygon points="560,108 570,138 602,138 576,156 586,186 560,168 534,186 544,156 518,138 550,138" fill="#facc15" stroke="#eab308" stroke-width="4" stroke-linejoin="round"/>
+  </g>
+
+  <!-- ছবি দেখে যোগ: আপেল + আপেল = ২ -->
+  <g filter="url(#sh)">
+    <rect x="336" y="222" width="270" height="96" rx="24" fill="#fff"/>
+  </g>
+  <g>
+    <g transform="translate(378 270)">
+      <circle r="26" fill="#ef4444"/><circle cx="-9" cy="-9" r="7" fill="#fca5a5" opacity="0.8"/>
+      <rect x="-2" y="-38" width="4" height="14" rx="2" fill="#78350f"/>
+      <ellipse cx="10" cy="-32" rx="10" ry="5" fill="#22c55e" transform="rotate(-25 10 -32)"/>
+    </g>
+    <text x="428" y="286" font-family="Arial,sans-serif" font-size="44" font-weight="800" fill="#7c3aed" text-anchor="middle">+</text>
+    <g transform="translate(476 270)">
+      <circle r="26" fill="#ef4444"/><circle cx="-9" cy="-9" r="7" fill="#fca5a5" opacity="0.8"/>
+      <rect x="-2" y="-38" width="4" height="14" rx="2" fill="#78350f"/>
+      <ellipse cx="10" cy="-32" rx="10" ry="5" fill="#22c55e" transform="rotate(-25 10 -32)"/>
+    </g>
+    <text x="528" y="286" font-family="Arial,sans-serif" font-size="40" font-weight="800" fill="#334155" text-anchor="middle">=</text>
+    <text x="570" y="292" font-family="'Nirmala UI','Hind Siliguri','Noto Sans Bengali',Arial,sans-serif" font-size="52" font-weight="800" fill="#16a34a" text-anchor="middle">২</text>
+  </g>
+
+  <!-- পেঁচা -->
+  <g transform="translate(690 300)" filter="url(#sh)">
+    <ellipse cx="0" cy="10" rx="62" ry="72" fill="#a16207"/>
+    <ellipse cx="0" cy="30" rx="40" ry="46" fill="#fde68a"/>
+    <polygon points="-50,-48 -34,-82 -20,-54" fill="#a16207"/>
+    <polygon points="50,-48 34,-82 20,-54" fill="#a16207"/>
+    <circle cx="-24" cy="-22" r="22" fill="#fff"/><circle cx="24" cy="-22" r="22" fill="#fff"/>
+    <circle cx="-20" cy="-20" r="10" fill="#1e293b"/><circle cx="20" cy="-20" r="10" fill="#1e293b"/>
+    <circle cx="-17" cy="-24" r="3.5" fill="#fff"/><circle cx="23" cy="-24" r="3.5" fill="#fff"/>
+    <polygon points="-8,-2 8,-2 0,12" fill="#f97316"/>
+    <!-- স্নাতক টুপি -->
+    <polygon points="-48,-70 0,-92 48,-70 0,-50" fill="#1e293b"/>
+    <rect x="-24" y="-68" width="48" height="12" fill="#1e293b"/>
+    <line x1="40" y1="-72" x2="48" y2="-40" stroke="#facc15" stroke-width="4"/>
+    <circle cx="48" cy="-38" r="6" fill="#facc15"/>
+    <!-- ডানা -->
+    <ellipse cx="-58" cy="20" rx="14" ry="34" fill="#854d0e" transform="rotate(18 -58 20)"/>
+    <ellipse cx="58" cy="20" rx="14" ry="34" fill="#854d0e" transform="rotate(-18 58 20)"/>
+  </g>
+
+  <!-- তারা -->
+  <g fill="#facc15">
+    <polygon transform="translate(300 70) scale(0.5)" points="0,-30 9,-9 30,-9 13,5 19,27 0,14 -19,27 -13,5 -30,-9 -9,-9"/>
+    <polygon transform="translate(640 200) scale(0.4)" points="0,-30 9,-9 30,-9 13,5 19,27 0,14 -19,27 -13,5 -30,-9 -9,-9"/>
+    <polygon transform="translate(40 120) scale(0.45)" points="0,-30 9,-9 30,-9 13,5 19,27 0,14 -19,27 -13,5 -30,-9 -9,-9"/>
+  </g>
+</svg>

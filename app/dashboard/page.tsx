@@ -4,16 +4,16 @@ import React, { Suspense, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Clock, Gamepad2, Heart, Save, User } from 'lucide-react';
-import { GAMES, getGameBySlug } from '@/data/games';
 import { usePortal } from '@/components/portal/PortalProvider';
 import { UserSidebar, type DashboardTab } from '@/components/portal/UserSidebar';
-import { GameGrid } from '@/components/portal/GameGrid';
+import { LibraryGameGrid } from '@/components/library/LibraryGameCard';
 import { TopUpPanel } from '@/components/portal/TopUpPanel';
-import { GameThumbnail } from '@/components/portal/GameThumbnail';
+import { LibraryThumbnail } from '@/components/library/LibraryThumbnail';
+import { useLibrary } from '@/components/library/LibraryProvider';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import type { Game } from '@/types/portal';
+import { gameKey, libraryGameHref, type LibraryGame } from '@/types/gameLibrary';
 
 const TABS: DashboardTab[] = ['overview', 'favorites', 'recent', 'topup', 'profile'];
 
@@ -28,6 +28,7 @@ export default function DashboardPage() {
 
 function Dashboard() {
   const { favorites, recentPlays, profile, updateProfile } = usePortal();
+  const { games, findGame } = useLibrary();
   const router = useRouter();
   const requested = useSearchParams().get('tab');
   const activeTab = TABS.find((tab) => tab === requested) ?? 'overview';
@@ -42,20 +43,20 @@ function Dashboard() {
   const favoriteGames = useMemo(
     () =>
       favorites
-        .map((slug) => getGameBySlug(slug))
-        .filter((g): g is Game => Boolean(g)),
-    [favorites]
+        .map((key) => findGame(key))
+        .filter((g): g is LibraryGame => Boolean(g)),
+    [favorites, findGame]
   );
 
   const recentGameEntries = useMemo(
     () =>
       recentPlays
         .map((record) => {
-          const game = getGameBySlug(record.gameSlug);
+          const game = findGame(record.gameSlug);
           return game ? { ...record, game } : null;
         })
         .filter((item): item is NonNullable<typeof item> => Boolean(item)),
-    [recentPlays]
+    [recentPlays, findGame]
   );
 
   const handleSaveProfile = (e: React.FormEvent) => {
@@ -79,7 +80,7 @@ function Dashboard() {
             Welcome, {profile.name}
           </h1>
           <p className="mt-1 text-sm text-subtle">
-            Track your favorite educational games, recent activity, and learning preferences.
+            Track your favorite games, recent activity, and learning preferences.
           </p>
         </div>
         <Link
@@ -166,7 +167,7 @@ function Dashboard() {
                     </p>
                   </div>
                 ) : (
-                  <GameGrid games={favoriteGames.slice(0, 3)} columns={3} />
+                  <LibraryGameGrid games={favoriteGames.slice(0, 4)} />
                 )}
               </section>
 
@@ -188,16 +189,16 @@ function Dashboard() {
                 <div className="divide-y divide-line">
                   {recentGameEntries.slice(0, 4).map(({ game, playedAtLabel, sessionMinutes }) => (
                     <div
-                      key={game.id}
+                      key={gameKey(game)}
                       className="py-3.5 flex items-center justify-between gap-4"
                     >
                       <div className="flex items-center gap-3.5 min-w-0">
                         <div className="w-20 aspect-video rounded-lg overflow-hidden shrink-0 border border-line">
-                          <GameThumbnail game={game} />
+                          <LibraryThumbnail game={game} />
                         </div>
                         <div className="min-w-0">
                           <Link
-                            href={`/games/${game.slug}`}
+                            href={libraryGameHref(game)}
                             className="font-heading text-sm sm:text-base font-bold text-ink hover:text-link transition-colors truncate block"
                           >
                             {game.title}
@@ -208,7 +209,7 @@ function Dashboard() {
                         </div>
                       </div>
                       <Link
-                        href={`/games/${game.slug}`}
+                        href={libraryGameHref(game)}
                         className="px-3.5 py-1.5 rounded-lg bg-soft text-xs font-semibold text-link hover:bg-soft-2 transition-colors whitespace-nowrap shrink-0"
                       >
                         View Game
@@ -256,7 +257,7 @@ function Dashboard() {
                   </Link>
                 </div>
               ) : (
-                <GameGrid games={favoriteGames} columns={3} />
+                <LibraryGameGrid games={favoriteGames} />
               )}
             </section>
           )}
@@ -276,22 +277,22 @@ function Dashboard() {
               <div className="divide-y divide-line">
                 {recentGameEntries.map(({ game, playedAtLabel, sessionMinutes }) => (
                   <div
-                    key={game.id}
+                    key={gameKey(game)}
                     className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                   >
                     <div className="flex items-center gap-4 min-w-0">
                       <div className="w-24 aspect-video rounded-xl overflow-hidden shrink-0 border border-line">
-                        <GameThumbnail game={game} />
+                        <LibraryThumbnail game={game} />
                       </div>
                       <div className="min-w-0">
                         <Link
-                          href={`/games/${game.slug}`}
+                          href={libraryGameHref(game)}
                           className="font-heading text-base font-bold text-ink hover:text-link transition-colors truncate block"
                         >
                           {game.title}
                         </Link>
                         <p className="text-xs sm:text-sm text-subtle mt-0.5">
-                          {game.categoryName} · Ages {game.ageRange} · {playedAtLabel}
+                          {game.categoryName} · {playedAtLabel}
                         </p>
                       </div>
                     </div>
@@ -301,7 +302,7 @@ function Dashboard() {
                         {sessionMinutes} min session
                       </span>
                       <Link
-                        href={`/games/${game.slug}`}
+                        href={libraryGameHref(game)}
                         className="px-4 py-2 rounded-xl bg-[#FFD54F] text-[#172554] text-xs font-semibold hover:bg-[#FFC928] transition-colors whitespace-nowrap"
                       >
                         Open Preview
@@ -398,7 +399,7 @@ function Dashboard() {
 
               <div className="pt-6 border-t border-line">
                 <p className="text-xs text-subtle">
-                  Platform architecture supports {GAMES.length} curated games and future educator &amp; developer portal extensions.
+                  Platform architecture supports {games.length} games and future educator &amp; developer portal extensions.
                 </p>
               </div>
             </section>

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#ff9ecb">
+<title>রং করি - Coloring Book</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;color:#4a2b57;background:linear-gradient(160deg,#ffe3f1,#e3f1ff)}
+  #app{height:100%;height:100dvh;max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:8px;padding:8px}
+  #thumbs{display:flex;gap:8px;overflow-x:auto;flex:0 0 auto;padding:2px}
+  #thumbs button{flex:0 0 58px;height:58px;padding:2px;border:3px solid transparent;border-radius:14px;background:#fff;cursor:pointer}
+  #thumbs button.on{border-color:#e8468f}
+  #thumbs svg{width:100%;height:100%;display:block;pointer-events:none}
+  #stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+  #paper{width:100%;height:100%;background:#fff;border-radius:18px;box-shadow:0 6px 18px rgba(80,30,90,.18);padding:6px}
+  #paper svg{width:100%;height:100%;display:block;touch-action:none}
+  .r{cursor:pointer}
+  #name{text-align:center;font-weight:800;font-size:17px;min-height:22px;flex:0 0 auto}
+  #palette{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;flex:0 0 auto}
+  #palette button{width:38px;height:38px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.3);cursor:pointer;font-size:18px;padding:0}
+  #palette button.on{transform:scale(1.25);border-color:#4a2b57}
+  #tools{display:flex;gap:7px;justify-content:center;flex:0 0 auto;padding-bottom:env(safe-area-inset-bottom)}
+  #tools button{flex:1;max-width:130px;border:0;border-radius:14px;padding:9px 4px;font-family:inherit;font-weight:800;font-size:14px;color:#fff;background:#8b5cd6;box-shadow:0 4px 0 #5c35a0;cursor:pointer}
+  #tools button:active{transform:translateY(2px)}
+  #cheer{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%) scale(0);background:#fff;border-radius:24px;padding:18px 28px;font-size:30px;font-weight:900;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .35s cubic-bezier(.3,1.6,.5,1);pointer-events:none;text-align:center;white-space:nowrap}
+  #cheer.show{transform:translate(-50%,-50%) scale(1)}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="thumbs"></div>
+  <div id="stage"><div id="paper"></div></div>
+  <div id="name"></div>
+  <div id="palette"></div>
+  <div id="tools">
+    <button id="undo">↩ আগেরটা</button>
+    <button id="clear">🗑 সব মুছো</button>
+    <button id="saveBtn">💾 সেভ করো</button>
+    <button id="mute">🔊 শব্দ</button>
+  </div>
+</div>
+<div id="cheer">🎉 কী সুন্দর!</div>
+
+<script>
+(function(){
+  'use strict';
+  var $ = function(id){ return document.getElementById(id); };
+  var STORE = 'coloringBook.v1';
+  var COLORS = [['#ef3340','লাল'],['#ff8a1f','কমলা'],['#ffd93b','হলুদ'],['#8bd33f','হালকা সবুজ'],['#1f9d55','সবুজ'],['#6fd3ff','আকাশি'],['#2563eb','নীল'],['#8b46d9','বেগুনি'],['#ff6fb5','গোলাপি'],['#9a5b2d','বাদামি'],['#ffd3a8','চামড়া রং'],['#9ca3af','ধূসর'],['#222222','কালো'],['#ffffff','সাদা (মুছো)']];
+
+  /* each element with class="r" is a paintable region; later shapes sit on top */
+  function sky(){ return '<rect class="r" x="0" y="0" width="400" height="300"/><rect class="r" x="0" y="300" width="400" height="100"/>'; }
+  function sun(x, y){ return '<circle class="r" cx="' + x + '" cy="' + y + '" r="34"/>'; }
+  var PICTURES = [
+    { name:'বাড়ি', svg: sky() + sun(335, 65) +
+      '<rect class="r" x="40" y="215" width="22" height="105"/><circle class="r" cx="51" cy="180" r="48"/>' +
+      '<rect class="r" x="110" y="190" width="210" height="150"/><rect class="r" x="265" y="95" width="28" height="70"/><path class="r" d="M90 195L215 90L340 195Z"/>' +
+      '<rect class="r" x="190" y="250" width="52" height="90"/><rect class="r" x="130" y="220" width="42" height="42"/><rect class="r" x="260" y="220" width="42" height="42"/>' +
+      '<circle class="r" cx="215" cy="150" r="18"/><path class="d" d="M151 220v42M130 241h42M281 220v42M260 241h42"/><circle cx="232" cy="297" r="4" fill="#333"/>' },
+    { name:'মাছ', svg: '<rect class="r" x="0" y="0" width="400" height="400"/>' +
+      '<path class="r" d="M0 360Q100 330 200 360T400 355V400H0Z"/>' +
+      '<path class="r" d="M45 360Q20 300 50 270Q40 320 75 358Z"/><path class="r" d="M345 358Q310 300 355 250Q340 310 380 355Z"/>' +
+      '<path class="r" d="M285 200L375 120Q350 200 375 280Z"/><path class="r" d="M150 125Q200 55 260 130Z"/><path class="r" d="M160 275Q200 345 250 270Z"/>' +
+      '<ellipse class="r" cx="190" cy="200" rx="120" ry="80"/><path class="r" d="M165 125Q200 200 165 275Q130 255 128 200Q130 145 165 125Z"/>' +
+      '<path class="r" d="M200 123Q235 200 200 277Q222 280 235 275Q265 200 235 126Q220 121 200 123Z"/>' +
+      '<circle class="r" cx="108" cy="180" r="18"/><circle cx="104" cy="180" r="7" fill="#222"/><path class="d" d="M72 218q18 14 36 4"/>' +
+      '<circle class="r" cx="55" cy="95" r="16"/><circle class="r" cx="85" cy="55" r="10"/><circle class="r" cx="330" cy="60" r="13"/>' },
+    { name:'প্রজাপতি', svg: sky() + sun(55, 55) +
+      '<path class="r" d="M195 190C130 60 30 70 45 150C55 205 120 215 195 205Z"/><path class="r" d="M205 190C270 60 370 70 355 150C345 205 280 215 205 205Z"/>' +
+      '<path class="r" d="M195 210C120 205 60 240 85 300C115 355 180 290 197 230Z"/><path class="r" d="M205 210C280 205 340 240 315 300C285 355 220 290 203 230Z"/>' +
+      '<circle class="r" cx="105" cy="145" r="26"/><circle class="r" cx="295" cy="145" r="26"/><circle class="r" cx="125" cy="268" r="19"/><circle class="r" cx="275" cy="268" r="19"/>' +
+      '<ellipse class="r" cx="200" cy="215" rx="13" ry="78"/><circle class="r" cx="200" cy="125" r="21"/>' +
+      '<path class="d" d="M190 108Q170 60 145 62M210 108Q230 60 255 62M192 130q8 7 16 0"/><circle cx="192" cy="120" r="3" fill="#222"/><circle cx="208" cy="120" r="3" fill="#222"/>' },
+    { name:'ফুল', svg: sky() + sun(340, 60) +
+      '<rect class="r" x="192" y="170" width="16" height="170"/><path class="r" d="M192 280Q120 280 100 225Q170 215 192 280Z"/><path class="r" d="M208 260Q280 262 300 205Q230 195 208 260Z"/>' +
+      [0,45,90,135,180,225,270,315].map(function(a){ return '<ellipse class="r" cx="200" cy="75" rx="27" ry="48" transform="rotate(' + a + ' 200 135)"/>'; }).join('') +
+      '<circle class="r" cx="200" cy="135" r="38"/><path class="d" d="M185 145q15 15 30 0"/><circle cx="188" cy="125" r="4" fill="#222"/><circle cx="212" cy="125" r="4" fill="#222"/>' +
+      '<path class="r" d="M140 340H260L240 395H160Z"/>' },
+    { name:'নৌকা', svg: '<rect class="r" x="0" y="0" width="400" height="260"/><rect class="r" x="0" y="260" width="400" height="140"/>' + sun(70, 70) +
+      '<path class="r" d="M0 260Q60 205 120 240Q180 200 250 235Q320 200 400 250V260Z"/>' +
+      '<path class="r" d="M40 270Q200 330 360 265L305 340Q200 370 100 340Z"/><path class="r" d="M135 292Q150 220 215 220Q275 222 285 290Q210 305 135 292Z"/>' +
+      '<rect class="r" x="205" y="60" width="9" height="162"/><path class="r" d="M214 65L320 195H214Z"/><path class="r" d="M205 85L120 195H205Z"/><path class="r" d="M214 60L255 75L214 92Z"/>' +
+      '<path class="d" d="M30 375q20-12 40 0t40 0M260 380q20-12 40 0t40 0M170 388q20-12 40 0"/>' },
+    { name:'বিড়াল', svg: sky() +
+      '<path class="r" d="M270 330Q370 320 340 220Q320 215 318 232Q335 300 260 300Z"/><ellipse class="r" cx="200" cy="290" rx="85" ry="80"/><ellipse class="r" cx="200" cy="305" rx="45" ry="52"/>' +
+      '<path class="r" d="M115 140L105 40L180 90Z"/><path class="r" d="M285 140L295 40L220 90Z"/><circle class="r" cx="200" cy="155" r="95"/>' +
+      '<ellipse class="r" cx="165" cy="140" rx="17" ry="22"/><ellipse class="r" cx="235" cy="140" rx="17" ry="22"/><ellipse cx="165" cy="144" rx="6" ry="14" fill="#222"/><ellipse cx="235" cy="144" rx="6" ry="14" fill="#222"/>' +
+      '<path class="r" d="M186 180H214L200 195Z"/><path class="d" d="M200 195q-8 20-26 12M200 195q8 20 26 12M150 190L75 178M150 202L80 215M250 190L325 178M250 202L320 215"/>' +
+      '<ellipse class="r" cx="160" cy="365" rx="28" ry="18"/><ellipse class="r" cx="240" cy="365" rx="28" ry="18"/>' },
+    { name:'রকেট', svg: '<rect class="r" x="0" y="0" width="400" height="400"/>' +
+      '<circle class="r" cx="75" cy="85" r="38"/><circle class="r" cx="335" cy="300" r="30"/><ellipse class="r" cx="335" cy="300" rx="52" ry="12"/>' +
+      '<path class="r" d="M310 40l9 22 24 2-18 16 6 24-21-13-21 13 6-24-18-16 24-2Z"/><path class="r" d="M70 260l8 18 20 2-15 13 5 20-18-11-18 11 5-20-15-13 20-2Z"/>' +
+      '<path class="r" d="M170 300Q200 400 230 300Z"/><path class="r" d="M155 230L100 320L160 295Z"/><path class="r" d="M245 230L300 320L240 295Z"/>' +
+      '<path class="r" d="M200 30C275 100 270 220 240 300H160C130 220 125 100 200 30Z"/><path class="r" d="M200 30Q232 60 244 95H156Q168 60 200 30Z"/>' +
+      '<circle class="r" cx="200" cy="150" r="34"/><circle class="r" cx="200" cy="150" r="22"/><rect class="r" x="158" y="240" width="84" height="24"/>' },
+    { name:'গাড়ি', svg: sky() + sun(60, 65) +
+      '<path class="r" d="M245 70q10-35 45-25q30-25 55 5q40 0 30 35H255q-25 0-10-15Z"/>' +
+      '<path class="r" d="M40 300V230Q45 210 80 208L120 140Q130 128 150 128H265Q285 130 295 145L330 210Q370 215 370 245V300Z"/>' +
+      '<path class="r" d="M135 150H195V208H100Z"/><path class="r" d="M210 150H268L305 208H210Z"/><path class="d" d="M202 208V300"/><rect class="r" x="215" y="225" width="34" height="12" rx="6"/>' +
+      '<rect class="r" x="345" y="232" width="25" height="24" rx="6"/><rect class="r" x="40" y="232" width="18" height="24" rx="5"/>' +
+      '<circle class="r" cx="115" cy="305" r="45"/><circle class="r" cx="115" cy="305" r="19"/><circle class="r" cx="295" cy="305" r="45"/><circle class="r" cx="295" cy="305" r="19"/>' }
+  ];
+
+  var saved = {}; try { saved = JSON.parse(localStorage.getItem(STORE)) || {}; } catch(e){}
+  function persist(){ try { localStorage.setItem(STORE, JSON.stringify(saved)); } catch(e){} }
+
+  var pic = 0, color = COLORS[0][0], history = [], regions = [], muted = false, cheered = false, AC = null;
+
+  function tone(f, f1, delay, dur){
+    if (muted) return;
+    try {
+      if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+      if (AC.state === 'suspended') AC.resume();
+      var t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+      g.gain.setValueAtTime(0.22, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + dur);
+    } catch(e){}
+  }
+
+  function markup(i){
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="#fff" stroke="#333" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">' +
+      PICTURES[i].svg.replace(/class="d"/g, 'fill="none" pointer-events="none"') + '</svg>';
+  }
+  function paintSaved(root, i){
+    var colors = saved[i] || [];
+    Array.prototype.forEach.call(root.querySelectorAll('.r'), function(el, k){ if (colors[k]) el.setAttribute('fill', colors[k]); });
+  }
+  function load(i){
+    pic = i; history = [];
+    $('paper').innerHTML = markup(i);
+    paintSaved($('paper'), i);
+    regions = Array.prototype.slice.call($('paper').querySelectorAll('.r'));
+    cheered = regions.every(function(el){ return el.hasAttribute('fill'); });
+    Array.prototype.forEach.call($('thumbs').children, function(b, k){ b.classList.toggle('on', k === i); });
+    $('name').textContent = '🖌 ' + PICTURES[i].name + ' রং করো';
+  }
+  function remember(){
+    saved[pic] = regions.map(function(el){ return el.getAttribute('fill'); });
+    persist();
+    var t = $('thumbs').children[pic].querySelectorAll('.r');
+    regions.forEach(function(el, k){ t[k].setAttribute('fill', el.getAttribute('fill') || '#fff'); });
+  }
+  function setFill(el, c){ if (c) el.setAttribute('fill', c); else el.removeAttribute('fill'); }
+
+  $('paper').addEventListener('pointerdown', function(e){
+    var el = e.target.closest ? e.target.closest('.r') : null;
+    if (!el) return;
+    // white is the eraser: the region counts as unpainted again
+    var old = el.getAttribute('fill'), next = color === '#ffffff' ? null : color;
+    if (old === next) return;
+    history.push([{ el: el, fill: old }]);
+    setFill(el, next);
+    tone(420 + Math.random() * 200, 900, 0, 0.14);
+    remember();
+    if (!cheered && regions.every(function(r){ return r.hasAttribute('fill'); })) {
+      cheered = true;
+      [523, 659, 784, 1047].forEach(function(f, i){ tone(f, f, 0.2 + i * 0.12, 0.25); });
+      $('cheer').classList.add('show');
+      setTimeout(function(){ $('cheer').classList.remove('show'); }, 2000);
+    }
+  });
+
+  $('undo').onclick = function(){
+    var step = history.pop(); if (!step) return;
+    step.forEach(function(s){ setFill(s.el, s.fill); });
+    tone(500, 300, 0, 0.12); remember();
+  };
+  $('clear').onclick = function(){
+    var step = regions.filter(function(el){ return el.hasAttribute('fill'); }).map(function(el){ return { el: el, fill: el.getAttribute('fill') }; });
+    if (!step.length) return;
+    history.push(step);               // the undo button brings it all back
+    step.forEach(function(s){ s.el.removeAttribute('fill'); });
+    cheered = false; tone(300, 120, 0, 0.25); remember();
+  };
+  $('saveBtn').onclick = function(){
+    var img = new Image();
+    img.onload = function(){
+      var c = document.createElement('canvas'); c.width = c.height = 1200;
+      var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 1200, 1200); g.drawImage(img, 0, 0, 1200, 1200);
+      var a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'amar-chobi-' + (pic + 1) + '.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      $('name').textContent = '💾 ছবি সেভ হয়েছে!';
+    };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent($('paper').innerHTML.replace('<svg ', '<svg width="1200" height="1200" '));
+  };
+  $('mute').onclick = function(){ muted = !muted; this.textContent = muted ? '🔇 শব্দ' : '🔊 শব্দ'; };
+
+  COLORS.forEach(function(c, i){
+    var b = document.createElement('button');
+    b.style.background = c[0]; b.title = c[1]; b.setAttribute('aria-label', c[1]);
+    if (c[0] === '#ffffff') b.textContent = '🧽';
+    if (!i) b.className = 'on';
+    b.onclick = function(){
+      color = c[0];
+      Array.prototype.forEach.call($('palette').children, function(x){ x.classList.toggle('on', x === b); });
+      $('name').textContent = 'রং: ' + c[1];
+      tone(600, 800, 0, 0.08);
+    };
+    $('palette').appendChild(b);
+  });
+
+  PICTURES.forEach(function(p, i){
+    var b = document.createElement('button');
+    b.innerHTML = markup(i); b.title = p.name; b.setAttribute('aria-label', p.name);
+    paintSaved(b, i);
+    b.onclick = function(){ tone(500, 700, 0, 0.1); load(i); };
+    $('thumbs').appendChild(b);
+  });
+
+  load(0);
+})();
+</script>
+</body>
+</html>

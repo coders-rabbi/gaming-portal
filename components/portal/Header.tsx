@@ -6,7 +6,8 @@ import { Coins, Compass, Crown, Gamepad2, LayoutDashboard } from 'lucide-react';
 import { MobileNavigation } from '@/components/portal/MobileNavigation';
 import { ThemeToggle } from '@/components/portal/ThemeToggle';
 import { usePortal } from '@/components/portal/PortalProvider';
-import { CATEGORIES } from '@/data/categories';
+import { useLibrary } from '@/components/library/LibraryProvider';
+import { libraryCategoryHref } from '@/types/gameLibrary';
 
 const NAV_LINKS = [
   { href: '/games', label: 'All Games', icon: Gamepad2 },
@@ -19,6 +20,7 @@ const FOCUS_RING =
 export function Header() {
   const pathname = usePathname();
   const { isLoggedIn, hydrated, wallet } = usePortal();
+  const { categories } = useLibrary();
 
   return (
     <header className="sticky top-0 z-40 w-full text-white shadow-[0_4px_16px_rgba(15,29,71,0.18)]">
@@ -109,8 +111,8 @@ export function Header() {
         <div className="max-w-7xl mx-auto pl-2 pr-3 sm:pl-4 sm:pr-6 lg:pl-6 lg:pr-8 flex items-center gap-2">
         <nav aria-label="Game categories" className="flex-1 min-w-0">
         <ul className="flex overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {CATEGORIES.map((category) => {
-            const href = `/categories/${category.slug}`;
+          {categories.map((category) => {
+            const href = libraryCategoryHref(category.slug);
             const isActive = pathname === href;
             return (
               <li key={category.slug} className="shrink-0 lg:flex-1">
@@ -121,7 +123,7 @@ export function Header() {
                     isActive ? 'text-white' : 'text-white/60 hover:text-white'
                   }`}
                 >
-                  {category.shortName}
+                  {category.name}
                   {isActive && (
                     <span className="absolute left-1/2 -translate-x-1/2 bottom-0 h-[3px] w-8 rounded-t-full bg-[#FFD54F]" aria-hidden="true" />
                   )}

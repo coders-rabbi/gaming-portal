@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>মজার পাঠশালা</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<!-- হোম -->
+<main id="home" class="view">
+  <header class="topbar">
+    <div class="pill" aria-label="মোট তারা"><span aria-hidden="true">⭐</span> <b id="totalStars">০</b></div>
+    <button class="icon-btn" id="btnMute" aria-label="শব্দ বন্ধ করো">🔊</button>
+  </header>
+  <div class="hero">
+    <div class="owl" aria-hidden="true">🦉</div>
+    <h1>মজার পাঠশালা</h1>
+    <p>খেলতে খেলতে শিখি! একটা খেলা বেছে নাও।</p>
+  </div>
+  <div class="modes" id="modes"></div>
+</main>
+
+<!-- খেলা -->
+<main id="play" class="view hidden">
+  <header class="topbar">
+    <button class="icon-btn" id="btnBack" aria-label="ফিরে যাও">⬅</button>
+    <div class="dots" id="dots" aria-label="অগ্রগতি"></div>
+    <button class="icon-btn" id="btnSpeak" aria-label="প্রশ্ন আবার শোনো">🔈</button>
+  </header>
+  <section class="question">
+    <div class="bubble"><span class="mini-owl" aria-hidden="true">🦉</span><h2 id="prompt" aria-live="polite"></h2></div>
+    <div class="visual" id="visual"></div>
+    <p class="feedback" id="feedback" aria-live="polite"></p>
+  </section>
+  <div class="options" id="options"></div>
+</main>
+
+<!-- ফলাফল -->
+<main id="result" class="view hidden">
+  <div class="result-card">
+    <div class="owl-row" aria-hidden="true"><span class="hand long">👏</span><div class="owl big">🦉</div><span class="hand long">👏</span></div>
+    <h2 id="resultTitle">দারুণ খেলেছ!</h2>
+    <div class="stars" id="resultStars" aria-label=""></div>
+    <p id="resultText"></p>
+    <div class="result-actions">
+      <button class="btn" id="btnReplay">আবার খেলো 🔁</button>
+      <button class="btn secondary" id="btnHome">অন্য খেলা 🏠</button>
+    </div>
+  </div>
+</main>
+
+<script src="game.js"></script>
+</body>
+</html>

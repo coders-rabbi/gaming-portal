@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="Planet Journey">
+<title>Planet Journey</title>
+<defs>
+<radialGradient id="bg" cx="60%" cy="30%" r="90%"><stop offset="0" stop-color="#2a2470"/><stop offset="1" stop-color="#05051a"/></radialGradient>
+<radialGradient id="sat" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ffe9b0"/><stop offset="1" stop-color="#a87c30"/></radialGradient>
+<radialGradient id="mars" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ff9a6b"/><stop offset="1" stop-color="#8f2812"/></radialGradient>
+</defs>
+<rect width="800" height="450" fill="url(#bg)"/>
+<g fill="#fff"><circle cx="60" cy="50" r="2"/><circle cx="180" cy="120" r="3"/><circle cx="300" cy="40" r="2"/><circle cx="470" cy="90" r="2"/><circle cx="740" cy="60" r="3"/><circle cx="720" cy="280" r="2"/><circle cx="90" cy="300" r="2"/><circle cx="420" cy="300" r="3"/></g>
+<circle cx="590" cy="170" r="95" fill="url(#sat)"/>
+<ellipse cx="590" cy="170" rx="165" ry="40" fill="none" stroke="#e9d7a6" stroke-width="16" transform="rotate(-18 590 170)" opacity=".85"/>
+<circle cx="150" cy="260" r="62" fill="url(#mars)"/>
+<g transform="translate(350 190) rotate(40) scale(2.6)">
+<path d="M-10 24L0 48l10-24z" fill="#ff9f1c"/><path d="M-13 6l-11 22 13-6zM13 6l11 22-13-6z" fill="#ff4d5a"/>
+<path d="M0-32q20 22 13 56h-26q-7-34 13-56z" fill="#f2f5fb"/><circle cy="-3" r="8" fill="#2b62c9"/>
+</g>
+<text x="400" y="415" font-family="Trebuchet MS,Arial" font-weight="900" font-size="54" fill="#fff" stroke="#12123a" stroke-width="10" paint-order="stroke" text-anchor="middle">PLANET JOURNEY</text>
+</svg>

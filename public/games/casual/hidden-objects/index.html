@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#23395d">
+<title>লুকানো জিনিস খোঁজো - Hidden Objects</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;color:#fff;background:#1a2b48}
+  #app{height:100%;height:100dvh;max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:8px;padding:8px}
+  header{display:flex;justify-content:space-between;align-items:center;gap:6px;font-weight:800;flex:0 0 auto}
+  .pill{background:rgba(255,255,255,.14);border:0;border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;color:#fff;white-space:nowrap}
+  button.pill{cursor:pointer}
+  .pill:disabled{opacity:.4}
+  .pill.hard{background:#e0475b}
+  #scene{flex:1;min-height:0;position:relative;overflow:hidden;border-radius:18px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.25);touch-action:manipulation}
+  .thing{position:absolute;transform:translate(-50%,-50%) rotate(var(--a));line-height:1;cursor:pointer;z-index:1;padding:0;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+  .thing.target{z-index:2}
+  .thing.found{pointer-events:none;z-index:5;animation:fly .8s forwards}
+  @keyframes fly{40%{transform:translate(-50%,-50%) scale(2.2)}100%{transform:translate(-50%,-50%) scale(.2);opacity:0}}
+  .thing.hint{z-index:6;animation:hint .5s 5 alternate}
+  @keyframes hint{to{transform:translate(-50%,-50%) scale(1.7);filter:drop-shadow(0 0 10px #fff200) drop-shadow(0 0 6px #fff200)}}
+  .miss{position:absolute;transform:translate(-50%,-50%);font-size:28px;pointer-events:none;z-index:7;animation:miss .6s forwards}
+  @keyframes miss{to{opacity:0;margin-top:-30px}}
+  #list{flex:0 0 auto;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding-bottom:env(safe-area-inset-bottom)}
+  .want{background:#fff;color:#1a2b48;border-radius:14px;padding:4px 8px;display:flex;align-items:center;gap:5px;font-weight:800;font-size:13px}
+  .want b{font-size:24px;line-height:1.1}
+  .want.done{background:#1f9d62;color:#fff;opacity:.65;text-decoration:line-through}
+  .screen{position:fixed;inset:0;background:rgba(8,16,32,.78);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+  .card{width:100%;max-width:360px;text-align:center;background:linear-gradient(#2f4d7a,#1a2b48);border:3px solid #ffd23f;border-radius:22px;padding:20px;max-height:100%;overflow:auto}
+  .card h1{margin:4px 0;font-size:27px}
+  .card p{margin:8px 0;line-height:1.55}
+  .card button{display:block;width:100%;margin-top:10px;border:0;border-radius:14px;padding:12px;font-family:inherit;font-size:19px;font-weight:900;color:#fff;background:#ee6c1f;box-shadow:0 4px 0 #9c420c;cursor:pointer}
+  .card button.alt{background:rgba(255,255,255,.14);box-shadow:none;font-size:16px}
+  .hide{display:none!important}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <span class="pill" id="lvl"></span>
+    <span class="pill" id="time"></span>
+    <button class="pill" id="hintBtn"></button>
+    <button class="pill" id="mute" aria-label="Sound">🔊</button>
+  </header>
+  <div id="scene"></div>
+  <div id="list"></div>
+</div>
+<div class="screen" id="screen"><div class="card">
+  <h1 id="title"></h1><div id="text"></div><div id="buttons"></div>
+</div></div>
+
+<script>
+(function(){
+  'use strict';
+  var $ = function(id){ return document.getElementById(id); };
+  var STORE = 'hiddenObjects.v1';
+  function parse(s){ return s.split('|').map(function(p){ return p.split(' '); }); }
+  var SCENES = [
+    { name:'🌳 বন', bg:'linear-gradient(#a8e6a1,#3f8f4f)', items: parse('🐶 কুকুর|🐱 বিড়াল|🐰 খরগোশ|🦊 শিয়াল|🐻 ভালুক|🐵 বানর|🐸 ব্যাঙ|🐢 কচ্ছপ|🐍 সাপ|🦋 প্রজাপতি|🐝 মৌমাছি|🐞 পোকা|🍄 মাশরুম|🌳 গাছ|🌿 পাতা|🌸 ফুল|🌻 সূর্যমুখী|🍂 শুকনো-পাতা|🦉 পেঁচা|🐘 হাতি') },
+    { name:'🌊 সমুদ্র', bg:'linear-gradient(#7fd8f5,#12558f)', items: parse('🐠 রঙিন-মাছ|🐟 মাছ|🐡 পটকা-মাছ|🦈 হাঙর|🐙 অক্টোপাস|🦀 কাঁকড়া|🦐 চিংড়ি|🐳 তিমি|🐬 ডলফিন|🐚 ঝিনুক|⭐ তারা|🦑 স্কুইড|🐢 কচ্ছপ|⚓ নোঙর|⛵ পালতোলা-নৌকা|🪸 প্রবাল|🫧 বুদবুদ|🦞 গলদা-চিংড়ি|💎 হীরা|🔑 চাবি') },
+    { name:'🏠 ঘর', bg:'linear-gradient(#ffe3bd,#c98f5b)', items: parse('⏰ ঘড়ি|📚 বই|✏️ পেন্সিল|✂️ কাঁচি|🔑 চাবি|👓 চশমা|☂️ ছাতা|🧸 পুতুল|⚽ বল|🎈 বেলুন|👟 জুতা|🧢 টুপি|☕ কাপ|🥄 চামচ|📱 ফোন|💡 বাতি|🎸 গিটার|🧦 মোজা|🎁 উপহার|🪁 ঘুড়ি') },
+    { name:'🛒 বাজার', bg:'linear-gradient(#fff1b8,#e08a45)', items: parse('🍎 আপেল|🍌 কলা|🥭 আম|🍇 আঙুর|🍉 তরমুজ|🍍 আনারস|🍓 স্ট্রবেরি|🍊 কমলা|🍋 লেবু|🥕 গাজর|🍅 টমেটো|🍆 বেগুন|🌽 ভুট্টা|🥔 আলু|🧅 পেঁয়াজ|🌶️ মরিচ|🥒 শসা|🥥 নারকেল|🥚 ডিম|🍞 পাউরুটি') },
+    { name:'🚀 মহাকাশ', bg:'radial-gradient(circle at 50% 20%,#3b2f7d,#07071f)', items: parse('🚀 রকেট|🛸 উড়ন্ত-চাকি|🌙 চাঁদ|⭐ তারা|🌟 উজ্জ্বল-তারা|🪐 শনি|🌍 পৃথিবী|☄️ ধূমকেতু|🛰️ স্যাটেলাইট|👽 এলিয়েন|🤖 রোবট|🔭 দূরবীন|👨‍🚀 নভোচারী|🌞 সূর্য|✨ ঝিলিক|🌑 কালো-চাঁদ|💎 হীরা|🔦 টর্চ|🧲 চুম্বক|🎯 নিশানা') }
+  ];
+
+  var save = { level: 1 };
+  try { save = Object.assign(save, JSON.parse(localStorage.getItem(STORE) || '{}')); } catch(e){}
+  function persist(){ try { localStorage.setItem(STORE, JSON.stringify(save)); } catch(e){} }
+  function bn(n){ return String(n).replace(/\d/g, function(d){ return '০১২৩৪৫৬৭৮৯'[d]; }); }
+  function shuffle(a){ for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function rand(a, b){ return a + Math.random() * (b - a); }
+
+  /* every 5th level is HARD */
+  function isHard(n){ return n % 5 === 0; }
+  function config(n){
+    if (isHard(n)) return { hard:true, targets:8, count:Math.min(100 + n * 2, 140), hints:1, time:90 };
+    return { hard:false, targets:Math.min(4 + Math.floor((n - 1) / 3), 7), count:Math.min(36 + n * 5, 90), hints:2, time:0 };
+  }
+
+  var level, cfg, left = 0, hints = 0, time = 0, misses = 0, hintsUsed = 0, playing = false, muted = false, cellPx = 40, AC = null;
+
+  function tone(f, f1, delay, dur, vol, type){
+    if (muted) return;
+    try {
+      if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+      if (AC.state === 'suspended') AC.resume();
+      var t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain();
+      o.type = type || 'triangle'; o.frequency.setValueAtTime(f, t); if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + dur);
+    } catch(e){}
+  }
+
+  function card(title, html, buttons){
+    $('title').textContent = title; $('text').innerHTML = html; $('buttons').innerHTML = '';
+    buttons.forEach(function(b){
+      var el = document.createElement('button'); el.textContent = b[0]; if (b[2]) el.className = b[2];
+      el.onclick = b[1]; $('buttons').appendChild(el);
+    });
+    $('screen').classList.remove('hide');
+  }
+
+  function size(){
+    var s = $('scene'), n = s.querySelectorAll('.thing').length;
+    if (!n) return;
+    cellPx = Math.sqrt(s.clientWidth * s.clientHeight / cfg.count);
+    var base = Math.max(17, Math.min(64, cellPx * 0.82));
+    Array.prototype.forEach.call(s.querySelectorAll('.thing'), function(el){ el.style.fontSize = (base * el.dataset.s) + 'px'; });
+  }
+
+  function load(n){
+    level = n; cfg = config(n); save.level = n; persist();
+    var scene = SCENES[(n - 1) % SCENES.length], pool = shuffle(scene.items.slice());
+    var targets = pool.slice(0, cfg.targets), others = pool.slice(cfg.targets);
+    var box = $('scene'); box.innerHTML = ''; box.style.background = scene.bg;
+
+    // one object per grid cell, so nothing can be completely buried
+    var W = box.clientWidth || 360, H = box.clientHeight || 480;
+    var cols = Math.max(3, Math.round(Math.sqrt(cfg.count * W / H))), rows = Math.ceil(cfg.count / cols);
+    var cells = []; for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) cells.push([c, r]);
+    shuffle(cells);
+    cells.forEach(function(cell, i){
+      var isTarget = i < targets.length, item = isTarget ? targets[i] : others[Math.floor(Math.random() * others.length)];
+      var el = document.createElement('div');
+      el.className = 'thing' + (isTarget ? ' target' : '');
+      el.textContent = item[0];
+      el.style.left = ((cell[0] + 0.5 + rand(-0.18, 0.18)) / cols * 100) + '%';
+      el.style.top = ((cell[1] + 0.5 + rand(-0.18, 0.18)) / rows * 100) + '%';
+      el.style.setProperty('--a', rand(cfg.hard ? -80 : -30, cfg.hard ? 80 : 30) + 'deg');
+      el.dataset.s = isTarget ? (cfg.hard ? 0.88 : 1) : rand(0.9, 1.25).toFixed(2);
+      if (isTarget) el.dataset.i = i;
+      box.appendChild(el);
+    });
+    size();
+
+    $('list').innerHTML = targets.map(function(t, i){ return '<span class="want" id="want' + i + '"><b>' + t[0] + '</b>' + t[1].replace(/-/g, ' ') + '</span>'; }).join('');
+    left = targets.length; hints = cfg.hints; time = cfg.time; misses = 0; hintsUsed = 0;
+    $('lvl').textContent = (cfg.hard ? '🔥 কঠিন · ' : '') + 'লেভেল ' + bn(n);
+    $('lvl').className = 'pill' + (cfg.hard ? ' hard' : '');
+    hud();
+    size();   // the list changes the scene height
+    card(scene.name + (cfg.hard ? ' · 🔥 কঠিন' : ''),
+      '<p>নিচের ' + bn(left) + 'টি জিনিস খুঁজে বের করো।</p>' + (cfg.hard ? '<p style="color:#ffb199"><b>অনেক ভিড়, আর সময় মাত্র ' + bn(cfg.time) + ' সেকেন্ড!</b></p>' : '<p style="font-size:14px;opacity:.85">কোনো সময়সীমা নেই। আটকে গেলে 💡 চাপো।</p>'),
+      [['▶ খোঁজা শুরু', function(){ $('screen').classList.add('hide'); playing = true; tone(520, 780, 0, 0.15, 0.2); }]]
+        .concat(n > 1 ? [['লেভেল ১ থেকে শুরু', function(){ load(1); }, 'alt']] : []));
+    playing = false;
+  }
+
+  function hud(){
+    $('time').textContent = cfg.time ? '⏱ ' + bn(Math.ceil(time)) : '🔎 বাকি ' + bn(left);
+    $('hintBtn').textContent = '💡 ইশারা ' + bn(hints);
+    $('hintBtn').disabled = hints <= 0;
+  }
+
+  $('scene').addEventListener('pointerdown', function(e){
+    if (!playing) return;
+    var el = e.target.closest ? e.target.closest('.thing') : null;
+    if (el && el.classList.contains('target') && !el.classList.contains('found')) {
+      el.classList.remove('hint'); el.classList.add('found');
+      $('want' + el.dataset.i).classList.add('done');
+      setTimeout(function(){ el.style.display = 'none'; }, 820);
+      left--; tone(660, 1320, 0, 0.18, 0.22); tone(988, 0, 0.1, 0.2, 0.14);
+      hud();
+      if (!left) win();
+    } else {
+      misses++; tone(220, 130, 0, 0.15, 0.12, 'square');
+      if (cfg.time) { time = Math.max(0, time - 3); hud(); }
+      var r = $('scene').getBoundingClientRect(), m = document.createElement('div');
+      m.className = 'miss'; m.textContent = cfg.time ? '❌ −৩' : '❌';
+      m.style.left = (e.clientX - r.left) + 'px'; m.style.top = (e.clientY - r.top) + 'px';
+      $('scene').appendChild(m); setTimeout(function(){ m.remove(); }, 600);
+    }
+  });
+
+  $('hintBtn').onclick = function(){
+    if (!playing || hints <= 0) return;
+    var list = $('scene').querySelectorAll('.target:not(.found)');
+    if (!list.length) return;
+    var el = list[Math.floor(Math.random() * list.length)];
+    hints--; hintsUsed++; hud(); tone(880, 440, 0, 0.3, 0.15);
+    el.classList.add('hint'); setTimeout(function(){ el.classList.remove('hint'); }, 2600);
+  };
+  $('mute').onclick = function(){ muted = !muted; this.textContent = muted ? '🔇' : '🔊'; };
+
+  function win(){
+    playing = false;
+    var n = level, next = n + 1;
+    var stars = Math.max(1, 3 - (hintsUsed ? 1 : 0) - (misses > 4 ? 1 : 0));
+    save.level = next; persist();
+    setTimeout(function(){
+      [523, 659, 784, 1047].forEach(function(f, i){ tone(f, 0, i * 0.11, 0.28, 0.2); });
+      card('🎉 সব পাওয়া গেছে!', '<p style="font-size:40px;margin:0">' + '⭐'.repeat(stars) + '☆'.repeat(3 - stars) + '</p><p>ভুল চাপ: ' + bn(misses) + '</p>' + (isHard(next) ? '<p style="color:#ffb199"><b>সামনে কঠিন লেভেল! 🔥</b></p>' : ''),
+        [['লেভেল ' + bn(next) + ' ▶', function(){ load(next); }]]);
+    }, 850);
+  }
+
+  setInterval(function(){
+    if (!playing || !cfg.time || document.hidden) return;
+    time -= 0.25;
+    if (time <= 0) {
+      time = 0; playing = false; tone(300, 100, 0, 0.5, 0.25, 'sawtooth');
+      var n = level;
+      card('⏰ সময় শেষ!', '<p>আর ' + bn(left) + 'টি বাকি ছিল।</p>', [['⟳ আবার চেষ্টা', function(){ load(n); }]]);
+    }
+    hud();
+  }, 250);
+
+  window.addEventListener('resize', size);
+  load(Math.max(1, save.level | 0));
+})();
+</script>
+</body>
+</html>

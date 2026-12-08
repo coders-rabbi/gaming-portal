@@ -5,6 +5,8 @@ import { THEME_INIT_SCRIPT } from '@/lib/theme';
 import { PortalProvider } from '@/components/portal/PortalProvider';
 import { Header } from '@/components/portal/Header';
 import { Footer } from '@/components/portal/Footer';
+import { LibraryProvider } from '@/components/library/LibraryProvider';
+import { getGameLibrary } from '@/lib/gameLibrary';
 
 const outfit = Outfit({
   subsets: ['latin'],
@@ -67,11 +69,13 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body suppressHydrationWarning className="min-h-screen flex flex-col bg-page text-ink">
-        <PortalProvider>
-          <Header />
-          <main className="flex-1">{children}</main>
-          <Footer />
-        </PortalProvider>
+        <LibraryProvider categories={getGameLibrary()}>
+          <PortalProvider>
+            <Header />
+            <main className="flex-1">{children}</main>
+            <Footer />
+          </PortalProvider>
+        </LibraryProvider>
       </body>
     </html>
   );

@@ -1,0 +1,13 @@
+{
+  "title": "Magic Sort",
+  "description": "Pour the magic water and sort every colour into its own bottle. Every 5th level is a HARD level with more colours and hidden layers!",
+  "orientation": "portrait",
+  "howToPlay": [
+    "Tap a bottle to pick it up, then tap another bottle to pour the top colour into it.",
+    "You can only pour onto the same colour or into an empty bottle, and only if there is space.",
+    "Sort until every bottle holds a single colour.",
+    "Stuck? Use Undo, Restart, or add an extra bottle.",
+    "Every 5th level is a HARD level: more colours, hidden (?) layers and just one extra bottle."
+  ],
+  "tags": ["puzzle", "sort", "water", "colors", "casual", "levels"]
+}

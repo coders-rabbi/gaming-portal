@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="Hidden Objects">
+<title>Hidden Objects</title>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8e6a1"/><stop offset="1" stop-color="#2f6f45"/></linearGradient></defs>
+<rect width="800" height="450" fill="url(#bg)"/>
+<g font-size="62" text-anchor="middle">
+<text x="80" y="90">🌿</text><text x="190" y="140">🐶</text><text x="300" y="80">🌸</text><text x="610" y="90">🍄</text><text x="720" y="150">🦋</text><text x="90" y="210">🌳</text><text x="200" y="290">🍂</text><text x="80" y="320">🐸</text><text x="680" y="270">🐰</text><text x="580" y="320">🌻</text><text x="730" y="330">🌿</text><text x="290" y="320">🐢</text><text x="500" y="75">🐝</text>
+</g>
+<circle cx="420" cy="195" r="105" fill="rgba(220,240,255,.45)" stroke="#23395d" stroke-width="22"/>
+<path d="M495 270L575 350" stroke="#23395d" stroke-width="40" stroke-linecap="round"/>
+<text x="420" y="235" font-size="110" text-anchor="middle">🔑</text>
+<text x="400" y="420" font-family="Trebuchet MS,Arial" font-weight="900" font-size="52" fill="#fff" stroke="#23395d" stroke-width="10" paint-order="stroke" text-anchor="middle">HIDDEN OBJECTS</text>
+</svg>

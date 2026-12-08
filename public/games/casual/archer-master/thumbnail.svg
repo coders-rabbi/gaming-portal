@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="Archer Master">
+<title>Archer Master</title>
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5bb5f2"/><stop offset="1" stop-color="#d9f1ff"/></linearGradient></defs>
+<rect width="800" height="450" fill="url(#sky)"/>
+<rect y="330" width="800" height="120" fill="#5cab45"/>
+<g transform="translate(580 195)"><circle r="130" fill="#f4f4f4"/><circle r="104" fill="#222"/><circle r="78" fill="#2f8fe0"/><circle r="52" fill="#e0392f"/><circle r="26" fill="#ffd23f"/></g>
+<line x1="300" y1="195" x2="568" y2="195" stroke="#6b4423" stroke-width="10"/>
+<path d="M590 195l-34-15v30z" fill="#cfd6de"/>
+<path d="M300 195l-34-26 14 26-14 26z" fill="#e2512f"/>
+<path d="M150 75q130 120 0 240" fill="none" stroke="#8a4b1f" stroke-width="16" stroke-linecap="round"/>
+<path d="M150 75L100 195l50 120" fill="none" stroke="#555" stroke-width="3"/>
+<text x="400" y="415" font-family="Trebuchet MS,Arial" font-weight="900" font-size="54" fill="#fff" stroke="#1b402c" stroke-width="10" paint-order="stroke" text-anchor="middle">ARCHER MASTER</text>
+</svg>

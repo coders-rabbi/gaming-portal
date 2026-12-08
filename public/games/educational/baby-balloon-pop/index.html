@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#7fd0ff">
+<title>Baby Balloon Pop</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Hind Siliguri","Noto Sans Bengali","Comic Sans MS",system-ui,sans-serif}
+  body{background:linear-gradient(#6cc6ff 0%,#bfeaff 70%,#e8fbff 100%)}
+  .cloud{position:absolute;width:140px;height:44px;background:#fff;border-radius:44px;opacity:.85;animation:drift linear infinite}
+  .cloud::before{content:"";position:absolute;left:28px;top:-26px;width:66px;height:66px;border-radius:50%;background:#fff}
+  @keyframes drift{from{transform:translateX(-200px)}to{transform:translateX(110vw)}}
+  .grass{position:absolute;left:-10%;right:-10%;bottom:-70px;height:130px;border-radius:50% 50% 0 0;background:linear-gradient(#7ddc5a,#3fa83a)}
+  header{position:absolute;top:0;left:0;right:0;display:flex;justify-content:center;gap:8px;padding:10px 8px;z-index:20;flex-wrap:wrap}
+  .tab{border:0;border-radius:999px;padding:10px 16px;font-weight:800;font-size:17px;font-family:inherit;background:#fff;color:#335;box-shadow:0 4px 0 rgba(0,0,0,.15);cursor:pointer}
+  .tab.on{background:#ffcf33;box-shadow:0 4px 0 #c99400}
+  #count{position:absolute;right:12px;bottom:12px;z-index:20;background:#fff;border-radius:999px;padding:8px 16px;font-weight:900;font-size:20px;color:#e8467c}
+  #play{position:absolute;inset:0;overflow:hidden}
+  .balloon{position:absolute;left:0;top:0;width:var(--s);height:calc(var(--s) * 1.2);cursor:pointer;will-change:transform}
+  .balloon .body{position:absolute;inset:0;border-radius:50% 50% 50% 50% / 46% 46% 54% 54%;
+    background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.95) 0 6%,rgba(255,255,255,.35) 14%,rgba(255,255,255,0) 30%),
+      radial-gradient(circle at 40% 35%,var(--c) 40%,var(--d) 100%);
+    box-shadow:inset -10px -14px 22px rgba(0,0,0,.14);display:flex;align-items:center;justify-content:center;
+    font-size:calc(var(--s) * .46);font-weight:900;color:#fff;text-shadow:0 3px 4px rgba(0,0,0,.35)}
+  .balloon .knot{position:absolute;left:50%;bottom:-9px;margin-left:-8px;border:8px solid transparent;border-bottom:11px solid var(--d);border-top:0}
+  .balloon .string{position:absolute;left:50%;top:100%;width:2px;height:60px;margin-top:8px;background:rgba(80,80,110,.45)}
+  .bit{position:absolute;width:12px;height:12px;border-radius:50%;pointer-events:none;z-index:15;transition:transform .6s ease-out,opacity .6s}
+  #pop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(0);z-index:30;text-align:center;pointer-events:none;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+  #pop.show{transform:translate(-50%,-50%) scale(1)}
+  #pop .pic{font-size:120px;line-height:1.15;filter:drop-shadow(0 8px 8px rgba(0,0,0,.25))}
+  #pop .word{display:inline-block;background:#fff;border-radius:22px;padding:6px 24px;font-size:30px;font-weight:900;color:#33356b;box-shadow:0 6px 16px rgba(0,0,0,.2);white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="cloud" style="top:14%;animation-duration:38s"></div>
+<div class="cloud" style="top:38%;animation-duration:55s;animation-delay:-20s;scale:.7"></div>
+<div class="cloud" style="top:62%;animation-duration:47s;animation-delay:-33s"></div>
+<div class="grass"></div>
+<div id="play"></div>
+<header>
+  <button class="tab on" data-mode="animals">🐶 প্রাণী</button>
+  <button class="tab" data-mode="fruits">🍎 ফল</button>
+  <button class="tab" data-mode="numbers">🔢 সংখ্যা</button>
+  <button class="tab" data-mode="abc">🔤 ABC</button>
+  <button class="tab" id="mute" aria-label="Sound">🔊</button>
+</header>
+<div id="pop"><div class="pic"></div><div class="word"></div></div>
+<div id="count">🎈 0</div>
+
+<script>
+(function(){
+  'use strict';
+  // each item: [picture, label shown, text spoken (English)]
+  var SETS = {
+    animals: [['🐶','কুকুর · Dog','Dog'],['🐱','বিড়াল · Cat','Cat'],['🐮','গরু · Cow','Cow'],['🐘','হাতি · Elephant','Elephant'],['🦁','সিংহ · Lion','Lion'],['🐯','বাঘ · Tiger','Tiger'],['🐵','বানর · Monkey','Monkey'],['🐰','খরগোশ · Rabbit','Rabbit'],['🐟','মাছ · Fish','Fish'],['🦆','হাঁস · Duck','Duck']],
+    fruits: [['🍎','আপেল · Apple','Apple'],['🍌','কলা · Banana','Banana'],['🥭','আম · Mango','Mango'],['🍇','আঙুর · Grapes','Grapes'],['🍊','কমলা · Orange','Orange'],['🍉','তরমুজ · Watermelon','Watermelon'],['🍍','আনারস · Pineapple','Pineapple'],['🍓','স্ট্রবেরি · Strawberry','Strawberry']],
+    numbers: ['এক,One','দুই,Two','তিন,Three','চার,Four','পাঁচ,Five','ছয়,Six','সাত,Seven','আট,Eight','নয়,Nine','দশ,Ten'].map(function(s, i){ var p = s.split(','); return [String(i + 1), p[0] + ' · ' + p[1], p[1], '১২৩৪৫৬৭৮৯'.charAt(i) || '১০']; }),
+    abc: 'A,Apple,🍎|B,Ball,⚽|C,Cat,🐱|D,Dog,🐶|E,Egg,🥚|F,Fish,🐟|G,Grapes,🍇|H,Hat,🎩|I,Ice cream,🍦|J,Juice,🧃|K,Kite,🪁|L,Lion,🦁|M,Moon,🌙|N,Nest,🪺|O,Orange,🍊|P,Pig,🐷|Q,Queen,👸|R,Rabbit,🐰|S,Sun,☀️|T,Tiger,🐯|U,Umbrella,☂️|V,Violin,🎻|W,Whale,🐳|X,Xylophone,🎼|Y,Yacht,⛵|Z,Zebra,🦓'.split('|').map(function(s){ var p = s.split(','); return [p[2], p[0] + ' for ' + p[1], p[0] + ' for ' + p[1], p[0]]; })
+  };
+  var COLORS = [['#ff5c6c','#d3203a'],['#ffb02e','#e07800'],['#ffd93d','#e0a800'],['#54d66a','#1f9c3c'],['#46b4ff','#1470d6'],['#a97bff','#6a37d1'],['#ff7ac4','#d62f8a']];
+
+  var play = document.getElementById('play'), popEl = document.getElementById('pop');
+  var mode = 'animals', balloons = [], popped = 0, next = {}, hideTimer, muted = false, AC = null;
+
+  function rand(a, b){ return a + Math.random() * (b - a); }
+  function pickItem(){
+    // numbers and letters go in order, pictures are random
+    var set = SETS[mode];
+    if (mode === 'numbers' || mode === 'abc') { var i = next[mode] || 0; next[mode] = (i + 1) % set.length; return set[i]; }
+    return set[Math.floor(Math.random() * set.length)];
+  }
+
+  /* ---------- sound ---------- */
+  function tone(f0, f1, delay, dur, vol, type){
+    if (muted) return;
+    try {
+      if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+      if (AC.state === 'suspended') AC.resume();
+      var t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain();
+      o.type = type || 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + dur);
+    } catch(e){}
+  }
+  function popSound(){ tone(700, 90, 0, 0.12, 0.5, 'square'); [660, 880, 1175].forEach(function(f, i){ tone(f, f, 0.1 + i * 0.08, 0.22, 0.18, 'triangle'); }); }
+  function say(text){
+    if (muted || !window.speechSynthesis) return;
+    speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = 0.8; u.pitch = 1.3;
+    speechSynthesis.speak(u);
+  }
+
+  /* ---------- balloons ---------- */
+  function size(){ return Math.max(86, Math.min(140, Math.min(innerWidth, innerHeight) * 0.22)); }
+  function spawn(initial){
+    var s = size() * rand(0.9, 1.15), c = COLORS[Math.floor(Math.random() * COLORS.length)], item = pickItem();
+    var el = document.createElement('div'); el.className = 'balloon';
+    el.style.setProperty('--s', s + 'px'); el.style.setProperty('--c', c[0]); el.style.setProperty('--d', c[1]);
+    el.innerHTML = '<div class="string"></div><div class="knot"></div><div class="body"></div>';
+    el.querySelector('.body').textContent = item[3] || item[0];
+    var b = { el: el, s: s, item: item, color: c[0], x: rand(0, Math.max(1, innerWidth - s)),
+      y: initial ? rand(innerHeight * 0.25, innerHeight) : innerHeight + 20, v: rand(35, 70), phase: rand(0, 6.28) };
+    el.addEventListener('pointerdown', function(e){ e.preventDefault(); pop(b); });
+    play.appendChild(el); balloons.push(b);
+  }
+  function pop(b){
+    var i = balloons.indexOf(b); if (i < 0) return;
+    balloons.splice(i, 1);
+    var r = b.el.getBoundingClientRect(); b.el.remove();
+    burst(r.left + r.width / 2, r.top + r.height / 2, b.color);
+    popped++; document.getElementById('count').textContent = '🎈 ' + popped;
+    popSound();
+    popEl.querySelector('.pic').textContent = b.item[0];
+    popEl.querySelector('.word').textContent = b.item[1];
+    popEl.classList.add('show');
+    clearTimeout(hideTimer); hideTimer = setTimeout(function(){ popEl.classList.remove('show'); }, 1600);
+    setTimeout(function(){ say(b.item[2]); }, 250);
+  }
+  function burst(x, y, color){
+    for (var i = 0; i < 14; i++) (function(i){
+      var d = document.createElement('div'); d.className = 'bit';
+      d.style.background = i % 3 ? color : '#fff'; d.style.left = x + 'px'; d.style.top = y + 'px';
+      document.body.appendChild(d);
+      var a = i / 14 * 6.283, dist = rand(60, 130);
+      requestAnimationFrame(function(){ requestAnimationFrame(function(){ d.style.transform = 'translate(' + Math.cos(a) * dist + 'px,' + Math.sin(a) * dist + 'px) scale(.3)'; d.style.opacity = '0'; }); });
+      setTimeout(function(){ d.remove(); }, 700);
+    })(i);
+  }
+
+  var last = null;
+  function frame(t){
+    var dt = last === null ? 0 : Math.min(0.05, (t - last) / 1000); last = t;
+    for (var i = balloons.length - 1; i >= 0; i--) {
+      var b = balloons[i];
+      b.y -= b.v * dt;
+      b.el.style.transform = 'translate(' + (b.x + Math.sin(t / 900 + b.phase) * 14) + 'px,' + b.y + 'px)';
+      if (b.y < -b.s * 1.8) { b.el.remove(); balloons.splice(i, 1); }
+    }
+    var wanted = innerWidth < 600 ? 5 : 8;
+    if (balloons.length < wanted && Math.random() < dt * 2) spawn(false);
+    requestAnimationFrame(frame);
+  }
+
+  function restart(){
+    balloons.forEach(function(b){ b.el.remove(); }); balloons = []; next = {};
+    popEl.classList.remove('show');
+    for (var i = 0; i < 4; i++) spawn(true);
+  }
+
+  document.querySelectorAll('.tab[data-mode]').forEach(function(btn){
+    btn.onclick = function(){
+      mode = btn.dataset.mode;
+      document.querySelectorAll('.tab[data-mode]').forEach(function(x){ x.classList.toggle('on', x === btn); });
+      tone(500, 900, 0, 0.1, 0.2); restart();
+    };
+  });
+  document.getElementById('mute').onclick = function(){
+    muted = !muted; this.textContent = muted ? '🔇' : '🔊';
+    if (muted && window.speechSynthesis) speechSynthesis.cancel();
+  };
+
+  restart();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#2c1e5c">
+<title>ছবি পাজল - Picture Puzzle</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;color:#fff;background:linear-gradient(160deg,#4a2f8f,#1d1440)}
+  #app{height:100%;height:100dvh;max-width:520px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px}
+  header,footer{width:100%;display:flex;justify-content:space-between;align-items:center;gap:6px;font-weight:800;flex:0 0 auto}
+  .pill{background:rgba(255,255,255,.14);border:0;border-radius:999px;padding:7px 13px;font:inherit;font-size:14px;color:#fff;white-space:nowrap}
+  button.pill{cursor:pointer}
+  .pill.hard{background:#e0475b}
+  footer button{flex:1;border:0;border-radius:14px;padding:11px 4px;font-family:inherit;font-weight:800;font-size:15px;color:#fff;background:#7c55d8;box-shadow:0 4px 0 #4b2f94;cursor:pointer}
+  footer button:active{transform:translateY(2px)}
+  #wrap{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+  #board{position:relative;background:rgba(0,0,0,.3);border-radius:10px;touch-action:none}
+  .tile{position:absolute;cursor:pointer;background-repeat:no-repeat;border-radius:6px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.75),inset 0 -3px 6px rgba(0,0,0,.25);transition:left .16s,top .16s,transform .12s}
+  .tile.sel{transform:scale(.9);box-shadow:0 0 0 4px #ffd23f;z-index:3}
+  .tile.drag{transition:none;z-index:5;opacity:.92;box-shadow:0 8px 20px rgba(0,0,0,.5)}
+  .tile.blank{visibility:hidden}
+  .num{position:absolute;left:4px;top:2px;font-size:12px;font-weight:900;text-shadow:0 0 3px #000,0 0 3px #000;display:none}
+  #board.numbers .num{display:block}
+  #board.done .tile{box-shadow:none;border-radius:0;visibility:visible}
+  #board.done .num{display:none}
+  #peekImg{position:absolute;inset:0;background-size:100% 100%;border-radius:10px;z-index:8;display:none}
+  .screen{position:fixed;inset:0;background:rgba(15,8,40,.78);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+  .card{width:100%;max-width:360px;max-height:100%;overflow:auto;text-align:center;background:linear-gradient(#4a2f8f,#271a55);border:3px solid #ffd23f;border-radius:22px;padding:20px}
+  .card h1{margin:4px 0;font-size:27px}
+  .card p{margin:8px 0;line-height:1.55}
+  .card button{display:block;width:100%;margin-top:10px;border:0;border-radius:14px;padding:12px;font-family:inherit;font-size:19px;font-weight:900;color:#fff;background:#ee6c1f;box-shadow:0 4px 0 #9c420c;cursor:pointer}
+  .card button small{display:block;font-size:13px;font-weight:600;opacity:.9}
+  .card button.g{background:#1f9d62;box-shadow:0 4px 0 #11633d}
+  .card button.alt{background:rgba(255,255,255,.14);box-shadow:none;font-size:16px}
+  .preview{width:150px;height:150px;border-radius:12px;margin:6px auto;background-size:100% 100%}
+  .hide{display:none!important}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <button class="pill" id="menuBtn">☰ মেনু</button>
+    <span class="pill" id="lvl"></span>
+    <span class="pill" id="info"></span>
+    <button class="pill" id="mute" aria-label="Sound">🔊</button>
+  </header>
+  <div id="wrap"><div id="board"></div></div>
+  <footer>
+    <button id="peek">👁 পুরো ছবি</button>
+    <button id="numbers">🔢 নম্বর</button>
+    <button id="shuffleBtn">🔀 নতুন করে</button>
+  </footer>
+</div>
+<div class="screen" id="screen"><div class="card">
+  <h1 id="title"></h1><div id="text"></div><div id="buttons"></div>
+</div></div>
+
+<script>
+(function(){
+  'use strict';
+  var $ = function(id){ return document.getElementById(id); };
+  var STORE = 'picturePuzzle.v1';
+
+  /* pictures are drawn as SVG, so no image files are needed */
+  function em(ch, x, y, s){ return '<text x="' + x + '" y="' + y + '" font-size="' + s + '" text-anchor="middle">' + ch + '</text>'; }
+  function rect(x, y, w, h, c){ return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + c + '"/>'; }
+  function circ(x, y, r, c){ return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + c + '"/>'; }
+  function path(d, c){ return '<path d="' + d + '" fill="' + c + '"/>'; }
+  var PICTURES = [
+    ['গ্রামের বাড়ি', rect(0,0,600,600,'#8fd3ff') + circ(490,100,60,'#ffd93b') + path('M0 360Q150 270 300 350T600 330V600H0Z','#6cc04a') + rect(130,300,250,180,'#f4a261') + path('M95 310L255 170L415 310Z','#c1121f') + rect(225,380,70,100,'#6b4423') + rect(155,340,50,50,'#bfe6ff') + rect(310,340,50,50,'#bfe6ff') + em('🌴',505,420,170) + em('🌻',70,540,90) + em('🐄',440,560,120) + em('🦆',200,570,80) + em('☁️',150,120,100)],
+    ['বনের বন্ধুরা', rect(0,0,600,600,'#c8f0b8') + rect(0,420,600,180,'#4f9d4a') + em('🌳',90,260,180) + em('🌲',510,250,180) + em('🦁',160,420,170) + em('🐘',420,430,200) + em('🐒',290,200,130) + em('🦋',430,110,90) + em('🐰',90,560,110) + em('🐢',300,560,120) + em('🌸',500,560,90) + em('🐝',170,90,70)],
+    ['সমুদ্রের নিচে', rect(0,0,600,600,'#1d77b8') + rect(0,0,600,150,'#52b6e6') + path('M0 500Q150 450 300 500T600 480V600H0Z','#e9c46a') + em('🐳',180,200,200) + em('🐠',440,170,120) + em('🐙',430,380,170) + em('🐢',150,380,140) + em('🦀',120,560,100) + em('🐚',330,570,80) + em('🐟',300,300,90) + em('🪸',520,540,110) + em('⭐',230,520,70)],
+    ['মহাকাশ', rect(0,0,600,600,'#17123f') + circ(130,150,80,'#ff8a5c') + circ(110,130,18,'#d9603a') + circ(160,180,25,'#d9603a') + circ(480,470,110,'#3a86ff') + path('M420 430q40-40 90-10t30 60q-50 30-70-5t-50-45Z','#43aa5b') + em('🚀',300,350,210) + em('🪐',470,190,150) + em('👨‍🚀',130,430,140) + em('🛸',300,110,100) + em('⭐',60,300,50) + em('✨',540,320,60) + em('🌙',140,570,80) + em('☄️',530,70,70)],
+    ['ফলের ঝুড়ি', rect(0,0,600,600,'#ffe8b0') + rect(0,430,600,170,'#c98f5b') + em('🍉',300,300,200) + em('🍎',120,350,150) + em('🍌',480,350,160) + em('🍇',150,170,130) + em('🍍',440,170,160) + em('🥭',300,130,110) + path('M60 360H540L470 540H130Z','#8a5a34') + rect(60,345,480,40,'#a8743f') + em('🍊',200,490,80) + em('🍓',300,500,80) + em('🍋',400,490,80) + em('🌼',60,90,70) + em('🌼',540,580,70)],
+    ['রঙিন বেলুন', rect(0,0,600,600,'#ffd6ec') + rect(0,470,600,130,'#9bd3ff') + em('🎈',110,210,170) + em('🌈',330,190,220) + em('🎈',500,330,150) + em('🎂',300,450,180) + em('🧸',110,440,160) + em('🎁',480,540,130) + em('🍭',200,560,90) + em('🎉',350,575,90) + em('⭐',250,280,70) + em('🦄',520,130,120) + em('🪁',70,330,80)]
+  ];
+  var urls = PICTURES.map(function(p){
+    return 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">' + p[1] + '</svg>') + '")';
+  });
+
+  var save = { swap: 1, slide: 1 };
+  try { save = Object.assign(save, JSON.parse(localStorage.getItem(STORE) || '{}')); } catch(e){}
+  function persist(){ try { localStorage.setItem(STORE, JSON.stringify(save)); } catch(e){} }
+  function bn(n){ return String(n).replace(/\d/g, function(d){ return '০১২৩৪৫৬৭৮৯'[d]; }); }
+
+  /* every 5th level is HARD: one size bigger */
+  function isHard(n){ return n % 5 === 0; }
+  function gridSize(mode, n){
+    if (mode === 'swap') return Math.min(6, (n < 3 ? 3 : n < 11 ? 4 : 5) + (isHard(n) ? 1 : 0));
+    return Math.min(5, (n < 7 ? 3 : 4) + (isHard(n) ? 1 : 0));
+  }
+
+  var mode = 'swap', level = 1, N = 3, order = [], tiles = [], picture = 0, moves = 0, side = 300, selected = null, playing = false, muted = false, AC = null, peekTimer = null;
+
+  function tone(f, f1, delay, dur, vol, type){
+    if (muted) return;
+    try {
+      if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+      if (AC.state === 'suspended') AC.resume();
+      var t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain();
+      o.type = type || 'triangle'; o.frequency.setValueAtTime(f, t); if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + dur);
+    } catch(e){}
+  }
+
+  /* order[position] = which piece sits there; in slide mode the last piece is the gap */
+  function isSolved(){ return order.every(function(v, i){ return v === i; }); }
+  function neighbours(p){
+    var x = p % N, y = Math.floor(p / N), out = [];
+    if (x > 0) out.push(p - 1); if (x < N - 1) out.push(p + 1); if (y > 0) out.push(p - N); if (y < N - 1) out.push(p + N);
+    return out;
+  }
+  function scramble(){
+    order = []; for (var i = 0; i < N * N; i++) order.push(i);
+    do {
+      if (mode === 'swap') {
+        for (var a = order.length - 1; a > 0; a--) { var b = Math.floor(Math.random() * (a + 1)), t = order[a]; order[a] = order[b]; order[b] = t; }
+      } else {
+        // walk the gap with legal moves, so the puzzle is always solvable
+        var gap = order.indexOf(N * N - 1), prev = -1;
+        for (var k = 0; k < N * N * 14; k++) {
+          var opts = neighbours(gap).filter(function(p){ return p !== prev; }), to = opts[Math.floor(Math.random() * opts.length)];
+          order[gap] = order[to]; order[to] = N * N - 1; prev = gap; gap = to;
+        }
+      }
+    } while (order.filter(function(v, i){ return v === i; }).length > N * N * 0.3);
+  }
+
+  function size(){
+    var w = $('wrap');
+    side = Math.floor(Math.max(180, Math.min(w.clientWidth, w.clientHeight)));
+    $('board').style.width = $('board').style.height = side + 'px';
+    tiles.forEach(function(el){
+      el.style.width = el.style.height = (side / N) + 'px';
+      el.style.backgroundSize = side + 'px ' + side + 'px';
+      var v = +el.dataset.v;
+      el.style.backgroundPosition = (-(v % N) * side / N) + 'px ' + (-Math.floor(v / N) * side / N) + 'px';
+    });
+    place();
+  }
+  function place(){
+    order.forEach(function(v, p){
+      var el = tiles[v];
+      el.style.left = ((p % N) * side / N) + 'px';
+      el.style.top = (Math.floor(p / N) * side / N) + 'px';
+    });
+  }
+  function hud(){
+    $('lvl').textContent = (isHard(level) ? '🔥 ' : '') + 'লেভেল ' + bn(level) + ' · ' + bn(N) + '×' + bn(N);
+    $('lvl').className = 'pill' + (isHard(level) ? ' hard' : '');
+    $('info').textContent = 'চাল ' + bn(moves);
+  }
+
+  function build(){
+    var board = $('board');
+    board.innerHTML = ''; board.classList.remove('done'); tiles = []; selected = null; moves = 0;
+    for (var v = 0; v < N * N; v++) {
+      var el = document.createElement('div');
+      el.className = 'tile' + (mode === 'slide' && v === N * N - 1 ? ' blank' : '');
+      el.dataset.v = v; el.style.backgroundImage = urls[picture];
+      el.innerHTML = '<span class="num">' + bn(v + 1) + '</span>';
+      board.appendChild(el); tiles.push(el);
+    }
+    var peek = document.createElement('div'); peek.id = 'peekImg'; peek.style.backgroundImage = urls[picture]; board.appendChild(peek);
+    scramble(); hud(); size();
+  }
+
+  function card(title, html, buttons){
+    playing = false;
+    $('title').textContent = title; $('text').innerHTML = html; $('buttons').innerHTML = '';
+    buttons.forEach(function(b){
+      var el = document.createElement('button'); el.innerHTML = b[0]; if (b[2]) el.className = b[2];
+      el.onclick = b[1]; $('buttons').appendChild(el);
+    });
+    $('screen').classList.remove('hide');
+  }
+  function load(m, n){
+    mode = m; level = n; N = gridSize(m, n); picture = (n - 1) % PICTURES.length; save[m] = n; persist();
+    build();
+    $('screen').classList.add('hide'); playing = true;
+    tone(520, 780, 0, 0.15, 0.2);
+  }
+  function menu(){
+    card('🧩 ছবি পাজল', '<p>এলোমেলো টুকরোগুলো সাজিয়ে ছবিটা মেলাও!</p><p style="font-size:14px;opacity:.85">প্রতি ৫ম লেভেল কঠিন 🔥</p>', [
+      ['🔁 অদলবদল · লেভেল ' + bn(save.swap) + '<small>দুটি টুকরো জায়গা বদল করো (সহজ)</small>', function(){ load('swap', save.swap); }, 'g'],
+      ['⬛ স্লাইড · লেভেল ' + bn(save.slide) + '<small>ফাঁকা ঘরে টুকরো সরাও (বুদ্ধির খেলা)</small>', function(){ load('slide', save.slide); }],
+      ['শুরু থেকে', function(){ save.swap = save.slide = 1; persist(); menu(); }, 'alt']
+    ]);
+  }
+
+  function afterMove(){
+    moves++; hud(); place();
+    if (!isSolved()) return;
+    playing = false;
+    var m = mode, n = level, next = n + 1;
+    $('board').classList.add('done');
+    save[m] = next; persist();
+    setTimeout(function(){
+      [523, 659, 784, 1047].forEach(function(f, i){ tone(f, 0, i * 0.11, 0.28, 0.2); });
+      var par = m === 'swap' ? N * N : N * N * N * 3;
+      var stars = moves <= par ? 3 : moves <= par * 1.7 ? 2 : 1;
+      card('🎉 ছবি মিলে গেছে!', '<div class="preview" id="pv"></div><p><b>' + PICTURES[picture][0] + '</b></p><p style="font-size:32px;margin:0">' + '⭐'.repeat(stars) + '☆'.repeat(3 - stars) + '</p><p>' + bn(moves) + ' চালে</p>' + (isHard(next) ? '<p style="color:#ffb199"><b>সামনে কঠিন লেভেল! 🔥</b></p>' : ''), [
+        ['লেভেল ' + bn(next) + ' ▶', function(){ load(m, next); }],
+        ['☰ মেনু', menu, 'alt']
+      ]);
+      $('pv').style.backgroundImage = urls[picture];
+    }, 900);
+  }
+
+  function swap(a, b){
+    var t = order[a]; order[a] = order[b]; order[b] = t;
+    var good = (order[a] === a) || (order[b] === b);
+    tone(good ? 880 : 440, good ? 1320 : 560, 0, 0.12, 0.18);
+    afterMove();
+  }
+
+  /* ---------- input: tap, or drag in swap mode ---------- */
+  var press = null;
+  function posAt(x, y){
+    var r = $('board').getBoundingClientRect();
+    var cx = Math.floor((x - r.left) / (side / N)), cy = Math.floor((y - r.top) / (side / N));
+    return cx < 0 || cy < 0 || cx >= N || cy >= N ? -1 : cy * N + cx;
+  }
+  $('board').addEventListener('pointerdown', function(e){
+    if (!playing || press) return;
+    var p = posAt(e.clientX, e.clientY); if (p < 0) return;
+    if (mode === 'slide') {
+      var gap = order.indexOf(N * N - 1);
+      if (neighbours(gap).indexOf(p) >= 0) { order[gap] = order[p]; order[p] = N * N - 1; tone(330, 440, 0, 0.08, 0.18); afterMove(); }
+      else tone(180, 140, 0, 0.1, 0.08, 'square');
+      return;
+    }
+    press = { p: p, x: e.clientX, y: e.clientY, id: e.pointerId, drag: false };
+  });
+  window.addEventListener('pointermove', function(e){
+    if (!press || e.pointerId !== press.id) return;
+    var dx = e.clientX - press.x, dy = e.clientY - press.y;
+    if (!press.drag && Math.hypot(dx, dy) < 10) return;
+    press.drag = true;
+    var el = tiles[order[press.p]];
+    el.classList.add('drag');
+    el.style.left = ((press.p % N) * side / N + dx) + 'px';
+    el.style.top = (Math.floor(press.p / N) * side / N + dy) + 'px';
+  });
+  function clearSel(){ if (selected !== null) tiles[order[selected]].classList.remove('sel'); selected = null; }
+  function release(e, cancelled){
+    if (!press || e.pointerId !== press.id) return;
+    var pr = press; press = null;
+    if (!playing) return;
+    tiles[order[pr.p]].classList.remove('drag');
+    if (pr.drag) {
+      var to = cancelled ? -1 : posAt(e.clientX, e.clientY);
+      clearSel();
+      if (to >= 0 && to !== pr.p) swap(pr.p, to); else place();
+    } else if (!cancelled) {
+      if (selected === null) { selected = pr.p; tiles[order[pr.p]].classList.add('sel'); tone(600, 700, 0, 0.06, 0.14); }
+      else if (selected === pr.p) clearSel();
+      else { var from = selected; clearSel(); swap(from, pr.p); }
+    }
+  }
+  window.addEventListener('pointerup', function(e){ release(e, false); });
+  window.addEventListener('pointercancel', function(e){ release(e, true); });
+
+  $('peek').onclick = function(){
+    var img = $('peekImg'); if (!img) return;
+    img.style.display = 'block'; clearTimeout(peekTimer);
+    peekTimer = setTimeout(function(){ img.style.display = 'none'; }, isHard(level) ? 1200 : 2500);
+  };
+  $('numbers').onclick = function(){ $('board').classList.toggle('numbers'); };
+  $('shuffleBtn').onclick = function(){ if (playing) { press = null; build(); tone(300, 600, 0, 0.2, 0.18); } };
+  $('menuBtn').onclick = function(){ press = null; menu(); };
+  $('mute').onclick = function(){ muted = !muted; this.textContent = muted ? '🔇' : '🔊'; };
+  window.addEventListener('resize', size);
+
+  mode = 'swap'; level = save.swap; N = gridSize(mode, level); picture = (level - 1) % PICTURES.length;
+  build(); menu();
+})();
+</script>
+</body>
+</html>

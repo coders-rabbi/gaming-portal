@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="Baby Balloon Pop">
+<title>Baby Balloon Pop</title>
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6cc6ff"/><stop offset="1" stop-color="#e8fbff"/></linearGradient></defs>
+<rect width="800" height="450" fill="url(#sky)"/>
+<ellipse cx="400" cy="490" rx="560" ry="110" fill="#5cc448"/>
+<g stroke="#667" stroke-width="2" fill="none"><path d="M200 235q-20 50 5 95M400 215q20 50 -5 100M600 240q-15 45 10 90"/></g>
+<ellipse cx="200" cy="145" rx="80" ry="95" fill="#ff5c6c"/><ellipse cx="400" cy="125" rx="80" ry="95" fill="#ffb02e"/><ellipse cx="600" cy="150" rx="80" ry="95" fill="#a97bff"/>
+<g fill="#fff" opacity=".6"><ellipse cx="170" cy="105" rx="16" ry="26"/><ellipse cx="370" cy="85" rx="16" ry="26"/><ellipse cx="570" cy="110" rx="16" ry="26"/></g>
+<g font-size="80" text-anchor="middle"><text x="200" y="175">🐶</text><text x="400" y="155">🍎</text><text x="600" y="180">🐘</text></g>
+<text x="400" y="405" font-family="Trebuchet MS,Arial" font-weight="900" font-size="50" fill="#fff" stroke="#2a4a8a" stroke-width="8" paint-order="stroke" text-anchor="middle">BABY BALLOON POP</text>
+</svg>

@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#2b6cb0">
+<title>চোর পুলিশ - Chor Police Run</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{margin:0;height:100%;overflow:hidden;background:#7ec8ff;font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;color:#fff}
+  canvas{display:block;width:100%;height:100%;touch-action:none}
+  #hud{position:fixed;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;gap:6px;font-weight:900}
+  .pill{background:rgba(0,0,0,.45);border:0;border-radius:999px;padding:6px 13px;font:inherit;font-size:15px;color:#fff;white-space:nowrap}
+  #toast{position:fixed;top:56px;left:0;right:0;text-align:center;font-size:25px;font-weight:900;text-shadow:0 3px 8px rgba(0,0,0,.7);pointer-events:none;opacity:0;transition:opacity .25s}
+  #toast.show{opacity:1}
+  #controls{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:12px}
+  #controls button{width:68px;height:56px;border:0;border-radius:18px;font-size:24px;font-weight:900;color:#fff;background:rgba(0,0,0,.4);touch-action:none;cursor:pointer}
+  #controls button:active{background:rgba(0,0,0,.72)}
+  .screen{position:fixed;inset:0;background:rgba(10,26,52,.74);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+  .card{width:100%;max-width:360px;max-height:100%;overflow:auto;text-align:center;background:linear-gradient(#2f6fb8,#1a3f6e);border:4px solid #ffd23f;border-radius:24px;padding:20px}
+  .card h1{margin:0 0 6px;font-size:31px}
+  .card p{margin:7px 0;line-height:1.5}
+  .card button{margin-top:12px;width:100%;border:0;border-radius:16px;padding:13px;font-family:inherit;font-size:21px;font-weight:900;color:#fff;background:#ee4b2b;box-shadow:0 5px 0 #9c2a13;cursor:pointer}
+  .hide{display:none!important}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">
+  <span class="pill" id="coins"></span><span class="pill" id="dist"></span>
+  <button class="pill" id="pause" aria-label="Pause">⏸</button><button class="pill" id="mute" aria-label="Sound">🔊</button>
+</div>
+<div id="toast"></div>
+<div id="controls">
+  <button id="left" aria-label="বামে">◀</button>
+  <button id="down" aria-label="নিচু হও">▼</button>
+  <button id="up" aria-label="লাফ">▲</button>
+  <button id="right" aria-label="ডানে">▶</button>
+</div>
+<div class="screen" id="screen"><div class="card">
+  <h1 id="title"></h1><div id="text"></div><button id="go"></button>
+</div></div>
+
+<script>
+(function(){
+  'use strict';
+  var cv = document.getElementById('c'), g = cv.getContext('2d');
+  var $ = function(id){ return document.getElementById(id); };
+  var STORE = 'chorPolice.v1';
+  var F = 8, FAR = 110, BIOME_LEN = 350;
+  var W, H, HOR, GY, RH, U;
+  var save = { best: 0, coins: 0 };
+  try { save = Object.assign(save, JSON.parse(localStorage.getItem(STORE) || '{}')); } catch(e){}
+
+  function resize(){
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = window.innerWidth; H = window.innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    HOR = H * 0.32; GY = H * 0.72; RH = Math.min(W * 0.48, H * 0.46); U = RH * 0.62;
+  }
+  window.addEventListener('resize', resize); resize();
+
+  function bn(n){ return String(n).replace(/\d/g, function(d){ return '০১২৩৪৫৬৭৮৯'[d]; }); }
+  function rand(a, b){ return a + Math.random() * (b - a); }
+  function pick(a){ return a[Math.floor(Math.random() * a.length)]; }
+
+  var BIOMES = [
+    { id:'rail', name:'🚆 রেল লাইন', sky:['#6ec3ff','#ffe9c7'], ground:'#b9a27c', track:'#8d8276' },
+    { id:'road', name:'🛣 শহরের রাস্তা', sky:['#59a8f5','#d8f0ff'], ground:'#79c25c', track:'#474b55' },
+    { id:'hill', name:'⛰ পাহাড়ি পথ', sky:['#7a8fe0','#ffd2b0'], ground:'#4f8f4a', track:'#a8794d' }
+  ];
+
+  /* ---------- sound ---------- */
+  var AC = null, muted = false;
+  function tone(f, f1, delay, dur, vol, type){
+    if (muted) return;
+    try {
+      if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+      if (AC.state === 'suspended') AC.resume();
+      var t = AC.currentTime + delay, o = AC.createOscillator(), gn = AC.createGain();
+      o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+      gn.gain.setValueAtTime(vol, t); gn.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(gn); gn.connect(AC.destination); o.start(t); o.stop(t + dur);
+    } catch(e){}
+  }
+  var sfx = {
+    coin: function(){ tone(1319, 0, 0, 0.07, 0.12, 'triangle'); tone(1760, 0, 0.05, 0.12, 0.12, 'triangle'); },
+    jump: function(){ tone(300, 700, 0, 0.18, 0.14); },
+    slide: function(){ tone(400, 150, 0, 0.18, 0.12, 'sawtooth'); },
+    move: function(){ tone(450, 620, 0, 0.07, 0.07); },
+    bump: function(){ tone(150, 50, 0, 0.3, 0.35, 'sawtooth'); },
+    whistle: function(){ [0, 0.2].forEach(function(d){ tone(2300, 2600, d, 0.14, 0.09, 'square'); }); },
+    power: function(){ [523, 784, 1047].forEach(function(f, i){ tone(f, 0, i * 0.07, 0.2, 0.16, 'triangle'); }); },
+    caught: function(){ [392, 330, 262, 196].forEach(function(f, i){ tone(f, 0, i * 0.18, 0.3, 0.2, 'triangle'); }); }
+  };
+
+  /* ---------- state ---------- */
+  var S;
+  function reset(){
+    S = { state:'menu', lane:0, x:0, prevLane:0, air:0, vy:0, slide:0, dist:0, speed:12, coins:0, chase:1, danger:0, magnet:0, inv:0, shake:0,
+      objs:[], scenery:[], nextRow:34, run:0, biome:0 };
+    for (var z = 5; z < FAR; z += 7) { addScenery(z, -1); addScenery(z + 3, 1); }
+  }
+  function biomeAt(d){ return Math.floor(d / BIOME_LEN) % BIOMES.length; }
+  function addScenery(z, side){
+    var id = BIOMES[biomeAt((S.dist || 0) + z)].id;
+    S.scenery.push({ z:z, side:side, id:id, type: id === 'rail' ? pick(['pole','tree','hut','tree']) : id === 'road' ? pick(['house','house','tree','lamp']) : pick(['pine','pine','rock','peak']),
+      color: pick(['#e76f51','#f4a261','#2a9d8f','#e9c46a','#8e7dbe']), h: rand(0.85, 1.35), off: rand(0, 0.35) });
+  }
+
+  var toastTimer = null;
+  function toast(t){ var el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 1500); }
+  function hud(){
+    $('coins').textContent = '🪙 ' + bn(S.coins) + (S.magnet > 0 ? '  🧲 ' + bn(Math.ceil(S.magnet)) : '');
+    $('dist').textContent = '🏃 ' + bn(Math.floor(S.dist)) + ' মি';
+  }
+  function card(title, html, btn, fn){
+    $('title').textContent = title; $('text').innerHTML = html; $('go').textContent = btn; $('go').onclick = fn;
+    $('screen').classList.remove('hide');
+  }
+
+  /* ---------- controls ---------- */
+  function playing(){ return S.state === 'run'; }
+  function move(d){
+    if (!playing()) return;
+    var n = Math.max(-1, Math.min(1, S.lane + d));
+    if (n === S.lane) return;
+    // running into the side of a train or truck bounces you back
+    var blocked = S.objs.some(function(o){ return o.kind === 'big' && o.lane === n && o.z < 0.6 && o.z + o.len > -0.4; });
+    if (blocked) { stumble(); return; }
+    S.prevLane = S.lane; S.lane = n; sfx.move();
+  }
+  function jump(){ if (!playing() || S.air > 0) return; S.vy = 6.6; S.air = 0.001; S.slide = 0; sfx.jump(); }
+  function duck(){ if (!playing()) return; if (S.air > 0) S.vy = -11; S.slide = 0.7; sfx.slide(); }
+  function bind(id, fn){ $(id).addEventListener('pointerdown', function(e){ e.preventDefault(); fn(); }); }
+  bind('left', function(){ move(-1); }); bind('right', function(){ move(1); }); bind('up', jump); bind('down', duck);
+  window.addEventListener('keydown', function(e){
+    var k = e.key;
+    if (k === ' ' || /^Arrow/.test(k)) e.preventDefault();
+    if (e.repeat) return;
+    if (k === 'ArrowLeft' || k === 'a') move(-1);
+    else if (k === 'ArrowRight' || k === 'd') move(1);
+    else if (k === 'ArrowUp' || k === 'w' || k === ' ') jump();
+    else if (k === 'ArrowDown' || k === 's') duck();
+    else if (k === 'p' || k === 'Escape') pause();
+  });
+  var swipe = null;
+  cv.addEventListener('pointerdown', function(e){ swipe = { x:e.clientX, y:e.clientY, id:e.pointerId }; });
+  cv.addEventListener('pointermove', function(e){
+    if (!swipe || e.pointerId !== swipe.id) return;
+    var dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 28) return;
+    swipe = null;
+    if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 1 : -1); else if (dy < 0) jump(); else duck();
+  });
+  window.addEventListener('pointerup', function(){ swipe = null; });
+  function pause(){
+    if (!playing()) return;
+    S.state = 'pause';
+    card('⏸ থামানো আছে', '<p>একটু জিরিয়ে নাও।</p>', '▶ আবার দৌড়াও', function(){ $('screen').classList.add('hide'); S.state = 'run'; });
+  }
+  $('pause').onclick = function(){ this.blur(); pause(); };
+  $('mute').onclick = function(){ this.blur(); muted = !muted; this.textContent = muted ? '🔇' : '🔊'; };
+  document.addEventListener('visibilitychange', function(){ if (document.hidden) pause(); });
+
+  /* ---------- spawning: kind = low (jump), high (slide), big (change lane) ---------- */
+  function spawnRow(){
+    var lanes = [-1, 0, 1].sort(function(){ return Math.random() - 0.5; });
+    var count = S.dist < 120 ? 1 : Math.random() < 0.55 ? 2 : 1;
+    var bigs = 0, id = BIOMES[biomeAt(S.dist + FAR)].id;
+    for (var i = 0; i < count; i++) {
+      var kind = pick(['low', 'high', 'big', 'low']);
+      if (kind === 'big' && ++bigs > 1) kind = 'low';
+      S.objs.push({ kind:kind, id:id, lane:lanes[i], z:FAR, len: kind === 'big' ? (id === 'rail' ? 9 : 2) : 0.4, color: pick(['#d62828','#1d4ed8','#f77f00','#0f766e']) });
+    }
+    // coins always go in a lane without an obstacle in this row
+    var free = lanes[2];
+    if (Math.random() < 0.8) for (var k = 0; k < 6; k++) S.objs.push({ kind:'coin', lane:free, x:free, z:FAR + k * 2, len:0 });
+    else if (Math.random() < 0.3) S.objs.push({ kind:'magnet', lane:free, x:free, z:FAR + 3, len:0 });
+  }
+
+  function stumble(){
+    if (S.inv > 0 || !playing()) return;
+    S.inv = 1.1; S.shake = 0.35; sfx.bump();
+    if (S.danger > 0) return caught('দুবার হোঁচট! পুলিশ ধরে ফেলল।');
+    S.danger = 7; S.chase = 1; sfx.whistle(); toast('👮 সাবধান! পুলিশ কাছে!');
+  }
+  function caught(why){
+    S.state = 'over'; S.chase = 1.15; S.shake = 0.4; sfx.caught();
+    var d = Math.floor(S.dist), isBest = d > save.best;
+    save.best = Math.max(save.best, d); save.coins += S.coins;
+    try { localStorage.setItem(STORE, JSON.stringify(save)); } catch(e){}
+    var run = S;
+    setTimeout(function(){
+      if (S !== run) return;
+      card('👮 ধরা পড়ে গেলে!', '<p>' + why + '</p><p>দৌড়েছো <b>' + bn(d) + ' মিটার</b><br>কয়েন <b>🪙 ' + bn(run.coins) + '</b></p><p>' + (isBest ? '🏆 নতুন রেকর্ড!' : 'সেরা: ' + bn(save.best) + ' মি') + '<br>মোট জমানো কয়েন: ' + bn(save.coins) + '</p>', '⟳ আবার দৌড়াও', start);
+    }, 900);
+  }
+
+  function update(dt){
+    S.speed = Math.min(25, 12 + S.dist / 110);
+    var step = S.speed * dt;
+    S.dist += step; S.run += dt * (6 + S.speed * 0.45);
+    S.x += (S.lane - S.x) * Math.min(1, dt * 13);
+    S.inv = Math.max(0, S.inv - dt); S.shake = Math.max(0, S.shake - dt); S.slide = Math.max(0, S.slide - dt);
+    S.danger = Math.max(0, S.danger - dt); S.magnet = Math.max(0, S.magnet - dt);
+    S.chase += ((S.danger > 0 ? 0.9 : 0) - S.chase) * Math.min(1, dt * 0.9);
+    if (S.air > 0) { S.vy -= 19 * dt; S.air += S.vy * dt; if (S.air <= 0) { S.air = 0; S.vy = 0; } }
+
+    var b = biomeAt(S.dist);
+    if (b !== S.biome) { S.biome = b; toast(BIOMES[b].name); sfx.power(); }
+
+    S.nextRow -= step;
+    if (S.nextRow <= 0) { spawnRow(); S.nextRow = S.speed * rand(1.15, 1.5) + 6; }
+
+    for (var i = S.objs.length - 1; i >= 0; i--) {
+      var o = S.objs[i], before = o.z;
+      o.z -= step;
+      if (o.kind === 'coin' || o.kind === 'magnet') {
+        if (o.kind === 'coin' && S.magnet > 0 && o.z < 14 && o.z > -1) o.x += (S.x - o.x) * Math.min(1, dt * 9);
+        if (before > 0 && o.z <= 0.6 && Math.abs(o.x - S.x) < 0.5 && S.air < 1.2) {
+          if (o.kind === 'coin') { S.coins++; sfx.coin(); } else { S.magnet = 8; sfx.power(); toast('🧲 চুম্বক!'); }
+          S.objs.splice(i, 1); continue;
+        }
+      } else if (!o.hit && o.z <= 0.5 && o.z + o.len >= -0.3 && Math.abs(o.lane - S.x) < 0.45) {
+        var safe = (o.kind === 'low' && S.air > 0.45) || (o.kind === 'high' && S.slide > 0 && S.air < 0.3);
+        if (!safe) {
+          o.hit = true;
+          if (o.kind === 'big') { sfx.bump(); caught(o.id === 'rail' ? 'ট্রেনে ধাক্কা!' : o.id === 'road' ? 'গাড়িতে ধাক্কা!' : 'বড় পাথরে ধাক্কা!'); break; }
+          stumble();
+          if (!playing()) break;
+        }
+      }
+      if (o.z + o.len < -4) S.objs.splice(i, 1);
+    }
+
+    for (var k = S.scenery.length - 1; k >= 0; k--) {
+      var s = S.scenery[k]; s.z -= step;
+      if (s.z < -3) { var side = s.side; S.scenery.splice(k, 1); addScenery(FAR - rand(0, 3), side); }
+    }
+    hud();
+  }
+
+  /* ---------- drawing ---------- */
+  function proj(z){ var s = F / (Math.max(z, -3.5) + F); return { s:s, y:HOR + (GY - HOR) * s }; }
+  function laneX(l, s){ return W / 2 + l * RH * 0.62 * s; }
+  function poly(p, c){ g.fillStyle = c; g.beginPath(); g.moveTo(p[0], p[1]); for (var i = 2; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]); g.closePath(); g.fill(); }
+  function rect(x, y, w, h, c, r){ g.fillStyle = c; g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r || 0); else g.rect(x, y, w, h); g.fill(); }
+  function circle(x, y, r, c){ g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill(); }
+  function ellipse(x, y, rx, ry, c){ g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 6.2832); g.fill(); }
+  function line(x1, y1, x2, y2, c, w){ g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); }
+  function strip(a, b, l1, l2, c){ var A = proj(a), B = proj(b); poly([W/2 + RH*l1*A.s, A.y, W/2 + RH*l2*A.s, A.y, W/2 + RH*l2*B.s, B.y, W/2 + RH*l1*B.s, B.y], c); }
+
+  function background(){
+    var B = BIOMES[S.biome];
+    var sky = g.createLinearGradient(0, 0, 0, HOR); sky.addColorStop(0, B.sky[0]); sky.addColorStop(1, B.sky[1]);
+    g.fillStyle = sky; g.fillRect(-20, -20, W + 40, HOR + 20);
+    circle(W * 0.82, HOR * 0.45, 24, '#fff1a6');
+    var i, w;
+    if (B.id === 'hill') {
+      for (i = 0; i < 5; i++) { w = W / 3.2; var x = i * W / 4, h = HOR * (0.45 + (i * 3 % 4) * 0.12);
+        poly([x - w/2, HOR, x, HOR - h, x + w/2, HOR], '#6d6a8f'); poly([x - w*0.13, HOR - h*0.74, x, HOR - h, x + w*0.13, HOR - h*0.74], '#fff'); }
+    } else if (B.id === 'road') {
+      for (i = 0; i < 13; i++) { w = W / 12; var bh = 22 + (i * 41 % 60); rect(i * w - 4, HOR - bh, w - 3, bh, i % 2 ? '#93acc8' : '#aebfd6'); }
+    } else {
+      for (i = 0; i < 8; i++) ellipse(i * W / 6.5, HOR, W / 9, 20 + (i * 13 % 22), '#7fae72');
+    }
+    g.fillStyle = B.ground; g.fillRect(-20, HOR, W + 40, H - HOR + 20);
+    strip(FAR, -3.5, -1, 1, B.track);
+    var off = S.dist, z;
+    if (B.id === 'rail') {
+      for (z = 60 - (off % 2); z > -3; z -= 2) [-0.62, 0, 0.62].forEach(function(c){ strip(z, z - 0.7, c - 0.25, c + 0.25, '#5e4433'); });
+      [-0.62, 0, 0.62].forEach(function(c){ strip(FAR, -3.5, c - 0.185, c - 0.155, '#d9dee6'); strip(FAR, -3.5, c + 0.155, c + 0.185, '#d9dee6'); });
+    } else if (B.id === 'road') {
+      for (z = FAR - (off % 8); z > -3; z -= 8) [-0.31, 0.31].forEach(function(c){ strip(z, z - 3.5, c - 0.012, c + 0.012, '#f6f1d5'); });
+      strip(FAR, -3.5, -1.06, -1, '#e8e2d0'); strip(FAR, -3.5, 1, 1.06, '#e8e2d0');
+    } else {
+      for (z = FAR - (off % 5); z > -3; z -= 5) strip(z, z - 1.2, -1, 1, 'rgba(80,45,20,.18)');
+      strip(FAR, -3.5, -1.08, -1, '#6e4a2c'); strip(FAR, -3.5, 1, 1.08, '#6e4a2c');
+    }
+  }
+
+  function drawScenery(s){
+    var p = proj(s.z), u = RH * p.s, x = W/2 + s.side * u * (1.55 + s.off), y = p.y;
+    if (s.type === 'tree') { rect(x - u*0.04, y - u*0.55, u*0.08, u*0.55, '#8a5a34'); circle(x, y - u*0.7, u*0.27, '#2f8f46'); circle(x - u*0.17, y - u*0.55, u*0.19, '#3aa655'); circle(x + u*0.17, y - u*0.57, u*0.19, '#37a04f'); }
+    else if (s.type === 'pine') { rect(x - u*0.04, y - u*0.25, u*0.08, u*0.25, '#6b4423'); for (var i = 0; i < 3; i++) poly([x - u*(0.3 - i*0.06), y - u*(0.2 + i*0.27), x, y - u*(0.65 + i*0.27), x + u*(0.3 - i*0.06), y - u*(0.2 + i*0.27)], i % 2 ? '#22633a' : '#1d5532'); }
+    else if (s.type === 'rock') { poly([x - u*0.35, y, x - u*0.2, y - u*0.3, x + u*0.1, y - u*0.4, x + u*0.34, y - u*0.12, x + u*0.3, y], '#8a8794'); }
+    else if (s.type === 'peak') { x = W/2 + s.side * u * 2; poly([x - u*0.75, y, x, y - u*1.5*s.h, x + u*0.75, y], '#7d6f68'); poly([x - u*0.2, y - u*1.1*s.h, x, y - u*1.5*s.h, x + u*0.2, y - u*1.1*s.h], '#f4f6ff'); }
+    else if (s.type === 'pole' || s.type === 'lamp') { x = W/2 + s.side * u * 1.2; rect(x - u*0.02, y - u*1.3, u*0.04, u*1.3, '#5b5f68'); if (s.type === 'pole') rect(x - u*0.17, y - u*1.24, u*0.34, u*0.035, '#5b5f68'); else circle(x - s.side*u*0.1, y - u*1.3, u*0.07, '#fff3a0'); }
+    else {
+      var w = u * 0.75, h = u * (s.type === 'hut' ? 0.55 : s.h);
+      rect(x - w/2, y - h, w, h, s.color);
+      poly([x - w*0.6, y - h, x, y - h - w*0.35, x + w*0.6, y - h], '#a63a2b');
+      rect(x - w*0.12, y - h*0.42, w*0.24, h*0.42, '#4a2f23');
+      rect(x - w*0.36, y - h*0.78, w*0.2, w*0.2, '#cfeaff'); rect(x + w*0.16, y - h*0.78, w*0.2, w*0.2, '#cfeaff');
+    }
+  }
+
+  function drawObj(o){
+    var p = proj(o.z), u = RH * p.s, x = laneX(o.kind === 'coin' || o.kind === 'magnet' ? o.x : o.lane, p.s), y = p.y;
+    if (o.kind === 'coin') {
+      var w = Math.abs(Math.cos(S.run * 0.6 + o.z * 0.3)) * 0.8 + 0.2;
+      ellipse(x, y - u*0.2, u*0.1*w, u*0.1, '#e8a400'); ellipse(x, y - u*0.2, u*0.07*w, u*0.07, '#ffd83b'); return;
+    }
+    if (o.kind === 'magnet') { g.font = (u*0.26) + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = '#000'; g.fillText('🧲', x, y - u*0.1); return; }
+    ellipse(x, y, u*0.28, u*0.05, 'rgba(0,0,0,.25)');
+    if (o.kind === 'low') {
+      if (o.id === 'hill') { rect(x - u*0.27, y - u*0.2, u*0.54, u*0.2, '#8a5a34', u*0.09); circle(x - u*0.19, y - u*0.1, u*0.08, '#d9a86c'); circle(x - u*0.19, y - u*0.1, u*0.035, '#8a5a34'); }
+      else { rect(x - u*0.24, y - u*0.12, u*0.045, u*0.12, '#555'); rect(x + u*0.2, y - u*0.12, u*0.045, u*0.12, '#555'); rect(x - u*0.28, y - u*0.25, u*0.56, u*0.14, '#fff', u*0.02);
+        for (var i = 0; i < 4; i++) poly([x - u*0.27 + i*u*0.14, y - u*0.11, x - u*0.2 + i*u*0.14, y - u*0.25, x - u*0.13 + i*u*0.14, y - u*0.25, x - u*0.2 + i*u*0.14, y - u*0.11], '#e63946'); }
+    } else if (o.kind === 'high') {
+      var c = o.id === 'hill' ? '#6b4423' : o.id === 'rail' ? '#ffb000' : '#2563eb';
+      rect(x - u*0.3, y - u*0.82, u*0.05, u*0.82, c); rect(x + u*0.25, y - u*0.82, u*0.05, u*0.82, c);
+      rect(x - u*0.31, y - u*0.85, u*0.62, u*0.4, c, u*0.04);
+      g.fillStyle = '#fff'; g.font = '900 ' + (u*0.16) + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('▼▼▼', x, y - u*0.64);
+    } else if (o.id === 'rail') {
+      var q = proj(o.z + o.len), u2 = RH * q.s, x2 = laneX(o.lane, q.s), hw = 0.27, h = 0.95;
+      poly([x2 - u2*hw, q.y - u2*h, x2 + u2*hw, q.y - u2*h, x + u*hw, y - u*h, x - u*hw, y - u*h], '#c9ced8');
+      if (o.lane !== 0) { var sd = o.lane < 0 ? 1 : -1; poly([x + sd*u*hw, y - u*h, x2 + sd*u2*hw, q.y - u2*h, x2 + sd*u2*hw, q.y, x + sd*u*hw, y], '#8f2d2d'); }
+      rect(x - u*hw, y - u*h, u*hw*2, u*h*0.92, o.color, u*0.07);
+      rect(x - u*0.2, y - u*0.82, u*0.17, u*0.25, '#bfe3ff', u*0.02); rect(x + u*0.03, y - u*0.82, u*0.17, u*0.25, '#bfe3ff', u*0.02);
+      rect(x - u*hw, y - u*0.45, u*hw*2, u*0.07, '#ffd23f'); circle(x - u*0.16, y - u*0.22, u*0.045, '#fff6b0'); circle(x + u*0.16, y - u*0.22, u*0.045, '#fff6b0');
+    } else if (o.id === 'road') {
+      rect(x - u*0.23, y - u*0.1, u*0.1, u*0.1, '#141414'); rect(x + u*0.13, y - u*0.1, u*0.1, u*0.1, '#141414');
+      rect(x - u*0.27, y - u*0.66, u*0.54, u*0.58, o.color, u*0.09); rect(x - u*0.21, y - u*0.6, u*0.42, u*0.22, '#bfe3ff', u*0.03);
+      rect(x - u*0.23, y - u*0.25, u*0.1, u*0.06, '#ff3b30'); rect(x + u*0.13, y - u*0.25, u*0.1, u*0.06, '#ff3b30'); rect(x - u*0.08, y - u*0.22, u*0.16, u*0.07, '#fff');
+    } else {
+      poly([x - u*0.3, y, x - u*0.28, y - u*0.38, x - u*0.1, y - u*0.68, x + u*0.16, y - u*0.62, x + u*0.3, y - u*0.3, x + u*0.28, y], '#8a8794');
+      poly([x - u*0.1, y - u*0.68, x + u*0.16, y - u*0.62, x + u*0.02, y - u*0.4], '#a7a4b2');
+    }
+  }
+
+  /* a runner seen from behind; u = size */
+  function person(x, y, u, phase, opt){
+    var swing = Math.sin(phase), lift = opt.air ? 0 : Math.abs(Math.cos(phase)) * u * 0.03;
+    y -= lift;
+    if (opt.slide) {
+      ellipse(x, y - u*0.16, u*0.24, u*0.14, opt.shirt);
+      line(x - u*0.12, y - u*0.1, x - u*0.24, y - u*0.02, opt.pants, u*0.11); line(x + u*0.12, y - u*0.1, x + u*0.24, y - u*0.02, opt.pants, u*0.11);
+      circle(x, y - u*0.33, u*0.13, '#c98a5c'); circle(x, y - u*0.36, u*0.13, opt.hair);
+      return;
+    }
+    var l = opt.air ? -u*0.13 : swing * u*0.11, r = opt.air ? -u*0.13 : -swing * u*0.11;
+    line(x - u*0.07, y - u*0.36, x - u*0.1, y - u*0.05 + Math.min(0, l), opt.pants, u*0.1);
+    line(x + u*0.07, y - u*0.36, x + u*0.1, y - u*0.05 + Math.min(0, r), opt.pants, u*0.1);
+    ellipse(x - u*0.1, y - u*0.035 + Math.min(0, l), u*0.065, u*0.04, '#fff'); ellipse(x + u*0.1, y - u*0.035 + Math.min(0, r), u*0.065, u*0.04, '#fff');
+    var arm = opt.air ? -u*0.2 : swing * u*0.11;
+    line(x - u*0.13, y - u*0.62, x - u*0.25, y - u*0.45 + arm, '#c98a5c', u*0.07);
+    line(x + u*0.13, y - u*0.62, x + u*0.25, y - u*0.45 - arm, '#c98a5c', u*0.07);
+    rect(x - u*0.15, y - u*0.7, u*0.3, u*0.37, opt.shirt, u*0.09);
+    if (opt.bag) { rect(x - u*0.11, y - u*0.64, u*0.22, u*0.24, '#f59e0b', u*0.06); rect(x - u*0.07, y - u*0.53, u*0.14, u*0.09, '#d97706', u*0.02); }
+    circle(x - u*0.13, y - u*0.84, u*0.035, '#c98a5c'); circle(x + u*0.13, y - u*0.84, u*0.035, '#c98a5c');
+    circle(x, y - u*0.85, u*0.14, '#c98a5c');
+    circle(x, y - u*0.875, u*0.137, opt.hair);
+    if (opt.cap) { rect(x - u*0.15, y - u*1.03, u*0.3, u*0.11, opt.cap, u*0.05); rect(x - u*0.16, y - u*0.93, u*0.32, u*0.035, '#111'); circle(x, y - u*0.975, u*0.028, '#ffd23f'); }
+  }
+  function drawKid(){
+    var x = laneX(S.x, 1), lift = S.air * U * 0.34;
+    ellipse(x, GY, U*0.22 * (1 - Math.min(0.5, S.air * 0.3)), U*0.05, 'rgba(0,0,0,.3)');
+    if (S.magnet > 0) circle(x, GY - lift - U*0.45, U*0.5, 'rgba(120,200,255,.2)');
+    if (S.inv > 0 && S.state === 'run' && Math.floor(S.inv * 10) % 2) return;
+    person(x, GY - lift, U, S.run, { shirt:'#e63946', pants:'#1d3f8f', hair:'#241610', bag:true, air:S.air > 0, slide:S.slide > 0 && S.air === 0 });
+  }
+  function drawPolice(){
+    // chase 0 = far behind (only the cap peeks in), 1 = right at your heels
+    var c = Math.max(0, S.chase), u = U * 1.08;
+    var x = laneX(S.x, 1) - U * 0.5, y = GY + U * 0.52 + (1 - Math.min(1, c)) * (H - GY);
+    if (S.state === 'over') { x = laneX(S.x, 1) - U * 0.2; y = GY + U * 0.18; }
+    person(x, y, u, S.run + 1.6, { shirt:'#33508f', pants:'#1b2a4a', hair:'#1a120d', cap:'#243a6e' });
+    line(x + u*0.25, y - u*0.45, x + u*0.34, y - u*0.8, '#7a5230', u*0.04);
+  }
+
+  function draw(){
+    g.save();
+    if (S.shake > 0) g.translate(rand(-7, 7), rand(-5, 5));
+    background();
+    var list = [];
+    S.scenery.forEach(function(s){ list.push({ z:s.z, f:drawScenery, o:s }); });
+    S.objs.forEach(function(o){ list.push({ z:o.z, f:drawObj, o:o }); });
+    list.push({ z:0, f:drawKid });
+    list.sort(function(a, b){ return b.z - a.z; });
+    list.forEach(function(d){
+      if (!(d.z > -3 || (d.o && d.o.len > 1 && d.z + d.o.len > -3))) return;
+      // things already passed fade out so they never hide the runners
+      g.globalAlpha = d.f === drawObj && d.z < -0.3 && d.o.len < 5 ? Math.max(0, 0.45 + d.z * 0.25) : 1;
+      d.f(d.o); g.globalAlpha = 1;
+    });
+    drawPolice();
+    g.restore();
+  }
+
+  var last = null;
+  function frame(t){
+    var dt = last === null ? 0 : Math.min(0.04, (t - last) / 1000); last = t;
+    if (S.state === 'run') update(dt);
+    draw();
+    requestAnimationFrame(frame);
+  }
+  function start(){
+    reset(); S.state = 'run';
+    $('screen').classList.add('hide');
+    hud(); sfx.whistle(); toast(BIOMES[0].name);
+  }
+
+  reset(); hud();
+  card('🏃 চোর পুলিশ 👮', '<p>পেছনে পুলিশ! দৌড়াও আর কয়েন কুড়াও।</p><p style="font-size:14px;opacity:.9">◀ ▶ লেন বদলাও · ▲ লাফ দাও · ▼ নিচু হও<br>অথবা আঙুল দিয়ে সোয়াইপ করো।<br>ট্রেন, গাড়ি, বড় পাথর থেকে সরে যাও।</p><p>🚆 রেল লাইন → 🛣 রাস্তা → ⛰ পাহাড়</p>' + (save.best ? '<p>সেরা: ' + bn(save.best) + ' মি · জমা কয়েন: ' + bn(save.coins) + '</p>' : ''), '▶ দৌড় শুরু', start);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

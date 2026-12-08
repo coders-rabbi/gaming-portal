@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="Coloring Book">
+<title>Coloring Book</title>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe3f1"/><stop offset="1" stop-color="#e3f1ff"/></linearGradient></defs>
+<rect width="800" height="450" fill="url(#bg)"/>
+<rect x="210" y="35" width="380" height="300" rx="20" fill="#fff" stroke="#8b5cd6" stroke-width="6"/>
+<g stroke="#333" stroke-width="5" stroke-linejoin="round">
+<path d="M395 180C330 50 230 70 245 140C255 195 320 205 395 195Z" fill="#ff6fb5"/><path d="M405 180C470 50 570 70 555 140C545 195 480 205 405 195Z" fill="#6fd3ff"/>
+<path d="M395 200C320 195 270 230 290 280C320 325 380 270 397 220Z" fill="#ffd93b"/><path d="M405 200C480 195 530 230 510 280C480 325 420 270 403 220Z" fill="#fff"/>
+<ellipse cx="400" cy="205" rx="12" ry="75" fill="#8b46d9"/><circle cx="400" cy="118" r="20" fill="#ff8a1f"/>
+</g>
+<g stroke="#fff" stroke-width="5"><circle cx="100" cy="100" r="34" fill="#ef3340"/><circle cx="110" cy="190" r="34" fill="#ffd93b"/><circle cx="100" cy="280" r="34" fill="#1f9d55"/><circle cx="700" cy="100" r="34" fill="#2563eb"/><circle cx="690" cy="190" r="34" fill="#8b46d9"/><circle cx="700" cy="280" r="34" fill="#ff8a1f"/></g>
+<text x="400" y="412" font-family="Trebuchet MS,Arial" font-weight="900" font-size="54" fill="#4a2b57" text-anchor="middle">COLORING BOOK</text>
+</svg>

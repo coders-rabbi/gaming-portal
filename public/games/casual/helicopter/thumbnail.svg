@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="Helicopter">
+<title>Helicopter</title>
+<rect width="800" height="450" fill="#1b2a41"/>
+<path d="M0 0H800V70L680 105 560 60 430 95 300 55 160 100 0 65Z" fill="#3b5878"/>
+<path d="M0 450V350L130 320 270 365 410 325 550 370 690 320 800 345V450Z" fill="#3b5878"/>
+<rect x="590" y="150" width="52" height="105" rx="4" fill="#d9503f"/>
+<g fill="#ffb43a"><ellipse cx="320" cy="215" rx="105" ry="60"/><rect x="130" y="200" width="110" height="22" rx="6"/><rect x="125" y="165" width="22" height="60" rx="6"/></g>
+<ellipse cx="368" cy="202" rx="38" ry="27" fill="#1b2a41"/>
+<g stroke="#e8edf4" stroke-width="11" stroke-linecap="round" fill="none"><path d="M185 130H455M320 130V158M260 270V292M380 270V292M230 295H415"/></g>
+<text x="400" y="420" font-family="Trebuchet MS,Arial" font-weight="900" font-size="54" fill="#fff" stroke="#16202e" stroke-width="10" paint-order="stroke" text-anchor="middle">HELICOPTER</text>
+</svg>

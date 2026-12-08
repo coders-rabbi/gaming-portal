@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#3b2a7a">
+<title>ঘড়ি শেখো - Clock Master</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{margin:0;min-height:100%;font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;color:#fff;
+    background:linear-gradient(160deg,#4a2f9b,#2a1b66 60%,#1b1148)}
+  #app{min-height:100vh;min-height:100dvh;max-width:480px;margin:0 auto;padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
+  h1{margin:0;font-size:34px}
+  p{margin:0;opacity:.85}
+  button{border:0;font-family:inherit;font-weight:800;cursor:pointer;color:#fff;border-radius:18px;touch-action:manipulation}
+  .big{width:100%;max-width:340px;padding:14px;font-size:20px;background:linear-gradient(180deg,#ff9f43,#ee6c1f);box-shadow:0 5px 0 #a8460d}
+  .big small{display:block;font-size:13px;font-weight:600;opacity:.92}
+  .big.g{background:linear-gradient(180deg,#3ccf91,#169b66);box-shadow:0 5px 0 #0d6642}
+  .big.b{background:linear-gradient(180deg,#4aa8ff,#2272d9);box-shadow:0 5px 0 #154c96}
+  .big.p{background:linear-gradient(180deg,#e86bd0,#b83aa0);box-shadow:0 5px 0 #7c216b}
+  button:active{transform:translateY(3px)}
+  .row{width:100%;display:flex;justify-content:space-between;align-items:center;font-weight:800}
+  .pill{background:rgba(255,255,255,.13);border-radius:999px;padding:6px 14px;font-size:15px;border:0}
+  .seg{display:flex;gap:8px}
+  .seg button{padding:8px 16px;font-size:15px;background:rgba(255,255,255,.13)}
+  .seg button.on{background:#ffd23f;color:#2a1b66}
+  #clock{width:min(76vw,36vh,320px);height:auto;filter:drop-shadow(0 12px 14px rgba(0,0,0,.45));touch-action:none}
+  #question{font-size:22px;font-weight:800;min-height:34px}
+  .opts{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .opt{padding:15px 6px;font-size:20px;background:#5b46c9;box-shadow:0 4px 0 #34258a}
+  .opt.ok{background:#1fb673;box-shadow:0 4px 0 #0d6642}
+  .opt.no{background:#e0475b;box-shadow:0 4px 0 #8f1f30;opacity:.75}
+  .adj{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .adj button{padding:12px;font-size:17px;background:#5b46c9;box-shadow:0 4px 0 #34258a}
+  #msg{min-height:26px;font-size:18px;font-weight:800;color:#ffd23f}
+  .hide{display:none!important}
+  .stars{font-size:54px;letter-spacing:6px}
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="home" style="display:contents">
+    <h1>🕒 ঘড়ি শেখো</h1>
+    <p>ঘড়ি দেখে সময় বলতে শিখি!</p>
+    <div class="seg" id="levels"></div>
+    <button class="big g" data-mode="read">👀 সময় বলো<small>ঘড়ি দেখে সঠিক উত্তর বেছে নাও</small></button>
+    <button class="big b" data-mode="set">✋ কাঁটা ঘোরাও<small>যে সময় বলা হবে, ঘড়িতে বসাও</small></button>
+    <button class="big p" data-mode="learn">📖 ঘুরিয়ে শেখো<small>কাঁটা ঘোরাও আর সময় পড়ো</small></button>
+    <p id="bestText"></p>
+  </section>
+
+  <section id="game" class="hide" style="display:contents">
+    <div class="row"><button class="pill" id="back" style="color:#fff">← ফিরে যাও</button><span class="pill" id="progress"></span><span class="pill" id="score"></span></div>
+    <div id="question"></div>
+    <svg id="clock" viewBox="-110 -110 220 220" aria-label="ঘড়ি"></svg>
+    <div id="msg"></div>
+    <div class="opts" id="opts"></div>
+    <div class="adj" id="adj">
+      <button data-add="-60">− ঘণ্টা</button><button data-add="60">+ ঘণ্টা</button>
+      <button data-add="-m">− মিনিট</button><button data-add="m">+ মিনিট</button>
+    </div>
+    <button class="big" id="check">✔ মিলিয়ে দেখো</button>
+  </section>
+
+  <section id="end" class="hide" style="display:contents">
+    <div class="stars" id="stars"></div>
+    <h1 id="endTitle"></h1>
+    <p id="endText"></p>
+    <button class="big g" id="again">⟳ আবার খেলো</button>
+    <button class="big b" id="menu">🏠 মেনু</button>
+  </section>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var TOTAL = 10, STORE = 'clockMaster.v1';
+  // minute step per level
+  var LEVELS = [{name:'সহজ', step:60}, {name:'মাঝারি', step:15}, {name:'কঠিন', step:5}];
+  var $ = function(id){ return document.getElementById(id); };
+  var best = {}; try { best = JSON.parse(localStorage.getItem(STORE)) || {}; } catch(e){}
+
+  var level = 0, mode = 'read', q = 0, score = 0, target = 0, current = 0, firstTry = true, locked = false;
+
+  function bn(n){ return String(n).replace(/\d/g, function(d){ return '০১২৩৪৫৬৭৮৯'[d]; }); }
+  // time is stored as minutes in 0..719
+  function words(t){
+    var h = Math.floor(t / 60) || 12, m = t % 60, nh = h % 12 + 1;
+    if (m === 0) return bn(h) + 'টা';
+    if (m === 15) return 'সোয়া ' + bn(h) + 'টা';
+    if (m === 30) return h === 1 ? 'দেড়টা' : h === 2 ? 'আড়াইটা' : 'সাড়ে ' + bn(h) + 'টা';
+    if (m === 45) return 'পৌনে ' + bn(nh) + 'টা';
+    return bn(h) + 'টা বেজে ' + bn(m) + ' মিনিট';
+  }
+  function digital(t){ var h = Math.floor(t / 60) || 12, m = t % 60; return bn(h) + ':' + bn((m < 10 ? '0' : '') + m); }
+
+  /* ---------- sound ---------- */
+  var AC = null;
+  function beep(freqs, type){
+    try {
+      if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+      if (AC.state === 'suspended') AC.resume();
+      freqs.forEach(function(f, i){
+        var t = AC.currentTime + i * 0.1, o = AC.createOscillator(), g = AC.createGain();
+        o.type = type || 'triangle'; o.frequency.value = f;
+        g.gain.setValueAtTime(0.18, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+        o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + 0.22);
+      });
+    } catch(e){}
+  }
+
+  /* ---------- clock face ---------- */
+  var svg = $('clock'), NS = 'http://www.w3.org/2000/svg';
+  function add(tag, attrs){ var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); svg.appendChild(e); return e; }
+  add('circle', {r:106, fill:'#ffb02e'});
+  add('circle', {r:97, fill:'#fffdf4'});
+  for (var i = 0; i < 60; i++) {
+    var a = i * Math.PI / 30, r1 = i % 5 ? 91 : 87;
+    add('line', {x1:Math.sin(a)*r1, y1:-Math.cos(a)*r1, x2:Math.sin(a)*94, y2:-Math.cos(a)*94, stroke:'#6a5acd', 'stroke-width':i % 5 ? 0.8 : 2.4});
+  }
+  for (var n = 1; n <= 12; n++) {
+    var an = n * Math.PI / 6;
+    add('text', {x:Math.sin(an)*72, y:-Math.cos(an)*72 + 7, 'text-anchor':'middle', 'font-size':20, 'font-weight':800, fill:'#2a1b66'}).textContent = bn(n);
+  }
+  var hourHand = add('line', {x1:0, y1:10, x2:0, y2:-44, stroke:'#e0475b', 'stroke-width':8, 'stroke-linecap':'round'});
+  var minHand = add('line', {x1:0, y1:14, x2:0, y2:-68, stroke:'#2272d9', 'stroke-width':5, 'stroke-linecap':'round'});
+  add('circle', {r:7, fill:'#2a1b66'});
+  function draw(t){
+    hourHand.setAttribute('transform', 'rotate(' + (t * 0.5) + ')');
+    minHand.setAttribute('transform', 'rotate(' + ((t % 60) * 6) + ')');
+  }
+
+  /* ---------- drag the minute hand (set / learn) ---------- */
+  var dragging = false;
+  function drag(e){
+    var r = svg.getBoundingClientRect();
+    var ang = Math.atan2(e.clientX - (r.left + r.width / 2), -(e.clientY - (r.top + r.height / 2))) * 180 / Math.PI;
+    var step = mode === 'learn' ? 5 : LEVELS[level].step;
+    var m = (Math.round(((ang + 360) % 360) / 6 / (step === 60 ? 5 : step)) * (step === 60 ? 5 : step)) % 60;
+    if (step === 60) {              // easy level: the drag moves the hour hand
+      current = (Math.round(((ang + 360) % 360) / 30) % 12) * 60;
+    } else {
+      var old = current % 60, diff = m - old;
+      if (diff > 30) diff -= 60; if (diff < -30) diff += 60;   // crossing 12 changes the hour
+      current = (current + diff + 720) % 720;
+    }
+    changed();
+  }
+  svg.addEventListener('pointerdown', function(e){ if (mode === 'read' || locked) return; dragging = true; svg.setPointerCapture(e.pointerId); drag(e); });
+  svg.addEventListener('pointermove', function(e){ if (dragging) drag(e); });
+  svg.addEventListener('pointerup', function(){ dragging = false; });
+  svg.addEventListener('pointercancel', function(){ dragging = false; });
+  function changed(){
+    draw(current);
+    if (mode === 'learn') $('question').textContent = words(current) + '  (' + digital(current) + ')';
+    else $('msg').textContent = '';
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('#adj button'), function(b){
+    b.onclick = function(){
+      if (locked) return;
+      var v = b.dataset.add, step = mode === 'learn' || LEVELS[level].step === 60 ? 5 : LEVELS[level].step;
+      var d = v === 'm' ? step : v === '-m' ? -step : +v;
+      current = (current + d + 720) % 720; beep([520]); changed();
+    };
+  });
+
+  /* ---------- screens ---------- */
+  function show(id){ ['home','game','end'].forEach(function(s){ $(s).style.display = s === id ? 'contents' : 'none'; $(s).classList.toggle('hide', s !== id); }); }
+  function home(){
+    $('levels').innerHTML = '';
+    LEVELS.forEach(function(l, i){
+      var b = document.createElement('button'); b.textContent = l.name; b.className = i === level ? 'on' : '';
+      b.onclick = function(){ level = i; home(); }; $('levels').appendChild(b);
+    });
+    var r = best['read' + level], s = best['set' + level];
+    $('bestText').textContent = 'সেরা স্কোর — বলো: ' + bn(r || 0) + '/' + bn(TOTAL) + ' · ঘোরাও: ' + bn(s || 0) + '/' + bn(TOTAL);
+    show('home');
+  }
+  function randomTime(not){
+    var step = LEVELS[level].step, t;
+    do { t = Math.floor(Math.random() * (720 / step)) * step; } while (t === not);
+    return t;
+  }
+  function startMode(m){
+    mode = m; q = 0; score = 0; locked = false;
+    show('game');
+    $('opts').classList.toggle('hide', m !== 'read');
+    $('adj').classList.toggle('hide', m === 'read');
+    $('check').classList.toggle('hide', m !== 'set');
+    $('progress').classList.toggle('hide', m === 'learn');
+    $('score').classList.toggle('hide', m === 'learn');
+    // easy level has no minute buttons when answering
+    Array.prototype.forEach.call(document.querySelectorAll('#adj button'), function(b){ b.classList.toggle('hide', m === 'set' && LEVELS[level].step === 60 && /m/.test(b.dataset.add)); });
+    if (m === 'learn') { current = 180; $('msg').textContent = 'কাঁটা টেনে ঘোরাও বা বোতাম চাপো'; changed(); }
+    else nextQuestion();
+  }
+  function nextQuestion(){
+    if (q >= TOTAL) return finish();
+    q++; firstTry = true; locked = false;
+    target = randomTime(target);
+    $('progress').textContent = 'প্রশ্ন ' + bn(q) + '/' + bn(TOTAL);
+    $('score').textContent = '⭐ ' + bn(score);
+    $('msg').textContent = '';
+    if (mode === 'read') {
+      draw(target);
+      $('question').textContent = 'ঘড়িতে কয়টা বাজে?';
+      var list = [target];
+      while (list.length < 4) { var t = randomTime(target); if (list.indexOf(t) < 0) list.push(t); }
+      list.sort(function(){ return Math.random() - 0.5; });
+      $('opts').innerHTML = '';
+      list.forEach(function(t){
+        var b = document.createElement('button'); b.className = 'opt'; b.textContent = words(t);
+        b.onclick = function(){ answer(t === target, b); };
+        $('opts').appendChild(b);
+      });
+    } else {
+      current = target === 0 ? 360 : 0;
+      draw(current);
+      $('question').textContent = 'ঘড়িতে বসাও: ' + words(target);
+    }
+  }
+  function answer(right, btn){
+    if (locked) return;
+    if (right) {
+      locked = true;
+      if (firstTry) score++;
+      if (btn) btn.classList.add('ok');
+      $('score').textContent = '⭐ ' + bn(score);
+      $('msg').textContent = '🎉 একদম ঠিক!';
+      beep([660, 880, 1175]);
+      setTimeout(function(){ if (!$('game').classList.contains('hide')) nextQuestion(); }, 1100);
+    } else {
+      firstTry = false;
+      if (btn) { btn.classList.add('no'); btn.disabled = true; }
+      $('msg').textContent = 'আবার চেষ্টা করো — লাল কাঁটা ঘণ্টা, নীল কাঁটা মিনিট';
+      beep([220, 180], 'square');
+    }
+  }
+  $('check').onclick = function(){ answer(current === target); };
+  function finish(){
+    var key = mode + level; best[key] = Math.max(best[key] || 0, score);
+    try { localStorage.setItem(STORE, JSON.stringify(best)); } catch(e){}
+    var st = score >= 9 ? 3 : score >= 6 ? 2 : 1;
+    $('stars').textContent = '⭐'.repeat(st) + '☆'.repeat(3 - st);
+    $('endTitle').textContent = st === 3 ? 'দারুণ!' : st === 2 ? 'খুব ভালো!' : 'ভালো চেষ্টা!';
+    $('endText').textContent = bn(TOTAL) + 'টির মধ্যে ' + bn(score) + 'টি প্রথম চেষ্টায় ঠিক হয়েছে।';
+    beep([523, 659, 784, 1047]);
+    show('end');
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-mode]'), function(b){ b.onclick = function(){ beep([700]); startMode(b.dataset.mode); }; });
+  $('back').onclick = home;
+  $('menu').onclick = home;
+  $('again').onclick = function(){ startMode(mode); };
+  home();
+})();
+</script>
+</body>
+</html>

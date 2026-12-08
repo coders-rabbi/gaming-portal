@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="Bazar Shop">
+<title>Bazar Shop</title>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfeccd"/><stop offset="1" stop-color="#fff5d6"/></linearGradient></defs>
+<rect width="800" height="450" fill="url(#bg)"/>
+<rect x="130" y="70" width="540" height="270" rx="18" fill="#fff"/>
+<g fill="#e0475b"><path d="M110 60h116v50q-58 36-116 0zM342 60h116v50q-58 36-116 0zM574 60h116v50q-58 36-116 0z"/></g>
+<g fill="#ffd9de"><path d="M226 60h116v50q-58 36-116 0zM458 60h116v50q-58 36-116 0z"/></g>
+<g font-size="90" text-anchor="middle"><text x="250" y="240">🍎</text><text x="400" y="240">🥭</text><text x="550" y="240">🐟</text></g>
+<g font-family="Arial" font-weight="900" font-size="30" text-anchor="middle" fill="#143327">
+<rect x="205" y="270" width="90" height="46" rx="8" fill="#f2a7c3"/><text x="250" y="303">৳10</text>
+<rect x="355" y="270" width="90" height="46" rx="8" fill="#9fd9a4"/><text x="400" y="303">৳20</text>
+<rect x="505" y="270" width="90" height="46" rx="8" fill="#a9c8f5"/><text x="550" y="303">৳100</text>
+</g>
+<text x="400" y="412" font-family="Trebuchet MS,Arial" font-weight="900" font-size="56" fill="#146c43" text-anchor="middle">BAZAR SHOP</text>
+</svg>

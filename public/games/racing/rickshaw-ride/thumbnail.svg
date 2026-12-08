@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="Rickshaw Ride">
+<title>Rickshaw Ride</title>
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#59b8ff"/><stop offset="1" stop-color="#ffe7c2"/></linearGradient></defs>
+<rect width="800" height="450" fill="url(#sky)"/>
+<rect y="200" width="800" height="250" fill="#6fbf5a"/>
+<path d="M355 200h90l270 250H85z" fill="#4a4e57"/>
+<g stroke="#17181c" stroke-width="16" fill="none"><ellipse cx="300" cy="300" rx="20" ry="66"/><ellipse cx="500" cy="300" rx="20" ry="66"/></g>
+<circle cx="400" cy="112" r="26" fill="#b9774f"/><rect x="364" y="138" width="72" height="80" rx="22" fill="#f4f1ea"/>
+<rect x="318" y="200" width="164" height="108" rx="14" fill="#c1121f"/><rect x="330" y="212" width="140" height="84" rx="8" fill="#0b7a75"/>
+<circle cx="400" cy="254" r="30" fill="#ffd23f"/><circle cx="400" cy="254" r="14" fill="#ff5fa2"/>
+<path d="M316 205q-16-62 28-44v44zM484 205q16-62-28-44v44z" fill="#1452a3"/>
+<text x="400" y="420" font-family="Trebuchet MS,Arial" font-weight="900" font-size="54" fill="#fff" stroke="#12543d" stroke-width="10" paint-order="stroke" text-anchor="middle">RICKSHAW RIDE</text>
+</svg>

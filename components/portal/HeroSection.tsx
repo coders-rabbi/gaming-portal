@@ -1,27 +1,19 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { Oswald } from 'next/font/google';
 import { motion, useReducedMotion } from 'motion/react';
-import { ChevronLeft, ChevronRight, Heart, Pause, Play } from 'lucide-react';
-import { GENERATED_THUMBNAILS } from '@/components/portal/GameThumbnail';
+import { ChevronLeft, ChevronRight, Gamepad2, Heart, Pause, Play } from 'lucide-react';
 import { usePortal } from '@/components/portal/PortalProvider';
-import { GAMES } from '@/data/games';
-import type { Game } from '@/types/portal';
+import { useLibrary } from '@/components/library/LibraryProvider';
+import { gameGradient } from '@/components/library/LibraryThumbnail';
+import { gameKey, libraryGameHref, type LibraryGame } from '@/types/gameLibrary';
 
 const oswald = Oswald({ subsets: ['latin'], weight: ['600', '700'], display: 'swap' });
 
-type SlideGame = Game & { imageKey: NonNullable<Game['imageKey']> };
-
-const SLIDES = GAMES.filter((game): game is SlideGame => Boolean(game.imageKey));
-
 const SLIDE_MS = 3000;
 const EASE = [0.65, 0, 0.35, 1] as const;
-
-const slideAt = (position: number) =>
-  SLIDES[((position % SLIDES.length) + SLIDES.length) % SLIDES.length];
 
 interface Box {
   top: number;
@@ -39,6 +31,15 @@ interface SliderState {
 }
 
 export function HeroSection() {
+  const { games } = useLibrary();
+  if (games.length === 0) return null;
+  return <HeroCarousel slides={games} />;
+}
+
+function HeroCarousel({ slides: SLIDES }: { slides: LibraryGame[] }) {
+  const slideAt = (position: number) =>
+    SLIDES[((position % SLIDES.length) + SLIDES.length) % SLIDES.length];
+
   const sectionRef = useRef<HTMLElement>(null);
   const [{ step, previous, from }, setSlider] = useState<SliderState>({
     step: 0,
@@ -51,8 +52,9 @@ export function HeroSection() {
   const { isFavorite, toggleFavorite } = usePortal();
 
   const active = slideAt(step);
-  const favorited = isFavorite(active.slug);
-  const autoplay = !paused && !focused && !reducedMotion;
+  const activeKey = gameKey(active);
+  const favorited = isFavorite(activeKey);
+  const autoplay = !paused && !focused && !reducedMotion && SLIDES.length > 1;
 
   const goTo = useCallback(
     (target: number) => {
@@ -144,7 +146,7 @@ export function HeroSection() {
           <Reveal delay={0.1}>
             <span className="block h-1 w-8 rounded-full bg-white mb-3" aria-hidden="true" />
             <p className="text-sm sm:text-lg font-medium text-white/90">
-              {active.categoryName} · Ages {active.ageRange}
+              {active.categoryName}
             </p>
           </Reveal>
 
@@ -160,7 +162,7 @@ export function HeroSection() {
 
           <Reveal delay={0.25}>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-white/75">
-              {active.shortDescription}
+              {active.description ?? `Play ${active.title} from our ${active.categoryName} collection, free in your browser.`}
             </p>
           </Reveal>
 
@@ -168,7 +170,7 @@ export function HeroSection() {
             <div className="mt-5 flex items-center gap-4 p-1">
               <button
                 type="button"
-                onClick={() => toggleFavorite(active.slug)}
+                onClick={() => toggleFavorite(activeKey)}
                 aria-label={favorited ? `Remove ${active.title} from favorites` : `Add ${active.title} to favorites`}
                 aria-pressed={favorited}
                 title={favorited ? 'Remove from favorites' : 'Add to favorites'}
@@ -181,7 +183,7 @@ export function HeroSection() {
                 <Heart className={`w-5 h-5 ${favorited ? 'fill-current' : ''}`} aria-hidden="true" />
               </button>
               <Link
-                href={`/games/${active.slug}`}
+                href={libraryGameHref(active)}
                 className="inline-flex items-center gap-2 h-11 px-7 rounded-full bg-[#FFD54F] text-[#172554] text-xs font-bold uppercase tracking-wider hover:bg-[#FFC928] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
                 <Play className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
@@ -212,13 +214,7 @@ export function HeroSection() {
                     aria-label={`Show ${game.title}`}
                     className="group relative block w-28 h-40 sm:w-40 sm:h-56 xl:w-48 xl:h-72 overflow-hidden rounded-2xl text-left shadow-[0_18px_36px_rgba(0,0,0,0.45)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FFD54F]"
                   >
-                    <Image
-                      src={GENERATED_THUMBNAILS[game.imageKey]}
-                      alt=""
-                      fill
-                      sizes="100vw"
-                      className="object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
+                    <GameArt game={game} className="transition-transform duration-500 group-hover:scale-105" />
                     <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />
                     <span className="absolute inset-x-0 bottom-0 p-3 sm:p-4">
                       <span className="block h-0.5 w-4 bg-white mb-2" />
@@ -265,16 +261,46 @@ export function HeroSection() {
   );
 }
 
-function Backdrop({ game }: { game: SlideGame }) {
+function Backdrop({ game }: { game: LibraryGame }) {
+  return <GameArt game={game} large />;
+}
+
+/** The game's thumbnail if it has one, otherwise its generated gradient artwork. */
+function GameArt({
+  game,
+  large = false,
+  className = '',
+}: {
+  game: LibraryGame;
+  large?: boolean;
+  className?: string;
+}) {
+  if (game.thumbnailUrl) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- arbitrary files from public/games
+      <img
+        src={game.thumbnailUrl}
+        alt=""
+        className={`absolute inset-0 w-full h-full object-cover ${className}`}
+      />
+    );
+  }
   return (
-    <Image
-      src={GENERATED_THUMBNAILS[game.imageKey]}
-      alt=""
-      fill
-      priority
-      sizes="100vw"
-      className="object-cover"
-    />
+    <span
+      className={`absolute inset-0 flex items-center justify-center ${className}`}
+      style={{ background: gameGradient(game) }}
+    >
+      <span className="absolute -top-10 -right-10 w-1/2 aspect-square rounded-full bg-white/10" />
+      <span className="absolute -bottom-12 -left-8 w-1/3 aspect-square rounded-full bg-white/10" />
+      <Gamepad2
+        className={
+          large
+            ? 'absolute right-[8%] top-1/2 -translate-y-1/2 w-[38vmin] h-[38vmin] text-white/15 hidden lg:block'
+            : 'relative w-1/3 h-1/3 -translate-y-1/4 text-white/60'
+        }
+        aria-hidden="true"
+      />
+    </span>
   );
 }
 

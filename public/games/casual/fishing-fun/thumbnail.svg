@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="Fishing Fun">
+<title>Fishing Fun</title>
+<defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fb6e8"/><stop offset="1" stop-color="#08335e"/></linearGradient></defs>
+<rect width="800" height="130" fill="#bfe8ff"/><rect y="130" width="800" height="320" fill="url(#sea)"/>
+<circle cx="700" cy="60" r="34" fill="#fff0a0"/>
+<path d="M180 112q80 90 190 0z" fill="#8a4b22"/><path d="M180 112h190" stroke="#c47a3d" stroke-width="11"/>
+<path d="M250 106V72" stroke="#d94848" stroke-width="28"/><circle cx="250" cy="55" r="20" fill="#c98a5c"/><path d="M214 49l36-34 36 34z" fill="#e0b04a"/>
+<path d="M270 82Q370 20 430 70" fill="none" stroke="#e8d3a0" stroke-width="4"/><path d="M430 68V195" stroke="#b98a3e" stroke-width="11"/><path d="M430 190q-30 10-30 55M430 190q-15 15-15 62M430 190v66M430 190q15 15 15 62M430 190q30 10 30 55" fill="none" stroke="#e8eef5" stroke-width="6" stroke-linecap="round"/><path d="M414 190h32" stroke="#c0392b" stroke-width="10"/>
+<g transform="translate(430 270) rotate(-60)"><path d="M-55 0l-48-36v72z" fill="#d9622b"/><ellipse rx="70" ry="40" fill="#ff9f5a"/><circle cx="38" cy="-8" r="12" fill="#fff"/><circle cx="41" cy="-8" r="6" fill="#111"/></g>
+<g transform="translate(160 270)"><path d="M-35 0l-32-24v48z" fill="#5aa9d6"/><ellipse rx="46" ry="26" fill="#aee3f5"/><circle cx="24" cy="-5" r="7" fill="#111"/></g>
+<g transform="translate(650 250) scale(-1 1)"><path d="M-35 0l-32-24v48z" fill="#ff9d00"/><ellipse rx="46" ry="26" fill="#ffd23f"/><circle cx="24" cy="-5" r="7" fill="#111"/></g>
+<text x="400" y="415" font-family="Trebuchet MS,Arial" font-weight="900" font-size="58" fill="#fff" stroke="#08335e" stroke-width="11" paint-order="stroke" text-anchor="middle">FISHING FUN</text>
+</svg>

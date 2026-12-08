@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1d6b4f">
+<title>রিকশা রাইড - Rickshaw Ride</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{margin:0;height:100%;overflow:hidden;background:#86d0ff;font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;color:#fff}
+  canvas{display:block;width:100%;height:100%;touch-action:none}
+  #hud{position:fixed;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;gap:6px;font-weight:800;pointer-events:none}
+  .pill{background:rgba(0,0,0,.45);border-radius:999px;padding:6px 12px;font-size:15px;white-space:nowrap}
+  #task{position:fixed;top:48px;left:50%;transform:translateX(-50%);background:#ffd23f;color:#3a2400;border-radius:14px;padding:6px 14px;font-weight:800;font-size:15px;white-space:nowrap;pointer-events:none}
+  #toast{position:fixed;top:92px;left:0;right:0;text-align:center;font-size:24px;font-weight:900;text-shadow:0 3px 6px rgba(0,0,0,.6);pointer-events:none;opacity:0;transition:opacity .25s}
+  #toast.show{opacity:1}
+  #controls{position:fixed;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:18px}
+  #controls button{width:76px;height:64px;border:0;border-radius:20px;font-size:28px;font-weight:900;color:#fff;background:rgba(0,0,0,.42);touch-action:none;cursor:pointer}
+  #controls button:active{background:rgba(0,0,0,.7)}
+  #controls .bell{background:#e8a317}
+  .screen{position:fixed;inset:0;background:rgba(8,30,25,.78);display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}
+  .card{width:100%;max-width:360px;text-align:center;background:linear-gradient(#1f8a63,#12543d);border:4px solid #ffd23f;border-radius:24px;padding:22px;max-height:100%;overflow:auto}
+  .card h1{margin:0 0 6px;font-size:32px}
+  .card p{margin:6px 0;line-height:1.5}
+  .card button{margin-top:12px;width:100%;border:0;border-radius:16px;padding:13px;font-family:inherit;font-size:21px;font-weight:900;color:#fff;background:#ee4b2b;box-shadow:0 5px 0 #9c2a13;cursor:pointer}
+  .hide{display:none!important}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud"><span class="pill" id="fare"></span><span class="pill" id="dist"></span><span class="pill" id="lives"></span><span class="pill" id="mute" style="pointer-events:auto;cursor:pointer">🔊</span></div>
+<div id="task"></div>
+<div id="toast"></div>
+<div id="controls">
+  <button id="left" aria-label="বামে">◀</button>
+  <button id="bell" class="bell" aria-label="ঘণ্টা">🔔</button>
+  <button id="right" aria-label="ডানে">▶</button>
+</div>
+
+<div class="screen" id="startScreen"><div class="card">
+  <h1>🛺 রিকশা রাইড</h1>
+  <p>যাত্রী তোলো, গন্তব্যে নামাও, ভাড়া কামাও!</p>
+  <p style="font-size:14px;opacity:.9">◀ ▶ বা সোয়াইপ করে লেন বদলাও।<br>যাত্রী তুলতে ও নামাতে <b>বাম লেনে</b> থাকো।<br>🔔 ঘণ্টা বাজালে গরু ও পথচারী সরে যায়।<br>গাড়ি, বাস আর গর্ত থেকে সাবধান!</p>
+  <button id="startBtn">▶ শুরু করো</button>
+</div></div>
+
+<div class="screen hide" id="overScreen"><div class="card">
+  <h1>খেলা শেষ!</h1>
+  <p id="overText"></p>
+  <button id="againBtn">⟳ আবার চালাও</button>
+</div></div>
+
+<script>
+(function(){
+  'use strict';
+  var cv = document.getElementById('c'), g = cv.getContext('2d');
+  var $ = function(id){ return document.getElementById(id); };
+  var W, H, HOR, GY, RH, STORE = 'rickshawRide.best';
+  var F = 9, FAR = 110;                       // perspective focal length, spawn distance
+  var best = 0; try { best = +localStorage.getItem(STORE) || 0; } catch(e){}
+
+  function resize(){
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = window.innerWidth; H = window.innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    HOR = H * 0.34; GY = H - Math.max(96, H * 0.15); RH = Math.min(W * 0.46, H * 0.5);
+  }
+  window.addEventListener('resize', resize); resize();
+
+  function bn(n){ return String(n).replace(/\d/g, function(d){ return '০১২৩৪৫৬৭৮৯'[d]; }); }
+  function rand(a, b){ return a + Math.random() * (b - a); }
+  function pick(a){ return a[Math.floor(Math.random() * a.length)]; }
+
+  /* ---------- sound ---------- */
+  var AC = null, muted = false;
+  function tone(f, f1, delay, dur, vol, type){
+    if (muted) return;
+    try {
+      if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+      if (AC.state === 'suspended') AC.resume();
+      var t = AC.currentTime + delay, o = AC.createOscillator(), gn = AC.createGain();
+      o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+      gn.gain.setValueAtTime(vol, t); gn.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(gn); gn.connect(AC.destination); o.start(t); o.stop(t + dur);
+    } catch(e){}
+  }
+  function bellSound(){ [0, 0.16].forEach(function(d){ tone(2100, 0, d, 0.25, 0.16); tone(2790, 0, d, 0.2, 0.09); }); }
+  function crashSound(){ tone(160, 45, 0, 0.35, 0.35, 'sawtooth'); tone(90, 40, 0.05, 0.3, 0.3, 'square'); }
+  function coinSound(){ tone(988, 0, 0, 0.12, 0.18, 'triangle'); tone(1319, 0, 0.09, 0.25, 0.18, 'triangle'); }
+
+  /* ---------- state ---------- */
+  var S;
+  function reset(){
+    S = { running: false, lane: 0, x: 0, speed: 12, dist: 0, fare: 0, lives: 3, inv: 0, things: [], scenery: [],
+      nextObs: 25, nextScene: 0, passenger: null, stopAt: 40, bellCool: 0, shake: 0, wheel: 0 };
+    for (var z = 4; z < FAR; z += 9) { addScenery(z, -1); addScenery(z + 4, 1); }
+  }
+  function addScenery(z, side){
+    S.scenery.push({ z: z, side: side, type: pick(['shop','shop','tree','shop','tree','pole']), color: pick(['#e76f51','#f4a261','#2a9d8f','#e9c46a','#8e7dbe','#4d908e']), h: rand(0.8, 1.35),
+      sign: pick(['চা','মিষ্টি','মুদি','ফল','বই','ভাত','দর্জি','ফুল']) });
+  }
+
+  function toast(text){
+    var t = $('toast'); t.textContent = text; t.classList.add('show');
+    clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove('show'); }, 1400);
+  }
+  function hud(){
+    $('fare').textContent = '💰 ৳' + bn(S.fare);
+    $('dist').textContent = '📍 ' + bn(Math.floor(S.dist)) + ' মি';
+    $('lives').textContent = '❤️'.repeat(S.lives) + '🤍'.repeat(3 - S.lives);
+    var p = S.passenger;
+    $('task').textContent = p ? (p.left > 0 ? '🧍 ' + p.place + ' — আর ' + bn(Math.ceil(p.left)) + ' মি' : '🏁 বাম লেনে গিয়ে নামাও!') : '🙋 যাত্রী খোঁজো (বাম লেন)';
+  }
+
+  /* ---------- controls ---------- */
+  function move(d){ if (!S.running) return; var n = Math.max(-1, Math.min(1, S.lane + d)); if (n !== S.lane) { S.lane = n; tone(420, 600, 0, 0.07, 0.08); } }
+  function ring(){
+    if (!S.running || S.bellCool > 0) return;
+    S.bellCool = 0.6; bellSound();
+    S.things.forEach(function(o){
+      if ((o.type === 'cow' || o.type === 'walker') && o.z > 0 && o.z < 45 && o.lane === S.lane) o.flee = o.lane === 1 ? -1 : 1;
+    });
+  }
+  function bind(id, fn){ $(id).addEventListener('pointerdown', function(e){ e.preventDefault(); fn(); }); }
+  bind('left', function(){ move(-1); }); bind('right', function(){ move(1); }); bind('bell', ring);
+  window.addEventListener('keydown', function(e){
+    if (e.key === 'ArrowLeft' || e.key === 'a') move(-1);
+    else if (e.key === 'ArrowRight' || e.key === 'd') move(1);
+    else if (e.key === ' ' || e.key === 'b') { e.preventDefault(); if (!e.repeat) ring(); }
+  });
+  var sx = null;
+  cv.addEventListener('pointerdown', function(e){ sx = e.clientX; });
+  cv.addEventListener('pointerup', function(e){ if (sx === null) return; var d = e.clientX - sx; if (Math.abs(d) > 30) move(d > 0 ? 1 : -1); sx = null; });
+  $('mute').onclick = function(){ muted = !muted; this.textContent = muted ? '🔇' : '🔊'; };
+
+  /* ---------- update ---------- */
+  var KINDS = { bus: { w: 0.5, name: 'বাস' }, car: { w: 0.44 }, cng: { w: 0.38 }, pothole: { w: 0.4 }, cow: { w: 0.42 }, walker: { w: 0.22 } };
+  function spawnObstacle(){
+    var type = pick(['bus','car','cng','pothole','cow','walker','car','cng']);
+    var lane = pick([-1, 0, 1]);
+    S.things.push({ type: type, lane: lane, x: lane, z: FAR, v: type === 'bus' || type === 'car' || type === 'cng' ? rand(3, 6) : 0, color: pick(['#d62828','#1d4ed8','#7b2cbf','#f77f00','#0f766e']), flee: 0 });
+    // sometimes block a second lane, always leaving one free
+    if (S.dist > 250 && Math.random() < 0.35) {
+      var other = pick([-1, 0, 1].filter(function(l){ return l !== lane; }));
+      S.things.push({ type: 'pothole', lane: other, x: other, z: FAR + 2, v: 0, flee: 0 });
+    }
+  }
+  function update(dt){
+    S.speed = Math.min(26, 12 + S.dist / 90);
+    var step = S.speed * dt;
+    S.dist += step; S.wheel += step;
+    S.x += (S.lane - S.x) * Math.min(1, dt * 11);
+    S.inv = Math.max(0, S.inv - dt); S.bellCool = Math.max(0, S.bellCool - dt); S.shake = Math.max(0, S.shake - dt);
+
+    S.nextObs -= step;
+    if (S.nextObs <= 0) { spawnObstacle(); S.nextObs = Math.max(17, 32 - S.dist / 100) + rand(0, 8); }
+
+    // passengers and drop points live on the left kerb
+    if (!S.passenger) {
+      S.stopAt -= step;
+      if (S.stopAt <= 0 && !S.things.some(function(o){ return o.type === 'person'; })) { S.things.push({ type: 'person', lane: -1, x: -1, z: FAR, v: 0 }); S.stopAt = 45; }
+    } else {
+      var p = S.passenger;
+      p.left -= step;
+      if (p.left <= 0 && !p.flag) { p.flag = true; S.things.push({ type: 'flag', lane: -1, x: -1, z: FAR * 0.6, v: 0 }); }
+    }
+
+    for (var i = S.things.length - 1; i >= 0; i--) {
+      var o = S.things[i], before = o.z;
+      o.z -= (S.speed - (o.v || 0)) * dt;
+      if (o.flee) o.x += o.flee * dt * 2.2; else o.x = o.lane;
+      var crossed = before > 0.6 && o.z <= 0.6;
+      if (o.type === 'person' || o.type === 'flag') {
+        if (crossed) {
+          if (Math.abs(S.x - o.lane) < 0.45) {
+            if (o.type === 'person' && !S.passenger) {
+              var len = Math.round(rand(100, 220));
+              S.passenger = { left: len, len: len, place: pick(['নিউ মার্কেট','সদরঘাট','স্কুল','রেল স্টেশন','বাজার','হাসপাতাল','শহীদ মিনার','বাস স্ট্যান্ড']) };
+              coinSound(); toast('চলেন, ' + S.passenger.place + '!');
+            } else if (o.type === 'flag' && S.passenger) {
+              var fare = Math.round(S.passenger.len / 4 / 5) * 5;
+              S.fare += fare; S.passenger = null; S.stopAt = 35; coinSound(); toast('ভাড়া পেলে ৳' + bn(fare) + ' 🎉');
+            }
+            S.things.splice(i, 1); continue;
+          } else if (o.type === 'flag' && S.passenger) { S.passenger.flag = false; S.passenger.left = 40; toast('গন্তব্য পার হয়ে গেল!'); }
+        }
+      } else if (o.z < 1.1 && o.z > -1.2 && !o.hit && S.inv === 0 && Math.abs(S.x - o.x) < 0.3 + KINDS[o.type].w / 2) {
+        o.hit = true; S.lives--; S.inv = 1.6; S.shake = 0.35; crashSound();
+        toast(pick(['ধাক্কা! 😵','ওরে বাবা!','দেখে চালাও!']));
+        if (S.lives <= 0) { hud(); return end(); }
+      }
+      if (o.z < -4) S.things.splice(i, 1);
+    }
+
+    for (var k = S.scenery.length - 1; k >= 0; k--) {
+      var s = S.scenery[k]; s.z -= step;
+      if (s.z < -4) { var side = s.side; S.scenery.splice(k, 1); addScenery(FAR - rand(0, 3), side); }
+    }
+    hud();
+  }
+  function end(){
+    S.running = false;
+    var isBest = S.fare > best;
+    if (isBest) { best = S.fare; try { localStorage.setItem(STORE, best); } catch(e){} }
+    $('overText').innerHTML = 'ভাড়া কামালে: <b>৳' + bn(S.fare) + '</b><br>পথ চললে: <b>' + bn(Math.floor(S.dist)) + ' মিটার</b><br>' + (isBest ? '🏆 নতুন সেরা!' : 'সেরা আয়: ৳' + bn(best));
+    $('overScreen').classList.remove('hide');
+  }
+
+  /* ---------- drawing ---------- */
+  function proj(z){ var s = F / (Math.max(z, -4) + F); return { s: s, y: HOR + (GY - HOR) * s }; }
+  function rect(x, y, w, h, c, r){ g.fillStyle = c; g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r || 0); else g.rect(x, y, w, h); g.fill(); }
+  function circle(x, y, r, c){ g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill(); }
+  function poly(pts, c){ g.fillStyle = c; g.beginPath(); g.moveTo(pts[0], pts[1]); for (var i = 2; i < pts.length; i += 2) g.lineTo(pts[i], pts[i + 1]); g.closePath(); g.fill(); }
+  function line(x1, y1, x2, y2, c, w){ g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); }
+  function emoji(ch, x, y, size){ g.font = size + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = '#000'; g.fillText(ch, x, y); }
+
+  function background(){
+    var sky = g.createLinearGradient(0, 0, 0, HOR); sky.addColorStop(0, '#59b8ff'); sky.addColorStop(1, '#ffe7c2');
+    g.fillStyle = sky; g.fillRect(-20, -20, W + 40, HOR + 20);
+    circle(W * 0.8, HOR * 0.42, 26, '#fff3a6');
+    for (var i = 0; i < 12; i++) { var bw = W / 11, bh = 24 + (i * 37 % 55); rect(i * bw - 6, HOR - bh, bw - 3, bh, i % 2 ? '#9db6cf' : '#b4c8dc'); }
+    g.fillStyle = '#6fbf5a'; g.fillRect(-20, HOR, W + 40, H - HOR + 20);
+    var n = proj(-4), f = proj(FAR), cx = W / 2;
+    // pavement then road
+    poly([cx - RH * 1.3 * f.s, f.y, cx + RH * 1.3 * f.s, f.y, cx + RH * 1.3 * n.s, n.y, cx - RH * 1.3 * n.s, n.y], '#c9b79c');
+    poly([cx - RH * f.s, f.y, cx + RH * f.s, f.y, cx + RH * n.s, n.y, cx - RH * n.s, n.y], '#4a4e57');
+    var off = S.dist % 8;
+    for (var z = FAR; z > -4; z -= 8) {
+      var a = proj(z - off), b = proj(z - off - 3.5);
+      [-0.333, 0.333].forEach(function(l){
+        poly([cx + RH * (l - 0.012) * a.s, a.y, cx + RH * (l + 0.012) * a.s, a.y, cx + RH * (l + 0.012) * b.s, b.y, cx + RH * (l - 0.012) * b.s, b.y], '#f6f1d5');
+      });
+    }
+  }
+
+  function drawScenery(s){
+    var p = proj(s.z), u = RH * p.s, x = W / 2 + s.side * u * 1.7, y = p.y;
+    if (s.type === 'tree') {
+      rect(x - u * 0.05, y - u * 0.6, u * 0.1, u * 0.6, '#8a5a34');
+      circle(x, y - u * 0.75, u * 0.28, '#2f8f46'); circle(x - u * 0.18, y - u * 0.6, u * 0.2, '#3aa655'); circle(x + u * 0.18, y - u * 0.62, u * 0.2, '#37a04f');
+    } else if (s.type === 'pole') {
+      x = W / 2 + s.side * u * 1.25;
+      rect(x - u * 0.025, y - u * 1.4, u * 0.05, u * 1.4, '#6b6b70'); rect(x - u * 0.18, y - u * 1.34, u * 0.36, u * 0.04, '#6b6b70');
+    } else {
+      var w = u * 0.8, h = u * s.h;
+      rect(x - w / 2, y - h, w, h, s.color);
+      rect(x - w / 2, y - h, w, h * 0.07, 'rgba(0,0,0,.25)');
+      rect(x - w * 0.36, y - h * 0.4, w * 0.72, h * 0.4, '#3b2a22');
+      poly([x - w * 0.55, y - h * 0.4, x + w * 0.55, y - h * 0.4, x + w * 0.45, y - h * 0.52, x - w * 0.45, y - h * 0.52], '#d62828');
+      rect(x - w * 0.36, y - h * 0.8, w * 0.72, h * 0.2, '#fff8e1', u * 0.02);
+      if (u > 30) { g.fillStyle = '#7a1f1f'; g.font = '800 ' + (h * 0.14) + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s.sign, x, y - h * 0.7); }
+    }
+  }
+
+  function drawThing(o){
+    var p = proj(o.z), u = RH * p.s, x = W / 2 + o.x * u * 0.64, y = p.y;
+    if (o.type === 'pothole') {
+      g.fillStyle = '#1d1f24'; g.beginPath(); g.ellipse(x, y, u * 0.22, u * 0.065, 0, 0, 6.2832); g.fill();
+      g.strokeStyle = '#8b7355'; g.lineWidth = u * 0.015; g.stroke(); return;
+    }
+    g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(x, y, u * 0.24, u * 0.05, 0, 0, 6.2832); g.fill();
+    if (o.type === 'bus' || o.type === 'car' || o.type === 'cng') {
+      var w = u * (o.type === 'bus' ? 0.54 : o.type === 'car' ? 0.46 : 0.38), h = u * (o.type === 'bus' ? 0.74 : o.type === 'car' ? 0.34 : 0.46);
+      var c = o.type === 'cng' ? '#1f8a3b' : o.color;
+      rect(x - w * 0.46, y - u * 0.09, w * 0.18, u * 0.09, '#141414'); rect(x + w * 0.28, y - u * 0.09, w * 0.18, u * 0.09, '#141414');
+      rect(x - w / 2, y - h - u * 0.05, w, h, c, u * 0.07);
+      rect(x - w * 0.4, y - h - u * 0.01, w * 0.8, h * 0.34, '#bfe3ff', u * 0.025);
+      if (o.type === 'car') rect(x - w * 0.34, y - h - u * 0.19, w * 0.68, u * 0.17, c, u * 0.07);
+      rect(x - w * 0.42, y - u * 0.14, w * 0.15, u * 0.045, '#ff3b30'); rect(x + w * 0.27, y - u * 0.14, w * 0.15, u * 0.045, '#ff3b30');
+      rect(x - w * 0.2, y - u * 0.15, w * 0.4, u * 0.065, '#fff', u * 0.01);
+    } else if (o.type === 'cow') emoji('🐄', x, y, u * 0.46);
+    else if (o.type === 'walker') emoji('🚶', x, y, u * 0.48);
+    else if (o.type === 'person') {
+      x = W / 2 - u * 0.9; emoji('🙋', x, y, u * 0.5); emoji('⬇️', x, y - u * 0.6 - Math.sin(S.dist) * u * 0.05, u * 0.2);
+      g.fillStyle = 'rgba(255,210,63,.55)'; g.beginPath(); g.ellipse(W / 2 - u * 0.64, y, u * 0.3, u * 0.08, 0, 0, 6.2832); g.fill();
+    } else if (o.type === 'flag') {
+      g.fillStyle = 'rgba(60,220,130,.65)'; g.beginPath(); g.ellipse(W / 2 - u * 0.64, y, u * 0.32, u * 0.09, 0, 0, 6.2832); g.fill();
+      emoji('🏁', W / 2 - u * 0.92, y, u * 0.5);
+    }
+  }
+
+  function drawRickshaw(){
+    if (S.inv > 0 && Math.floor(S.inv * 10) % 2) return;
+    var u = RH * 0.64, x = W / 2 + S.x * RH * 0.64, y = GY + Math.sin(S.wheel * 2.4) * 1.5, lean = (S.lane - S.x) * 0.09;
+    g.save(); g.translate(x, y); g.rotate(lean);
+    g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(0, 4, u * 0.44, u * 0.07, 0, 0, 6.2832); g.fill();
+
+    // front wheel and driver (further away, drawn first)
+    rect(-u * 0.025, -u * 0.55, u * 0.05, u * 0.3, '#222', u * 0.02);
+    var ped = Math.sin(S.wheel * 2.2) * u * 0.07;
+    line(-u * 0.07, -u * 0.64, -u * 0.12, -u * 0.34 + ped, '#2b4c9b', u * 0.075);
+    line(u * 0.07, -u * 0.64, u * 0.12, -u * 0.34 - ped, '#2b4c9b', u * 0.075);
+    rect(-u * 0.14, -u * 0.98, u * 0.28, u * 0.36, '#f4f1ea', u * 0.09);
+    line(-u * 0.12, -u * 0.9, -u * 0.25, -u * 0.72, '#b9774f', u * 0.055);
+    line(u * 0.12, -u * 0.9, u * 0.25, -u * 0.72, '#b9774f', u * 0.055);
+    line(-u * 0.28, -u * 0.72, u * 0.28, -u * 0.72, '#555', u * 0.025);
+    circle(0, -u * 1.07, u * 0.1, '#b9774f');
+    g.fillStyle = '#d62828'; g.beginPath(); g.arc(0, -u * 1.09, u * 0.108, Math.PI, 0); g.fill();
+
+    // rear wheels with spinning spokes
+    [-1, 1].forEach(function(side){
+      var wx = side * u * 0.37, wy = -u * 0.24;
+      g.strokeStyle = '#17181c'; g.lineWidth = u * 0.065; g.beginPath(); g.ellipse(wx, wy, u * 0.075, u * 0.23, 0, 0, 6.2832); g.stroke();
+      for (var i = 0; i < 4; i++) { var a = S.wheel * 2 + i * 0.785; line(wx - Math.cos(a) * u * 0.06, wy - Math.sin(a) * u * 0.2, wx + Math.cos(a) * u * 0.06, wy + Math.sin(a) * u * 0.2, '#cfd3da', u * 0.01); }
+    });
+    line(-u * 0.37, -u * 0.24, u * 0.37, -u * 0.24, '#333', u * 0.03);
+
+    // passenger head above the seat
+    if (S.passenger) { circle(0, -u * 0.8, u * 0.1, '#e0a878'); g.fillStyle = '#26160f'; g.beginPath(); g.arc(0, -u * 0.81, u * 0.108, Math.PI * 0.9, Math.PI * 2.1); g.fill(); rect(-u * 0.15, -u * 0.72, u * 0.3, u * 0.2, '#e85d9a', u * 0.07); }
+
+    // back panel with rickshaw art
+    rect(-u * 0.31, -u * 0.6, u * 0.62, u * 0.38, '#c1121f', u * 0.05);
+    rect(-u * 0.27, -u * 0.56, u * 0.54, u * 0.3, '#0b7a75', u * 0.03);
+    circle(0, -u * 0.41, u * 0.11, '#ffd23f');
+    for (var i = 0; i < 8; i++) { var a = i * 0.785; circle(Math.cos(a) * u * 0.095, -u * 0.41 + Math.sin(a) * u * 0.095, u * 0.035, '#ff5fa2'); }
+    circle(0, -u * 0.41, u * 0.05, '#fff3b0');
+    emoji('🦚', -u * 0.18, -u * 0.34, u * 0.12); emoji('🦚', u * 0.18, -u * 0.34, u * 0.12);
+    // hood (folded up behind the passenger)
+    g.fillStyle = '#1452a3'; g.beginPath(); g.moveTo(-u * 0.32, -u * 0.58); g.quadraticCurveTo(-u * 0.36, -u * 0.8, -u * 0.24, -u * 0.74); g.lineTo(-u * 0.24, -u * 0.58); g.fill();
+    g.beginPath(); g.moveTo(u * 0.32, -u * 0.58); g.quadraticCurveTo(u * 0.36, -u * 0.8, u * 0.24, -u * 0.74); g.lineTo(u * 0.24, -u * 0.58); g.fill();
+    for (var k = -3; k <= 3; k++) circle(k * u * 0.09, -u * 0.215, u * 0.03, k % 2 ? '#ffd23f' : '#fff');
+    // number plate
+    rect(-u * 0.12, -u * 0.18, u * 0.24, u * 0.09, '#fff', u * 0.015);
+    g.fillStyle = '#111'; g.font = '800 ' + (u * 0.06) + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('ঢাকা ৭', 0, -u * 0.133);
+    g.restore();
+  }
+
+  function draw(){
+    g.save();
+    if (S.shake > 0) g.translate(rand(-6, 6), rand(-4, 4));
+    background();
+    var list = [];
+    S.scenery.forEach(function(s){ list.push({ z: s.z, f: drawScenery, o: s }); });
+    S.things.forEach(function(o){ list.push({ z: o.z, f: drawThing, o: o }); });
+    list.push({ z: 0, f: drawRickshaw });
+    list.sort(function(a, b){ return b.z - a.z; });
+    list.forEach(function(d){ if (d.z > -3.5) d.f(d.o); });
+    g.restore();
+  }
+
+  var last = null;
+  function frame(t){
+    var dt = last === null ? 0 : Math.min(0.05, (t - last) / 1000); last = t;
+    if (S.running) update(dt);
+    draw();
+    requestAnimationFrame(frame);
+  }
+  function start(){
+    reset(); S.running = true;
+    $('startScreen').classList.add('hide'); $('overScreen').classList.add('hide');
+    S.things.push({ type: 'person', lane: -1, x: -1, z: 45, v: 0 }); S.nextObs = 70;
+    hud(); bellSound();
+  }
+  $('startBtn').onclick = start;
+  $('againBtn').onclick = start;
+
+  reset(); hud();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

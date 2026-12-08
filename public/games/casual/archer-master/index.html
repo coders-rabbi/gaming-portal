@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#2b5d8a">
+<title>তীরন্দাজ - Archer Master</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{margin:0;height:100%;overflow:hidden;background:#12263a;font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;color:#fff}
+  canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+  #mute{position:fixed;right:10px;bottom:10px;border:0;border-radius:50%;width:42px;height:42px;font-size:20px;background:rgba(0,0,0,.45);cursor:pointer;z-index:5}
+  .screen{position:fixed;inset:0;background:rgba(8,20,34,.72);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+  .card{width:100%;max-width:370px;max-height:100%;overflow:auto;text-align:center;background:linear-gradient(#2f6b4a,#1b402c);border:4px solid #ffd23f;border-radius:22px;padding:18px}
+  .card h1{margin:0 0 6px;font-size:28px}
+  .card p{margin:6px 0;line-height:1.45}
+  .card button{margin-top:10px;width:100%;border:0;border-radius:14px;padding:11px;font-family:inherit;font-size:19px;font-weight:900;color:#fff;background:#e2512f;box-shadow:0 4px 0 #8f2a14;cursor:pointer}
+  .hide{display:none!important}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<button id="mute" aria-label="Sound">🔊</button>
+<div class="screen" id="screen"><div class="card">
+  <h1 id="title"></h1>
+  <div id="text"></div>
+  <button id="go"></button>
+</div></div>
+
+<script>
+(function(){
+  'use strict';
+  var cv = document.getElementById('c'), g = cv.getContext('2d');
+  var $ = function(id){ return document.getElementById(id); };
+  var HT = 500, GROUND = 440, GRAV = 520, POWER = 7, MAXPULL = 140, STORE = 'archerMaster.v1';
+  var W = 900, scale = 1, offX = 0, offY = 0;
+  var save = { level: 1, best: 0 };
+  try { save = Object.assign(save, JSON.parse(localStorage.getItem(STORE) || '{}')); } catch(e){}
+  function persist(){ try { localStorage.setItem(STORE, JSON.stringify(save)); } catch(e){} }
+
+  function resize(){
+    var dpr = Math.min(2, window.devicePixelRatio || 1), w = innerWidth, h = innerHeight;
+    cv.width = w * dpr; cv.height = h * dpr;
+    W = Math.max(640, Math.min(1000, HT * w / h));
+    scale = Math.min(w / W, h / HT);
+    offX = (w - W * scale) / 2; offY = (h - HT * scale) / 2;
+    g.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * offX, dpr * offY);
+    if (L) placeTarget();
+  }
+
+  function bn(n){ return String(n).replace(/\d/g, function(d){ return '০১২৩৪৫৬৭৮৯'[d]; }); }
+  function rand(a, b){ return a + Math.random() * (b - a); }
+
+  /* ---------- sound ---------- */
+  var AC = null, muted = false;
+  function tone(f, f1, delay, dur, vol, type){
+    if (muted) return;
+    try {
+      if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+      if (AC.state === 'suspended') AC.resume();
+      var t = AC.currentTime + delay, o = AC.createOscillator(), gn = AC.createGain();
+      o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+      gn.gain.setValueAtTime(vol, t); gn.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(gn); gn.connect(AC.destination); o.start(t); o.stop(t + dur);
+    } catch(e){}
+  }
+  var sfx = {
+    shoot: function(){ tone(420, 90, 0, 0.18, 0.3, 'sawtooth'); tone(1200, 300, 0, 0.12, 0.08); },
+    hit: function(){ tone(150, 60, 0, 0.16, 0.45, 'square'); },
+    bull: function(){ tone(150, 60, 0, 0.14, 0.4, 'square'); [784, 988, 1319].forEach(function(f, i){ tone(f, 0, 0.08 + i * 0.09, 0.25, 0.18, 'triangle'); }); },
+    pop: function(){ tone(800, 100, 0, 0.1, 0.4, 'square'); tone(1319, 0, 0.08, 0.2, 0.15, 'triangle'); },
+    miss: function(){ tone(220, 130, 0, 0.2, 0.12, 'triangle'); },
+    win: function(){ [523, 659, 784, 1047].forEach(function(f, i){ tone(f, 0, i * 0.11, 0.3, 0.2, 'triangle'); }); },
+    lose: function(){ [392, 330, 262].forEach(function(f, i){ tone(f, 0, i * 0.18, 0.3, 0.18, 'triangle'); }); }
+  };
+  $('mute').onclick = function(){ muted = !muted; this.textContent = muted ? '🔇' : '🔊'; };
+
+  /* ---------- levels: every 5th is HARD ---------- */
+  function isHard(n){ return n % 5 === 0; }
+  function config(n){
+    var h = isHard(n), k = Math.min(n, 30);
+    return {
+      hard: h,
+      arrows: 5,
+      need: h ? 24 : Math.min(14 + Math.floor(k / 3) * 2, 22),
+      radius: h ? 42 : Math.max(48, 70 - k),
+      move: h ? 75 + k : (n < 3 ? 0 : Math.min(15 + n * 3, 70)),     // vertical travel in px
+      speed: h ? 1.9 : 0.8 + k * 0.025,
+      wind: h ? 110 + k * 3 : (n < 2 ? 0 : Math.min(20 + n * 6, 95)),
+      preview: h ? 0.13 : Math.max(0.18, 0.42 - n * 0.03),           // seconds of aim guide
+      far: h ? 1 : Math.min(1, 0.55 + n * 0.07)
+    };
+  }
+
+  var L = null, cfg, target, arrows, flying, left, score, state = 'menu', aim = null, wind = 0, balloon = null, popups = [], clock = 0;
+  var BX = 110, BY = 340;                                            // bow position
+
+  function placeTarget(){
+    target.x = BX + (W - BX - 70) * (0.55 + 0.45 * cfg.far);
+  }
+  function newWind(){ wind = cfg.wind ? Math.round(rand(0.4, 1) * cfg.wind) * (Math.random() < 0.5 ? -1 : 1) : 0; }
+  function load(n){
+    L = n; cfg = config(n); save.level = n; persist();
+    target = { x: 0, base: Math.min(280, GROUND - cfg.radius - 50), y: 0, r: cfg.radius, stuck: [] };
+    target.y = target.base; placeTarget();
+    arrows = []; flying = null; left = cfg.arrows; score = 0; aim = null; popups = []; clock = 0;
+    balloon = null; if (n >= 3) spawnBalloon();
+    newWind(); state = 'play';
+    $('screen').classList.add('hide');
+  }
+  function spawnBalloon(){ balloon = { x: rand(W * 0.35, W * 0.6), y: rand(100, 230), t: rand(0, 6) }; }
+
+  function card(title, html, btn, fn){
+    $('title').textContent = title; $('text').innerHTML = html; $('go').textContent = btn; $('go').onclick = fn;
+    $('screen').classList.remove('hide');
+  }
+
+  /* ---------- input: drag back to aim, release to shoot ---------- */
+  function point(e){ return { x: (e.clientX - offX) / scale, y: (e.clientY - offY) / scale }; }
+  cv.addEventListener('pointerdown', function(e){
+    if (state !== 'play' || flying || left <= 0) return;
+    var p = point(e); aim = { sx: p.x, sy: p.y, x: p.x, y: p.y }; cv.setPointerCapture(e.pointerId);
+  });
+  cv.addEventListener('pointermove', function(e){ if (aim) { var p = point(e); aim.x = p.x; aim.y = p.y; } });
+  cv.addEventListener('pointercancel', function(){ aim = null; });
+  cv.addEventListener('pointerup', function(){
+    if (!aim) return;
+    var s = shot(); aim = null;
+    if (!s || s.pull < 20) return;
+    flying = { x: BX, y: BY, vx: s.vx, vy: s.vy, a: s.angle };
+    left--; sfx.shoot();
+  });
+  function shot(){
+    if (!aim) return null;
+    var dx = aim.sx - aim.x, dy = aim.sy - aim.y, len = Math.hypot(dx, dy);
+    if (len < 1) return null;
+    var pull = Math.min(MAXPULL, len), a = Math.atan2(dy, dx);
+    return { pull: pull, angle: a, vx: Math.cos(a) * pull * POWER, vy: Math.sin(a) * pull * POWER };
+  }
+
+  /* ---------- update ---------- */
+  function note(x, y, text, color){ popups.push({ x: x, y: y, text: text, color: color || '#fff', t: 1.2 }); }
+  function update(dt){
+    clock += dt;
+    popups = popups.filter(function(p){ p.t -= dt; p.y -= 35 * dt; return p.t > 0; });
+    if (state !== 'play') return;
+    target.y = Math.min(GROUND - target.r - 12, target.base + Math.sin(clock * cfg.speed) * cfg.move);
+    if (balloon) balloon.t += dt;
+    if (!flying) return;
+    var steps = 6, h = dt / steps;
+    for (var i = 0; i < steps && flying; i++) {
+      var f = flying, px = f.x, py = f.y;
+      f.vx += wind * h; f.vy += GRAV * h; f.x += f.vx * h; f.y += f.vy * h; f.a = Math.atan2(f.vy, f.vx);
+      // arrow tip
+      var tx = f.x + Math.cos(f.a) * 24, ty = f.y + Math.sin(f.a) * 24;
+      var ox = px + Math.cos(f.a) * 24, oy = py + Math.sin(f.a) * 24;
+      if (balloon && Math.hypot(tx - balloon.x, ty - (balloon.y + Math.sin(balloon.t * 2) * 12)) < 22) {
+        sfx.pop(); note(balloon.x, balloon.y, '+১ তীর 🎈', '#ffd23f'); left++; balloon = null;
+      }
+      if (ox < target.x && tx >= target.x) {
+        var cy = oy + (ty - oy) * ((target.x - ox) / (tx - ox || 1));
+        var d = Math.abs(cy - target.y) / target.r;
+        if (d <= 1) {
+          var pts = d < 0.2 ? 10 : d < 0.4 ? 8 : d < 0.6 ? 6 : d < 0.8 ? 4 : 2;
+          score += pts;
+          target.stuck.push({ dy: cy - target.y, a: f.a });
+          note(target.x - 20, cy - 20, (pts === 10 ? 'বুলস-আই! ' : '') + '+' + bn(pts), pts === 10 ? '#ffd23f' : '#fff');
+          if (pts === 10) sfx.bull(); else sfx.hit();
+          landed(); break;
+        }
+      }
+      if (ty >= GROUND || f.x > W + 60 || f.x < -60) {
+        if (ty >= GROUND) arrows.push({ x: f.x, y: GROUND - Math.sin(f.a) * 18, a: f.a });
+        note(Math.min(W - 60, Math.max(60, f.x)), Math.min(GROUND - 30, f.y), 'ফসকে গেল!', '#ffb3a7');
+        sfx.miss(); landed();
+      }
+    }
+  }
+  function landed(){
+    flying = null;
+    if (score >= cfg.need) return finish(true);
+    if (left <= 0) return finish(false);
+    newWind();
+  }
+  function finish(won){
+    state = 'over';
+    var n = L;
+    if (won) { save.best = Math.max(save.best, n); save.level = n + 1; persist(); }
+    setTimeout(function(){
+      if (won) {
+        sfx.win();
+        var next = n + 1;
+        card(isHard(n) ? '🔥 কঠিন লেভেল জয়!' : '🎯 লেভেল পার!',
+          '<p>স্কোর <b>' + bn(score) + '</b> · বাকি তীর ' + bn(left) + '</p>' + (isHard(next) ? '<p style="color:#ffb199"><b>সামনে কঠিন লেভেল! 🔥</b></p>' : ''),
+          'লেভেল ' + bn(next) + ' ▶', function(){ load(next); });
+      } else {
+        sfx.lose();
+        card('তীর শেষ!', '<p>স্কোর <b>' + bn(score) + '</b> / দরকার ' + bn(cfg.need) + '</p>', '⟳ আবার চেষ্টা', function(){ load(n); });
+      }
+    }, 800);
+  }
+
+  /* ---------- drawing ---------- */
+  function circle(x, y, r, c){ g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill(); }
+  function ellipse(x, y, rx, ry, c){ g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 6.2832); g.fill(); }
+  function line(x1, y1, x2, y2, c, w){ g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); }
+  function text(str, x, y, size, color, align){
+    g.font = '900 ' + size + 'px "Hind Siliguri","Noto Sans Bengali",sans-serif'; g.textAlign = align || 'center'; g.textBaseline = 'middle';
+    g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineJoin = 'round'; g.strokeText(str, x, y); g.fillStyle = color || '#fff'; g.fillText(str, x, y);
+  }
+  function drawArrow(x, y, a){
+    g.save(); g.translate(x, y); g.rotate(a);
+    line(-24, 0, 20, 0, '#6b4423', 3.5);
+    g.fillStyle = '#cfd6de'; g.beginPath(); g.moveTo(28, 0); g.lineTo(17, -5); g.lineTo(17, 5); g.fill();
+    g.fillStyle = '#e2512f'; g.beginPath(); g.moveTo(-24, 0); g.lineTo(-31, -7); g.lineTo(-19, 0); g.lineTo(-31, 7); g.fill();
+    g.restore();
+  }
+  function background(){
+    var hard = cfg && cfg.hard;
+    var sky = g.createLinearGradient(0, 0, 0, GROUND);
+    sky.addColorStop(0, hard ? '#3b1f4f' : '#5bb5f2'); sky.addColorStop(1, hard ? '#f0825a' : '#d9f1ff');
+    g.fillStyle = sky; g.fillRect(-500, -500, W + 1000, HT + 1000);
+    circle(W * 0.75, 90, 34, hard ? '#ffd27a' : '#fff4a8');
+    for (var i = 0; i < 4; i++) ellipse(i * 320 + 80, GROUND, 230, 120 + (i % 2) * 40, hard ? '#4c3a5e' : '#8fcf8a');
+    g.fillStyle = hard ? '#3f6b36' : '#5cab45'; g.fillRect(-500, GROUND, W + 1000, 600);
+    g.fillStyle = hard ? '#335a2c' : '#4a9437'; g.fillRect(-500, GROUND, W + 1000, 7);
+  }
+  function drawTarget(){
+    var x = target.x, y = target.y, r = target.r;
+    line(x + 8, y, x - 12, GROUND, '#7a5230', 7); line(x + 8, y, x + 34, GROUND, '#7a5230', 7);
+    ellipse(x + 8, y, r * 0.3, r + 3, '#9c7248');
+    ['#f4f4f4', '#222', '#2f8fe0', '#e0392f', '#ffd23f'].forEach(function(c, i){
+      var k = 1 - i * 0.2; ellipse(x, y, r * 0.28 * k, r * k, c);
+    });
+    target.stuck.forEach(function(s){ drawArrow(x - Math.cos(s.a) * 18, y + s.dy - Math.sin(s.a) * 18, s.a); });
+  }
+  function drawArcher(){
+    var s = shot(), a = s ? s.angle : (flying ? -0.15 : -0.2), pull = s ? s.pull / MAXPULL : 0;
+    line(BX - 6, 385, BX - 24, GROUND, '#3b4a6b', 11); line(BX - 6, 385, BX + 14, GROUND, '#3b4a6b', 11);
+    line(BX - 8, 385, BX - 6, 335, '#2e7d4f', 20);
+    circle(BX - 6, 308, 17, '#d9a06b');
+    g.fillStyle = '#7a2e1d'; g.beginPath(); g.arc(BX - 6, 305, 19, Math.PI, 0); g.fill();
+    line(BX - 21, 296, BX - 34, 280, '#e2512f', 4);
+    circle(BX + 1, 308, 2.5, '#222');
+    g.save(); g.translate(BX, BY); g.rotate(a);
+    var back = -pull * 34;
+    line(-6, 6, 26, 0, '#d9a06b', 8);                       // bow arm
+    g.strokeStyle = '#8a4b1f'; g.lineWidth = 6; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(12, -44); g.quadraticCurveTo(48 - pull * 8, 0, 12, 44); g.stroke();
+    g.strokeStyle = '#f5f0e0'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(12, -44); g.lineTo(12 + back, 0); g.lineTo(12, 44); g.stroke();
+    if (!flying && left > 0) drawArrow(36 + back, 0, 0);
+    line(-8, 8, 12 + back, 0, '#c98f5c', 7);                // draw arm
+    g.restore();
+  }
+  function drawGuide(){
+    var s = shot(); if (!s || s.pull < 20) return;
+    var x = BX, y = BY, vx = s.vx, vy = s.vy;
+    for (var t = 0; t < cfg.preview; t += 0.025) {
+      vx += wind * 0.025; vy += GRAV * 0.025; x += vx * 0.025; y += vy * 0.025;
+      circle(x, y, 3, 'rgba(255,255,255,.85)');
+    }
+    // power bar
+    g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(BX - 50, 240, 100, 10);
+    g.fillStyle = 'hsl(' + (120 - s.pull / MAXPULL * 120) + ',90%,55%)'; g.fillRect(BX - 50, 240, 100 * s.pull / MAXPULL, 10);
+  }
+  function draw(){
+    background();
+    if (!target) return;
+    drawTarget();
+    arrows.forEach(function(a){ drawArrow(a.x, a.y, a.a); });
+    if (balloon) {
+      var by = balloon.y + Math.sin(balloon.t * 2) * 12;
+      line(balloon.x, by + 22, balloon.x, by + 55, 'rgba(0,0,0,.35)', 1.5);
+      ellipse(balloon.x, by, 19, 23, '#ff4f87'); ellipse(balloon.x - 6, by - 8, 4, 7, 'rgba(255,255,255,.7)');
+    }
+    drawArcher();
+    drawGuide();
+    if (flying) drawArrow(flying.x, flying.y, flying.a);
+
+    text((cfg.hard ? '🔥 কঠিন · ' : '') + 'লেভেল ' + bn(L), 14, 24, 22, cfg.hard ? '#ffb199' : '#fff', 'left');
+    text('স্কোর ' + bn(score) + ' / ' + bn(cfg.need), 14, 54, 20, '#ffd23f', 'left');
+    text('তীর: ' + bn(left), W - 14, 24, 22, '#fff', 'right');
+    var w = Math.abs(wind);
+    text(w ? 'বাতাস ' + (wind > 0 ? '→ ' : '← ') + bn(Math.round(w / 10)) : 'বাতাস নেই', W / 2, 24, 20, w > 90 ? '#ffb199' : '#fff');
+    if (state === 'play' && !aim && !flying && left === cfg.arrows && score === 0) text('পেছনে টেনে নিশানা করো, তারপর ছেড়ে দাও', W / 2, 472, 18);
+    popups.forEach(function(p){ g.globalAlpha = Math.min(1, p.t * 2); text(p.text, p.x, p.y, 24, p.color); g.globalAlpha = 1; });
+  }
+
+  var last = null;
+  function frame(t){
+    var dt = last === null ? 0 : Math.min(0.04, (t - last) / 1000); last = t;
+    if (L) update(dt);
+    draw();
+    requestAnimationFrame(frame);
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+  var startAt = Math.max(1, save.level | 0);
+  load(startAt); state = 'menu';
+  card('🏹 তীরন্দাজ', '<p>পেছনে টেনে নিশানা করো, ছেড়ে দিলেই তীর ছুটবে।</p><p>তীর শেষ হওয়ার আগে লক্ষ্য স্কোর তোলো।<br>মাঝখানে লাগলে ১০ পয়েন্ট! 🎈 ফাটালে বাড়তি তীর।</p><p>প্রতি ৫ম লেভেল কঠিন 🔥</p>',
+    '▶ লেভেল ' + bn(startAt) + ' শুরু', function(){ load(startAt); });
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
