@@ -16,7 +16,7 @@ const shuffle = list => {
 };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-const TOTAL = 10;               // প্রতি রাউন্ডে প্রশ্ন
+let TOTAL = 10;                 // প্রতি রাউন্ডে প্রশ্ন (লেভেলে বদলায়)
 const NUM_WORDS = ['শূন্য', 'এক', 'দুই', 'তিন', 'চার', 'পাঁচ', 'ছয়', 'সাত', 'আট', 'নয়', 'দশ'];
 const PRAISE = ['শাবাশ!', 'দারুণ!', 'চমৎকার!', 'খুব ভালো!', 'ঠিক বলেছ!', 'অসাধারণ!'];
 
@@ -414,7 +414,24 @@ function renderHome() {
   }).join('');
 }
 
-function startMode(id) {
+// ---------- লেভেল ম্যাপ: ২০ লেভেল, ৫ রকম খেলা ঘুরে ঘুরে আসে, প্রতি চক্রে একটু কঠিন ----------
+let LVL = 0;
+const levelCfg = (n) => {
+  const round = Math.floor((n - 1) / MODES.length);
+  return { mode: MODES[(n - 1) % MODES.length], round, total: 5 + round, offset: round * 2 };
+};
+const LV = GameLevels.create({
+  id: 'kids-learning', total: 20, theme: 'school', layout: 'horizontal',
+  title: '🦉 পাঠশালার ম্যাপ', avatar: '🦉', chip: false,
+  names: Array.from({ length: 20 }, (_, i) => { const c = levelCfg(i + 1); return c.mode.icon + ' ' + c.mode.name; }),
+  goal: (n) => { const c = levelCfg(n); return `${c.mode.name} — ${bn(c.total)}টা প্রশ্ন · প্রথম চেষ্টায় সব ঠিক = ৩ তারা`; },
+  onPlay: (n) => { const c = levelCfg(n); LVL = n; TOTAL = c.total; startMode(c.mode.id, true); },
+  onClose: () => goHome(),
+});
+$('btnLevels').addEventListener('click', () => { sfx.tap(); LV.open(); });
+
+function startMode(id, fromLevel) {
+  if (!fromLevel) { LVL = 0; TOTAL = 10; }
   S.mode = MODES.find(m => m.id === id);
   S.i = 0;
   S.firstTry = 0;
@@ -436,7 +453,7 @@ function nextQuestion() {
   if (S.i === 0) S.results = [];
   S.missed = false;
   S.locked = false;
-  S.q = S.mode.gen(S.i, S.used);
+  S.q = S.mode.gen(LVL ? Math.min(9, S.i + levelCfg(LVL).offset) : S.i, S.used);
   renderDots();
   $('prompt').textContent = S.q.prompt;
   $('visual').innerHTML = S.q.visual;
@@ -491,6 +508,17 @@ function answer(k, btn) {
 }
 
 function finish() {
+  if (LVL) {
+    const ratio = S.firstTry / TOTAL;
+    const st = ratio >= 0.99 ? 3 : ratio >= 0.6 ? 2 : 1;
+    save.stars += st;
+    persist();
+    sfx.win();
+    confetti(innerWidth / 2, innerHeight / 3, 90);
+    speak(st === 3 ? 'অসাধারণ! তুমি তিনটা তারা পেয়েছ!' : 'খুব ভালো! পরের লেভেলে চলো।', 'bn');
+    LV.win(st, `${bn(TOTAL)}টির মধ্যে ${bn(S.firstTry)}টি প্রথম চেষ্টায় ঠিক।`);
+    return;
+  }
   const stars = S.firstTry >= 9 ? 3 : S.firstTry >= 6 ? 2 : 1;
   const prev = save.best[S.mode.id] || 0;
   save.best[S.mode.id] = Math.max(prev, stars);
@@ -509,6 +537,7 @@ function finish() {
 
 function goHome() {
   clearTimeout(S.timer);
+  if (LVL) { LVL = 0; TOTAL = 10; }
   if ('speechSynthesis' in window) speechSynthesis.cancel();
   renderHome();
   show('home');
@@ -534,7 +563,7 @@ addEventListener('keydown', e => {
   }
   if (e.key === 'Escape') goHome();
 });
-$('btnBack').addEventListener('click', goHome);
+$('btnBack').addEventListener('click', () => { if (LVL) { clearTimeout(S.timer); if ('speechSynthesis' in window) speechSynthesis.cancel(); show('home'); LV.open(); } else goHome(); });
 $('btnHome').addEventListener('click', goHome);
 $('btnReplay').addEventListener('click', () => { sfx.tap(); startMode(S.mode.id); });
 $('btnSpeak').addEventListener('click', () => S.q && speak(...S.q.say));

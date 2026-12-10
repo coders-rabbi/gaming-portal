@@ -8,7 +8,15 @@
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
   html,body{margin:0;height:100%;overflow:hidden;font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;color:#5a2350;background:linear-gradient(160deg,#ffd9ea,#d9e8ff)}
+  #app>#left{flex:1}
   #app{height:100%;height:100dvh;max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:8px;padding:8px}
+  #order{display:none;background:#fff;border-radius:16px;padding:8px 10px;box-shadow:0 4px 12px rgba(90,35,80,.15);font-size:14px;font-weight:700}
+  #order.on{display:block}
+  #order .head{display:flex;justify-content:space-between;gap:8px;margin-bottom:5px;font-size:15px}
+  #order .reqs{display:flex;flex-wrap:wrap;gap:5px}
+  #order .req{padding:4px 9px;border-radius:999px;background:#fff0f7;border:2px solid #f6c1db;display:inline-flex;align-items:center;gap:5px}
+  #order .req.ok{background:#e6f9ec;border-color:#5cc97f}
+  #order .sw{width:14px;height:14px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.25)}
   #stage{flex:1;min-height:0;border-radius:20px;overflow:hidden;box-shadow:0 6px 18px rgba(90,35,80,.2);background:#fff}
   #stage svg{width:100%;height:100%;display:block}
   #panel{flex:0 0 auto;background:rgba(255,255,255,.75);border-radius:18px;padding:8px;display:flex;flex-direction:column;gap:7px}
@@ -35,12 +43,16 @@
 </head>
 <body>
 <div id="app">
+  <div id="left" style="flex:1;min-height:0;display:flex;flex-direction:column;gap:8px">
+  <div id="order"></div>
   <div id="stage"></div>
+  </div>
   <div id="panel">
     <div class="scroll" id="tabs"></div>
     <div class="scroll" id="choices"></div>
     <div class="scroll" id="colors"></div>
     <div id="tools">
+      <button id="levelsBtn" style="background:#e8468f;box-shadow:0 4px 0 #a8235f">🗺️ লেভেল</button>
       <button id="random">🎲 যেমন খুশি</button>
       <button id="reset">⟲ নতুন করে</button>
       <button id="saveBtn">📸 ছবি তোলো</button>
@@ -49,6 +61,7 @@
   </div>
 </div>
 
+<script src="../../_shared/levels.js"></script>
 <script>
 (function(){
   'use strict';
@@ -188,8 +201,69 @@
     var active = $('tabs').querySelector('.on');
     if (active) $('tabs').scrollLeft = active.offsetLeft - $('tabs').offsetWidth / 2;
   }
+  /* ---------- level mode: a customer asks for a look, match every item ---------- */
+  var CNAME = { '#e63950':'লাল', '#ff8a1f':'কমলা', '#f6c91f':'হলুদ', '#1f9d55':'সবুজ', '#18a8b8':'ফিরোজা', '#2f6fe0':'নীল', '#8b46d9':'বেগুনি',
+    '#ff5fa8':'গোলাপি', '#ffffff':'সাদা', '#333a4d':'কালো', '#1c1410':'কালো', '#5a3420':'বাদামি', '#a0622d':'তামাটে', '#e0b04a':'সোনালি', '#c2408f':'গোলাপি', '#3f6fd1':'নীল' };
+  var EVENTS = ['জন্মদিন','স্কুলের অনুষ্ঠান','পহেলা বৈশাখ','বিয়ের দাওয়াত','ঈদের দিন','পিকনিক','মেলা ঘোরা','নাচের অনুষ্ঠান','পার্টি','বাগানে বেড়ানো',
+    'রাতের উৎসব','ফটোশুট','নানুবাড়ি','শীতের সকাল','বৃষ্টির দিন','ফ্যাশন শো','গানের অনুষ্ঠান','বিজয় দিবস','বসন্ত উৎসব','রাজকীয় ভোজ'];
+  var level = null, goal = [], startT = 0, done = false;
+  function rng(seed){ return function(){ seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }; }
+  function makeGoal(n){
+    var r = rng(n * 7919 + 13), count = Math.min(7, 1 + Math.floor(n / 3)), pool = [], out = [];
+    ['outfit', 'hair', 'shoes', 'bg', 'face'].forEach(function(k){ pool.push({ t:'pick', k:k, v: Math.floor(r() * PARTS[k].options.length) }); });
+    ['outfit', 'hair', 'shoes'].forEach(function(k){ pool.push({ t:'color', k:k, v: PARTS[k].colors[Math.floor(r() * PARTS[k].colors.length)] }); });
+    pool.push({ t:'extra', v: Math.floor(r() * PARTS.extra.options.length) });
+    pool.push({ t:'extra', v: Math.floor(r() * PARTS.extra.options.length) });
+    pool = pool.sort(function(){ return r() - 0.5; });
+    // outfit first: it is the most visible request
+    pool.sort(function(a, b){ return (b.k === 'outfit' && b.t === 'pick') - (a.k === 'outfit' && a.t === 'pick'); });
+    var base = fresh(); base.pick.hair = 0;
+    pool.forEach(function(q){
+      if (out.length >= count) return;
+      if (met(q, base)) return;
+      if (out.some(function(o){ return o.t === q.t && o.k === q.k && (q.t !== 'extra' || o.v === q.v); })) return;
+      out.push(q);
+    });
+    return out;
+  }
+  function met(q, lk){
+    lk = lk || look;
+    if (q.t === 'pick') return lk.pick[q.k] === q.v;
+    if (q.t === 'color') return lk.color[q.k] === q.v;
+    return lk.extra.indexOf(q.v) >= 0;
+  }
+  function label(q){
+    if (q.t === 'pick') return PARTS[q.k].label.split(' ')[0] + ' ' + PARTS[q.k].options[q.v][0];
+    if (q.t === 'color') return PARTS[q.k].label.split(' ')[0] + ' রং <span class="sw" style="background:' + q.v + '"></span>' + (CNAME[q.v] || '');
+    return '👑 ' + PARTS.extra.options[q.v][0];
+  }
+  function par(n){ return 12 + makeGoal(n).length * 7; }
+  function drawOrder(){
+    var o = $('order');
+    if (!level) { o.className = ''; return; }
+    o.className = 'on';
+    var ok = goal.filter(function(q){ return met(q); }).length;
+    o.innerHTML = '<div class="head"><span>👧 ' + EVENTS[level - 1] + ' এর সাজ — লেভেল ' + GameLevels.bn(level) + '</span><span>' + GameLevels.bn(ok) + '/' + GameLevels.bn(goal.length) + ' ✅</span></div>' +
+      '<div class="reqs">' + goal.map(function(q){ return '<span class="req' + (met(q) ? ' ok' : '') + '">' + (met(q) ? '✅ ' : '⬜ ') + label(q) + '</span>'; }).join('') + '</div>';
+    if (!done && ok === goal.length) {
+      done = true;
+      var sec = (Date.now() - startT) / 1000, p = par(level);
+      [523, 659, 784, 1047].forEach(function(f, i){ tone(f, f, i * 0.1, 0.2); });
+      LV.win(sec <= p ? 3 : sec <= p * 2 ? 2 : 1, 'সময় লাগলো ' + GameLevels.bn(Math.round(sec)) + ' সেকেন্ড (৩ স্টার: ' + GameLevels.bn(p) + ' সেকেন্ড)');
+    }
+  }
+  var LV = GameLevels.create({
+    id: 'dress-up', total: 20, theme: 'candy', layout: 'vertical',
+    title: '👗 ফ্যাশন চ্যালেঞ্জ', names: EVENTS, avatar: '👧', chip: false,
+    goal: function(n){ return EVENTS[n - 1] + ' এর জন্য ' + GameLevels.bn(makeGoal(n).length) + 'টা জিনিস মিলিয়ে সাজাও · ' + GameLevels.bn(par(n)) + ' সেকেন্ডে = ৩ স্টার'; },
+    onPlay: function(n){ level = n; goal = makeGoal(n); done = false; look = fresh(); look.pick.hair = 0; tab = 'outfit'; startT = Date.now(); changed(); },
+    onClose: function(){ level = null; drawOrder(); }
+  });
+  $('levelsBtn').onclick = function(){ LV.open(); };
+
   function changed(){
-    try { localStorage.setItem(STORE, JSON.stringify(look)); } catch(e){}
+    if (!level) try { localStorage.setItem(STORE, JSON.stringify(look)); } catch(e){}
+    drawOrder();
     var x = $('choices').scrollLeft, y = $('colors').scrollLeft;
     render();
     $('choices').scrollLeft = x; $('colors').scrollLeft = y;

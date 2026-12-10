@@ -71,7 +71,7 @@
 <div id="app">
   <header>
     <div class="pill" id="moves">Moves 0</div>
-    <div class="pill" id="lvl">Level 1</div>
+    <button class="pill" id="lvl" style="cursor:pointer;color:inherit;font-family:inherit" title="লেভেল ম্যাপ">Level 1</button>
     <div class="pill" id="best">Best —</div>
   </header>
   <p id="sub"></p>
@@ -86,6 +86,7 @@
 
 <div id="overlay"><div class="card" id="card"></div></div>
 
+<script src="../../_shared/levels.js"></script>
 <script>
 (function(){
   'use strict';
@@ -235,7 +236,7 @@
   function render(){
     document.getElementById('moves').textContent = 'Moves ' + moves;
     var lv = document.getElementById('lvl');
-    lv.textContent = isHard(level) ? '🔥 Level ' + level + ' · HARD' : 'Level ' + level;
+    lv.textContent = '🗺️ ' + (isHard(level) ? '🔥 Level ' + level + '/20 · HARD' : 'Level ' + level + '/20');
     lv.className = 'pill' + (isHard(level) ? ' hard' : '');
     var sub = document.getElementById('sub');
     sub.textContent = isHard(level) ? 'Hard level! More colours, hidden layers (?) and just 1 extra bottle.' : 'Tap a bottle, then tap where to pour. Next hard level: ' + (Math.floor(level / 5) + 1) * 5;
@@ -341,21 +342,12 @@
     if (!solved(bottles)) return;
     busy = true;
     var b = save.best[level]; if (!b || moves < b) save.best[level] = moves;
-    save.level = level + 1; persist();
+    save.level = Math.min(LEVELS, level + 1); persist();
     var par = config(level).colors * 3, stars = moves <= par ? 3 : moves <= par * 1.6 ? 2 : 1;
-    var next = level + 1, hardNext = isHard(next);
+    var hardNext = isHard(level + 1) && level < LEVELS;
     sfx.win();
-    setTimeout(function(){
-      document.getElementById('card').innerHTML =
-        '<div class="stars">' + '⭐'.repeat(stars) + '☆'.repeat(3 - stars) + '</div>' +
-        '<h2>' + (isHard(level) ? '🔥 Hard level cleared!' : 'Level complete!') + '</h2>' +
-        '<p>Solved in ' + moves + ' moves.' + (hardNext ? '<br><b style="color:#ffb199">Next one is a HARD level!</b>' : '') + '</p>' +
-        '<button class="btn" id="nextBtn">Level ' + next + (hardNext ? ' 🔥' : '') + ' ▶</button>' +
-        '<button class="btn alt" id="replayBtn">Replay</button>';
-      document.getElementById('overlay').classList.add('show');
-      document.getElementById('nextBtn').onclick = function(){ start(next); };
-      document.getElementById('replayBtn').onclick = function(){ start(level); };
-    }, 450);
+    LV.level = level;
+    LV.win(stars, moves + ' চালে সমাধান (৩ স্টার: ' + par + ' চাল)' + (hardNext ? '<br><b style="color:#e8590c">সামনে কঠিন লেভেল! 🔥</b>' : ''));
   }
 
   document.getElementById('undo').onclick = function(){
@@ -370,8 +362,17 @@
   };
   window.addEventListener('resize', function(){ if (!busy) render(); });
 
-  var q = /[?&]level=(d+)/.exec(location.search);
-  start(q ? +q[1] : (save.level || 1));
+  var LEVELS = 20;
+  var LV = GameLevels.create({
+    id: 'magic-sort', total: LEVELS, theme: 'lab', layout: 'grid',
+    title: '🧪 ম্যাজিক সর্ট লেভেল', chip: false,
+    goal: function(n){ var c = config(n); return c.colors + 'টা রঙ আলাদা বোতলে সাজাও' + (c.hidden ? ' · 🔥 লুকানো স্তর (?)' : '') + ' · ' + (c.colors * 3) + ' চালে ৩ স্টার'; },
+    onPlay: function(n){ start(n); },
+    onClose: function(){}
+  });
+  document.getElementById('lvl').onclick = function(){ LV.open(); };
+  var q = /[?&]level=(\d+)/.exec(location.search);
+  start(Math.min(LEVELS, q ? +q[1] : (save.level || 1)));
 })();
 </script>
 </body>

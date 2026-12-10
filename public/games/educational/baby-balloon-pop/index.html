@@ -16,6 +16,9 @@
   header{position:absolute;top:0;left:0;right:0;display:flex;justify-content:center;gap:8px;padding:10px 8px;z-index:20;flex-wrap:wrap}
   .tab{border:0;border-radius:999px;padding:10px 16px;font-weight:800;font-size:17px;font-family:inherit;background:#fff;color:#335;box-shadow:0 4px 0 rgba(0,0,0,.15);cursor:pointer}
   .tab.on{background:#ffcf33;box-shadow:0 4px 0 #c99400}
+  #goal{position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:20;background:#fff;border-radius:18px;padding:8px 16px;font-weight:900;font-size:19px;color:#33356b;box-shadow:0 6px 14px rgba(0,0,0,.15);display:none;white-space:nowrap;text-align:center}
+  #goal.on{display:block}
+  #goal b{font-size:30px;vertical-align:middle}
   #count{position:absolute;right:12px;bottom:12px;z-index:20;background:#fff;border-radius:999px;padding:8px 16px;font-weight:900;font-size:20px;color:#e8467c}
   #play{position:absolute;inset:0;overflow:hidden}
   .balloon{position:absolute;left:0;top:0;width:var(--s);height:calc(var(--s) * 1.2);cursor:pointer;will-change:transform}
@@ -44,11 +47,14 @@
   <button class="tab" data-mode="fruits">🍎 ফল</button>
   <button class="tab" data-mode="numbers">🔢 সংখ্যা</button>
   <button class="tab" data-mode="abc">🔤 ABC</button>
+  <button class="tab" id="levelsBtn">🗺️ লেভেল</button>
   <button class="tab" id="mute" aria-label="Sound">🔊</button>
 </header>
+<div id="goal"></div>
 <div id="pop"><div class="pic"></div><div class="word"></div></div>
 <div id="count">🎈 0</div>
 
+<script src="../../_shared/levels.js"></script>
 <script>
 (function(){
   'use strict';
@@ -68,6 +74,7 @@
   function pickItem(){
     // numbers and letters go in order, pictures are random
     var set = SETS[mode];
+    if (L && L.target) return Math.random() < L.chance ? L.target : set[Math.floor(Math.random() * set.length)];
     if (mode === 'numbers' || mode === 'abc') { var i = next[mode] || 0; next[mode] = (i + 1) % set.length; return set[i]; }
     return set[Math.floor(Math.random() * set.length)];
   }
@@ -101,7 +108,7 @@
     el.innerHTML = '<div class="string"></div><div class="knot"></div><div class="body"></div>';
     el.querySelector('.body').textContent = item[3] || item[0];
     var b = { el: el, s: s, item: item, color: c[0], x: rand(0, Math.max(1, innerWidth - s)),
-      y: initial ? rand(innerHeight * 0.25, innerHeight) : innerHeight + 20, v: rand(35, 70), phase: rand(0, 6.28) };
+      y: initial ? rand(innerHeight * 0.25, innerHeight) : innerHeight + 20, v: rand(35, 70) * (L ? L.speed : 1), phase: rand(0, 6.28) };
     el.addEventListener('pointerdown', function(e){ e.preventDefault(); pop(b); });
     play.appendChild(el); balloons.push(b);
   }
@@ -117,7 +124,65 @@
     popEl.classList.add('show');
     clearTimeout(hideTimer); hideTimer = setTimeout(function(){ popEl.classList.remove('show'); }, 1600);
     setTimeout(function(){ say(b.item[2]); }, 250);
+    if (L && L.target) levelPop(b.item);
   }
+
+  /* ---------- levels: find and pop the asked balloon ---------- */
+  var MODES = ['animals', 'fruits', 'numbers', 'abc'], MODE_NAME = { animals:'🐶 প্রাণী', fruits:'🍎 ফল', numbers:'🔢 সংখ্যা', abc:'🔤 ABC' };
+  var L = null, timer = null;
+  function bn(n){ return GameLevels.bn(n); }
+  function levelCfg(n){ return { mode: MODES[(n - 1) % 4], rounds: 3 + Math.floor(n / 4), speed: 1 + (n - 1) * 0.045, chance: Math.max(0.2, 0.45 - n * 0.012), many: n > 8 }; }
+  function nextTarget(){
+    var set = SETS[L.mode], t;
+    do { t = set[Math.floor(Math.random() * set.length)]; } while (set.length > 1 && t === L.target);
+    L.target = t;
+    showGoal();
+    setTimeout(function(){ if (L && L.target === t) say('Find ' + t[2]); }, 700);
+  }
+  function showGoal(){
+    var g = document.getElementById('goal');
+    if (!L) { g.className = ''; return; }
+    g.className = 'on';
+    g.innerHTML = 'খুঁজে ফাটাও: <b>' + (L.target[3] || L.target[0]) + '</b> ' + L.target[1].split(' · ')[0] + ' &nbsp; ✅ ' + bn(L.done) + '/' + bn(L.rounds) + ' &nbsp; ⏱ ' + bn(Math.ceil(L.time));
+  }
+  function levelPop(item){
+    if (item === L.target) {
+      L.done++;
+      [784, 988, 1319].forEach(function(f, i){ tone(f, f, 0.3 + i * 0.09, 0.2, 0.2, 'triangle'); });
+      if (L.done >= L.rounds) return finishLevel();
+      nextTarget();
+    } else { L.miss++; tone(300, 180, 0.25, 0.25, 0.2, 'sawtooth'); }
+    showGoal();
+  }
+  function finishLevel(){
+    var miss = L.miss; stopLevel();
+    LV.win(miss === 0 ? 3 : miss <= 2 ? 2 : 1, 'ভুল বেলুন: ' + bn(miss) + 'টা' + (miss ? '<br><small>একটাও ভুল না করলে ৩ স্টার</small>' : ''));
+  }
+  function stopLevel(){ clearInterval(timer); L = null; showGoal(); }
+  function startLevel(n){
+    var c = levelCfg(n);
+    stopLevel();
+    mode = c.mode;
+    document.querySelectorAll('.tab[data-mode]').forEach(function(x){ x.classList.toggle('on', x.dataset.mode === mode); });
+    L = { n: n, mode: c.mode, rounds: c.rounds, speed: c.speed, chance: c.chance, done: 0, miss: 0, time: c.rounds * 11 + 8, target: null };
+    restart();
+    nextTarget();
+    timer = setInterval(function(){
+      if (!L || document.hidden) return;
+      L.time -= 0.25;
+      if (L.time <= 0) { var d = L.done, r = L.rounds; stopLevel(); LV.lose('⏰ সময় শেষ! ' + bn(d) + '/' + bn(r) + ' টা পেরেছো'); return; }
+      showGoal();
+    }, 250);
+  }
+  var LV = GameLevels.create({
+    id: 'baby-balloon-pop', total: 20, theme: 'sky', layout: 'horizontal',
+    title: '🎈 বেলুন লেভেল', avatar: '🎈', chip: 'bl',
+    names: Array.from({ length: 20 }, function(_, i){ return MODE_NAME[MODES[i % 4]]; }),
+    goal: function(n){ var c = levelCfg(n); return MODE_NAME[c.mode] + ' — বলা বেলুনটা খুঁজে ফাটাও, ' + bn(c.rounds) + ' বার · ⏱ ' + bn(c.rounds * 11 + 8) + ' সেকেন্ড'; },
+    onPlay: startLevel,
+    onClose: function(){}
+  });
+  document.getElementById('levelsBtn').onclick = function(){ LV.open(); };
   function burst(x, y, color){
     for (var i = 0; i < 14; i++) (function(i){
       var d = document.createElement('div'); d.className = 'bit';
@@ -138,7 +203,7 @@
       b.el.style.transform = 'translate(' + (b.x + Math.sin(t / 900 + b.phase) * 14) + 'px,' + b.y + 'px)';
       if (b.y < -b.s * 1.8) { b.el.remove(); balloons.splice(i, 1); }
     }
-    var wanted = innerWidth < 600 ? 5 : 8;
+    var wanted = (innerWidth < 600 ? 5 : 8) + (L && L.n > 8 ? 2 : 0);
     if (balloons.length < wanted && Math.random() < dt * 2) spawn(false);
     requestAnimationFrame(frame);
   }
@@ -152,6 +217,7 @@
   document.querySelectorAll('.tab[data-mode]').forEach(function(btn){
     btn.onclick = function(){
       mode = btn.dataset.mode;
+      stopLevel(); LV.setChip(false);
       document.querySelectorAll('.tab[data-mode]').forEach(function(x){ x.classList.toggle('on', x === btn); });
       tone(500, 900, 0, 0.1, 0.2); restart();
     };

@@ -92,6 +92,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
       <button id="ad-continue" class="primary" disabled>চালিয়ে যান</button>
     </div>
   </div>
+  <script src="../../_shared/levels.js"></script>
   <script>
 // ---- config.js ----
 // গেইমের সব ধ্রুবক ও লেভেলের সেটিংস এখানে
@@ -99,7 +100,9 @@ const TOUCH = matchMedia("(pointer: coarse)").matches;
 const W = 800, H = 400;   // ক্যানভাসের মাপ
 const SEG = 10;           // টানেলের প্রতিটি অংশের প্রস্থ
 const HX = 120;           // হেলিকপ্টারের স্থির X অবস্থান
-const TARGET = 999;       // এই স্কোরে লেভেল শেষ
+let TARGET = 999;         // এই স্কোরে লেভেল শেষ (লেভেল অনুযায়ী বদলায়)
+const LEVELS = 20;
+const targetFor = (n) => 400 + n * 30;
 
 const COLORS = {
   sky: "#1b2a41", wall: "#3b5878", block: "#d9503f",
@@ -109,9 +112,9 @@ const COLORS = {
 // লেভেল যত বাড়ে, গতি বাড়ে, টানেল সরু হয়, বাধা ঘন হয়
 function levelConfig(n) {
   return {
-    speed: 4 + (n - 1) * 0.6,
-    minGap: Math.max(120, 170 - (n - 1) * 12),
-    blockSpacing: Math.max(260, 440 - (n - 1) * 30),
+    speed: 4 + (n - 1) * 0.35,
+    minGap: Math.max(112, 175 - (n - 1) * 3.5),
+    blockSpacing: Math.max(240, 440 - (n - 1) * 11),
   };
 }
 
@@ -506,13 +509,29 @@ class Game {
   showStart() {
     showOverlay({
       title: "হেলিকপ্টার",
-      text: `টানেল আর ব্লক এড়িয়ে ${bn(TARGET)} স্কোরে পৌঁছালে পরের লেভেল!` + (TOUCH ? "\nস্ক্রিনের ওপর/নিচের অর্ধেক ছুঁয়ে ধরুন। ডানের বুস্ট বাটনে স্পিড বাড়ে।" : "\n↑ ↓ (বা W / S) দিয়ে ওঠানামা, Space চেপে ধরলে বুস্ট।"),
-      primary: { label: "শুরু করুন", action: () => this.startLevel(1) },
+      text: `২০টা লেভেল! টানেল আর ব্লক এড়িয়ে লক্ষ্য স্কোরে পৌঁছালে লেভেল পার। বুস্ট দিয়ে দ্রুত শেষ করলে ৩ স্টার!` + (TOUCH ? "\nস্ক্রিনের ওপর/নিচের অর্ধেক ছুঁয়ে ধরুন। ডানের বুস্ট বাটনে স্পিড বাড়ে।" : "\n↑ ↓ (বা W / S) দিয়ে ওঠানামা, Space চেপে ধরলে বুস্ট।"),
+      primary: { label: "🗺️ লেভেল ম্যাপ", action: () => { hideOverlay(); this.lv.open(); } },
     });
+  }
+
+  get lv() {
+    if (!this._lv) {
+      this._lv = GameLevels.create({
+        id: "helicopter", total: LEVELS, theme: "sky", layout: "vertical",
+        title: "🚁 আকাশ পথের ম্যাপ", avatar: "🚁", chip: false,
+        names: ["মেঘের দেশ", "পাখির পথ", "রংধনু", "ঝড়ো হাওয়া", "পাহাড়ের গুহা", "বজ্রপাত", "বরফ টানেল", "সূর্যাস্ত", "রাতের আকাশ", "আগুন পাহাড়",
+          "কুয়াশা", "উড়ন্ত দ্বীপ", "পাথরের গুহা", "তারার পথ", "ঘূর্ণিঝড়", "বরফ চূড়া", "আগ্নেয়গিরি", "মহাকাশ সীমা", "চাঁদের পথ", "শেষ টানেল"],
+        goal: (n) => `${bn(targetFor(n))} স্কোরে পৌঁছাও · গতি ${bn(levelConfig(n).speed.toFixed(1))}`,
+        onPlay: (n) => withAd(() => this.startLevel(n)),
+        onClose: () => this.showStart(),
+      });
+    }
+    return this._lv;
   }
 
   startLevel(n) {
     this.level = n; this.score = 0; this.frame = 0; this.travel = 0;
+    TARGET = targetFor(n);
     this.heli.reset(); this.tunnel.reset(); this.blocks.reset();
     if (n > this.best) { this.best = n; saveBest(n); }
     this.state = "play";
@@ -525,22 +544,15 @@ class Game {
     this.state = "over";
     stopEngine();
     playCrash();
-    showOverlay({
-      title: "গেইম ওভার",
-      text: `লেভেল ${bn(this.level)}, স্কোর ${bn(this.score)}`,
-      primary: { label: "আবার খেলুন", action: () => withAd(() => this.startLevel(this.level)) },
-      secondary: this.level > 1 ? { label: "লেভেল ১ থেকে শুরু", action: () => withAd(() => this.startLevel(1)) } : null,
-    });
+    this.lv.lose(`স্কোর ${bn(this.score)} / লক্ষ্য ${bn(TARGET)}`);
   }
 
   levelDone() {
     this.state = "levelup";
     stopEngine();
-    showOverlay({
-      title: `লেভেল ${bn(this.level)} সম্পন্ন!`,
-      text: "পরের লেভেলে গতি বাড়বে, টানেল সরু হবে।",
-      primary: { label: "পরের লেভেল", action: () => withAd(() => this.startLevel(this.level + 1)) },
-    });
+    const par = (TARGET * 25) / (levelConfig(this.level).speed * 1.3);
+    const stars = this.frame <= par ? 3 : this.frame <= par * 1.2 ? 2 : 1;
+    this.lv.win(stars, `সময় ${bn(Math.round(this.frame / 60))} সেকেন্ড` + (stars < 3 ? "<br><small>বুস্ট দিয়ে আরও দ্রুত গেলে ৩ স্টার</small>" : ""));
   }
 
   update() {

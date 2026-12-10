@@ -57,6 +57,7 @@
   <h1 id="title"></h1><div id="text"></div><div id="buttons"></div>
 </div></div>
 
+<script src="../../_shared/levels.js"></script>
 <script>
 (function(){
   'use strict';
@@ -185,11 +186,21 @@
   }
   function menu(){
     card('🧩 ছবি পাজল', '<p>এলোমেলো টুকরোগুলো সাজিয়ে ছবিটা মেলাও!</p><p style="font-size:14px;opacity:.85">প্রতি ৫ম লেভেল কঠিন 🔥</p>', [
-      ['🔁 অদলবদল · লেভেল ' + bn(save.swap) + '<small>দুটি টুকরো জায়গা বদল করো (সহজ)</small>', function(){ load('swap', save.swap); }, 'g'],
-      ['⬛ স্লাইড · লেভেল ' + bn(save.slide) + '<small>ফাঁকা ঘরে টুকরো সরাও (বুদ্ধির খেলা)</small>', function(){ load('slide', save.slide); }],
-      ['শুরু থেকে', function(){ save.swap = save.slide = 1; persist(); menu(); }, 'alt']
+      ['🔁 অদলবদল · ২০ লেভেল<small>দুটি টুকরো জায়গা বদল করো (সহজ) · ⭐ ' + bn(LVS.swap.totalStars()) + '/৬০</small>', function(){ $('screen').classList.add('hide'); LVS.swap.open(); }, 'g'],
+      ['⬛ স্লাইড · ২০ লেভেল<small>ফাঁকা ঘরে টুকরো সরাও (বুদ্ধির খেলা) · ⭐ ' + bn(LVS.slide.totalStars()) + '/৬০</small>', function(){ $('screen').classList.add('hide'); LVS.slide.open(); }]
     ]);
   }
+  function lvOpts(m){
+    return {
+      id: 'picture-puzzle-' + m, total: 20, chip: false,
+      theme: m === 'swap' ? 'garden' : 'sky', layout: m === 'swap' ? 'grid' : 'vertical',
+      title: m === 'swap' ? '🔁 অদলবদল পাজল' : '⬛ স্লাইড পাজল', avatar: '🧩',
+      goal: function(n){ var k = gridSize(m, n); return bn(k) + '×' + bn(k) + ' টুকরোর ছবি মেলাও' + (isHard(n) ? ' · 🔥 কঠিন' : ''); },
+      onPlay: function(n){ load(m, n); },
+      onClose: menu
+    };
+  }
+  var LVS = { swap: GameLevels.create(lvOpts('swap')), slide: GameLevels.create(lvOpts('slide')) };
 
   function afterMove(){
     moves++; hud(); place();
@@ -197,16 +208,12 @@
     playing = false;
     var m = mode, n = level, next = n + 1;
     $('board').classList.add('done');
-    save[m] = next; persist();
+    save[m] = Math.min(20, next); persist();
     setTimeout(function(){
       [523, 659, 784, 1047].forEach(function(f, i){ tone(f, 0, i * 0.11, 0.28, 0.2); });
       var par = m === 'swap' ? N * N : N * N * N * 3;
       var stars = moves <= par ? 3 : moves <= par * 1.7 ? 2 : 1;
-      card('🎉 ছবি মিলে গেছে!', '<div class="preview" id="pv"></div><p><b>' + PICTURES[picture][0] + '</b></p><p style="font-size:32px;margin:0">' + '⭐'.repeat(stars) + '☆'.repeat(3 - stars) + '</p><p>' + bn(moves) + ' চালে</p>' + (isHard(next) ? '<p style="color:#ffb199"><b>সামনে কঠিন লেভেল! 🔥</b></p>' : ''), [
-        ['লেভেল ' + bn(next) + ' ▶', function(){ load(m, next); }],
-        ['☰ মেনু', menu, 'alt']
-      ]);
-      $('pv').style.backgroundImage = urls[picture];
+      LVS[m].win(stars, '<span style="display:block;width:120px;height:120px;margin:0 auto 6px;border-radius:12px;background-size:cover;background-image:' + urls[picture].replace(/'/g, '%27').replace(/"/g, "'") + '"></span><b>' + PICTURES[picture][0] + '</b> · ' + bn(moves) + ' চালে (৩ স্টার: ' + bn(par) + ')' + (isHard(next) && n < 20 ? '<br><b style="color:#e8590c">সামনে কঠিন লেভেল! 🔥</b>' : ''));
     }, 900);
   }
 
@@ -275,7 +282,7 @@
   $('mute').onclick = function(){ muted = !muted; this.textContent = muted ? '🔇' : '🔊'; };
   window.addEventListener('resize', size);
 
-  mode = 'swap'; level = save.swap; N = gridSize(mode, level); picture = (level - 1) % PICTURES.length;
+  mode = 'swap'; level = Math.min(20, save.swap || 1); N = gridSize(mode, level); picture = (level - 1) % PICTURES.length;
   build(); menu();
 })();
 </script>

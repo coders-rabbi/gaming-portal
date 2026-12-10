@@ -13,7 +13,13 @@
   #thumbs button{flex:0 0 58px;height:58px;padding:2px;border:3px solid transparent;border-radius:14px;background:#fff;cursor:pointer}
   #thumbs button.on{border-color:#e8468f}
   #thumbs svg{width:100%;height:100%;display:block;pointer-events:none}
-  #stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+  #stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}
+  #ref{position:absolute;right:10px;top:10px;width:30%;max-width:150px;aspect-ratio:1;background:#fff;border:3px solid #e8468f;border-radius:14px;box-shadow:0 4px 12px rgba(0,0,0,.2);display:none;padding:2px;pointer-events:none}
+  #ref.on{display:block}
+  #ref svg{width:100%;height:100%;display:block}
+  #ref.hidden-ref svg{visibility:hidden}
+  #ref.hidden-ref::after{content:"❓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:42px}
+  #ref span{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);background:#e8468f;color:#fff;font-size:11px;font-weight:800;padding:1px 8px;border-radius:999px;white-space:nowrap}
   #paper{width:100%;height:100%;background:#fff;border-radius:18px;box-shadow:0 6px 18px rgba(80,30,90,.18);padding:6px}
   #paper svg{width:100%;height:100%;display:block;touch-action:none}
   .r{cursor:pointer}
@@ -31,10 +37,12 @@
 <body>
 <div id="app">
   <div id="thumbs"></div>
-  <div id="stage"><div id="paper"></div></div>
+  <div id="stage"><div id="paper"></div><div id="ref"></div></div>
   <div id="name"></div>
   <div id="palette"></div>
   <div id="tools">
+    <button id="levelsBtn" style="background:#e8468f;box-shadow:0 4px 0 #a8235f">🗺️ লেভেল</button>
+    <button id="peek" style="display:none;background:#f59e0b;box-shadow:0 4px 0 #b45309">👀 দেখো</button>
     <button id="undo">↩ আগেরটা</button>
     <button id="clear">🗑 সব মুছো</button>
     <button id="saveBtn">💾 সেভ করো</button>
@@ -43,6 +51,7 @@
 </div>
 <div id="cheer">🎉 কী সুন্দর!</div>
 
+<script src="../../_shared/levels.js"></script>
 <script>
 (function(){
   'use strict';
@@ -138,6 +147,7 @@
     $('name').textContent = '🖌 ' + PICTURES[i].name + ' রং করো';
   }
   function remember(){
+    if (LVL) return;
     saved[pic] = regions.map(function(el){ return el.getAttribute('fill'); });
     persist();
     var t = $('thumbs').children[pic].querySelectorAll('.r');
@@ -154,6 +164,7 @@
     history.push([{ el: el, fill: old }]);
     setFill(el, next);
     tone(420 + Math.random() * 200, 900, 0, 0.14);
+    if (LVL) return levelCheck(el, next);
     remember();
     if (!cheered && regions.every(function(r){ return r.hasAttribute('fill'); })) {
       cheered = true;
@@ -206,9 +217,75 @@
     var b = document.createElement('button');
     b.innerHTML = markup(i); b.title = p.name; b.setAttribute('aria-label', p.name);
     paintSaved(b, i);
-    b.onclick = function(){ tone(500, 700, 0, 0.1); load(i); };
+    b.onclick = function(){ tone(500, 700, 0, 0.1); exitLevel(); load(i); };
     $('thumbs').appendChild(b);
   });
+
+  /* ---------- levels: copy the sample picture exactly ---------- */
+  var LVL = null, peekTimer = null;
+  var bn = GameLevels.bn;
+  function rng(seed){ return function(){ seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }; }
+  function levelCfg(n){ return { pic: (n - 1) % PICTURES.length, memory: n >= 15, peeks: n >= 18 ? 2 : 3, palette: n <= 8 ? 5 : n <= 14 ? 8 : 11 }; }
+  function targetColors(n, count){
+    var r = rng(n * 104729 + 7), pal = COLORS.filter(function(c){ return c[0] !== '#ffffff'; }).map(function(c){ return c[0]; });
+    pal = pal.sort(function(){ return r() - 0.5; }).slice(0, levelCfg(n).palette);
+    var out = [];
+    for (var i = 0; i < count; i++) {
+      var c; do { c = pal[Math.floor(r() * pal.length)]; } while (pal.length > 1 && i && c === out[i - 1]);
+      out.push(c);
+    }
+    return out;
+  }
+  function showRef(hidden){
+    $('ref').classList.toggle('hidden-ref', !!hidden);
+  }
+  function exitLevel(){
+    LVL = null; clearTimeout(peekTimer);
+    $('ref').className = ''; $('peek').style.display = 'none'; LV.setChip(false);
+  }
+  function startLevel(n){
+    var c = levelCfg(n);
+    exitLevel();
+    load(c.pic);
+    regions.forEach(function(el){ el.removeAttribute('fill'); });
+    history = [];
+    LVL = { n: n, target: targetColors(n, regions.length), miss: 0, peeks: c.peeks, memory: c.memory };
+    $('ref').innerHTML = markup(c.pic) + '<span>নমুনা</span>';
+    Array.prototype.forEach.call($('ref').querySelectorAll('.r'), function(el, k){ el.setAttribute('fill', LVL.target[k]); });
+    $('ref').className = 'on';
+    $('name').textContent = '🎯 নমুনার মতো হুবহু রং করো';
+    if (c.memory) {
+      $('name').textContent = '🧠 ৬ সেকেন্ড দেখে মনে রাখো!';
+      peekTimer = setTimeout(function(){ if (LVL) { showRef(true); $('name').textContent = '🧠 মনে করে রং করো · 👀 দিয়ে আবার দেখো'; } }, 6000);
+      $('peek').style.display = ''; $('peek').textContent = '👀 দেখো (' + bn(c.peeks) + ')';
+    }
+  }
+  $('peek').onclick = function(){
+    if (!LVL || !LVL.memory || LVL.peeks <= 0) return;
+    LVL.peeks--; this.textContent = '👀 দেখো (' + bn(LVL.peeks) + ')';
+    showRef(false); clearTimeout(peekTimer);
+    peekTimer = setTimeout(function(){ if (LVL) showRef(true); }, 2500);
+  };
+  function levelCheck(el, fill){
+    var k = regions.indexOf(el);
+    if (fill && fill !== LVL.target[k]) { LVL.miss++; tone(260, 180, 0.05, 0.2); }
+    var done = regions.every(function(r, i){ return r.getAttribute('fill') === LVL.target[i]; });
+    if (!done) return;
+    var miss = LVL.miss;
+    $('cheer').classList.add('show');
+    setTimeout(function(){ $('cheer').classList.remove('show'); }, 1500);
+    showRef(false);
+    LVL = null; $('peek').style.display = 'none';
+    LV.win(miss <= 1 ? 3 : miss <= 4 ? 2 : 1, 'ভুল রং: ' + bn(miss) + ' বার' + (miss > 1 ? '<br><small>১টার বেশি ভুল না হলে ৩ স্টার</small>' : ''));
+  }
+  var LV = GameLevels.create({
+    id: 'coloring-book', total: 20, theme: 'candy', layout: 'grid',
+    title: '🎨 রং মেলানোর লেভেল', chip: 'tl',
+    goal: function(n){ var c = levelCfg(n); return PICTURES[c.pic].name + ' — নমুনার মতো রং করো · ' + bn(c.palette) + ' রকম রং' + (c.memory ? ' · 🧠 মনে রেখে (নমুনা লুকিয়ে যাবে)' : ''); },
+    onPlay: startLevel,
+    onClose: function(){}
+  });
+  $('levelsBtn').onclick = function(){ LV.open(); };
 
   load(0);
 })();

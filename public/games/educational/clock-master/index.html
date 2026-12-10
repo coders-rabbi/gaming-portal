@@ -42,6 +42,8 @@
   <section id="home" style="display:contents">
     <h1>🕒 ঘড়ি শেখো</h1>
     <p>ঘড়ি দেখে সময় বলতে শিখি!</p>
+    <button class="big" id="mapBtn" style="background:#e8468f;box-shadow:0 5px 0 #a8235f">🗺️ লেভেল ম্যাপ<small>২০টা লেভেল · ঘণ্টা থেকে মিনিট পর্যন্ত</small></button>
+    <p style="margin:2px 0 0;font-weight:800">অথবা অনুশীলন:</p>
     <div class="seg" id="levels"></div>
     <button class="big g" data-mode="read">👀 সময় বলো<small>ঘড়ি দেখে সঠিক উত্তর বেছে নাও</small></button>
     <button class="big b" data-mode="set">✋ কাঁটা ঘোরাও<small>যে সময় বলা হবে, ঘড়িতে বসাও</small></button>
@@ -71,6 +73,7 @@
   </section>
 </div>
 
+<script src="../../_shared/levels.js"></script>
 <script>
 (function(){
   'use strict';
@@ -166,9 +169,25 @@
 
   /* ---------- screens ---------- */
   function show(id){ ['home','game','end'].forEach(function(s){ $(s).style.display = s === id ? 'contents' : 'none'; $(s).classList.toggle('hide', s !== id); }); }
+  var LMODE = false, PRACTICE = LEVELS.length;
+  function levelCfg(n){
+    var step = n <= 4 ? 60 : n <= 8 ? 30 : n <= 12 ? 15 : n <= 16 ? 5 : 1;
+    return { step: step, mode: n % 2 ? 'read' : 'set', total: 5 + Math.floor(n / 4) };
+  }
+  var STEP_NAME = { 60:'পুরো ঘণ্টা', 30:'সাড়ে', 15:'সোয়া/পৌনে', 5:'৫ মিনিট', 1:'যেকোনো মিনিট' };
+  var LV = GameLevels.create({
+    id: 'clock-master', total: 20, theme: 'school', layout: 'vertical',
+    title: '🕒 ঘড়ির লেভেল ম্যাপ', avatar: '⏰', chip: 'tr',
+    names: Array.from({ length: 20 }, function(_, i){ var c = levelCfg(i + 1); return (c.mode === 'read' ? '👀 ' : '✋ ') + STEP_NAME[c.step]; }),
+    goal: function(n){ var c = levelCfg(n); return (c.mode === 'read' ? '👀 সময় বলো' : '✋ কাঁটা ঘোরাও') + ' · ' + STEP_NAME[c.step] + ' · ' + bn(c.total) + 'টা প্রশ্ন (' + bn(Math.ceil(c.total * 0.6)) + 'টা ঠিক = পাস)'; },
+    onPlay: function(n){ var c = levelCfg(n); LEVELS[PRACTICE] = { name:'লেভেল', step: c.step }; level = PRACTICE; LMODE = true; TOTAL = c.total; startMode(c.mode); },
+    onClose: home
+  });
+  $('mapBtn').onclick = function(){ LV.open(); };
   function home(){
+    if (LMODE) { LMODE = false; level = 0; TOTAL = 10; LV.setChip(false); }
     $('levels').innerHTML = '';
-    LEVELS.forEach(function(l, i){
+    LEVELS.slice(0, PRACTICE).forEach(function(l, i){
       var b = document.createElement('button'); b.textContent = l.name; b.className = i === level ? 'on' : '';
       b.onclick = function(){ level = i; home(); }; $('levels').appendChild(b);
     });
@@ -238,6 +257,13 @@
   }
   $('check').onclick = function(){ answer(current === target); };
   function finish(){
+    if (LMODE) {
+      var need = Math.ceil(TOTAL * 0.6), info = bn(TOTAL) + 'টির মধ্যে ' + bn(score) + 'টি প্রথম চেষ্টায় ঠিক';
+      beep([523, 659, 784, 1047]);
+      if (score >= need) LV.win(score >= TOTAL * 0.9 ? 3 : score >= TOTAL * 0.75 ? 2 : 1, info);
+      else LV.lose(info + ' (পাস করতে ' + bn(need) + 'টি লাগবে)');
+      return;
+    }
     var key = mode + level; best[key] = Math.max(best[key] || 0, score);
     try { localStorage.setItem(STORE, JSON.stringify(best)); } catch(e){}
     var st = score >= 9 ? 3 : score >= 6 ? 2 : 1;
@@ -249,7 +275,7 @@
   }
 
   Array.prototype.forEach.call(document.querySelectorAll('[data-mode]'), function(b){ b.onclick = function(){ beep([700]); startMode(b.dataset.mode); }; });
-  $('back').onclick = home;
+  $('back').onclick = function(){ if (LMODE) { LV.setChip(false); LV.open(); } else home(); };
   $('menu').onclick = home;
   $('again').onclick = function(){ startMode(mode); };
   home();

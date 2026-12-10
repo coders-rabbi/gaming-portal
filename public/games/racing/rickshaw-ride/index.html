@@ -41,7 +41,7 @@
   <h1>🛺 রিকশা রাইড</h1>
   <p>যাত্রী তোলো, গন্তব্যে নামাও, ভাড়া কামাও!</p>
   <p style="font-size:14px;opacity:.9">◀ ▶ বা সোয়াইপ করে লেন বদলাও।<br>যাত্রী তুলতে ও নামাতে <b>বাম লেনে</b> থাকো।<br>🔔 ঘণ্টা বাজালে গরু ও পথচারী সরে যায়।<br>গাড়ি, বাস আর গর্ত থেকে সাবধান!</p>
-  <button id="startBtn">▶ শুরু করো</button>
+  <button id="startBtn">🗺️ লেভেল ম্যাপ</button>
 </div></div>
 
 <div class="screen hide" id="overScreen"><div class="card">
@@ -50,6 +50,7 @@
   <button id="againBtn">⟳ আবার চালাও</button>
 </div></div>
 
+<script src="../../_shared/levels.js"></script>
 <script>
 (function(){
   'use strict';
@@ -105,7 +106,7 @@
     clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove('show'); }, 1400);
   }
   function hud(){
-    $('fare').textContent = '💰 ৳' + bn(S.fare);
+    $('fare').textContent = '💰 ৳' + bn(S.fare) + '/' + bn(GOAL);
     $('dist').textContent = '📍 ' + bn(Math.floor(S.dist)) + ' মি';
     $('lives').textContent = '❤️'.repeat(S.lives) + '🤍'.repeat(3 - S.lives);
     var p = S.passenger;
@@ -140,20 +141,20 @@
     var lane = pick([-1, 0, 1]);
     S.things.push({ type: type, lane: lane, x: lane, z: FAR, v: type === 'bus' || type === 'car' || type === 'cng' ? rand(3, 6) : 0, color: pick(['#d62828','#1d4ed8','#7b2cbf','#f77f00','#0f766e']), flee: 0 });
     // sometimes block a second lane, always leaving one free
-    if (S.dist > 250 && Math.random() < 0.35) {
+    if (S.dist > 260 - LVL * 12 && Math.random() < 0.2 + LVL * 0.015) {
       var other = pick([-1, 0, 1].filter(function(l){ return l !== lane; }));
       S.things.push({ type: 'pothole', lane: other, x: other, z: FAR + 2, v: 0, flee: 0 });
     }
   }
   function update(dt){
-    S.speed = Math.min(26, 12 + S.dist / 90);
+    S.speed = Math.min(24 + LVL * 0.4, 11 + LVL * 0.45 + S.dist / 90);
     var step = S.speed * dt;
     S.dist += step; S.wheel += step;
     S.x += (S.lane - S.x) * Math.min(1, dt * 11);
     S.inv = Math.max(0, S.inv - dt); S.bellCool = Math.max(0, S.bellCool - dt); S.shake = Math.max(0, S.shake - dt);
 
     S.nextObs -= step;
-    if (S.nextObs <= 0) { spawnObstacle(); S.nextObs = Math.max(17, 32 - S.dist / 100) + rand(0, 8); }
+    if (S.nextObs <= 0) { spawnObstacle(); S.nextObs = Math.max(19 - LVL * 0.3, 34 - LVL * 0.7 - S.dist / 100) + rand(0, 8); }
 
     // passengers and drop points live on the left kerb
     if (!S.passenger) {
@@ -180,6 +181,7 @@
             } else if (o.type === 'flag' && S.passenger) {
               var fare = Math.round(S.passenger.len / 4 / 5) * 5;
               S.fare += fare; S.passenger = null; S.stopAt = 35; coinSound(); toast('ভাড়া পেলে ৳' + bn(fare) + ' 🎉');
+              if (S.fare >= GOAL) { hud(); return win(); }
             }
             S.things.splice(i, 1); continue;
           } else if (o.type === 'flag' && S.passenger) { S.passenger.flag = false; S.passenger.left = 40; toast('গন্তব্য পার হয়ে গেল!'); }
@@ -202,8 +204,12 @@
     S.running = false;
     var isBest = S.fare > best;
     if (isBest) { best = S.fare; try { localStorage.setItem(STORE, best); } catch(e){} }
-    $('overText').innerHTML = 'ভাড়া কামালে: <b>৳' + bn(S.fare) + '</b><br>পথ চললে: <b>' + bn(Math.floor(S.dist)) + ' মিটার</b><br>' + (isBest ? '🏆 নতুন সেরা!' : 'সেরা আয়: ৳' + bn(best));
-    $('overScreen').classList.remove('hide');
+    LV.lose('ভাড়া কামালে ৳' + bn(S.fare) + ' / লক্ষ্য ৳' + bn(GOAL));
+  }
+  function win(){
+    S.running = false;
+    if (S.fare > best) { best = S.fare; try { localStorage.setItem(STORE, best); } catch(e){} }
+    LV.win(S.lives, '💰 ৳' + bn(S.fare) + ' কামাই · ' + bn(Math.floor(S.dist)) + ' মিটার পথ' + (S.lives < 3 ? '<br><small>ধাক্কা না খেলে ৩ স্টার</small>' : ''));
   }
 
   /* ---------- drawing ---------- */
@@ -345,14 +351,25 @@
     draw();
     requestAnimationFrame(frame);
   }
+  var AREAS = ['মিরপুর','ধানমন্ডি','মোহাম্মদপুর','ফার্মগেট','শাহবাগ','নিউ মার্কেট','লালবাগ','পুরান ঢাকা','সদরঘাট','মতিঝিল',
+    'গুলিস্তান','কমলাপুর','রামপুরা','বাড্ডা','গুলশান','বনানী','মহাখালী','উত্তরা','টঙ্গী','সাভার'];
+  var LVL = 1, GOAL = 60;
+  function goalFor(n){ return 40 + n * 20; }
+  var LV = GameLevels.create({
+    id: 'rickshaw-ride', total: AREAS.length, theme: 'city', layout: 'vertical',
+    title: '🛺 ঢাকা শহরের ম্যাপ', names: AREAS, avatar: '🛺', chip: 'bl',
+    goal: function(n){ return AREAS[n - 1] + ' এলাকায় ৳' + bn(goalFor(n)) + ' ভাড়া কামাও (৩টা লাইফ)'; },
+    onPlay: function(n){ LVL = n; GOAL = goalFor(n); start(); },
+    onClose: function(){ $('startScreen').classList.remove('hide'); }
+  });
   function start(){
     reset(); S.running = true;
     $('startScreen').classList.add('hide'); $('overScreen').classList.add('hide');
     S.things.push({ type: 'person', lane: -1, x: -1, z: 45, v: 0 }); S.nextObs = 70;
     hud(); bellSound();
   }
-  $('startBtn').onclick = start;
-  $('againBtn').onclick = start;
+  $('startBtn').onclick = function(){ $('startScreen').classList.add('hide'); LV.open(); };
+  $('againBtn').onclick = function(){ $('overScreen').classList.add('hide'); LV.open(); };
 
   reset(); hud();
   requestAnimationFrame(frame);

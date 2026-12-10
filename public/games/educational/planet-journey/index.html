@@ -34,6 +34,7 @@
   <div id="buttons"></div>
 </div></div>
 
+<script src="../../_shared/levels.js"></script>
 <script>
 (function(){
   'use strict';
@@ -139,10 +140,11 @@
 
   /* ---------- state ---------- */
   var S = null, mode = 'menu', keys = {}, goalX = null, goalY = null;
-  function newStage(i){
-    var p = PLANETS[i], hard = !!p.hard;
-    S = { i: i, p: p, hard: hard, x: W / 2, y: H * 0.78, shield: S && S.shield > 0 ? S.shield : 3, fuel: 100, score: S ? S.score : 0,
-      time: 0, length: hard ? 34 : 18 + i * 2, items: [], nextRock: 1, nextStar: 0.6, nextFuel: 4, inv: 0, shake: 0 };
+  // level n (1..20): planets repeat in laps, every lap faster and denser
+  function newStage(n){
+    var i = (n - 1) % PLANETS.length, p = PLANETS[i], d = n - 1, hard = !!p.hard || n % 5 === 0;
+    S = { n: n, i: i, d: d, p: p, hard: hard, x: W / 2, y: H * 0.78, shield: 3, fuel: 100, score: 0, quizMiss: false,
+      time: 0, length: (hard ? 26 : 16) + d * 1.1, items: [], nextRock: 1, nextStar: 0.6, nextFuel: 4, inv: 0, shake: 0 };
   }
   function launch(){ mode = 'fly'; $('screen').classList.add('hide'); goalX = goalY = null; sfx.launch(); }
 
@@ -160,12 +162,19 @@
     $('screen').classList.remove('hide');
   }
 
+  var LAP = ['', ' · ২য় অভিযান', ' · ৩য় অভিযান'];
+  var LV = GameLevels.create({
+    id: 'planet-journey', total: 20, theme: 'space', layout: 'vertical',
+    title: '🚀 মহাকাশ ভ্রমণের ম্যাপ', avatar: '🚀', chip: false,
+    names: Array.from({ length: 20 }, function(_, k){ return PLANETS[k % PLANETS.length].name + (k >= PLANETS.length ? ' ' + bn(Math.floor(k / PLANETS.length) + 1) : ''); }),
+    goal: function(n){ var p = PLANETS[(n - 1) % PLANETS.length]; return p.name + '-এ পৌঁছাও' + LAP[Math.floor((n - 1) / PLANETS.length)] + ' · তারপর কুইজ' + (p.hard || n % 5 === 0 ? ' · 🔥 ঘন গ্রহাণু' : ''); },
+    onPlay: function(n){ newStage(n); launch(); },
+    onClose: menu
+  });
   function menu(){
     mode = 'menu'; S = null;
-    var i = Math.min(save.stage, PLANETS.length - 1);
-    newStage(i);
-    var buttons = [[(i ? '▶ ' + PLANETS[i].name + ' যাত্রা চালিয়ে যাও' : '🚀 যাত্রা শুরু'), function(){ launch(); }]];
-    if (i) buttons.push(['শুরু থেকে', function(){ save.stage = 0; persist(); S = null; newStage(0); launch(); }, 'alt']);
+    newStage(1);
+    var buttons = [['🗺️ গ্রহের ম্যাপ (২০ লেভেল)', function(){ $('screen').classList.add('hide'); LV.open(); }]];
     show('🚀 গ্রহ ভ্রমণ', '<p>রকেট চালিয়ে এক গ্রহ থেকে আরেক গ্রহে যাও, আর নতুন কিছু শেখো!</p><p style="font-size:14px;opacity:.85">আঙুল বা মাউস টেনে, অথবা অ্যারো কী দিয়ে রকেট চালাও।<br>পাথর এড়াও ☄️ · তারা কুড়াও ⭐ · জ্বালানি নাও ⛽</p>', 'earth', buttons);
   }
 
@@ -180,7 +189,7 @@
     show('❓ কুইজ', '<p><b>' + p.q + '</b></p><p id="qmsg">&nbsp;</p>', p, opts.map(function(o){
       return [o, function(el){
         if (done) return;
-        if (o !== right) { firstTry = false; el.className = 'no'; $('qmsg').textContent = 'আবার চেষ্টা করো!'; sfx.wrong(); return; }
+        if (o !== right) { firstTry = false; S.quizMiss = true; el.className = 'no'; $('qmsg').textContent = 'আবার চেষ্টা করো!'; sfx.wrong(); return; }
         done = true; el.className = 'ok'; sfx.star();
         if (firstTry) { S.score += 50; S.shield = Math.min(3, S.shield + 1); $('qmsg').textContent = '🎉 সঠিক! +৫০ পয়েন্ট, +১ ঢাল'; }
         else $('qmsg').textContent = '✔ সঠিক!';
@@ -189,23 +198,14 @@
     }));
   }
   function nextStage(){
-    var n = S.i + 1;
-    save.best = Math.max(save.best, S.score);
-    if (n >= PLANETS.length) {
-      save.stage = 0; persist(); mode = 'card'; sfx.win();
-      show('🏆 অভিযান সফল!', '<p>তুমি সব গ্রহ ঘুরে এসেছো!</p><p>মোট পয়েন্ট: <b>' + bn(S.score) + '</b><br>সেরা: ' + bn(save.best) + '</p>', 'earth', [['⟳ আবার ভ্রমণ', function(){ S = null; newStage(0); launch(); }]]);
-      return;
-    }
-    save.stage = n; persist();
-    var score = S.score, shield = S.shield;
-    newStage(n); S.score = score; S.shield = shield; mode = 'card';
-    show('পরের গন্তব্য: ' + S.p.name, S.hard ? '<p style="color:#ffb199"><b>🔥 কঠিন পথ! সামনে ঘন গ্রহাণু বলয়।</b></p>' : '<p>রকেট তৈরি তো?</p>', S.p, [['🚀 উড়ে চলো', launch]]);
+    mode = 'card'; $('screen').classList.add('hide');
+    save.best = Math.max(save.best, S.score); persist();
+    var stars = Math.max(1, S.shield - (S.quizMiss ? 1 : 0));
+    LV.win(stars, '⭐ পয়েন্ট ' + bn(S.score) + ' · ঢাল বাকি ' + bn(S.shield) + (stars < 3 ? '<br><small>ধাক্কা না খেয়ে আর কুইজ প্রথমবারে ঠিক হলে ৩ স্টার</small>' : ''));
   }
   function fail(why){
     mode = 'card'; save.best = Math.max(save.best, S.score); persist();
-    var i = S.i;
-    show('অভিযান থেমে গেল', '<p>' + why + '</p><p>পয়েন্ট: <b>' + bn(S.score) + '</b></p>', S.p,
-      [['⟳ আবার চেষ্টা', function(){ S = null; newStage(i); launch(); }], ['🏠 মেনু', menu, 'alt']]);
+    LV.lose(why + '<br>পয়েন্ট: <b>' + bn(S.score) + '</b>');
   }
 
   /* ---------- controls ---------- */
@@ -237,8 +237,8 @@
     S.nextRock -= dt; S.nextStar -= dt; S.nextFuel -= dt;
     var wide = Math.max(1, Math.min(2.2, W / 420));
     if (S.nextRock <= 0 && !arriving) {
-      add('rock', rand(14, 30), rand(150, 230) + S.i * 14 + (S.hard ? 60 : 0));
-      S.nextRock = (S.hard ? 0.32 : Math.max(0.42, 0.95 - S.i * 0.07)) / wide;
+      add('rock', rand(14, 30), rand(150, 230) + S.d * 9 + (S.hard ? 45 : 0));
+      S.nextRock = (S.hard ? Math.max(0.28, 0.42 - S.d * 0.006) : Math.max(0.36, 0.95 - S.d * 0.035)) / wide;
     }
     if (S.nextStar <= 0) { add('star', 13, 190); S.nextStar = rand(0.7, 1.4); }
     if (S.nextFuel <= 0) { add('fuel', 16, 170); S.nextFuel = rand(4.5, 6.5); }

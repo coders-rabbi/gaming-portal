@@ -51,6 +51,7 @@
   <h1 id="title"></h1><div id="text"></div><div id="buttons"></div>
 </div></div>
 
+<script src="../../_shared/levels.js"></script>
 <script>
 (function(){
   'use strict';
@@ -144,7 +145,7 @@
     card(scene.name + (cfg.hard ? ' · 🔥 কঠিন' : ''),
       '<p>নিচের ' + bn(left) + 'টি জিনিস খুঁজে বের করো।</p>' + (cfg.hard ? '<p style="color:#ffb199"><b>অনেক ভিড়, আর সময় মাত্র ' + bn(cfg.time) + ' সেকেন্ড!</b></p>' : '<p style="font-size:14px;opacity:.85">কোনো সময়সীমা নেই। আটকে গেলে 💡 চাপো।</p>'),
       [['▶ খোঁজা শুরু', function(){ $('screen').classList.add('hide'); playing = true; tone(520, 780, 0, 0.15, 0.2); }]]
-        .concat(n > 1 ? [['লেভেল ১ থেকে শুরু', function(){ load(1); }, 'alt']] : []));
+        .concat([['🗺️ লেভেল ম্যাপ', function(){ $('screen').classList.add('hide'); LV.open(); }, 'alt']]));
     playing = false;
   }
 
@@ -188,11 +189,10 @@
     playing = false;
     var n = level, next = n + 1;
     var stars = Math.max(1, 3 - (hintsUsed ? 1 : 0) - (misses > 4 ? 1 : 0));
-    save.level = next; persist();
+    save.level = Math.min(20, next); persist();
     setTimeout(function(){
       [523, 659, 784, 1047].forEach(function(f, i){ tone(f, 0, i * 0.11, 0.28, 0.2); });
-      card('🎉 সব পাওয়া গেছে!', '<p style="font-size:40px;margin:0">' + '⭐'.repeat(stars) + '☆'.repeat(3 - stars) + '</p><p>ভুল চাপ: ' + bn(misses) + '</p>' + (isHard(next) ? '<p style="color:#ffb199"><b>সামনে কঠিন লেভেল! 🔥</b></p>' : ''),
-        [['লেভেল ' + bn(next) + ' ▶', function(){ load(next); }]]);
+      LV.win(stars, 'ভুল চাপ: ' + bn(misses) + (hintsUsed ? ' · 💡 ব্যবহার: ' + bn(hintsUsed) : '') + (isHard(next) && n < 20 ? '<br><b style="color:#e8590c">সামনে কঠিন লেভেল! 🔥</b>' : ''));
     }, 850);
   }
 
@@ -202,13 +202,21 @@
     if (time <= 0) {
       time = 0; playing = false; tone(300, 100, 0, 0.5, 0.25, 'sawtooth');
       var n = level;
-      card('⏰ সময় শেষ!', '<p>আর ' + bn(left) + 'টি বাকি ছিল।</p>', [['⟳ আবার চেষ্টা', function(){ load(n); }]]);
+      LV.lose('⏰ সময় শেষ! আর ' + bn(left) + 'টি বাকি ছিল।');
     }
     hud();
   }, 250);
 
   window.addEventListener('resize', size);
-  load(Math.max(1, save.level | 0));
+  var LV = GameLevels.create({
+    id: 'hidden-objects', total: 20, theme: 'garden', layout: 'vertical',
+    title: '🔎 লুকানো জিনিসের ম্যাপ', avatar: '🔎', chip: false,
+    names: Array.from({ length: 20 }, function(_, i){ return (isHard(i + 1) ? '🔥 ' : '') + SCENES[i % SCENES.length].name; }),
+    goal: function(n){ var c = config(n); return bn(c.targets) + 'টা জিনিস খুঁজে বের করো · ভিড়ে ' + bn(c.count) + 'টা জিনিস' + (c.time ? ' · ⏱ ' + bn(c.time) + ' সেকেন্ড' : ''); },
+    onPlay: function(n){ load(n); $('screen').classList.add('hide'); playing = true; tone(520, 780, 0, 0.15, 0.2); },
+    onClose: function(){ load(level || 1); }
+  });
+  load(Math.min(20, Math.max(1, save.level | 0)));
 })();
 </script>
 </body>

@@ -32,6 +32,7 @@
   <h1 id="title"></h1><div id="text"></div><div id="buttons"></div>
 </div></div>
 
+<script src="../../_shared/levels.js"></script>
 <script>
 (function(){
   'use strict';
@@ -92,7 +93,7 @@
   /* ---------- levels: every 5th is HARD ---------- */
   function isHard(n){ return n % 5 === 0; }
   function config(n){
-    var h = isHard(n), k = Math.min(n, 25);
+    var h = isHard(n), k = Math.min(n, 20);
     return { goal: h ? 120 + k * 8 : 60 + k * 10, time: h ? 55 : 60, speed: h ? 1.45 : 1 + k * 0.02,
       sharks: h ? 2 : n < 3 ? 0 : 1, jelly: h ? 3 : n < 2 ? 0 : 1 };
   }
@@ -142,19 +143,29 @@
     if (isHard(n)) note(W / 2, H * 0.45, '🔥 কঠিন! হাঙর থেকে সাবধান', '#ffb199');
   }
   function menu(){
-    state = 'menu'; setup(save.level);
+    state = 'menu'; setup(Math.min(20, save.level || 1));
     card('🎣 মাছ শিকার', '<p>নৌকা সরাও, টেটা ছোড়ো, মাছ ধরো!</p><p style="font-size:14px;opacity:.92">পানিতে আঙুল টেনে নৌকা সরাও, ছেড়ে দিলেই টেটা ছুটবে।<br>কিবোর্ডে ◀ ▶ আর স্পেস।<br>🦈 হাঙর মাছ খেয়ে ফেলে · 🪼 জেলিফিশ টেটা আটকায়<br>প্রতি ৫ম লেভেল কঠিন 🔥</p>' + (save.total ? '<p>মোট মাছ ধরেছো: ' + bn(save.total) + '</p>' : ''),
-      [['▶ লেভেল ' + bn(save.level) + ' শুরু', function(){ start(save.level); }]].concat(save.level > 1 ? [['লেভেল ১ থেকে শুরু', function(){ start(1); }, 'alt']] : []));
+      [['🗺️ লেভেল ম্যাপ (২০টা)', function(){ $('screen').classList.add('hide'); LV.open(); }]]);
   }
+  var SPOTS = ['পুকুর ঘাট','খাল পাড়','বিল','হাওর','পদ্মা নদী','মেঘনা','যমুনা','সুরমা','কর্ণফুলী','বঙ্গোপসাগর',
+    'চর এলাকা','ম্যানগ্রোভ','সেন্ট মার্টিন','প্রবাল দ্বীপ','গভীর সাগর','ঝড়ের সাগর','ডলফিন উপসাগর','তিমির পথ','হাঙরের এলাকা','রহস্য সাগর'];
+  var LV = GameLevels.create({
+    id: 'fishing-fun', total: 20, theme: 'ocean', layout: 'horizontal',
+    title: '🎣 মাছ ধরার সমুদ্র ম্যাপ', avatar: '⛵', chip: false,
+    names: SPOTS.map(function(n, i){ return (isHard(i + 1) ? '🔥 ' : '') + n; }),
+    goal: function(n){ var c = config(n); return bn(c.time) + ' সেকেন্ডে ' + bn(c.goal) + ' পয়েন্টের মাছ ধরো' + (c.sharks ? ' · 🦈 ' + bn(c.sharks) : '') + (c.jelly ? ' · 🪼 ' + bn(c.jelly) : ''); },
+    onPlay: function(n){ start(n); },
+    onClose: menu
+  });
   function finish(){
     state = 'over';
     var n = level, won = score >= cfg.goal, got = score, count = caughtCount;
     save.total += count; if (won) save.level = n + 1; persist();
     if (won) sfx.win(); else sfx.lose();
     var stars = score >= cfg.goal * 1.5 ? 3 : score >= cfg.goal * 1.2 ? 2 : 1;
-    card(won ? '🎉 দারুণ শিকার!' : '⏰ সময় শেষ',
-      (won ? '<p style="font-size:34px;margin:0">' + '⭐'.repeat(stars) + '☆'.repeat(3 - stars) + '</p>' : '') + '<p>পয়েন্ট <b>' + bn(got) + '</b> / ' + bn(cfg.goal) + '<br>মাছ ধরেছো ' + bn(count) + ' টি</p>' + (won && isHard(n + 1) ? '<p style="color:#ffd0c2"><b>সামনে কঠিন লেভেল! 🔥</b></p>' : ''),
-      [won ? ['লেভেল ' + bn(n + 1) + ' ▶', function(){ start(n + 1); }] : ['⟳ আবার চেষ্টা', function(){ start(n); }], ['☰ মেনু', menu, 'alt']]);
+    var info = 'পয়েন্ট <b>' + bn(got) + '</b> / ' + bn(cfg.goal) + ' · মাছ ' + bn(count) + ' টি';
+    if (won) LV.win(stars, info + (isHard(n + 1) && n < 20 ? '<br><b style="color:#e8590c">সামনে কঠিন লেভেল! 🔥</b>' : ''));
+    else LV.lose('⏰ সময় শেষ! ' + info);
   }
   function note(x, y, text, color){ popups.push({ x: Math.max(80, Math.min(W - 80, x)), y: y, text: text, color: color || '#fff', t: 1.4 }); }
 

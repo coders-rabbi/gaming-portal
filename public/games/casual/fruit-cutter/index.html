@@ -34,6 +34,7 @@
   <h1 id="title"></h1><div id="text"></div><div id="buttons"></div>
 </div></div>
 
+<script src="../../_shared/levels.js"></script>
 <script>
 (function(){
   'use strict';
@@ -139,12 +140,21 @@
     if (!kids && isHard(n)) popups.push({ x: W / 2, y: H * 0.3, text: '🔥 কঠিন লেভেল!', color: '#ff8a75', t: 1.8, size: 34 });
   }
   function menu(){
-    state = 'menu'; clearAll(); cfg = config(false, save.level); level = save.level; score = 0; lives = 3; hud();
+    level = Math.min(20, save.level || 1);
+    state = 'menu'; clearAll(); cfg = config(false, level); score = 0; lives = 3; hud();
     card('🍉 ফল কাটা 🔪', '<p>আঙুল বা মাউস টেনে উড়ন্ত ফল কেটে ফেলো!</p><p style="font-size:14px;opacity:.9">💣 বোমা কেটো না। ৩টি ফল মাটিতে পড়লে খেলা শেষ।<br>প্রতি ৫ম লেভেল কঠিন 🔥</p>' + (save.best ? '<p>এক লেভেলে সেরা: ' + bn(save.best) + '</p>' : ''), [
-      ['▶ লেভেল ' + bn(save.level) + ' খেলো', function(){ start(false, save.level); }],
+      ['🗺️ লেভেল ম্যাপ (২০টা)', function(){ $('screen').classList.add('hide'); LV.open(); }],
       ['🧒 ছোটদের খেলা<small>বোমা নেই, হার নেই, ধীরে ধীরে</small>', function(){ start(true, 1); }, 'g']
-    ].concat(save.level > 1 ? [['লেভেল ১ থেকে শুরু', function(){ start(false, 1); }, 'alt']] : []));
+    ]);
   }
+  var LV = GameLevels.create({
+    id: 'fruit-cutter', total: 20, theme: 'fruit', layout: 'vertical',
+    title: '🍉 ফলের বাগান ম্যাপ', avatar: '🔪', chip: false,
+    names: ['🍎','🍌','🍇','🍊','🔥🍍','🍓','🥭','🍑','🍒','🔥🍉','🍐','🥝','🍋','🫐','🔥🥥','🍈','🍏','🥑','🍅','🔥🍉'],
+    goal: function(n){ var c = config(false, n); return bn(c.goal) + 'টা ফল কাটো' + (c.bombs >= 0.1 ? ' · 💣 বোমা থেকে সাবধান' : '') + ' · ৩টা লাইফ'; },
+    onPlay: function(n){ start(false, n); },
+    onClose: menu
+  });
 
   function toss(){
     var count = 1 + Math.floor(Math.random() * cfg.max), grav = H * 1.05 * cfg.grav;
@@ -193,8 +203,7 @@
     var n = level, got = score;
     setTimeout(function(){
       if (state !== 'over') return;
-      card('খেলা শেষ!', '<p>' + why + '</p><p>কেটেছো <b>' + bn(got) + '</b> / ' + bn(cfg.goal) + '</p>', [
-        ['⟳ আবার চেষ্টা', function(){ start(false, n); }], ['☰ মেনু', menu, 'alt']]);
+      LV.lose(why + '<br>কেটেছো <b>' + bn(got) + '</b> / ' + bn(cfg.goal));
     }, 900);
   }
   function win(){
@@ -205,8 +214,7 @@
     setTimeout(function(){
       if (state !== 'over') return;
       sfx.win();
-      card(isHard(n) ? '🔥 কঠিন লেভেল জয়!' : '🎉 লেভেল পার!', '<p style="font-size:36px;margin:0">' + '⭐'.repeat(left) + '☆'.repeat(3 - left) + '</p><p>কেটেছো <b>' + bn(got) + '</b> টি</p>' + (isHard(next) ? '<p style="color:#ffb199"><b>সামনে কঠিন লেভেল! 🔥</b></p>' : ''), [
-        ['লেভেল ' + bn(next) + ' ▶', function(){ start(false, next); }], ['☰ মেনু', menu, 'alt']]);
+      LV.win(left, 'কেটেছো <b>' + bn(got) + '</b> টি' + (isHard(next) && n < 20 ? '<br><b style="color:#e8590c">সামনে কঠিন লেভেল! 🔥</b>' : ''));
     }, 700);
   }
 

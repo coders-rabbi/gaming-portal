@@ -54,6 +54,8 @@
     <div style="font-size:64px">🛒</div>
     <h1>বাজার করি</h1>
     <p>টাকা চিনি, হিসাব শিখি!</p>
+    <button class="big" id="mapBtn" style="background:#e8468f;box-shadow:0 5px 0 #a8235f">🗺️ বাজারের ম্যাপ<small>২০টা দোকান · লেভেল খেলো</small></button>
+    <p style="margin:2px 0 0;font-weight:800">অথবা যেমন খুশি অনুশীলন:</p>
     <div class="seg" id="levels"></div>
     <button class="big g" data-mode="pay">💵 দাম মিটাও<small>ঠিক ঠিক টাকা গুনে দাও</small></button>
     <button class="big b" data-mode="change">🤝 ভাংতি দাও<small>তুমি দোকানি — কত ফেরত দেবে?</small></button>
@@ -84,10 +86,11 @@
   </section>
 </div>
 
+<script src="../../_shared/levels.js"></script>
 <script>
 (function(){
   'use strict';
-  var TOTAL = 10, STORE = 'bazarShop.v1';
+  var TOTAL = 10, LCFG = null, LN = 0, STORE = 'bazarShop.v1';
   var $ = function(id){ return document.getElementById(id); };
   var LEVELS = [
     { name:'সহজ',   money:[1,2,5,10],               min:3,  max:20 },
@@ -142,8 +145,28 @@
   }
 
   function show(id){ ['home','game','end'].forEach(function(s){ $(s).classList.toggle('hide', s !== id); }); window.scrollTo(0, 0); }
+  var SHOPS = ['🍎 ফলের দোকান','🥚 ডিমের দোকান','🍞 বেকারি','🥕 সবজি বাজার','📒 খাতা-কলম','🐟 মাছ বাজার','🧸 খেলনার দোকান','🥛 দুধের দোকান','🍫 মিষ্টির দোকান','🎈 মেলার দোকান',
+    '👕 কাপড়ের দোকান','👟 জুতার দোকান','📚 বইয়ের দোকান','🍚 চালের আড়ত','⌚ ঘড়ির দোকান','🛺 রিকশা ভাড়া','💡 ইলেকট্রনিক্স','🚲 সাইকেল দোকান','💍 গয়নার দোকান','🏬 সুপার মার্কেট'];
+  var MODE_LABEL = { pay:'💵 দাম মিটাও', change:'🤝 ভাংতি দাও', sum:'🧮 মোট হিসাব' };
+  function levelCfg(n){
+    var tier = n <= 6 ? 0 : n <= 13 ? 1 : 2;
+    return { tier: tier, mode: ['pay', 'change', 'sum'][(n - 1) % 3], total: 5 + Math.floor(n / 5),
+      money: LEVELS[tier].money,
+      min: tier === 0 ? 2 + n : tier === 1 ? 10 + n : 40 + n * 2,
+      max: tier === 0 ? Math.min(19, 8 + n * 2) : tier === 1 ? 20 + (n - 6) * 12 : 100 + (n - 13) * 55,
+      sumTop: tier === 0 ? 5 + n : tier === 1 ? 20 + (n - 6) * 5 : 60 + (n - 13) * 15 };
+  }
+  var LV = GameLevels.create({
+    id: 'bazar-shop', total: 20, theme: 'fruit', layout: 'horizontal',
+    title: '🛒 বাজারের ম্যাপ', names: SHOPS, avatar: '🛒', chip: 'tr',
+    goal: function(n){ var c = levelCfg(n); return MODE_LABEL[c.mode] + ' · ৳' + bn(c.min) + '–৳' + bn(c.max) + ' · ' + bn(c.total) + 'টা প্রশ্ন (' + bn(Math.ceil(c.total * 0.6)) + 'টা ঠিক = পাস)'; },
+    onPlay: function(n){ var c = levelCfg(n); LN = n; LCFG = c; level = c.tier; TOTAL = c.total; startMode(c.mode); },
+    onClose: home
+  });
+  $('mapBtn').onclick = function(){ LV.open(); };
   function home(){
     clearTimeout(timer);
+    LCFG = null; TOTAL = 10; LV.setChip(false);
     $('levels').innerHTML = '';
     LEVELS.forEach(function(l, i){
       var b = document.createElement('button'); b.textContent = l.name; b.className = i === level ? 'on' : '';
@@ -164,7 +187,7 @@
   function next(){
     if (q >= TOTAL) return finish();
     q++; firstTry = true; locked = false; given = [];
-    var cfg = LEVELS[level], goods = shuffle(GOODS.slice()), last = target;
+    var cfg = LCFG || LEVELS[level], goods = shuffle(GOODS.slice()), last = target;
     $('progress').textContent = 'প্রশ্ন ' + bn(q) + '/' + bn(TOTAL);
     $('score').textContent = '⭐ ' + bn(score);
     $('msg').textContent = '';
@@ -183,7 +206,7 @@
       $('question').textContent = 'ক্রেতা দিল ' + taka(paid) + ' — কত ফেরত দেবে?';
     } else {
       var count = level === 2 ? 3 : 2, prices = [], html = '';
-      var top = level === 0 ? 10 : level === 1 ? 50 : 150;
+      var top = LCFG ? LCFG.sumTop : level === 0 ? 10 : level === 1 ? 50 : 150;
       for (var i = 0; i < count; i++) { prices.push(int(level === 2 ? 20 : 2, top)); html += itemCard(goods[i], prices[i]); }
       target = sum(prices);
       $('goods').innerHTML = html;
@@ -226,6 +249,13 @@
     }
   }
   function finish(){
+    if (LCFG) {
+      var need = Math.ceil(TOTAL * 0.6), info = bn(TOTAL) + 'টির মধ্যে ' + bn(score) + 'টি প্রথম চেষ্টায় ঠিক';
+      beep([523, 659, 784, 1047]);
+      if (score >= need) LV.win(score >= TOTAL * 0.9 ? 3 : score >= TOTAL * 0.75 ? 2 : 1, info);
+      else LV.lose(info + ' (পাস করতে ' + bn(need) + 'টি লাগবে)');
+      return;
+    }
     var key = mode + level; best[key] = Math.max(best[key] || 0, score);
     try { localStorage.setItem(STORE, JSON.stringify(best)); } catch(e){}
     var st = score >= 9 ? 3 : score >= 6 ? 2 : 1;
@@ -242,6 +272,7 @@
   $('back').onclick = home;
   $('menu').onclick = home;
   $('again').onclick = function(){ startMode(mode); };
+  $('back').onclick = function(){ if (LCFG) { clearTimeout(timer); LV.setChip(false); LV.open(); } else home(); };
   home();
 })();
 </script>
