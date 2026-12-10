@@ -42,12 +42,13 @@
   var CSS = '' +
     '.gl-ov{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;font-family:"Hind Siliguri","Noto Sans Bengali","Segoe UI",system-ui,sans-serif;color:#fff;-webkit-user-select:none;user-select:none;touch-action:manipulation}' +
     '.gl-ov *{box-sizing:border-box}' +
-    '.gl-top{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:10px 14px;background:rgba(10,15,40,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:3}' +
-    '.gl-top h2{margin:0;font-size:clamp(16px,4vw,22px);font-weight:800;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
-    '.gl-pill{background:rgba(255,255,255,.18);border-radius:999px;padding:5px 12px;font-weight:700;font-size:14px;white-space:nowrap}' +
-    '.gl-x{border:0;background:rgba(255,255,255,.2);color:#fff;width:36px;height:36px;border-radius:50%;font-size:18px;cursor:pointer}' +
+    '.gl-top{flex:0 0 auto;display:flex;align-items:center;gap:clamp(5px,2vw,10px);padding:clamp(5px,2vmin,10px) clamp(8px,3vw,14px);background:rgba(10,15,40,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:3}' +
+    '.gl-top h2{margin:0;font-size:clamp(14px,4.4vmin,22px);font-weight:800;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '.gl-pill{background:rgba(255,255,255,.18);border-radius:999px;padding:clamp(3px,1.2vmin,5px) clamp(7px,2.4vw,12px);font-weight:700;font-size:clamp(11px,3.4vmin,14px);white-space:nowrap}' +
+    '.gl-x{border:0;background:rgba(255,255,255,.2);color:#fff;flex:0 0 auto;width:clamp(28px,9vmin,36px);height:clamp(28px,9vmin,36px);border-radius:50%;font-size:clamp(14px,4.5vmin,18px);padding:0;cursor:pointer}' +
     '.gl-scroll{flex:1 1 auto;overflow:auto;position:relative;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}' +
     '.gl-world{position:relative;margin:0 auto;overflow:hidden}' +
+    '.gl-stage{position:absolute;left:0;top:0;transform-origin:0 0}' +
     '.gl-world svg{position:absolute;left:0;top:0;overflow:visible}' +
     '.gl-deco{position:absolute;font-size:30px;opacity:.85;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.15))}' +
     '.gl-node{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;border:4px solid #fff;color:#fff;font-weight:900;font-size:24px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.25),0 10px 18px rgba(0,0,0,.25);transition:transform .15s;padding:0;font-family:inherit}' +
@@ -64,12 +65,12 @@
     '.gl-name{position:absolute;transform:translate(-50%,0);font-size:12px;font-weight:800;white-space:nowrap;pointer-events:none;padding:2px 8px;border-radius:8px;background:rgba(255,255,255,.85);color:#222}' +
     '.gl-you{position:absolute;transform:translate(-50%,-100%);font-size:34px;pointer-events:none;animation:gl-bob 1s ease-in-out infinite;filter:drop-shadow(0 3px 2px rgba(0,0,0,.3))}' +
     '@keyframes gl-bob{0%,100%{margin-top:0}50%{margin-top:-8px}}' +
-    '.gl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:14px;padding:18px;max-width:720px;margin:0 auto}' +
-    '.gl-tile{position:relative;aspect-ratio:1;border-radius:18px;border:0;cursor:pointer;color:#fff;font-weight:900;font-size:28px;font-family:inherit;box-shadow:0 6px 0 rgba(0,0,0,.22);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:transform .15s}' +
+    '.gl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(56px,20vmin,104px),1fr));gap:clamp(8px,2.5vmin,16px);padding:clamp(10px,3vmin,20px);max-width:920px;margin:0 auto}' +
+    '.gl-tile{position:relative;aspect-ratio:1;border-radius:18px;border:0;cursor:pointer;color:#fff;font-weight:900;font-size:clamp(18px,6.5vmin,30px);font-family:inherit;box-shadow:0 6px 0 rgba(0,0,0,.22);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:transform .15s}' +
     '.gl-tile:hover{transform:translateY(-3px)}.gl-tile.lock{background:#9aa3b2!important;cursor:not-allowed}' +
-    '.gl-tile small{font-size:13px;letter-spacing:-1px}.gl-tile.cur{outline:4px solid #fff;outline-offset:2px}' +
-    '.gl-modal{position:fixed;inset:0;z-index:2147483001;display:flex;align-items:center;justify-content:center;background:rgba(5,10,30,.6);padding:16px;font-family:"Hind Siliguri","Noto Sans Bengali","Segoe UI",system-ui,sans-serif}' +
-    '.gl-card{background:#fff;color:#1f2547;border-radius:24px;padding:22px 20px 18px;width:min(360px,100%);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35);animation:gl-pop .35s cubic-bezier(.2,1.4,.4,1)}' +
+    '.gl-tile small{font-size:clamp(10px,3vmin,13px);letter-spacing:-1px}.gl-tile.cur{outline:4px solid #fff;outline-offset:2px}' +
+    '.gl-modal{position:fixed;inset:0;z-index:2147483001;display:flex;overflow:auto;background:rgba(5,10,30,.6);padding:clamp(8px,3vmin,16px);font-family:"Hind Siliguri","Noto Sans Bengali","Segoe UI",system-ui,sans-serif}' +
+    '.gl-card{margin:auto;flex:0 0 auto;background:#fff;color:#1f2547;border-radius:24px;padding:22px 20px 18px;width:min(360px,100%);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35);animation:gl-pop .35s cubic-bezier(.2,1.4,.4,1)}' +
     '@keyframes gl-pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}' +
     '.gl-card h3{margin:0 0 4px;font-size:24px;font-weight:900}.gl-card p{margin:6px 0;font-size:15px;color:#4b5375}' +
     '.gl-big{font-size:40px;letter-spacing:4px;margin:6px 0}' +
@@ -80,7 +81,8 @@
     '.gl-btn.pri{background:linear-gradient(180deg,#ff6fb1,#ec4899);color:#fff;box-shadow:0 4px 0 #be185d}' +
     '.gl-btn:active{transform:translateY(2px)}' +
     '.gl-chip{position:fixed;z-index:2147482990;pointer-events:none;background:rgba(236,72,153,.92);color:#fff;font:800 13px/1 "Hind Siliguri","Segoe UI",system-ui,sans-serif;padding:6px 11px;border-radius:999px;box-shadow:0 3px 10px rgba(0,0,0,.25)}' +
-    '.gl-chip.tl{left:8px;top:8px}.gl-chip.tr{right:8px;top:8px}.gl-chip.bl{left:8px;bottom:8px}.gl-chip.br{right:8px;bottom:8px}.gl-chip.tc{left:50%;top:8px;transform:translateX(-50%)}.gl-chip.bc{left:50%;bottom:8px;transform:translateX(-50%)}';
+    '.gl-chip.tl{left:8px;top:8px}.gl-chip.tr{right:8px;top:8px}.gl-chip.bl{left:8px;bottom:8px}.gl-chip.br{right:8px;bottom:8px}.gl-chip.tc{left:50%;top:8px;transform:translateX(-50%)}.gl-chip.bc{left:50%;bottom:8px;transform:translateX(-50%)}' +
+    '@media (max-height:430px){.gl-card{width:min(440px,100%);padding:10px 14px 12px;border-radius:18px}.gl-card h3{font-size:18px;margin:0}.gl-card p{font-size:13px;margin:3px 0}.gl-card .gl-big{font-size:24px!important;margin:1px 0}.gl-btns{flex-direction:row;flex-wrap:wrap;margin-top:8px}.gl-btn{flex:1 1 120px;padding:8px 10px;font-size:14px;border-radius:11px}}';
 
   function injectCss() {
     if (document.getElementById('gl-css')) return;
@@ -96,6 +98,8 @@
     if (html != null) e.innerHTML = html;
     return e;
   }
+
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
   function bn(n) {
     return String(n).replace(/\d/g, function (d) { return '০১২৩৪৫৬৭৮৯'[d]; });
@@ -150,7 +154,7 @@
     }
 
     var api = { level: Math.min(save.unlocked, total), total: total, isOpen: false };
-    var ov = null, modal = null, chip = null;
+    var ov = null, modal = null, chip = null, ro = null, roTimer = 0;
 
     api.ramp = function (a, b, n) {
       var lv = n || api.level;
@@ -236,30 +240,41 @@
 
     function buildMap(scroll) {
       var horiz = layout === 'horizontal';
-      if (horiz) scroll.style.overflowY = 'hidden';
-      else scroll.style.overflowX = 'hidden';
+      // reserve the scrollbar before measuring, so the map centres correctly
+      scroll.style.overflowX = horiz ? 'scroll' : 'hidden';
+      scroll.style.overflowY = horiz ? 'hidden' : 'scroll';
       var vw = scroll.clientWidth || window.innerWidth;
       var vh = scroll.clientHeight || window.innerHeight - 56;
+      // k scales the whole map to the frame; every position below is in unscaled map units
+      var scale = horiz
+        ? Math.max(0.5, Math.min(clamp(vh / 360, 0.65, 1.4), vh / 240))
+        : clamp(Math.min(vw / 420, vh / 420), 0.65, 1.2);
       var step = 120, pad = 90;
       var W, H, pts = [];
       if (horiz) {
-        H = Math.max(300, Math.min(vh, 520));
+        H = clamp(vh / scale, 240, 520);
         W = pad * 2 + step * 1.15 * (total - 1);
+        var amp = clamp(H / 2 - 80, 30, H * 0.28);
         for (var i = 0; i < total; i++) {
-          pts.push({ x: pad + i * step * 1.15, y: H / 2 + Math.sin(i * 1.1) * (H * 0.28) });
+          pts.push({ x: pad + i * step * 1.15, y: H / 2 + Math.sin(i * 1.1) * amp });
         }
       } else {
-        W = Math.min(vw, 560);
+        W = vw / scale;
         H = pad * 2 + step * (total - 1);
+        var lane = Math.min(W, 640);
         for (var j = 0; j < total; j++) {
-          pts.push({ x: W / 2 + Math.sin(j * 0.95) * (W * 0.3), y: H - pad - j * step });
+          pts.push({ x: W / 2 + Math.sin(j * 0.95) * (lane * 0.3), y: H - pad - j * step });
         }
       }
-      var world = el('div', 'gl-world');
+      var frame = el('div', 'gl-world');
+      frame.style.width = Math.floor(W * scale) + 'px';
+      frame.style.height = Math.floor(H * scale) + 'px';
+      if (horiz) frame.style.top = Math.max(0, (vh - H * scale) / 2) + 'px';
+      var world = el('div', 'gl-stage');
       world.style.width = W + 'px';
       world.style.height = H + 'px';
-      if (horiz && W < vw) world.style.margin = '0 auto';
-      if (horiz) world.style.top = Math.max(0, (vh - H) / 2) + 'px';
+      world.style.transform = 'scale(' + scale + ')';
+      frame.appendChild(world);
 
       // smooth path through the nodes
       var d = 'M' + pts[0].x + ' ' + pts[0].y;
@@ -301,7 +316,7 @@
       // decorations, placed away from the path (deterministic)
       var seed = 7;
       function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
-      var decoCount = Math.round(total * 2.2);
+      var decoCount = Math.round(total * 2.2 * (horiz ? 1 : Math.max(1, W / 560)));
       for (var q = 0; q < decoCount; q++) {
         var x = rnd() * W, y = rnd() * H, ok = true;
         for (var r = 0; r < pts.length; r++) {
@@ -353,13 +368,13 @@
           world.appendChild(you);
         }
       });
-      scroll.appendChild(world);
+      scroll.appendChild(frame);
 
       // bring the current level into view
       var cur = pts[save.unlocked - 1];
       requestAnimationFrame(function () {
-        if (horiz) scroll.scrollLeft = Math.max(0, cur.x - vw / 2);
-        else scroll.scrollTop = Math.max(0, cur.y - vh / 2);
+        if (horiz) scroll.scrollLeft = Math.max(0, cur.x * scale - vw / 2);
+        else scroll.scrollTop = Math.max(0, cur.y * scale - vh / 2);
       });
     }
 
@@ -388,10 +403,28 @@
       api.isOpen = true;
       document.body.appendChild(ov);
       if (layout === 'grid') buildGrid(scroll);
-      else buildMap(scroll);
+      else { buildMap(scroll); watchSize(scroll); }
     };
 
+    // redraw the map when the frame changes size (rotate, fullscreen, window resize)
+    function watchSize(scroll) {
+      if (!window.ResizeObserver) return;
+      var w = scroll.offsetWidth, h = scroll.offsetHeight;
+      ro = new ResizeObserver(function () {
+        clearTimeout(roTimer);
+        roTimer = setTimeout(function () {
+          var nw = scroll.offsetWidth, nh = scroll.offsetHeight;
+          if (!scroll.isConnected || !nw || !nh || (nw === w && nh === h)) return;
+          w = nw; h = nh;
+          scroll.innerHTML = '';
+          buildMap(scroll);
+        }, 120);
+      });
+      ro.observe(scroll);
+    }
+
     api.close = function () {
+      if (ro) { ro.disconnect(); ro = null; clearTimeout(roTimer); }
       if (ov) { ov.remove(); ov = null; openCount--; api.isOpen = false; }
     };
 

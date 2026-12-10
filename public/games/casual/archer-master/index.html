@@ -156,7 +156,7 @@
       var tx = f.x + Math.cos(f.a) * 24, ty = f.y + Math.sin(f.a) * 24;
       var ox = px + Math.cos(f.a) * 24, oy = py + Math.sin(f.a) * 24;
       if (balloon && Math.hypot(tx - balloon.x, ty - (balloon.y + Math.sin(balloon.t * 2) * 12)) < 22) {
-        sfx.pop(); note(balloon.x, balloon.y, '+১ তীর 🎈', '#ffd23f'); left++; balloon = null;
+        sfx.pop(); note(balloon.x, balloon.y, '+২ তীর 🎈', '#ffd23f'); left += 2; balloon = null;
       }
       if (ox < target.x && tx >= target.x) {
         var cy = oy + (ty - oy) * ((target.x - ox) / (tx - ox || 1));
@@ -303,7 +303,7 @@
     onClose: function(){ showIntro(); }
   });
   function showIntro(){
-    card('🏹 তীরন্দাজ', '<p>পেছনে টেনে নিশানা করো, ছেড়ে দিলেই তীর ছুটবে।</p><p>তীর শেষ হওয়ার আগে লক্ষ্য স্কোর তোলো।<br>মাঝখানে লাগলে ১০ পয়েন্ট! 🎈 ফাটালে বাড়তি তীর।</p><p>২০টা লেভেল · প্রতি ৫ম লেভেল কঠিন 🔥</p>',
+    card('🏹 তীরন্দাজ', '<p>পেছনে টেনে নিশানা করো, ছেড়ে দিলেই তীর ছুটবে।</p><p>তীর শেষ হওয়ার আগে লক্ষ্য স্কোর তোলো।<br>মাঝখানে লাগলে ১০ পয়েন্ট! 🎈 ফাটালে ২টা বাড়তি তীর।</p><p>২০টা লেভেল · প্রতি ৫ম লেভেল কঠিন 🔥</p>',
       '🗺️ লেভেল ম্যাপ', function(){ $('screen').classList.add('hide'); LV.open(); });
   }
   load(Math.min(20, Math.max(1, save.level | 0))); state = 'menu';
