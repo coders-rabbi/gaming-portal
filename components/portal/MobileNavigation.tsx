@@ -12,6 +12,8 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet';
+import { useLibrary } from '@/components/library/LibraryProvider';
+import { libraryCategoryHref } from '@/types/gameLibrary';
 
 const MOBILE_NAV_LINKS = [
   { href: '/games', label: 'All Games', icon: Gamepad2 },
@@ -21,6 +23,7 @@ const MOBILE_NAV_LINKS = [
 export function MobileNavigation() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  const { categories } = useLibrary();
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -30,7 +33,7 @@ export function MobileNavigation() {
             variant="ghost"
             size="icon"
             aria-label="Open navigation menu"
-            className="md:hidden h-10 w-10 text-white hover:bg-white/10 hover:text-white"
+            className="lg:hidden h-10 w-10 text-white hover:bg-white/10 hover:text-white"
           />
         }
       >
@@ -46,7 +49,8 @@ export function MobileNavigation() {
         <nav aria-label="Mobile navigation" className="p-5 flex flex-col gap-1">
           {MOBILE_NAV_LINKS.map((item) => {
             const Icon = item.icon;
-            const isActive = pathname.startsWith(item.href);
+            const isActive =
+              item.href === '/categories' ? pathname === item.href : pathname.startsWith(item.href);
 
             return (
               <Link
@@ -61,6 +65,27 @@ export function MobileNavigation() {
               >
                 <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>{item.label}</span>
+              </Link>
+            );
+          })}
+
+          {categories.length > 0 && <div className="my-2 h-px bg-line" aria-hidden="true" />}
+
+          {categories.map((category) => {
+            const href = libraryCategoryHref(category.slug);
+            const isActive = pathname === href;
+
+            return (
+              <Link
+                key={category.slug}
+                href={href}
+                onClick={() => setOpen(false)}
+                aria-current={isActive ? 'page' : undefined}
+                className={`flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold transition-colors ${
+                  isActive ? 'bg-soft-2 text-link' : 'text-ink hover:bg-soft'
+                }`}
+              >
+                <span>{category.name}</span>
               </Link>
             );
           })}

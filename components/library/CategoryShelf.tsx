@@ -54,7 +54,7 @@ export function CategoryShelf({ category, index = 0 }: { category: LibraryCatego
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.1 }}
       transition={{ duration: 0.35, delay: Math.min(index * 0.05, 0.2), ease: [0.16, 1, 0.3, 1] }}
-      className="scroll-mt-32"
+      className="scroll-mt-20"
     >
       <div className="flex items-end justify-between gap-3 mb-4 sm:mb-5">
         <div className="flex items-center gap-3 sm:gap-4 min-w-0">

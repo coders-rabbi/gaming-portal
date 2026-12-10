@@ -5,6 +5,7 @@ import { THEME_INIT_SCRIPT } from '@/lib/theme';
 import { PortalProvider } from '@/components/portal/PortalProvider';
 import { Header } from '@/components/portal/Header';
 import { Footer } from '@/components/portal/Footer';
+import { PinkBackdrop } from '@/components/portal/PinkBackdrop';
 import { LibraryProvider } from '@/components/library/LibraryProvider';
 import { getGameLibrary } from '@/lib/gameLibrary';
 
@@ -68,7 +69,8 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body suppressHydrationWarning className="min-h-screen flex flex-col bg-page text-ink">
+      <body suppressHydrationWarning className="relative isolate min-h-screen flex flex-col bg-page text-ink">
+        <PinkBackdrop />
         <LibraryProvider categories={getGameLibrary()}>
           <PortalProvider>
             <Header />

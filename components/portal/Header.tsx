@@ -25,7 +25,7 @@ export function Header() {
   return (
     <header className="sticky top-0 z-40 w-full text-white shadow-[0_4px_16px_rgba(15,29,71,0.18)]">
       {/* Top bar */}
-      <div className="bg-[#0F1D47]">
+      <div className="bg-[#1A2860]">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
           <div className="flex items-center gap-5 min-w-0">
             <Link
@@ -35,11 +35,12 @@ export function Header() {
               Bright<span className="text-[#55C8F5]">Play</span>
             </Link>
 
-            <span className="hidden md:block h-7 w-px bg-white/15" aria-hidden="true" />
+            <span className="hidden lg:block h-7 w-px bg-white/15" aria-hidden="true" />
 
-            <nav aria-label="Main navigation" className="hidden md:flex items-center gap-2">
+            <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-1 min-w-0">
               {NAV_LINKS.map(({ href, label, icon: Icon }) => {
-                const isActive = pathname.startsWith(href);
+                // Category pages live under /categories/<slug> and light up their own link
+                const isActive = href === '/categories' ? pathname === href : pathname.startsWith(href);
                 return (
                   <Link
                     key={href}
@@ -51,6 +52,25 @@ export function Header() {
                   >
                     <Icon className="w-4 h-4" aria-hidden="true" />
                     {label}
+                  </Link>
+                );
+              })}
+
+              {categories.length > 0 && <span className="h-6 w-px bg-white/15 mx-1" aria-hidden="true" />}
+
+              {categories.map((category) => {
+                const href = libraryCategoryHref(category.slug);
+                const isActive = pathname === href;
+                return (
+                  <Link
+                    key={category.slug}
+                    href={href}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`inline-flex items-center h-10 px-3 rounded-lg text-sm font-semibold transition-colors whitespace-nowrap ${FOCUS_RING} ${
+                      isActive ? 'bg-white/10 text-white' : 'text-white/80 hover:text-white hover:bg-white/10'
+                    }`}
+                  >
+                    {category.name}
                   </Link>
                 );
               })}
@@ -101,39 +121,9 @@ export function Header() {
               )}
             </div>
 
+            <ThemeToggle />
             <MobileNavigation />
           </div>
-        </div>
-      </div>
-
-      {/* Category bar */}
-      <div className="bg-[#1B2B5E] border-t border-white/10">
-        <div className="max-w-7xl mx-auto pl-2 pr-3 sm:pl-4 sm:pr-6 lg:pl-6 lg:pr-8 flex items-center gap-2">
-        <nav aria-label="Game categories" className="flex-1 min-w-0">
-        <ul className="flex overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {categories.map((category) => {
-            const href = libraryCategoryHref(category.slug);
-            const isActive = pathname === href;
-            return (
-              <li key={category.slug} className="shrink-0 lg:flex-1">
-                <Link
-                  href={href}
-                  aria-current={isActive ? 'page' : undefined}
-                  className={`relative flex items-center justify-center h-11 px-3 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FFD54F] ${
-                    isActive ? 'text-white' : 'text-white/60 hover:text-white'
-                  }`}
-                >
-                  {category.name}
-                  {isActive && (
-                    <span className="absolute left-1/2 -translate-x-1/2 bottom-0 h-[3px] w-8 rounded-t-full bg-[#FFD54F]" aria-hidden="true" />
-                  )}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-        </nav>
-        <ThemeToggle />
         </div>
       </div>
     </header>

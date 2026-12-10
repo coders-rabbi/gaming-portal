@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>দেশ চেনো — পতাকা ও দেশ কুইজ</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --ink: #2b1d4e; --muted: #6b5f8a; --card: #ffffff; --line: #eadff5;
+    --pink: #ec4899; --pink-soft: #fce7f3; --sky: #38bdf8; --good: #16a34a; --bad: #e11d48;
+    --gold: #f59e0b;
+  }
+  html, body { height: 100%; }
+  body {
+    font-family: "Hind Siliguri", "Nirmala UI", "Vrinda", system-ui, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 10% 10%, #fbcfe8 0, transparent 35%),
+      radial-gradient(circle at 90% 20%, #bae6fd 0, transparent 35%),
+      radial-gradient(circle at 50% 100%, #fde68a 0, transparent 40%),
+      #fdf4ff;
+    min-height: 100vh;
+  }
+  button { font: inherit; cursor: pointer; border: 0; color: inherit; background: none; }
+  button:focus-visible, input:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
+  .hidden { display: none !important; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 16px 14px 32px; }
+
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+  .chip { background: #fff; border: 2px solid var(--line); border-radius: 999px; padding: 6px 14px; font-weight: 700; white-space: nowrap; }
+  .iconbtn { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 6px 12px; font-weight: 700; }
+  .iconbtn:hover { border-color: var(--pink); }
+  .btn { background: var(--pink); color: #fff; font-weight: 700; border-radius: 14px; padding: 12px 22px; box-shadow: 0 4px 0 #be185d; transition: transform .08s; }
+  .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #be185d; }
+  .btn.alt { background: #fff; color: var(--ink); border: 2px solid var(--line); box-shadow: 0 4px 0 var(--line); }
+
+  /* home */
+  .hero { text-align: center; margin: 6px 0 18px; }
+  .hero h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: 1.1; color: var(--pink); text-shadow: 0 3px 0 #fff; }
+  .hero p { color: var(--muted); margin-top: 6px; }
+  .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; scrollbar-width: thin; }
+  .tab { background: #fff; border: 2px solid var(--line); border-radius: 999px; padding: 8px 14px; font-weight: 700; white-space: nowrap; }
+  .tab[aria-selected="true"] { background: var(--pink); border-color: var(--pink); color: #fff; }
+  .levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .level { background: var(--card); border: 2px solid var(--line); border-radius: 18px; padding: 12px; text-align: left; position: relative; transition: transform .12s, border-color .12s; }
+  .level:hover:not(:disabled) { transform: translateY(-3px); border-color: var(--pink); }
+  .level:disabled { opacity: .55; cursor: not-allowed; }
+  .level .num { font-weight: 800; font-size: 1.1rem; }
+  .level .flags { display: flex; gap: 4px; margin: 8px 0; flex-wrap: wrap; }
+  .level .flags img { width: 30px; height: 22px; object-fit: cover; border-radius: 4px; box-shadow: 0 0 0 1px rgba(0,0,0,.12); }
+  .level .stars { font-size: 1.05rem; letter-spacing: 2px; }
+  .level .lock { position: absolute; top: 10px; right: 12px; font-size: 1.1rem; }
+  .home-actions { display: flex; justify-content: center; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+
+  /* study cards */
+  .title { font-size: 1.5rem; font-weight: 800; text-align: center; margin-bottom: 4px; }
+  .subtitle { text-align: center; color: var(--muted); margin-bottom: 16px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+  .ccard { background: var(--card); border: 2px solid var(--line); border-radius: 18px; padding: 14px; }
+  .ccard img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 10px; box-shadow: 0 0 0 1px rgba(0,0,0,.1); background: #f3f0f7; }
+  .ccard h3 { margin-top: 10px; font-size: 1.25rem; }
+  .ccard .en { color: var(--muted); font-size: .9rem; margin-bottom: 8px; }
+  .fact { display: flex; gap: 8px; font-size: .95rem; padding: 4px 0; border-top: 1px dashed var(--line); }
+  .fact span:first-child { width: 22px; text-align: center; }
+  .center { text-align: center; margin-top: 18px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+  /* quiz */
+  .bar { height: 12px; background: #fff; border: 2px solid var(--line); border-radius: 99px; overflow: hidden; margin-bottom: 14px; }
+  .bar div { height: 100%; background: linear-gradient(90deg, var(--pink), var(--sky)); width: 0; transition: width .3s; }
+  .qcard { background: var(--card); border: 2px solid var(--line); border-radius: 22px; padding: 18px; text-align: center; }
+  .qtype { display: inline-block; background: var(--pink-soft); color: #be185d; font-weight: 700; border-radius: 999px; padding: 3px 12px; font-size: .85rem; margin-bottom: 10px; }
+  .qtext { font-size: clamp(1.25rem, 4vw, 1.7rem); font-weight: 800; margin-bottom: 14px; }
+  .qflag { width: min(280px, 70%); aspect-ratio: 4/3; object-fit: cover; border-radius: 12px; box-shadow: 0 0 0 2px var(--line), 0 6px 18px rgba(80,40,120,.15); margin-bottom: 14px; }
+  .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .opt { background: #faf7ff; border: 2px solid var(--line); border-radius: 16px; padding: 14px 10px; font-weight: 700; font-size: 1.05rem; min-height: 64px; display: flex; align-items: center; justify-content: center; gap: 8px; transition: transform .08s, border-color .12s; }
+  .opt:hover:not(:disabled) { border-color: var(--pink); transform: translateY(-2px); }
+  .opt .key { font-size: .75rem; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 0 6px; }
+  .opt.flag { padding: 10px; }
+  .opt.flag img { width: 100%; max-width: 170px; aspect-ratio: 4/3; object-fit: cover; border-radius: 8px; box-shadow: 0 0 0 1px rgba(0,0,0,.12); }
+  .opt.right { background: #dcfce7; border-color: var(--good); }
+  .opt.wrong { background: #ffe4e6; border-color: var(--bad); animation: shake .35s; }
+  .opt:disabled { cursor: default; }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .feedback { margin-top: 14px; min-height: 1.6em; font-weight: 700; }
+  .feedback.good { color: var(--good); }
+  .feedback.bad { color: var(--bad); }
+  .next { margin-top: 12px; }
+
+  /* result */
+  .result { background: var(--card); border: 2px solid var(--line); border-radius: 24px; padding: 26px 18px; text-align: center; }
+  .bigstars { font-size: 3rem; letter-spacing: 6px; margin: 8px 0; }
+  .bigstars .off { filter: grayscale(1); opacity: .3; }
+  .score { font-size: 1.2rem; margin: 6px 0 4px; }
+
+  /* atlas */
+  .search { width: 100%; font: inherit; padding: 12px 16px; border-radius: 14px; border: 2px solid var(--line); margin-bottom: 14px; background: #fff; }
+
+  .burst { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 10; }
+  .burst span { position: absolute; top: -40px; font-size: 26px; animation: fall 2.2s linear forwards; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(540deg); } }
+
+  @media (max-width: 480px) {
+    .opt { font-size: .95rem; min-height: 56px; }
+    .levels { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HOME -->
+  <section id="home">
+    <div class="topbar">
+      <span class="chip" id="totalStars">⭐ ০</span>
+      <button class="iconbtn" id="soundBtn" aria-label="শব্দ চালু/বন্ধ">🔊</button>
+    </div>
+    <div class="hero">
+      <h1>🌍 দেশ চেনো</h1>
+      <p>পতাকা, রাজধানী, আয়তন আর মুদ্রা — পৃথিবীর ১৯৫টি দেশ চিনে ফেলো!</p>
+    </div>
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div class="levels" id="levels"></div>
+    <div class="home-actions">
+      <button class="btn alt" id="atlasBtn">📖 সব দেশের তালিকা</button>
+    </div>
+  </section>
+
+  <!-- STUDY -->
+  <section id="study" class="hidden">
+    <div class="topbar">
+      <button class="iconbtn" data-home>← ফিরে যাও</button>
+      <span class="chip" id="studyLevel"></span>
+    </div>
+    <div class="title">আগে দেশগুলো চিনে নাও 👀</div>
+    <div class="subtitle">ভালো করে দেখো — এরপর এই দেশগুলো নিয়েই প্রশ্ন হবে!</div>
+    <div class="cards" id="studyCards"></div>
+    <div class="center"><button class="btn" id="startBtn">🎮 খেলা শুরু করো</button></div>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="quiz" class="hidden">
+    <div class="topbar">
+      <button class="iconbtn" data-home>✕</button>
+      <span class="chip" id="qCount"></span>
+      <span class="chip" id="qScore">🏆 ০</span>
+    </div>
+    <div class="bar"><div id="qBar"></div></div>
+    <div class="qcard">
+      <span class="qtype" id="qType"></span>
+      <div class="qtext" id="qText"></div>
+      <img class="qflag hidden" id="qFlag" alt="">
+      <div class="opts" id="qOpts"></div>
+      <div class="feedback" id="qFeedback" aria-live="polite"></div>
+      <button class="btn next hidden" id="nextBtn">পরের প্রশ্ন →</button>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section id="result" class="hidden">
+    <div class="result">
+      <div class="title" id="rTitle"></div>
+      <div class="bigstars" id="rStars"></div>
+      <div class="score" id="rScore"></div>
+      <div class="subtitle" id="rMsg"></div>
+      <div class="center">
+        <button class="btn alt" id="retryBtn">🔁 আবার খেলো</button>
+        <button class="btn" id="nextLevelBtn">পরের লেভেল →</button>
+        <button class="btn alt" data-home>🏠 লেভেল তালিকা</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ATLAS -->
+  <section id="atlas" class="hidden">
+    <div class="topbar">
+      <button class="iconbtn" data-home>← ফিরে যাও</button>
+      <span class="chip" id="atlasCount"></span>
+    </div>
+    <input class="search" id="search" type="search" placeholder="দেশ, রাজধানী বা মুদ্রা খোঁজো… (বাংলা বা English)">
+    <div class="cards" id="atlasCards"></div>
+  </section>
+</div>
+
+<script src="countries.js"></script>
+<script>
+(() => {
+  'use strict';
+
+  /* ---------- data ---------- */
+  const CONT = window.CONTINENTS;
+  const toCountry = (r) => ({ code: r[0], bn: r[1], en: r[2], capBn: r[3], capEn: r[4], area: r[5], cont: r[6], cur: r[7] });
+  const SECTIONS = window.SECTIONS.map((s) => ({ ...s, countries: s.countries.map(toCountry) }));
+  const ALL = SECTIONS.flatMap((s) => s.countries);
+  const PER_LEVEL = 5;
+
+  // Split each section into levels of about 5 countries (sizes kept even).
+  const LEVELS = [];
+  for (const s of SECTIONS) {
+    const n = Math.ceil(s.countries.length / PER_LEVEL);
+    s.levels = [];
+    let start = 0;
+    for (let i = 0; i < n; i++) {
+      const size = Math.floor(s.countries.length / n) + (i < s.countries.length % n ? 1 : 0);
+      const lvl = { id: `${s.id}-${i}`, section: s, index: i, number: LEVELS.length + 1, countries: s.countries.slice(start, start + size) };
+      start += size;
+      s.levels.push(lvl);
+      LEVELS.push(lvl);
+    }
+  }
+
+  /* ---------- helpers ---------- */
+  const $ = (id) => document.getElementById(id);
+  const bnNum = (n, opts) => Number(n).toLocaleString('bn-BD', opts);
+  const fmtArea = (a) => `${bnNum(a, { maximumFractionDigits: 2 })} বর্গ কিমি`;
+  const flagSrc = (code) => `flags/${code}.svg`;
+  const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  // Bangla possessive: বাংলাদেশ → বাংলাদেশের, কানাডা → কানাডার, ব্রুনাই → ব্রুনাইয়ের
+  const poss = (name) => /[া-ৌৗ]$/.test(name) ? name + 'র' : /[অ-ঔ]$/.test(name) ? name + 'য়ের' : name + 'ের';
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  /* ---------- storage ---------- */
+  const KEY = 'flagquiz-progress-v1';
+  let progress = {};
+  try { progress = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { progress = {}; }
+  const saveProgress = () => { try { localStorage.setItem(KEY, JSON.stringify(progress)); } catch {} };
+  let soundOn = true;
+  try { soundOn = localStorage.getItem('flagquiz-sound') !== 'off'; } catch {}
+
+  const isUnlocked = (lvl) => lvl.index === 0 || (progress[lvl.section.levels[lvl.index - 1].id] || 0) >= 1;
+
+  /* ---------- sound ---------- */
+  let actx;
+  function tone(freqs, dur = 0.12) {
+    if (!soundOn) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      freqs.forEach((f, i) => {
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = 'triangle'; o.frequency.value = f;
+        const t = actx.currentTime + i * dur;
+        g.gain.setValueAtTime(0.18, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur * 1.6);
+        o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur * 1.7);
+      });
+    } catch {}
+  }
+  const sfx = { right: () => tone([660, 880]), wrong: () => tone([260, 200], 0.16), win: () => tone([523, 659, 784, 1047], 0.13) };
+
+  /* ---------- screens ---------- */
+  const screens = ['home', 'study', 'quiz', 'result', 'atlas'];
+  function show(name) {
+    screens.forEach((s) => $(s).classList.toggle('hidden', s !== name));
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('[data-home]').forEach((b) => b.addEventListener('click', () => { renderHome(); show('home'); }));
+
+  /* ---------- home ---------- */
+  let activeSection = SECTIONS[0].id;
+  function renderHome() {
+    const total = Object.values(progress).reduce((a, b) => a + b, 0);
+    $('totalStars').textContent = `⭐ ${bnNum(total)} / ${bnNum(LEVELS.length * 3)}`;
+    $('soundBtn').textContent = soundOn ? '🔊' : '🔇';
+
+    $('tabs').innerHTML = SECTIONS.map((s) => {
+      const stars = s.levels.reduce((a, l) => a + (progress[l.id] || 0), 0);
+      return `<button class="tab" role="tab" aria-selected="${s.id === activeSection}" data-sec="${s.id}">${s.emoji} ${esc(s.name)} <small>(${bnNum(stars)}⭐)</small></button>`;
+    }).join('');
+
+    const sec = SECTIONS.find((s) => s.id === activeSection);
+    $('levels').innerHTML = sec.levels.map((l) => {
+      const open = isUnlocked(l);
+      const st = progress[l.id] || 0;
+      return `<button class="level" data-level="${l.id}" ${open ? '' : 'disabled'} aria-label="লেভেল ${bnNum(l.number)}${open ? '' : ' (বন্ধ)'}">
+        ${open ? '' : '<span class="lock">🔒</span>'}
+        <div class="num">লেভেল ${bnNum(l.number)}</div>
+        <div class="flags">${l.countries.map((c) => `<img src="${flagSrc(c.code)}" alt="" loading="lazy">`).join('')}</div>
+        <div class="stars">${'⭐'.repeat(st)}${'☆'.repeat(3 - st)}</div>
+      </button>`;
+    }).join('');
+  }
+  $('tabs').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-sec]');
+    if (b) { activeSection = b.dataset.sec; renderHome(); }
+  });
+  $('levels').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-level]');
+    if (b && !b.disabled) openStudy(LEVELS.find((l) => l.id === b.dataset.level));
+  });
+  $('soundBtn').addEventListener('click', () => {
+    soundOn = !soundOn;
+    try { localStorage.setItem('flagquiz-sound', soundOn ? 'on' : 'off'); } catch {}
+    $('soundBtn').textContent = soundOn ? '🔊' : '🔇';
+  });
+
+  /* ---------- country card ---------- */
+  function cardHTML(c) {
+    return `<div class="ccard">
+      <img src="${flagSrc(c.code)}" alt="${esc(poss(c.bn))} পতাকা" loading="lazy">
+      <h3>${esc(c.bn)}</h3>
+      <div class="en">${esc(c.en)}</div>
+      <div class="fact"><span>🏛️</span><span>রাজধানী: <b>${c.capBn ? `${esc(c.capBn)}` : 'আন্তর্জাতিকভাবে বিতর্কিত'}</b></span></div>
+      <div class="fact"><span>📏</span><span>আয়তন: <b>${fmtArea(c.area)}</b></span></div>
+      <div class="fact"><span>💰</span><span>মুদ্রা: <b>${esc(c.cur)}</b></span></div>
+      <div class="fact"><span>🗺️</span><span>মহাদেশ: <b>${CONT[c.cont]}</b></span></div>
+    </div>`;
+  }
+
+  /* ---------- study ---------- */
+  let current = null;
+  function openStudy(lvl) {
+    current = lvl;
+    $('studyLevel').textContent = `${lvl.section.emoji} লেভেল ${bnNum(lvl.number)}`;
+    $('studyCards').innerHTML = lvl.countries.map(cardHTML).join('');
+    show('study');
+  }
+  $('startBtn').addEventListener('click', () => startQuiz(current));
+
+  /* ---------- question building ---------- */
+  // Pick `n` other countries whose `valueOf` differs from the answer (and each other),
+  // preferring the same continent so choices feel close.
+  function distractors(c, valueOf, n = 3, okFn = () => true) {
+    const answer = valueOf(c);
+    const same = shuffle(ALL.filter((o) => o !== c && o.cont === c.cont));
+    const other = shuffle(ALL.filter((o) => o !== c && o.cont !== c.cont));
+    const picked = [], seen = new Set([answer]);
+    for (const o of [...same, ...other]) {
+      const v = valueOf(o);
+      if (v == null || seen.has(v) || !okFn(o, picked)) continue;
+      seen.add(v); picked.push(o);
+      if (picked.length === n) break;
+    }
+    return picked;
+  }
+
+  const farEnough = (a, b) => Math.max(a, b) / Math.min(a, b) >= 1.3;
+
+  function buildQuestions(lvl) {
+    const qs = [];
+    lvl.countries.forEach((c, i) => {
+      // 1. Flag
+      if (i % 2 === 0) {
+        const opts = shuffle([c, ...distractors(c, (o) => o.code)]);
+        qs.push({ c, type: '🚩 পতাকা', text: `${poss(c.bn)} পতাকা কোনটি?`, flagOpts: true,
+          opts: opts.map((o) => ({ flag: o.code, label: o.bn, right: o === c })),
+          fact: `${poss(c.bn)} পতাকা এটাই!` });
+      } else {
+        const opts = shuffle([c, ...distractors(c, (o) => o.bn)]);
+        qs.push({ c, type: '🚩 পতাকা', text: 'এটি কোন দেশের পতাকা?', showFlag: c.code,
+          opts: opts.map((o) => ({ label: o.bn, right: o === c })),
+          fact: `এটি ${c.bn} (${c.en})-এর পতাকা।` });
+      }
+      // 2. Capital
+      if (c.capBn) {
+        const opts = shuffle([c, ...distractors(c, (o) => o.capBn)]);
+        qs.push({ c, type: '🏛️ রাজধানী', text: `${poss(c.bn)} রাজধানীর নাম কী?`,
+          opts: opts.map((o) => ({ label: o.capBn, right: o === c })),
+          fact: `${poss(c.bn)} রাজধানী ${c.capBn} (${c.capEn})।` });
+      } else {
+        const others = shuffle(Object.keys(CONT).filter((k) => k !== c.cont)).slice(0, 3);
+        qs.push({ c, type: '🗺️ মহাদেশ', text: `${c.bn} কোন মহাদেশে অবস্থিত?`,
+          opts: shuffle([c.cont, ...others]).map((k) => ({ label: CONT[k], right: k === c.cont })),
+          fact: `${c.bn} ${CONT[c.cont]} মহাদেশে অবস্থিত।` });
+      }
+      // 3. Area — choices at least 30% apart, closest sizes first so it's a real guess
+      const byCloseness = ALL.filter((o) => o !== c && farEnough(o.area, c.area))
+        .sort((a, b) => Math.abs(Math.log(a.area / c.area)) - Math.abs(Math.log(b.area / c.area)));
+      const areaPool = [...shuffle(byCloseness.slice(0, 24)), ...byCloseness.slice(24)];
+      const areaPick = [];
+      for (const o of areaPool) {
+        if (areaPick.every((p) => farEnough(p.area, o.area))) areaPick.push(o);
+        if (areaPick.length === 3) break;
+      }
+      qs.push({ c, type: '📏 আয়তন', text: `${poss(c.bn)} আয়তন কত?`,
+        opts: shuffle([c, ...areaPick]).map((o) => ({ label: fmtArea(o.area), right: o === c })),
+        fact: `${poss(c.bn)} আয়তন ${fmtArea(c.area)}।` });
+      // 4. Currency
+      const curOpts = shuffle([c, ...distractors(c, (o) => o.cur)]);
+      qs.push({ c, type: '💰 মুদ্রা', text: `${poss(c.bn)} মুদ্রার নাম কী?`,
+        opts: curOpts.map((o) => ({ label: o.cur, right: o === c })),
+        fact: `${poss(c.bn)} মুদ্রা ${c.cur}।` });
+    });
+    return qs;
+  }
+
+  /* ---------- quiz ---------- */
+  let qs = [], qi = 0, correct = 0, answered = false;
+
+  function startQuiz(lvl) {
+    current = lvl;
+    qs = buildQuestions(lvl);
+    qi = 0; correct = 0;
+    show('quiz');
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    const q = qs[qi];
+    answered = false;
+    $('qCount').textContent = `লেভেল ${bnNum(current.number)} • ${bnNum(qi + 1)}/${bnNum(qs.length)}`;
+    $('qScore').textContent = `🏆 ${bnNum(correct * 10)}`;
+    $('qBar').style.width = `${(qi / qs.length) * 100}%`;
+    $('qType').textContent = q.type;
+    $('qText').textContent = q.text;
+    const flag = $('qFlag');
+    if (q.showFlag) { flag.src = flagSrc(q.showFlag); flag.alt = 'একটি দেশের পতাকা'; flag.classList.remove('hidden'); }
+    else flag.classList.add('hidden');
+    $('qOpts').innerHTML = q.opts.map((o, i) => q.flagOpts
+      ? `<button class="opt flag" data-i="${i}" aria-label="বিকল্প ${bnNum(i + 1)}"><img src="${flagSrc(o.flag)}" alt="পতাকা ${bnNum(i + 1)}"></button>`
+      : `<button class="opt" data-i="${i}"><span class="key">${bnNum(i + 1)}</span>${esc(o.label)}</button>`
+    ).join('');
+    $('qFeedback').textContent = '';
+    $('qFeedback').className = 'feedback';
+    $('nextBtn').classList.add('hidden');
+  }
+
+  function answer(i) {
+    if (answered) return;
+    answered = true;
+    const q = qs[qi];
+    const buttons = [...$('qOpts').children];
+    buttons.forEach((b) => (b.disabled = true));
+    const rightIdx = q.opts.findIndex((o) => o.right);
+    buttons[rightIdx].classList.add('right');
+    const fb = $('qFeedback');
+    if (i === rightIdx) {
+      correct++; sfx.right();
+      fb.textContent = `✅ ঠিক! ${q.fact}`; fb.className = 'feedback good';
+    } else {
+      buttons[i].classList.add('wrong'); sfx.wrong();
+      fb.textContent = `❌ ভুল হয়েছে। ${q.fact}`; fb.className = 'feedback bad';
+    }
+    if (q.flagOpts) buttons.forEach((b, k) => b.insertAdjacentHTML('beforeend', `<div style="font-size:.85rem;margin-top:4px">${esc(q.opts[k].label)}</div>`));
+    $('qScore').textContent = `🏆 ${bnNum(correct * 10)}`;
+    $('nextBtn').textContent = qi === qs.length - 1 ? 'ফলাফল দেখো 🎉' : 'পরের প্রশ্ন →';
+    $('nextBtn').classList.remove('hidden');
+    $('nextBtn').focus({ preventScroll: true });
+  }
+
+  $('qOpts').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-i]');
+    if (b) answer(Number(b.dataset.i));
+  });
+  $('nextBtn').addEventListener('click', () => {
+    qi++;
+    if (qi < qs.length) renderQuestion(); else finish();
+  });
+  document.addEventListener('keydown', (e) => {
+    if ($('quiz').classList.contains('hidden')) return;
+    if (!answered && /^[1-4]$/.test(e.key)) answer(Number(e.key) - 1);
+    else if (answered && e.key === 'Enter' && document.activeElement !== $('nextBtn')) $('nextBtn').click();
+  });
+
+  /* ---------- result ---------- */
+  function finish() {
+    const pct = correct / qs.length;
+    const stars = pct >= 0.9 ? 3 : pct >= 0.75 ? 2 : pct >= 0.6 ? 1 : 0;
+    if (stars > (progress[current.id] || 0)) { progress[current.id] = stars; saveProgress(); }
+    $('rTitle').textContent = stars === 3 ? '🎉 অসাধারণ!' : stars === 2 ? '👏 খুব ভালো!' : stars === 1 ? '🙂 পাস করেছো!' : '💪 আরেকবার চেষ্টা করো!';
+    $('rStars').innerHTML = [0, 1, 2].map((k) => `<span class="${k < stars ? '' : 'off'}">⭐</span>`).join('');
+    $('rScore').textContent = `${bnNum(qs.length)}টি প্রশ্নের মধ্যে ${bnNum(correct)}টি সঠিক • 🏆 ${bnNum(correct * 10)} পয়েন্ট`;
+    const next = current.section.levels[current.index + 1];
+    $('rMsg').textContent = stars === 0
+      ? `পরের লেভেল খুলতে অন্তত ${bnNum(Math.ceil(qs.length * 0.6))}টি সঠিক উত্তর লাগবে।`
+      : next ? 'পরের লেভেল খুলে গেছে!' : `${current.section.name} অংশ শেষ! অন্য অংশগুলোও খেলে দেখো।`;
+    const nb = $('nextLevelBtn');
+    nb.classList.toggle('hidden', !(stars >= 1 && next));
+    nb.onclick = () => openStudy(next);
+    show('result');
+    if (stars >= 1) { sfx.win(); if (stars === 3) burst(); } else sfx.wrong();
+  }
+  $('retryBtn').addEventListener('click', () => startQuiz(current));
+
+  function burst() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const box = document.createElement('div');
+    box.className = 'burst';
+    const items = ['⭐', '🎉', '🌸', '💖', '🎈'];
+    for (let i = 0; i < 36; i++) {
+      const s = document.createElement('span');
+      s.textContent = items[i % items.length];
+      s.style.left = Math.random() * 100 + 'vw';
+      s.style.animationDelay = Math.random() * 0.8 + 's';
+      box.appendChild(s);
+    }
+    document.body.appendChild(box);
+    setTimeout(() => box.remove(), 3200);
+  }
+
+  /* ---------- atlas ---------- */
+  function renderAtlas() {
+    const q = $('search').value.trim().toLowerCase();
+    const list = q ? ALL.filter((c) => [c.bn, c.en, c.capBn, c.capEn, c.cur, CONT[c.cont]].some((v) => v && v.toLowerCase().includes(q))) : ALL;
+    $('atlasCount').textContent = `🌍 ${bnNum(list.length)}টি দেশ`;
+    $('atlasCards').innerHTML = list.length ? list.map(cardHTML).join('') : '<p class="subtitle">কিছু পাওয়া যায়নি 🙈</p>';
+  }
+  $('atlasBtn').addEventListener('click', () => { $('search').value = ''; renderAtlas(); show('atlas'); });
+  $('search').addEventListener('input', renderAtlas);
+
+  renderHome();
+})();
+</script>
+</body>
+</html>
