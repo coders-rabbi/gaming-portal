@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>বিজ্ঞান ল্যাব — এক্সপেরিমেন্ট গেম</title>
+<style>
+  :root { --bg:#101830; --card:#1b2547; --line:#2f3d6e; --text:#eef2ff; --muted:#a9b4da; --accent:#ffd166; --good:#5ee0a0; --bad:#ff7b7b; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:"Hind Siliguri","Noto Sans Bengali","Nirmala UI",system-ui,sans-serif; background:radial-gradient(circle at top,#26356b,var(--bg) 70%); color:var(--text); min-height:100vh; padding:16px; line-height:1.5; }
+  header { max-width:1100px; margin:0 auto 14px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+  h1 { font-size:1.5rem; }
+  .stats { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .pill { background:var(--card); border:1px solid var(--line); border-radius:999px; padding:5px 14px; font-weight:600; }
+  main { max-width:1100px; margin:0 auto; display:grid; grid-template-columns:1fr 330px; gap:14px; align-items:start; }
+  @media (max-width:850px) { main { grid-template-columns:1fr; } main .stack { display:contents; } #mission { order:1; } #bench { order:2; } #result.card { order:3; } #shelfBox { order:4; } #notebook { order:5; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; }
+  .stack { display:flex; flex-direction:column; gap:14px; min-width:0; }
+  #mission { border-color:var(--accent); }
+  #mission small { color:var(--accent); font-weight:700; }
+  #hint { color:var(--muted); margin-top:4px; }
+  canvas { display:block; width:100%; max-width:400px; margin:0 auto; aspect-ratio:520/380; }
+  #contents { text-align:center; color:var(--muted); min-height:1.5em; }
+  .controls { display:flex; gap:8px; justify-content:center; margin-top:10px; flex-wrap:wrap; }
+  button { font:inherit; color:var(--text); background:#2c3a6e; border:1px solid var(--line); border-radius:10px; padding:8px 16px; cursor:pointer; }
+  button:hover:not(:disabled) { filter:brightness(1.25); }
+  button:disabled { opacity:.45; cursor:default; }
+  button:focus-visible { outline:3px solid var(--accent); }
+  #heat.on { background:#d9531e; border-color:#ffb38a; }
+  .shelf { display:grid; grid-template-columns:repeat(auto-fill,minmax(105px,1fr)); gap:8px; }
+  .item { display:flex; flex-direction:column; align-items:center; gap:2px; padding:10px 4px; font-size:.9rem; }
+  .item span { font-size:1.9rem; line-height:1.2; }
+  #result { display:none; }
+  #result.show { display:block; animation:pop .35s ease; }
+  @keyframes pop { from { transform:scale(.94); opacity:0; } }
+  #result h3 { color:var(--good); }
+  #result.warn h3 { color:var(--bad); }
+  .eq { margin:6px 0; padding:6px 10px; background:#0d1430; border-radius:8px; font-family:Consolas,monospace,"Nirmala UI"; font-size:.9rem; overflow-wrap:anywhere; }
+  #quiz { margin-top:10px; border-top:1px dashed var(--line); padding-top:10px; }
+  #quiz p { font-weight:600; margin-bottom:6px; }
+  #quiz button { display:block; width:100%; text-align:left; margin-bottom:6px; }
+  #quiz button.right { background:#1d7a52; opacity:1; }
+  #quiz button.wrong { background:#8c3038; opacity:1; }
+  #book { list-style:none; margin-top:8px; }
+  #book li { padding:7px 10px; border-radius:8px; margin-bottom:5px; background:#141d3c; color:var(--muted); font-size:.92rem; }
+  #book li.done { color:var(--text); background:#17463d; cursor:pointer; }
+  .bar { height:8px; background:#0d1430; border-radius:99px; overflow:hidden; margin-top:8px; }
+  .bar i { display:block; height:100%; width:0; background:var(--good); transition:width .5s; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🧪 বিজ্ঞান ল্যাব</h1>
+  <div class="stats">
+    <div class="pill">⭐ স্কোর: <span id="score">০</span></div>
+    <div class="pill">📘 <span id="count">০</span></div>
+    <button id="levelsBtn" style="background:#ec4899;color:#fff">🗺️ লেভেল</button>
+    <button id="sound">🔊</button>
+    <button id="reset">↺ নতুন খেলা</button>
+  </div>
+</header>
+
+<main>
+  <div class="stack">
+    <section class="card" id="mission">
+      <small id="mNum"></small>
+      <h2 id="mText"></h2>
+      <p id="hint"></p>
+      <div class="controls" style="justify-content:flex-start">
+        <button id="hintBtn">💡 ইঙ্গিত (−৩০ পয়েন্ট)</button>
+        <button id="skip">⏭ পরের মিশন</button>
+      </div>
+    </section>
+
+    <section class="card" id="bench">
+      <canvas id="lab" width="520" height="380" aria-label="পরীক্ষার বিকার"></canvas>
+      <div id="contents" aria-live="polite"></div>
+      <div class="controls">
+        <button id="heat">🔥 তাপ দাও</button>
+        <button id="wash">🚿 বিকার ধুয়ে ফেলো</button>
+      </div>
+    </section>
+
+    <section class="card" id="shelfBox">
+      <h3 style="margin-bottom:8px">🧴 উপকরণের তাক</h3>
+      <div class="shelf" id="shelf"></div>
+    </section>
+  </div>
+
+  <aside class="stack">
+    <section class="card" id="result" aria-live="polite">
+      <h3 id="rTitle"></h3>
+      <p id="rText"></p>
+      <div class="eq" id="rEq"></div>
+      <div id="quiz"></div>
+    </section>
+
+    <div class="card" id="notebook">
+    <h3>📓 ল্যাব নোটবুক</h3>
+    <div class="bar"><i id="progress"></i></div>
+    <ul id="book"></ul>
+    <p style="color:var(--muted);font-size:.85rem;margin-top:8px">⚠️ আসল পরীক্ষা করার সময় সবসময় বড়দের সাহায্য নাও। তুঁতে বিষাক্ত — মুখে দেওয়া যাবে না। হাইড্রোজেন ও সালফিউরিক এসিডের পরীক্ষা বাড়িতে কখনো করবে না।</p>
+    </div>
+  </aside>
+</main>
+
+<script src="../../_shared/levels.js"></script>
+<script>
+const ITEMS = {
+  water:   { name:"পানি",              icon:"💧", color:[120,190,255,.45], liquid:true },
+  vinegar: { name:"ভিনেগার",           icon:"🍶", color:[235,235,200,.45], liquid:true },
+  lemon:   { name:"লেবুর রস",          icon:"🍋", color:[250,235,110,.6],  liquid:true },
+  soap:    { name:"সাবান পানি",        icon:"🧼", color:[200,230,255,.55], liquid:true },
+  oil:     { name:"তেল",               icon:"🫒", color:[235,180,30,.85],  liquid:true },
+  cabbage: { name:"লাল বাঁধাকপির রস",  icon:"🥬", color:[125,60,175,.85],  liquid:true },
+  cuso4:   { name:"তুঁতের দ্রবণ",       icon:"🔷", color:[30,130,235,.85],  liquid:true },
+  soda:    { name:"বেকিং সোডা",        icon:"🥄", color:[245,245,245,1] },
+  salt:    { name:"লবণ",               icon:"🧂", color:[255,255,255,1] },
+  turmeric:{ name:"হলুদ গুঁড়া",        icon:"🟡", color:[240,185,20,1] },
+  nail:    { name:"লোহার পেরেক",       icon:"📌", color:[130,135,145,1] },
+  carbon:  { name:"কার্বন (কয়লা)",     icon:"⚫", color:[60,60,65,1] },
+  oxygen:  { name:"অক্সিজেন O₂",       icon:"💨", color:[170,220,255,1] },
+  hydrogen:{ name:"হাইড্রোজেন H₂",     icon:"🎈", color:[255,170,200,1] },
+  sulfur:  { name:"গন্ধক (সালফার)",    icon:"🟨", color:[245,225,60,1] },
+  v2o5:    { name:"অনুঘটক V₂O₅",       icon:"🟠", color:[225,125,40,1] }
+};
+
+const acid = s => s.has("vinegar") || s.has("lemon");
+const base = s => s.has("soap") || s.has("soda");
+
+// reactions that make a new substance once heated long enough
+const madeCO2   = b => b.items.has("carbon") && b.items.has("oxygen") && b.heatTime > 2.5;
+const madeH2O   = b => b.items.has("hydrogen") && b.items.has("oxygen") && !b.items.has("sulfur") && b.heatTime > 2.5;
+const madeH2SO4 = b => ["sulfur","oxygen","v2o5","water"].every(i => b.items.has(i)) && b.heatTime > 4;
+const HEATABLE = ["carbon","hydrogen","sulfur"];
+
+const EXPERIMENTS = [
+  { id:"fizz", title:"ফেনার আগ্নেয়গিরি", mission:"বুদবুদ ওঠা ফেনা তৈরি করো!", hint:"একটা টক তরল আর রান্নাঘরের একটা সাদা গুঁড়া মেশাও।",
+    test:(s)=>acid(s)&&s.has("soda"),
+    text:"অ্যাসিড আর বেকিং সোডার বিক্রিয়ায় কার্বন ডাই-অক্সাইড গ্যাস তৈরি হয়, সেটাই বুদবুদ হয়ে বের হয়।",
+    eq:"NaHCO₃ + CH₃COOH → CH₃COONa + H₂O + CO₂↑ (ভিনেগার দিয়ে)",
+    q:"বুদবুদের ভেতরে কোন গ্যাস থাকে?", a:["কার্বন ডাই-অক্সাইড","অক্সিজেন","হাইড্রোজেন"] },
+  { id:"red", title:"জাদুর গোলাপি রং", mission:"বেগুনি রসকে লাল-গোলাপি বানাও!", hint:"বাঁধাকপির রসের সাথে টক কিছু দাও।",
+    test:(s)=>s.has("cabbage")&&acid(s)&&!base(s),
+    text:"লাল বাঁধাকপির রস একটা প্রাকৃতিক নির্দেশক। অ্যাসিডে এটা লাল বা গোলাপি হয়ে যায়।",
+    eq:"অ্যান্থোসায়ানিন + অ্যাসিড (H⁺) → লাল/গোলাপি",
+    q:"লেবুর রস কী ধরনের পদার্থ?", a:["অ্যাসিড","ক্ষার","লবণ"] },
+  { id:"green", title:"রং বদলের খেলা", mission:"বেগুনি রসকে সবুজ বা নীল-সবুজ বানাও!", hint:"বাঁধাকপির রসের সাথে একটা ক্ষারীয় জিনিস দাও — যেমন গোসল বা ধোয়ার কিছু।",
+    test:(s)=>s.has("cabbage")&&base(s)&&!acid(s),
+    text:"ক্ষারে বাঁধাকপির রস নীল-সবুজ বা সবুজ হয়ে যায়।",
+    eq:"অ্যান্থোসায়ানিন + ক্ষার (OH⁻) → নীল-সবুজ/সবুজ",
+    q:"যে পদার্থ রং বদলে অ্যাসিড-ক্ষার চেনায় তাকে কী বলে?", a:["নির্দেশক","অনুঘটক","দ্রাবক"] },
+  { id:"turmeric", title:"হলুদ থেকে লাল", mission:"হলুদ রংকে লালচে করে দাও!", hint:"তরকারির দাগে সাবান ঘষলে কী হয় মনে আছে?",
+    test:(s)=>s.has("turmeric")&&s.has("soap")&&!acid(s),
+    text:"হলুদের কারকিউমিন ক্ষারের সংস্পর্শে লালচে-বাদামি হয়। তাই হলুদের দাগে সাবান দিলে লাল দেখায়।",
+    eq:"কারকিউমিন + ক্ষার → লালচে-বাদামি",
+    q:"হলুদ লাল হলে বোঝা যায় দ্রবণটি —", a:["ক্ষারীয়","অ্যাসিডীয়","বিশুদ্ধ পানি"] },
+  { id:"dissolve", title:"অদৃশ্য লবণ", mission:"লবণকে \"অদৃশ্য\" করে দাও!", hint:"লবণ কীসে গুলে যায়?",
+    test:(s)=>s.has("water")&&s.has("salt")&&!s.has("oil"),
+    text:"লবণ পানিতে দ্রবীভূত হয়ে যায়। লবণ হারায় না, খুব ছোট কণা হয়ে পানিতে মিশে থাকে।",
+    eq:"NaCl (কঠিন) → Na⁺ + Cl⁻",
+    q:"লবণ-পানির মিশ্রণে পানি হলো —", a:["দ্রাবক","দ্রব","তলানি"] },
+  { id:"layers", title:"দুই তলার তরল", mission:"এমন দুটো তরল দাও যারা মেশে না!", hint:"একটা তরল রান্নায় লাগে আর পানির ওপরে ভাসে।",
+    test:(s)=>s.has("water")&&s.has("oil")&&!s.has("soap"),
+    text:"তেল পানিতে মেশে না। তেলের ঘনত্ব কম, তাই সেটা ওপরে ভেসে থাকে।",
+    eq:"তেলের ঘনত্ব < পানির ঘনত্ব",
+    q:"তেল পানির ওপরে ভাসে কেন?", a:["তেলের ঘনত্ব কম","তেল বেশি গরম","তেলের ঘনত্ব বেশি"] },
+  { id:"emulsion", title:"সাবানের শক্তি", mission:"তেল আর পানিকে মিশিয়ে দাও!", hint:"থালার তেল ধুতে কী ব্যবহার করো?",
+    test:(s)=>s.has("water")&&s.has("oil")&&s.has("soap"),
+    text:"সাবানের অণুর এক মাথা পানি আর অন্য মাথা তেল পছন্দ করে। তাই তেল ছোট ফোঁটা হয়ে পানিতে ছড়িয়ে যায়।",
+    eq:"তেল + পানি + সাবান → ইমালশন",
+    q:"সাবান দিয়ে তেল-পানি মিশলে যা হয় তা হলো —", a:["ইমালশন","স্ফটিক","গ্যাস"] },
+  { id:"boil", title:"ফুটন্ত পানি", mission:"পানি থেকে বাষ্প বের করো!", hint:"পানি দাও, তারপর তাপ দাও আর একটু অপেক্ষা করো।",
+    test:(s,b)=>s.has("water")&&!s.has("salt")&&!s.has("oil")&&!s.has("sulfur")&&b.heatTime>2.5,
+    text:"তাপ দিলে পানি ফোটে এবং তরল থেকে বাষ্পে পরিণত হয়।",
+    eq:"H₂O (তরল) + তাপ → H₂O (বাষ্প)",
+    q:"স্বাভাবিক চাপে পানি কত ডিগ্রিতে ফোটে?", a:["১০০° সেলসিয়াস","৫০° সেলসিয়াস","০° সেলসিয়াস"] },
+  { id:"crystal", title:"লবণ ফিরে এলো", mission:"লবণ-পানি থেকে লবণ আলাদা করো!", hint:"পানিটাকে বাষ্প করে উড়িয়ে দাও। অনেকক্ষণ তাপ দাও।",
+    test:(s,b)=>s.has("water")&&s.has("salt")&&!s.has("oil")&&b.heatTime>6,
+    text:"পানি বাষ্প হয়ে উড়ে যায়, লবণ পড়ে থাকে। সমুদ্রের পানি থেকে এভাবেই লবণ তৈরি হয়।",
+    eq:"লবণ-পানি + তাপ → লবণের স্ফটিক + বাষ্প↑",
+    q:"এই পদ্ধতিকে কী বলে?", a:["বাষ্পীভবন","ছাঁকন","চুম্বক পৃথকীকরণ"] },
+  { id:"copper", title:"পেরেকে তামার জামা", mission:"লোহার পেরেকের ওপর তামা জমাও!", hint:"নীল দ্রবণে পেরেকটা ডুবিয়ে অপেক্ষা করো।",
+    test:(s,b)=>s.has("cuso4")&&s.has("nail")&&b.copperTime>4,
+    text:"লোহা তামার চেয়ে বেশি সক্রিয়, তাই সে তামাকে সরিয়ে দেয়। পেরেকে লালচে তামা জমে আর নীল দ্রবণ হালকা সবুজ হয়।",
+    eq:"Fe + CuSO₄ → FeSO₄ + Cu↓",
+    q:"এটি কোন ধরনের বিক্রিয়া?", a:["প্রতিস্থাপন বিক্রিয়া","দহন বিক্রিয়া","প্রশমন বিক্রিয়া"] },
+  { id:"co2", title:"কার্বন ডাই-অক্সাইড তৈরি", mission:"CO₂ গ্যাস বানাও!", hint:"কয়লা আর অক্সিজেন দাও, তারপর তাপ দাও।",
+    test:(s,b)=>madeCO2(b),
+    text:"কার্বন অক্সিজেনে পুড়লে কার্বন ডাই-অক্সাইড গ্যাস তৈরি হয় এবং তাপ বের হয়।",
+    eq:"C + O₂ → CO₂↑",
+    q:"CO₂ গ্যাস চুনের পানিকে কী করে?", a:["ঘোলা করে","লাল করে","বরফ করে"] },
+  { id:"h2o", title:"পানি তৈরি", mission:"দুটো গ্যাস থেকে H₂O বানাও!", hint:"হাইড্রোজেন আর অক্সিজেন দাও, তারপর তাপ দাও।",
+    test:(s,b)=>madeH2O(b),
+    text:"হাইড্রোজেন অক্সিজেনে পুড়ে পানি তৈরি করে। আসলে এই বিক্রিয়ায় বিস্ফোরণের মতো শব্দ হতে পারে।",
+    eq:"2H₂ + O₂ → 2H₂O",
+    q:"পানির একটি অণুতে কয়টি হাইড্রোজেন পরমাণু থাকে?", a:["২টি","১টি","৩টি"] },
+  { id:"h2so4", title:"সালফিউরিক এসিড তৈরি", mission:"H₂SO₄ (সালফিউরিক এসিড) বানাও!", hint:"গন্ধক, অক্সিজেন, V₂O₅ অনুঘটক আর পানি দাও, তারপর অনেকক্ষণ তাপ দাও।",
+    test:(s,b)=>madeH2SO4(b),
+    text:"এটাকে স্পর্শ পদ্ধতি বলে। গন্ধক পুড়ে SO₂ হয়, অনুঘটকের সাহায্যে SO₂ থেকে SO₃ হয়, আর SO₃ পানির সাথে মিলে সালফিউরিক এসিড হয়। (কারখানায় SO₃ আগে ঘন H₂SO₄-এ শোষণ করা হয়।) ⚠️ এই এসিড ভয়ংকর ক্ষয়কারী — শুধু গেমেই বানাবে!",
+    eq:"S + O₂ → SO₂ ;  2SO₂ + O₂ ⇌ 2SO₃ (V₂O₅) ;  SO₃ + H₂O → H₂SO₄",
+    q:"এই বিক্রিয়ায় V₂O₅ কী হিসেবে কাজ করে?", a:["অনুঘটক","নির্দেশক","দ্রাবক"] }
+];
+
+const SAVE = "science-lab-save-v1";
+const $ = id => document.getElementById(id);
+const bn = n => String(n).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]);
+
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem(SAVE));
+    if (d && Array.isArray(d.done)) return d;
+  } catch (e) {}
+  return { score:0, done:[], quizzed:[], sound:true };
+}
+let game = load();
+const save = () => { try { localStorage.setItem(SAVE, JSON.stringify(game)); } catch (e) {} };
+
+let beaker, missionId = null, hintUsed = false, seen;
+function emptyBeaker() {
+  beaker = { items:new Set(), heating:false, heatTime:0, copperTime:0, fizz:0, drops:[] };
+  seen = new Set();
+}
+
+/* ---------- sound ---------- */
+let audio;
+function beep(freqs, dur=.12, type="sine") {
+  if (!game.sound) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    freqs.forEach((f,i) => {
+      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i*dur*.8;
+      o.type = type; o.frequency.value = f;
+      g.gain.setValueAtTime(.12,t); g.gain.exponentialRampToValueAtTime(.001,t+dur);
+      o.connect(g).connect(audio.destination); o.start(t); o.stop(t+dur);
+    });
+  } catch (e) {}
+}
+
+/* ---------- game logic ---------- */
+function addItem(id) {
+  const s = beaker.items;
+  if (s.has(id) || s.size >= 5) return;
+  if (beaker.heating && id === "oil") return danger();
+  const dry = beaker.heatTime > 6 && s.has("salt");
+  if (dry) emptyBeaker();
+  beaker.items.add(id);
+  if (LVM) LVM.adds++;
+  const it = ITEMS[id];
+  for (let i=0;i<18;i++) beaker.drops.push({ x:250+Math.random()*20, y:-Math.random()*70, v:150+Math.random()*80, c:it.color });
+  if ((id==="soda" && acid(s)) || ((id==="vinegar"||id==="lemon") && s.has("soda"))) { beaker.fizz = 6; beep([200,260,230,300,280],.09,"square"); }
+  else beep([420,320]);
+  beaker.heatTime = 0;
+  render(); check();
+}
+
+function danger() {
+  beaker.heating = false;
+  if (LVM && LVM.expert) { levelFail("তেল আর আগুন একসাথে — এক্সপার্ট লেভেলে এটা চলবে না!"); }
+  game.score = Math.max(0, game.score - 20);
+  save();
+  showResult("⚠️ বিপদ! তেলে সাবধান", "তেল আর আগুন একসাথে খুব বিপজ্জনক — তেল ছিটকে আসতে পারে বা আগুন ধরতে পারে। বার্নার বন্ধ করা হলো। (−২০ পয়েন্ট)", "", true);
+  beep([180,140,180,140],.15,"sawtooth");
+  render();
+}
+
+function check() {
+  for (const e of EXPERIMENTS) {
+    if (!seen.has(e.id) && e.test(beaker.items, beaker)) { seen.add(e.id); succeed(e); }
+  }
+}
+
+function succeed(e) {
+  if (LVM && e.id === LVM.target) levelWin(e);
+  const isNew = !game.done.includes(e.id);
+  let note = "";
+  if (isNew) {
+    const isMission = e.id === missionId;
+    const pts = isMission ? (hintUsed ? 70 : 100) : 50;
+    game.done.push(e.id); game.score += pts;
+    note = isMission ? ` 🎯 মিশন সফল! +${bn(pts)}` : ` ✨ নতুন আবিষ্কার! +${bn(pts)}`;
+    if (isMission) nextMission();
+    save(); beep([523,659,784,1047],.16);
+  }
+  showResult(e.title + note, e.text, e.eq, false, e);
+  if (isNew && game.done.length === EXPERIMENTS.length) {
+    $("rTitle").textContent = "🏆 অভিনন্দন! তুমি সব পরীক্ষা শেষ করেছ! " + e.title;
+  }
+  render();
+}
+
+function showResult(title, text, eq, warn, exp) {
+  const r = $("result");
+  r.className = "card"; void r.offsetWidth;
+  r.className = "card show" + (warn ? " warn" : "");
+  $("rTitle").textContent = title;
+  $("rText").textContent = text;
+  $("rEq").textContent = eq; $("rEq").style.display = eq ? "" : "none";
+  const q = $("quiz"); q.innerHTML = ""; q.style.display = "none";
+  if (exp && !game.quizzed.includes(exp.id)) {
+    q.style.display = "";
+    const p = document.createElement("p"); p.textContent = "🧠 কুইজ (+৫০): " + exp.q; q.appendChild(p);
+    // the first answer in the data is the correct one; shuffle before showing
+    const opts = exp.a.map((t,i)=>({t,ok:i===0,r:Math.random()})).sort((a,b)=>a.r-b.r);
+    opts.forEach(o => {
+      const b = document.createElement("button"); b.textContent = o.t; b.dataset.ok = o.ok ? "1" : "";
+      b.onclick = () => {
+        game.quizzed.push(exp.id);
+        if (o.ok) { game.score += 50; p.textContent = "✅ একদম ঠিক! +৫০"; beep([660,880]); }
+        else { b.className = "wrong"; p.textContent = "❌ ভুল হলো। সবুজটাই সঠিক উত্তর।"; beep([200,150],.18); }
+        q.querySelectorAll("button").forEach(x => { x.disabled = true; if (x.dataset.ok) x.className = "right"; });
+        save(); render();
+      };
+      q.appendChild(b);
+    });
+  }
+}
+
+function nextMission() {
+  const left = EXPERIMENTS.filter(e => !game.done.includes(e.id));
+  const from = EXPERIMENTS.findIndex(e => e.id === missionId);
+  const next = left.find(e => EXPERIMENTS.indexOf(e) > from) || left[0];
+  missionId = next ? next.id : null;
+  hintUsed = false;
+}
+
+function render() {
+  $("score").textContent = bn(game.score);
+  if (LVM) {
+    const m = EXPERIMENTS.find(e => e.id === LVM.target);
+    $("mNum").textContent = "লেভেল " + bn(LVM.n) + (LVM.expert ? " · 🔥 এক্সপার্ট" : "") + " · উপকরণ দিয়েছো " + bn(LVM.adds) + (LVM.expert ? " · ⏱ " + bn(Math.max(0, Math.ceil(LVM.left))) : "");
+    $("mText").textContent = m.mission;
+    $("hint").textContent = LVM.hint ? "💡 " + m.hint : "";
+    $("hintBtn").disabled = LVM.expert || LVM.hint;
+    $("skip").disabled = true;
+    return renderRest();
+  }
+  $("skip").disabled = EXPERIMENTS.length - game.done.length < 2;
+  const m = EXPERIMENTS.find(e => e.id === missionId);
+  $("hintBtn").disabled = !m || hintUsed;
+  $("mNum").textContent = m ? "মিশন " + bn(EXPERIMENTS.indexOf(m)+1) : "সব মিশন শেষ";
+  $("mText").textContent = m ? m.mission : "🏆 তুমি এখন একজন ক্ষুদে বিজ্ঞানী!";
+  $("hint").textContent = m && hintUsed ? "💡 " + m.hint : "";
+  renderRest();
+}
+function renderRest() {
+  $("count").textContent = bn(game.done.length) + "/" + bn(EXPERIMENTS.length);
+  $("progress").style.width = (game.done.length / EXPERIMENTS.length * 100) + "%";
+  $("sound").textContent = game.sound ? "🔊" : "🔇";
+  const names = [...beaker.items].map(i => ITEMS[i].name);
+  $("contents").textContent = names.length ? "বিকারে আছে: " + names.join(" + ") : "বিকার খালি — তাক থেকে উপকরণ বেছে নাও";
+  $("heat").className = beaker.heating ? "on" : "";
+  $("heat").textContent = beaker.heating ? "🔥 তাপ বন্ধ করো" : "🔥 তাপ দাও";
+  document.querySelectorAll(".item").forEach(b => b.disabled = beaker.items.has(b.dataset.id) || beaker.items.size >= 5);
+  $("book").innerHTML = "";
+  EXPERIMENTS.forEach(e => {
+    const li = document.createElement("li"), ok = game.done.includes(e.id);
+    li.textContent = ok ? "✅ " + e.title : "🔒 ???";
+    if (ok) { li.className = "done"; li.onclick = () => showResult(e.title, e.text, e.eq, false, e); }
+    $("book").appendChild(li);
+  });
+}
+
+/* ---------- controls ---------- */
+Object.entries(ITEMS).forEach(([id,it]) => {
+  const b = document.createElement("button");
+  b.className = "item"; b.dataset.id = id;
+  b.innerHTML = `<span>${it.icon}</span>${it.name}`;
+  b.onclick = () => addItem(id);
+  $("shelf").appendChild(b);
+});
+$("heat").onclick = () => {
+  if (!beaker.heating && beaker.items.has("oil")) return danger();
+  beaker.heating = !beaker.heating; beep([300]); render();
+};
+$("wash").onclick = () => { emptyBeaker(); $("result").className = "card"; beep([500,400,300],.08); render(); };
+$("hintBtn").onclick = () => { if (LVM) LVM.hint = true; else hintUsed = true; render(); };
+
+/* ---------- levels: 10 experiments, then the same 10 again in expert mode ---------- */
+let LVM = null, lvTimer = null;
+function levelCfg(n) { return { exp: EXPERIMENTS[(n - 1) % EXPERIMENTS.length], expert: n > EXPERIMENTS.length, time: 70 - Math.max(0, n - 11) * 3 }; }
+function startLevel(n) {
+  const c = levelCfg(n);
+  clearInterval(lvTimer);
+  emptyBeaker(); $("result").className = "card";
+  LVM = { n, target: c.exp.id, expert: c.expert, adds: 0, hint: false, left: c.time };
+  if (c.expert) lvTimer = setInterval(() => {
+    if (!LVM || document.hidden) return;
+    LVM.left -= 0.5;
+    if (LVM.left <= 0) levelFail("⏰ সময় শেষ!");
+    else render();
+  }, 500);
+  render();
+}
+function stopLevel() { clearInterval(lvTimer); LVM = null; }
+function levelWin(e) {
+  const adds = LVM.adds, hint = LVM.hint;
+  stopLevel();
+  let stars = adds <= 3 ? 3 : adds <= 5 ? 2 : 1;
+  if (hint) stars = Math.max(1, stars - 1);
+  LV.win(stars, "🧪 " + e.title + " · উপকরণ " + bn(adds) + "টা" + (hint ? " · 💡 ইঙ্গিত নিয়েছো" : "") + (stars < 3 ? "<br><small>ইঙ্গিত ছাড়া ৩টা বা কম উপকরণে = ৩ স্টার</small>" : ""));
+}
+function levelFail(why) {
+  stopLevel();
+  LV.lose(why);
+  render();
+}
+const LV = GameLevels.create({
+  id: "science-experiment", total: EXPERIMENTS.length * 2, theme: "lab", layout: "vertical",
+  title: "🧪 বিজ্ঞান ল্যাবের ম্যাপ", avatar: "🧑‍🔬", chip: false, delay: 1600,
+  names: Array.from({ length: EXPERIMENTS.length * 2 }, (_, i) => (i >= EXPERIMENTS.length ? "🔥 " : "") + EXPERIMENTS[i % EXPERIMENTS.length].title),
+  goal: (n) => { const c = levelCfg(n); return c.exp.mission + (c.expert ? " · 🔥 এক্সপার্ট: ইঙ্গিত নেই, ⏱ " + bn(c.time) + " সেকেন্ড" : " · 💡 ইঙ্গিত নেওয়া যাবে"); },
+  onPlay: startLevel,
+  onClose: () => { stopLevel(); render(); },
+});
+$("levelsBtn").onclick = () => LV.open();
+$("skip").onclick = () => { nextMission(); render(); };
+$("sound").onclick = () => { game.sound = !game.sound; save(); render(); };
+$("reset").onclick = () => {
+  if (!confirm("সব স্কোর আর আবিষ্কার মুছে যাবে। নতুন করে শুরু করবে?")) return;
+  game = { score:0, done:[], quizzed:[], sound:game.sound }; save();
+  emptyBeaker(); missionId = null; nextMission(); $("result").className = "card"; render();
+};
+
+/* ---------- drawing ---------- */
+const ctx = $("lab").getContext("2d");
+const L = 160, R = 360, TOP = 70, BOT = 300;
+let bubbles = [], steam = [];
+
+const rgba = c => `rgba(${c[0]|0},${c[1]|0},${c[2]|0},${c[3]})`;
+const lerp = (a,b,t) => a.map((v,i) => v + (b[i]-v)*t);
+
+function liquidColor() {
+  const s = beaker.items;
+  if (madeH2SO4(beaker)) return [225,215,150,.8];
+  if (madeH2O(beaker) && ![...s].some(i => ITEMS[i].liquid)) return ITEMS.water.color;
+  if (s.has("cabbage")) {
+    if (acid(s) && !base(s)) return [230,50,120,.85];
+    if (s.has("soap") && !acid(s)) return [40,165,90,.85];
+    if (s.has("soda") && !acid(s)) return [30,140,160,.85];
+    return ITEMS.cabbage.color;
+  }
+  if (s.has("turmeric")) {
+    if (!acid(s) && s.has("soap")) return [175,45,25,.9];
+    if (!acid(s) && s.has("soda")) return [210,110,25,.9];
+    return [240,190,20,.85];
+  }
+  if (s.has("cuso4")) {
+    const t = s.has("nail") ? Math.min(1, beaker.copperTime/5) : 0;
+    return lerp(ITEMS.cuso4.color, [135,200,150,.65], t);
+  }
+  const liq = [...s].filter(i => ITEMS[i].liquid && i !== "oil");
+  if (!liq.length) return null;
+  const c = liq.reduce((a,i) => a.map((v,k) => v + ITEMS[i].color[k]/liq.length), [0,0,0,0]);
+  if (s.has("oil") && s.has("soap")) return [230,215,150,.85];
+  return c;
+}
+
+function draw(dt, now) {
+  const s = beaker.items;
+  ctx.clearRect(0,0,520,380);
+  ctx.fillStyle = "#4a3425"; ctx.fillRect(40,350,440,14);
+
+  // burner
+  ctx.fillStyle = "#6b7392"; ctx.fillRect(235,332,50,18);
+  ctx.fillRect(150,306,220,6); ctx.fillRect(155,312,5,38); ctx.fillRect(360,312,5,38);
+  if (beaker.heating) for (let i=0;i<5;i++) {
+    const x = 240+i*10, h = 18 + Math.sin(now/70+i*2)*6;
+    ctx.fillStyle = i%2 ? "#ffb02e" : "#ff6a2b";
+    ctx.beginPath(); ctx.moveTo(x-8,332); ctx.quadraticCurveTo(x,332-h*1.7,x+8,332); ctx.fill();
+  }
+
+  const water = liquidColor();
+  const dried = s.has("salt") && s.has("water") && !s.has("oil") && beaker.heatTime > 6;
+  const liquids = [...s].filter(i => ITEMS[i].liquid).length;
+  let h = liquids ? Math.min(170, 60 + liquids*30) : 0;
+  if (s.has("salt") && s.has("water") && !s.has("oil")) h *= Math.max(0, 1 - Math.max(0, beaker.heatTime-2.5)/3.5);
+  if (madeH2O(beaker)) h = Math.max(h, Math.min(60, (beaker.heatTime-2.5)*30));
+  const surface = BOT - h;
+
+  ctx.save();
+  ctx.beginPath(); ctx.roundRect(L,TOP,R-L,BOT-TOP,[0,0,28,28]); ctx.clip();
+  if (h > 1) {
+    const layered = s.has("oil") && !s.has("soap") && liquids > 1;
+    const oilH = layered ? Math.min(45, h*.35) : 0;
+    ctx.fillStyle = rgba(water || ITEMS.oil.color);
+    ctx.fillRect(L, surface+oilH, R-L, h-oilH);
+    if (oilH) { ctx.fillStyle = rgba(ITEMS.oil.color); ctx.fillRect(L,surface,R-L,oilH); }
+    if (s.has("oil") && s.has("soap") && s.has("water")) {
+      ctx.fillStyle = "rgba(255,190,40,.9)";
+      for (let i=0;i<60;i++) { ctx.beginPath(); ctx.arc(L+(i*67)%200, surface+(i*41)%h + Math.sin(now/300+i)*3, 2+i%3, 0, 7); ctx.fill(); }
+    }
+  }
+
+  // solids
+  const speck = (color, n, depth) => { ctx.fillStyle = color; for (let i=0;i<n;i++) { const x = L+20+(i*53)%160, y = BOT-4-(i*29)%depth; ctx.fillRect(x,y,5,5); } };
+  if (s.has("salt") && (!s.has("water") || s.has("oil"))) speck("#fff",50,20);
+  if (dried) { ctx.fillStyle="#fff"; for (let i=0;i<45;i++) { const x=L+12+(i*47)%172, y=BOT-4-(i*13)%16; ctx.save(); ctx.translate(x,y); ctx.rotate(i); ctx.fillRect(-5,-5,10,10); ctx.restore(); } }
+  if (s.has("soda") && !acid(s)) speck("#f4f4f4",60,18);
+  if (s.has("turmeric") && !liquids) speck("#f0b914",70,22);
+  if (s.has("carbon") && !madeCO2(beaker)) { ctx.fillStyle = "#222"; for (let i=0;i<14;i++) { ctx.beginPath(); ctx.arc(L+25+(i*43)%150, BOT-9-(i*7)%14, 9, 0, 7); ctx.fill(); } }
+  if (s.has("sulfur") && !madeH2SO4(beaker)) speck("#f5e13c",60,18);
+  if (s.has("v2o5")) speck("#e17d28",18,8);
+  // gas particles floating in the beaker
+  const gas = (color, offset) => { ctx.fillStyle = color; for (let i=0;i<16;i++) { ctx.beginPath(); ctx.arc(L+15+(i*61+offset)%170 + Math.sin(now/500+i)*8, TOP+20+(i*37+offset)%110 + Math.cos(now/600+i)*8, 4, 0, 7); ctx.fill(); } };
+  if (s.has("oxygen") && !madeCO2(beaker) && !madeH2O(beaker) && !madeH2SO4(beaker)) gas("rgba(170,220,255,.8)", 0);
+  if (s.has("hydrogen") && !madeH2O(beaker)) gas("rgba(255,170,200,.8)", 80);
+  if (madeCO2(beaker)) gas("rgba(180,185,195,.85)", 40);
+  if (s.has("nail")) {
+    const t = s.has("cuso4") ? Math.min(1, beaker.copperTime/5) : 0;
+    ctx.save(); ctx.translate(215,215); ctx.rotate(.35);
+    ctx.fillStyle = rgba(lerp([165,170,180,1],[196,100,55,1],t));
+    ctx.fillRect(-5,-60,10,125); ctx.fillRect(-15,-68,30,9);
+    ctx.beginPath(); ctx.moveTo(-5,65); ctx.lineTo(0,80); ctx.lineTo(5,65); ctx.fill();
+    ctx.fillStyle = "#d97a45";
+    for (let i=0;i<t*40;i++) { ctx.beginPath(); ctx.arc((i%2?5:-5)+Math.sin(i)*3, (i*31)%120-55, 2.5, 0, 7); ctx.fill(); }
+    ctx.restore();
+  }
+
+  // bubbles
+  const boiling = beaker.heating && h > 1 && beaker.heatTime > 1;
+  if (h > 1 && (beaker.fizz > 0 || boiling) && bubbles.length < 90) for (let i=0;i<3;i++) bubbles.push({ x:L+10+Math.random()*180, y:BOT-5, r:2+Math.random()*5, v:60+Math.random()*90 });
+  bubbles = bubbles.filter(b => (b.y -= b.v*dt) > surface);
+  ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 1.5;
+  bubbles.forEach(b => { ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,7); ctx.stroke(); });
+  ctx.restore();
+
+  // foam rising out of the beaker
+  if (beaker.fizz > 0 && h > 0) {
+    const grow = Math.min(1,(6-beaker.fizz)/1.5), fade = Math.min(1,beaker.fizz/2);
+    const top = surface - grow*(surface-TOP+30)*fade;
+    ctx.fillStyle = s.has("cabbage") ? "rgba(215,190,245,.9)" : "rgba(255,255,255,.9)";
+    for (let y=surface; y>top; y-=11) for (let x=L+12; x<R-6; x+=19) { ctx.beginPath(); ctx.arc(x+Math.sin(y+now/150)*4, y, 11, 0, 7); ctx.fill(); }
+  }
+
+  // steam
+  if (boiling && s.has("water") && Math.random() < .35) steam.push({ x:L+30+Math.random()*140, y:surface, life:1 });
+  steam = steam.filter(p => (p.life -= dt*.6) > 0);
+  steam.forEach(p => { p.y -= 70*dt; ctx.fillStyle = `rgba(230,235,255,${p.life*.28})`; ctx.beginPath(); ctx.arc(p.x+Math.sin(p.y/18)*8, p.y, 10+(1-p.life)*18, 0, 7); ctx.fill(); });
+
+  // falling drops
+  beaker.drops = beaker.drops.filter(d => (d.y += d.v*dt) < Math.max(surface,TOP+20));
+  beaker.drops.forEach(d => { ctx.fillStyle = rgba([d.c[0],d.c[1],d.c[2],1]); ctx.beginPath(); ctx.arc(d.x,d.y,4,0,7); ctx.fill(); });
+
+  // label for the substance that was made
+  const made = [madeCO2(beaker) && "CO₂", madeH2O(beaker) && "H₂O", madeH2SO4(beaker) && "H₂SO₄"].filter(Boolean);
+  if (made.length) { ctx.fillStyle = "#ffd166"; ctx.font = "bold 24px sans-serif"; ctx.textAlign = "center"; ctx.fillText("✨ " + made.join(" + ") + " ✨", 260, 40); }
+
+  // glass
+  ctx.strokeStyle = "#cfe0ff"; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(L-12,TOP-8); ctx.lineTo(L,TOP); ctx.lineTo(L,BOT-28); ctx.arcTo(L,BOT,L+28,BOT,28); ctx.lineTo(R-28,BOT); ctx.arcTo(R,BOT,R,BOT-28,28); ctx.lineTo(R,TOP); ctx.lineTo(R+12,TOP-8); ctx.stroke();
+  ctx.lineWidth = 2; ctx.strokeStyle = "rgba(207,224,255,.6)";
+  for (let y=BOT-40; y>TOP+30; y-=35) { ctx.beginPath(); ctx.moveTo(R-30,y); ctx.lineTo(R-8,y); ctx.stroke(); }
+}
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(.05, (now-last)/1000); last = now;
+  const s = beaker.items;
+  if (beaker.heating && [...s].some(i => ITEMS[i].liquid || HEATABLE.includes(i))) beaker.heatTime += dt;
+  if (s.has("cuso4") && s.has("nail")) beaker.copperTime += dt;
+  beaker.fizz = Math.max(0, beaker.fizz - dt);
+  check();
+  draw(dt, now);
+  requestAnimationFrame(loop);
+}
+
+emptyBeaker(); nextMission(); render(); requestAnimationFrame(loop);
+</script>
+</body>
+</html>

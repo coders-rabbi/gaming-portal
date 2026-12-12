@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>শব্দ গড়ো - Word Game</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Hind Siliguri", "Nirmala UI", "Vrinda", system-ui, sans-serif;
+    background: linear-gradient(160deg, #1e1b4b, #4c1d95);
+    min-height: 100vh; color: #fff;
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+  }
+  main {
+    width: 100%; max-width: 480px; text-align: center;
+    background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15);
+    border-radius: 20px; padding: 24px 18px;
+  }
+  h1 { font-size: 2rem; margin-bottom: 4px; }
+  p.sub { opacity: .75; margin-bottom: 20px; }
+  button {
+    font: inherit; cursor: pointer; border: 0; border-radius: 12px;
+    padding: 10px 18px; background: #fbbf24; color: #1e1b4b; font-weight: 700;
+  }
+  button:hover:not(:disabled) { filter: brightness(1.1); }
+  button:disabled { opacity: .35; cursor: default; }
+  button.ghost { background: rgba(255,255,255,.15); color: #fff; }
+  .stack { display: flex; flex-direction: column; gap: 12px; }
+  .hidden { display: none !important; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+  .stat { background: rgba(0,0,0,.25); border-radius: 10px; padding: 6px; }
+  .stat small { display: block; opacity: .65; font-size: .75rem; }
+  .stat b { font-size: 1.15rem; }
+  .bar { height: 8px; background: rgba(0,0,0,.3); border-radius: 8px; overflow: hidden; margin-bottom: 18px; }
+  .bar div { height: 100%; background: #34d399; transition: width .25s linear; }
+  .hint { min-height: 1.6em; margin-bottom: 14px; color: #fde68a; }
+  .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; min-height: 58px; margin-bottom: 14px; }
+  .tile { min-width: 52px; height: 54px; padding: 0 10px; font-size: 1.5rem; }
+  .slot {
+    min-width: 52px; height: 54px; padding: 0 10px; font-size: 1.5rem;
+    border: 2px dashed rgba(255,255,255,.35); border-radius: 12px;
+    background: transparent; color: #fff;
+  }
+  .slot.filled { border-style: solid; background: rgba(255,255,255,.18); }
+  #answer.good .slot { background: #059669; border-color: #34d399; }
+  #answer.bad { animation: shake .35s; }
+  #answer.bad .slot { background: #b91c1c; border-color: #f87171; }
+  @keyframes shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+  #msg { min-height: 1.6em; margin-bottom: 12px; font-weight: 600; }
+  .controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  #final { font-size: 3rem; color: #fbbf24; margin: 8px 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>🔤 শব্দ গড়ো</h1>
+
+  <section id="menu">
+    <p class="sub">এলোমেলো অক্ষর সাজিয়ে সঠিক শব্দ বানাও</p>
+    <div class="stack">
+      <button data-lang="bn">বাংলা শব্দ</button>
+      <button data-lang="en">English Words</button>
+      <button id="lvBn" style="background:#ec4899;color:#fff">🗺️ বাংলা লেভেল (২০)</button>
+      <button id="lvEn" style="background:#8b5cf6;color:#fff">🗺️ English Levels (20)</button>
+    </div>
+    <p class="sub" style="margin:18px 0 0">১০টি রাউন্ড • প্রতি শব্দে ৪৫ সেকেন্ড • ৩টি জীবন<br>
+      <span id="best"></span></p>
+  </section>
+
+  <section id="game" class="hidden">
+    <div class="stats">
+      <div class="stat"><small>রাউন্ড</small><b id="round"></b></div>
+      <div class="stat"><small>স্কোর</small><b id="score"></b></div>
+      <div class="stat"><small>জীবন</small><b id="lives"></b></div>
+      <div class="stat"><small>সময়</small><b id="time"></b></div>
+    </div>
+    <div class="bar"><div id="timebar"></div></div>
+    <div class="hint" id="hint"></div>
+    <div class="row" id="answer"></div>
+    <div class="row" id="tiles"></div>
+    <div id="msg" aria-live="polite"></div>
+    <div class="controls">
+      <button class="ghost" id="clear">↺ মুছো</button>
+      <button class="ghost" id="shuffle">🔀 মেশাও</button>
+      <button class="ghost" id="reveal">💡 একটি অক্ষর (−৫)</button>
+      <button class="ghost" id="skip">⏭ বাদ দাও</button>
+    </div>
+  </section>
+
+  <section id="over" class="hidden">
+    <p class="sub" id="result"></p>
+    <div id="final"></div>
+    <p class="sub" id="summary"></p>
+    <button id="again">আবার খেলো</button>
+  </section>
+</main>
+
+<script src="../../_shared/levels.js"></script>
+<script>
+const WORDS = {
+  bn: [
+    ["আকাশ","মাথার ওপরে নীল"], ["নদী","পানি বয়ে চলে"], ["বাগান","ফুল ফোটে যেখানে"],
+    ["কলম","লেখার জিনিস"], ["জানালা","ঘরে আলো-বাতাস ঢোকে"], ["পাহাড়","অনেক উঁচু ভূমি"],
+    ["বই","পড়ার জিনিস"], ["বিদ্যালয়","পড়াশোনার জায়গা"], ["কাঁঠাল","বাংলাদেশের জাতীয় ফল"],
+    ["শাপলা","বাংলাদেশের জাতীয় ফুল"], ["দোয়েল","বাংলাদেশের জাতীয় পাখি"], ["ইলিশ","বাংলাদেশের জাতীয় মাছ"],
+    ["সাগর","বিশাল লোনা জলরাশি"], ["বৃষ্টি","মেঘ থেকে ঝরে"], ["রংধনু","আকাশে সাত রঙ"],
+    ["প্রজাপতি","রঙিন ডানার পতঙ্গ"], ["টেলিফোন","দূরে কথা বলার যন্ত্র"], ["আনারস","গায়ে অনেক চোখওয়ালা ফল"],
+    ["ঘড়ি","সময় দেখায়"], ["চশমা","চোখে পরা হয়"], ["হাসপাতাল","রোগীর চিকিৎসা হয়"],
+    ["তরমুজ","ভেতরে লাল, বাইরে সবুজ"], ["জোনাকি","রাতে আলো জ্বালে"], ["সূর্যমুখী","সূর্যের দিকে মুখ ফেরানো ফুল"]
+  ],
+  en: [
+    ["APPLE","A red or green fruit"], ["RIVER","Flowing water"], ["PLANET","Earth is one"],
+    ["GARDEN","Where flowers grow"], ["WINDOW","Lets light into a room"], ["SCHOOL","A place to learn"],
+    ["TIGER","Striped big cat"], ["BRIDGE","Crosses over water"], ["PENCIL","Used for writing"],
+    ["ORANGE","A fruit and a colour"], ["ROCKET","Flies to space"], ["CASTLE","A king lives here"],
+    ["MONKEY","Loves bananas"], ["FLOWER","Has petals"], ["GUITAR","Six-string instrument"],
+    ["ISLAND","Land surrounded by water"], ["DOCTOR","Treats patients"], ["RAINBOW","Seven colours in the sky"],
+    ["ELEPHANT","Has a long trunk"], ["MOUNTAIN","Very high land"], ["COMPUTER","Runs programs"],
+    ["BICYCLE","Two wheels and pedals"]
+  ]
+};
+const ROUNDS = 10;
+let SECONDS = 45;
+const $ = id => document.getElementById(id);
+const bnNum = n => String(n).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]);
+
+// Bengali letters keep their vowel signs and conjuncts together as one tile
+const BN_CLUSTER = /[অ-হৎড়-য়]়?(?:্[ক-হড়-য়]়?)*[ঁ-ঃ়া-্ৗ]*/g;
+const split = w => w.normalize("NFC").match(BN_CLUSTER) || [...w];
+
+let lang, queue, round, score, lives, solved, word, letters, tiles, picked, locked, timer, deadline, left, next;
+
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function bestScore(l) {
+  try { return Number(localStorage.getItem("wordgame-best-" + l)) || 0; } catch { return 0; }
+}
+function saveBest(l, s) {
+  try { localStorage.setItem("wordgame-best-" + l, s); } catch {}
+}
+
+function show(id) {
+  ["menu", "game", "over"].forEach(s => $(s).classList.toggle("hidden", s !== id));
+  if (id === "menu")
+    $("best").textContent = `সেরা স্কোর — বাংলা: ${bnNum(bestScore("bn"))} | English: ${bnNum(bestScore("en"))}`;
+}
+
+/* ---------- levels: short words first, longer words and less time later ---------- */
+let LVW = null;
+const levelCfg = (n) => ({ rounds: 3 + Math.floor(n / 4), seconds: 46 - n });
+function levelWords(l, n) {
+  const sorted = [...WORDS[l]].sort((a, b) => split(a[0]).length - split(b[0]).length);
+  const r = levelCfg(n).rounds, span = Math.min(sorted.length, r + 4);
+  const from = Math.round(((n - 1) / 19) * (sorted.length - span));
+  return shuffle(sorted.slice(from, from + span)).slice(0, r);
+}
+const makeLV = (l) => GameLevels.create({
+  id: "word-game-" + l, total: 20, theme: l === "bn" ? "school" : "candy", layout: "grid",
+  title: l === "bn" ? "🔤 বাংলা শব্দের লেভেল" : "🔤 English Word Levels", chip: false,
+  goal: (n) => { const c = levelCfg(n); return `${bnNum(c.rounds)}টা শব্দ সাজাও · প্রতি শব্দে ${bnNum(c.seconds)} সেকেন্ড · ৩টা জীবন`; },
+  onPlay: (n) => startLevel(l, n),
+  onClose: () => { LVW = null; SECONDS = 45; show("menu"); },
+});
+const LVS = { bn: makeLV("bn"), en: makeLV("en") };
+function startLevel(l, n) {
+  clearInterval(timer); clearTimeout(next);
+  LVW = { lang: l, n };
+  SECONDS = levelCfg(n).seconds;
+  lang = l;
+  queue = levelWords(l, n);
+  round = 0; score = 0; lives = 3; solved = 0;
+  show("game");
+  nextRound();
+}
+
+function start(l) {
+  LVW = null; SECONDS = 45;
+  lang = l;
+  queue = shuffle([...WORDS[l]]).slice(0, ROUNDS);
+  round = 0; score = 0; lives = 3; solved = 0;
+  show("game");
+  nextRound();
+}
+
+function nextRound() {
+  if (lives <= 0 || round >= queue.length) return finish();
+  const [w, h] = queue[round++];
+  word = w.normalize("NFC");
+  letters = split(word);
+  let order = shuffle(letters.map((_, i) => i));
+  // never show the word already solved
+  if (order.map(i => letters[i]).join("") === word) order.push(order.shift());
+  tiles = order.map(i => letters[i]);
+  picked = []; locked = false;
+  $("hint").textContent = "ইঙ্গিত: " + h;
+  $("msg").textContent = "";
+  $("answer").className = "row";
+  deadline = Date.now() + SECONDS * 1000;
+  clearInterval(timer);
+  timer = setInterval(tick, 200);
+  tick();
+  render();
+}
+
+function tick() {
+  left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+  $("time").textContent = bnNum(left);
+  const bar = $("timebar");
+  bar.style.width = (left / SECONDS * 100) + "%";
+  bar.style.background = left <= 10 ? "#f87171" : "#34d399";
+  if (left === 0) fail("সময় শেষ!");
+}
+
+function makeButton(cls, text, onClick, disabled) {
+  const b = document.createElement("button");
+  b.className = cls; b.textContent = text; b.disabled = disabled;
+  b.onclick = onClick;
+  return b;
+}
+
+function render() {
+  $("round").textContent = `${bnNum(round)}/${bnNum(queue.length)}`;
+  $("score").textContent = bnNum(score);
+  $("lives").textContent = "❤️".repeat(lives) || "—";
+  $("answer").replaceChildren(...letters.map((_, i) => {
+    const t = picked[i];
+    return makeButton(t === undefined ? "slot" : "slot filled", t === undefined ? "" : tiles[t],
+      () => { if (!locked && t !== undefined) { picked.splice(i, 1); clearMark(); render(); } }, false);
+  }));
+  $("tiles").replaceChildren(...tiles.map((ch, i) =>
+    makeButton("tile", ch, () => pick(i), locked || picked.includes(i))));
+  ["clear", "shuffle", "reveal", "skip"].forEach(id => $(id).disabled = locked);
+}
+
+function clearMark() {
+  $("answer").className = "row";
+  $("msg").textContent = "";
+}
+
+function pick(i) {
+  if (locked || picked.includes(i) || picked.length >= letters.length) return;
+  clearMark();
+  picked.push(i);
+  render();
+  if (picked.length === letters.length) check();
+}
+
+function check() {
+  if (picked.map(i => tiles[i]).join("") === word) {
+    const gained = 10 + Math.ceil(left / 3);
+    score += gained; solved++;
+    end(`✅ দারুণ! +${bnNum(gained)}`, "row good");
+  } else {
+    $("answer").className = "row bad";
+    $("msg").textContent = "❌ হয়নি, আবার চেষ্টা করো";
+  }
+}
+
+function fail(reason) {
+  if (locked) return;
+  lives--;
+  picked = letters.map((_, i) => i);
+  tiles = [...letters];
+  end(`${reason} সঠিক শব্দ: ${word}`, "row");
+}
+
+function end(message, cls) {
+  locked = true;
+  clearInterval(timer);
+  render();
+  $("answer").className = cls;
+  $("msg").textContent = message;
+  next = setTimeout(nextRound, 1800);
+}
+
+function reveal() {
+  if (locked) return;
+  // keep the correct prefix, then add the next correct letter
+  let n = 0;
+  while (n < picked.length && tiles[picked[n]] === letters[n]) n++;
+  picked.length = n;
+  picked.push(tiles.findIndex((ch, i) => ch === letters[n] && !picked.includes(i)));
+  score = Math.max(0, score - 5);
+  clearMark();
+  render();
+  if (picked.length === letters.length) check();
+}
+
+function finish() {
+  clearInterval(timer);
+  if (LVW) {
+    const lv = LVS[LVW.lang];
+    const info = `${bnNum(solved)}/${bnNum(queue.length)}টি শব্দ মিলেছে · স্কোর ${bnNum(score)}`;
+    if (lives > 0) lv.win(lives, info + (lives < 3 ? "<br><small>একটাও জীবন না হারালে ৩ স্টার</small>" : ""));
+    else lv.lose(info);
+    return;
+  }
+  const record = score > bestScore(lang);
+  if (record) saveBest(lang, score);
+  $("result").textContent = lives <= 0 ? "খেলা শেষ!" : "সব রাউন্ড শেষ! 🎉";
+  $("final").textContent = bnNum(score);
+  $("summary").textContent = `${bnNum(solved)}টি শব্দ মিলেছে${record ? " • নতুন সেরা স্কোর! 🏆" : ""}`;
+  show("over");
+}
+
+document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => start(b.dataset.lang));
+$("clear").onclick = () => { picked = []; clearMark(); render(); };
+$("shuffle").onclick = () => { tiles = shuffle([...tiles]); picked = []; clearMark(); render(); };
+$("reveal").onclick = reveal;
+$("skip").onclick = () => fail("বাদ দেওয়া হলো।");
+$("again").onclick = () => show("menu");
+$("lvBn").onclick = () => LVS.bn.open();
+$("lvEn").onclick = () => LVS.en.open();
+
+document.addEventListener("keydown", e => {
+  if ($("game").classList.contains("hidden") || locked || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === "Backspace") { picked.pop(); clearMark(); render(); }
+  else if (lang === "en" && /^[a-z]$/i.test(e.key)) {
+    const i = tiles.findIndex((ch, i) => ch === e.key.toUpperCase() && !picked.includes(i));
+    if (i >= 0) pick(i);
+  }
+});
+
+show("menu");
+</script>
+</body>
+</html>

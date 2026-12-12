@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="Number Connect">
+<title>Number Connect</title>
+<defs><radialGradient id="bg" cx="50%" cy="40%" r="80%"><stop offset="0" stop-color="#2d1b69"/><stop offset=".6" stop-color="#160c35"/><stop offset="1" stop-color="#080514"/></radialGradient><filter id="g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<rect width="800" height="450" fill="url(#bg)"/>
+     <path d="M400 78 L300 174 L200 174 L300 270 L400 174" fill="none" stroke="#5ef2ff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" opacity=".9" filter="url(#g)"/>
+     <g opacity="0.88">
+        <circle cx="100" cy="78" r="38" fill="#5ef2ff"/>
+        <circle cx="90" cy="65" r="13" fill="#fff" opacity=".25"/>
+        
+        <text x="100" y="89" text-anchor="middle" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="900" fill="#140b2e">2</text>
+      </g><g opacity="0.88">
+        <circle cx="200" cy="78" r="38" fill="#7b5cff"/>
+        <circle cx="190" cy="65" r="13" fill="#fff" opacity=".25"/>
+        
+        <text x="200" y="89" text-anchor="middle" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="900" fill="#fff">4</text>
+      </g><g opacity="0.88">
+        <circle cx="300" cy="78" r="38" fill="#ff5ea8"/>
+        <circle cx="290" cy="65" r="13" fill="#fff" opacity=".25"/>
+        
+        <text x="300" y="89" text-anchor="middle" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="900" fill="#fff">8</text>
+      </g><g filter="url(#g)" opacity="1">
+        <circle cx="400" cy="78" r="38" fill="#5ef2ff"/>
+        <circle cx="390" cy="65" r="13" fill="#fff" opacity=".25"/>
+        <circle cx="400" cy="78" r="43" fill="none" stroke="#fff" stroke-width="4"/>
+        <text x="400" y="89" text-anchor="middle" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="900" fill="#140b2e">2</text>
+      </g><g opacity="0.88">
+        <circle cx="500" cy="78" r="38" fill="#ffd45e"/>
+        <circle cx="490" cy="65" r="13" fill="#fff" opacity=".25"/>
+        
+        <text x="500" y="89" text-anchor="middle" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="900" fill="#140b2e">16</text>
+      </g><g opacity="0.88">
+        <circle cx="600" cy="78" r="38" fill="#7b5cff"/>
+        <circle cx="590" cy="65" r="13" fill="#fff" opacity=".25"/>
+        
+        <text x="600" y="89" text-anchor="middle" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="900" fill="#fff">4</text>
+      </g><g opacity="0.88">
+        <circle cx="700" cy="78" r="38" fill="#24c6dc"/>
+        <circle cx="690" cy="65" r="13" fill="#fff" opacity=".25"/>
+        
+        <text x="700" y="89" text-anchor="middle" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="900" fill="#fff">32</text>
+      </g><g opacity="0.88">
+        <circle cx="100" cy="174" r="38" fill="#7b5cff"/>
+        <circle cx="90" cy="161" r="13" fill="#fff" opacity=".25"/>
+        
+        <text x="100" y="185" text-anchor="middle" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="900" fill="#fff">4</text>
+      </g><g filter="url(#g)" opacity="1">
+        <circle cx="200" cy="174" r="38" fill="#5ef2ff"/>
+        <circle cx="190" cy="161" r="13" fill="#fff" opacity=".25"/>
+        <circle cx="200" cy="174" r="43" fill="none" stroke="#fff" stroke-width="4"/>
+        <text x="200" y="185" text-anchor="middle" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="900" fill="#140b2e">2</text>
+      </g><g filter="url(#g)" opacity="1">
+        <circle cx="300" cy="174" r="38" fill="#5ef2ff"/>
+        <circle cx="290" cy="161" r="13" fill="#fff" opacity=".25"/>
+        <circle cx="300" cy="174" r="43" fill="none" stroke="#fff" stroke-width="4"/>
+        <text x="300" y="185" text-anchor="middle" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="900" fill="#140b2e">2</text>
+      </g><g filter="url(#g)" opacity="1">
+        <circle cx="400" cy="174" r="38" fill="#ff5ea8"/>
+        <circle cx="390" cy="161" r="13" fill="#fff" opacity=".25"/>
+        <circle cx="400" cy="174" r="43" fill="none" stroke="#fff" stroke-width="4"/>
+        <text x="400" y="185" text-anchor="middle" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="900" fill="#fff">8</text>
+      </g><g opacity="0.88">
+        <circle cx="500" cy="174" r="38" fill="#7b5cff"/>
+        <circle cx="490" cy="161" r="13" fill="#fff" opacity=".25"/>
+        
+        <text x="500" y="185" text-anchor="middle" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="900" fill="#fff">4</text>
+      </g><g opacity="0.88">
+        <circle cx="600" cy="174" r="38" fill="#ff8a3d"/>
+        <circle cx="590" cy="161" r="13" fill="#fff" opacity=".25"/>
+        
+        <text x="600" y="185" text-anchor="middle" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="900" fill="#fff">64</text>
+      </g><g opacity="0.88">
+        <circle cx="700" cy="174" r="38" fill="#ff5ea8"/>
+        <circle cx="690" cy="161" r="13" fill="#fff" opacity=".25"/>
+        
+        <text x="700" y="185" text-anchor="middle" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="900" fill="#fff">8</text>
+      </g><g opacity="0.88">
+        <circle cx="100" cy="270" r="38" fill="#ffd45e"/>
+        <circle cx="90" cy="257" r="13" fill="#fff" opacity=".25"/>
+        
+        <text x="100" y="281" text-anchor="middle" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="900" fill="#140b2e">16</text>
+      </g><g opacity="0.88">
+        <circle cx="200" cy="270" r="38" fill="#ff5ea8"/>
+        <circle cx="190" cy="257" r="13" fill="#fff" opacity=".25"/>
+        
+        <text x="200" y="281" text-anchor="middle" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="900" fill="#fff">8</text>
+      </g><g filter="url(#g)" opacity="1">
+        <circle cx="300" cy="270" r="38" fill="#7b5cff"/>
+        <circle cx="290" cy="257" r="13" fill="#fff" opacity=".25"/>
+        <circle cx="300" cy="270" r="43" fill="none" stroke="#fff" stroke-width="4"/>
+        <text x="300" y="281" text-anchor="middle" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="900" fill="#fff">4</text>
+      </g><g opacity="0.88">
+        <circle cx="400" cy="270" r="38" fill="#5ef2ff"/>
+        <circle cx="390" cy="257" r="13" fill="#fff" opacity=".25"/>
+        
+        <text x="400" y="281" text-anchor="middle" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="900" fill="#140b2e">2</text>
+      </g><g opacity="0.88">
+        <circle cx="500" cy="270" r="38" fill="#24c6dc"/>
+        <circle cx="490" cy="257" r="13" fill="#fff" opacity=".25"/>
+        
+        <text x="500" y="281" text-anchor="middle" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="900" fill="#fff">32</text>
+      </g><g opacity="0.88">
+        <circle cx="600" cy="270" r="38" fill="#5ef2ff"/>
+        <circle cx="590" cy="257" r="13" fill="#fff" opacity=".25"/>
+        
+        <text x="600" y="281" text-anchor="middle" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="900" fill="#140b2e">2</text>
+      </g><g opacity="0.88">
+        <circle cx="700" cy="270" r="38" fill="#7b5cff"/>
+        <circle cx="690" cy="257" r="13" fill="#fff" opacity=".25"/>
+        
+        <text x="700" y="281" text-anchor="middle" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="900" fill="#fff">4</text>
+      </g><g opacity="0.88">
+        <circle cx="100" cy="366" r="38" fill="#5ef2ff"/>
+        <circle cx="90" cy="353" r="13" fill="#fff" opacity=".25"/>
+        
+        <text x="100" y="377" text-anchor="middle" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="900" fill="#140b2e">2</text>
+      </g><g opacity="0.88">
+        <circle cx="200" cy="366" r="38" fill="#24c6dc"/>
+        <circle cx="190" cy="353" r="13" fill="#fff" opacity=".25"/>
+        
+        <text x="200" y="377" text-anchor="middle" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="900" fill="#fff">32</text>
+      </g><g opacity="0.88">
+        <circle cx="300" cy="366" r="38" fill="#ffd45e"/>
+        <circle cx="290" cy="353" r="13" fill="#fff" opacity=".25"/>
+        
+        <text x="300" y="377" text-anchor="middle" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="900" fill="#140b2e">16</text>
+      </g><g opacity="0.88">
+        <circle cx="400" cy="366" r="38" fill="#7b5cff"/>
+        <circle cx="390" cy="353" r="13" fill="#fff" opacity=".25"/>
+        
+        <text x="400" y="377" text-anchor="middle" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="900" fill="#fff">4</text>
+      </g><g opacity="0.88">
+        <circle cx="500" cy="366" r="38" fill="#ff5ea8"/>
+        <circle cx="490" cy="353" r="13" fill="#fff" opacity=".25"/>
+        
+        <text x="500" y="377" text-anchor="middle" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="900" fill="#fff">8</text>
+      </g><g opacity="0.88">
+        <circle cx="600" cy="366" r="38" fill="#ffd45e"/>
+        <circle cx="590" cy="353" r="13" fill="#fff" opacity=".25"/>
+        
+        <text x="600" y="377" text-anchor="middle" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="900" fill="#140b2e">16</text>
+      </g><g opacity="0.88">
+        <circle cx="700" cy="366" r="38" fill="#a3e635"/>
+        <circle cx="690" cy="353" r="13" fill="#fff" opacity=".25"/>
+        
+        <text x="700" y="377" text-anchor="middle" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="26" font-weight="900" fill="#140b2e">128</text>
+      </g>
+     <path d="M400 78 L300 174 L200 174 L300 270 L400 174" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 14" opacity=".9"/>
+     <g filter="url(#g)"><rect x="356" y="0" width="88" height="32" rx="16" fill="#ffd45e"/><text x="400" y="24" text-anchor="middle" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="900" fill="#140b2e">+16</text></g>
+     <path d="M470 12Q470 22 480 22Q470 22 470 32Q470 22 460 22Q470 22 470 12Z" fill="#ffd45e" opacity="1"/><path d="M360 31Q360 40 369 40Q360 40 360 49Q360 40 351 40Q360 40 360 31Z" fill="#5ef2ff" opacity="1"/><path d="M750 32Q750 40 758 40Q750 40 750 48Q750 40 742 40Q750 40 750 32Z" fill="#fff" opacity="1"/>
+</svg>

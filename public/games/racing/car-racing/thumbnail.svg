@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="Bangladesh Highway">
+<title>Bangladesh Highway</title>
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1020"/><stop offset=".6" stop-color="#3b2a7a"/><stop offset="1" stop-color="#ff7a3d"/></linearGradient>
+     <linearGradient id="rd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b4256"/><stop offset="1" stop-color="#1f2433"/></linearGradient>
+     <linearGradient id="field" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f6212"/><stop offset="1" stop-color="#14532d"/></linearGradient>
+     <linearGradient id="car" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a3d"/><stop offset="1" stop-color="#d9480f"/></linearGradient>
+     <filter id="g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<rect width="800" height="207" fill="url(#sky)"/>
+     <circle cx="80" cy="40" r="1.8" fill="#fff" opacity=".8"/><circle cx="200" cy="80" r="1.8" fill="#fff" opacity=".8"/><circle cx="330" cy="30" r="1.8" fill="#fff" opacity=".8"/><circle cx="520" cy="60" r="1.8" fill="#fff" opacity=".8"/><circle cx="600" cy="24" r="1.8" fill="#fff" opacity=".8"/><circle cx="740" cy="96" r="1.8" fill="#fff" opacity=".8"/><circle cx="460" cy="110" r="1.8" fill="#fff" opacity=".8"/>
+     <circle cx="660" cy="74" r="24" fill="#fef3c7" filter="url(#g)"/><circle cx="670" cy="68" r="22" fill="#3b2a7a" opacity=".55"/>
+     <path d="M0 205 L0 186 Q120 176 240 188 T480 184 T800 182 L800 205Z" fill="#1e1b4b"/>
+     <g transform="translate(70 209) scale(1.1 1.1)" fill="#0b1226"><path d="M-3 0 Q6 -50 0 -100 L6 -100 Q12 -50 5 0Z"/><path d="M3 -100 Q-34.6 -131.7 -57.1 -111.9 Q-25.2 -114.3 3 -100Z"/><path d="M3 -100 Q-17 -152.6 -29 -145.4 Q-12 -130 3 -100Z"/><path d="M3 -100 Q23 -152.6 35 -145.4 Q18 -130 3 -100Z"/><path d="M3 -100 Q40.6 -131.7 63.1 -111.9 Q31.2 -114.3 3 -100Z"/><path d="M3 -100 Q40.6 -104.3 63.1 -68.1 Q31.2 -93.7 3 -100Z"/></g><g transform="translate(150 207) scale(-0.8 0.8)" fill="#0b1226"><path d="M-3 0 Q6 -50 0 -100 L6 -100 Q12 -50 5 0Z"/><path d="M3 -100 Q-34.6 -131.7 -57.1 -111.9 Q-25.2 -114.3 3 -100Z"/><path d="M3 -100 Q-17 -152.6 -29 -145.4 Q-12 -130 3 -100Z"/><path d="M3 -100 Q23 -152.6 35 -145.4 Q18 -130 3 -100Z"/><path d="M3 -100 Q40.6 -131.7 63.1 -111.9 Q31.2 -114.3 3 -100Z"/><path d="M3 -100 Q40.6 -104.3 63.1 -68.1 Q31.2 -93.7 3 -100Z"/></g><g transform="translate(640 207) scale(-0.9 0.9)" fill="#0b1226"><path d="M-3 0 Q6 -50 0 -100 L6 -100 Q12 -50 5 0Z"/><path d="M3 -100 Q-34.6 -131.7 -57.1 -111.9 Q-25.2 -114.3 3 -100Z"/><path d="M3 -100 Q-17 -152.6 -29 -145.4 Q-12 -130 3 -100Z"/><path d="M3 -100 Q23 -152.6 35 -145.4 Q18 -130 3 -100Z"/><path d="M3 -100 Q40.6 -131.7 63.1 -111.9 Q31.2 -114.3 3 -100Z"/><path d="M3 -100 Q40.6 -104.3 63.1 -68.1 Q31.2 -93.7 3 -100Z"/></g><g transform="translate(735 211) scale(1.25 1.25)" fill="#0b1226"><path d="M-3 0 Q6 -50 0 -100 L6 -100 Q12 -50 5 0Z"/><path d="M3 -100 Q-34.6 -131.7 -57.1 -111.9 Q-25.2 -114.3 3 -100Z"/><path d="M3 -100 Q-17 -152.6 -29 -145.4 Q-12 -130 3 -100Z"/><path d="M3 -100 Q23 -152.6 35 -145.4 Q18 -130 3 -100Z"/><path d="M3 -100 Q40.6 -131.7 63.1 -111.9 Q31.2 -114.3 3 -100Z"/><path d="M3 -100 Q40.6 -104.3 63.1 -68.1 Q31.2 -93.7 3 -100Z"/></g>
+     <rect y="205" width="800" height="245" fill="url(#field)"/>
+     <g stroke="#a3e635" stroke-opacity=".25" stroke-width="2"><line x1="0" y1="225" x2="800" y2="225"/><line x1="0" y1="267" x2="800" y2="267"/><line x1="0" y1="309" x2="800" y2="309"/><line x1="0" y1="351" x2="800" y2="351"/><line x1="0" y1="393" x2="800" y2="393"/><line x1="0" y1="435" x2="800" y2="435"/></g>
+     <path d="M370 205 L430 205 L920 450 L-120 450Z" fill="url(#rd)"/>
+     <path d="M369.1 205 L370.9 205 L-140.4 462.3 L-148.5 462.3Z" fill="#facc15"/><path d="M429.1 205 L430.9 205 L948.6 462.3 L940.5 462.3Z" fill="#facc15"/>
+     <path d="M383.8 212.4 L386.4 212.4 L381.6 219.7 L378.8 219.7Z" fill="#e5e7eb"/><path d="M370.4 232 L373.7 232 L365.7 244.2 L362 244.2Z" fill="#e5e7eb"/><path d="M350.3 261.4 L354.6 261.4 L341.8 281 L336.9 281Z" fill="#e5e7eb"/><path d="M321.9 303 L327.5 303 L308.3 332.4 L301.8 332.4Z" fill="#e5e7eb"/><path d="M283.4 359.4 L290.8 359.4 L263.7 401 L254.9 401Z" fill="#e5e7eb"/><path d="M238.2 425.5 L247.8 425.5 L223.9 462.3 L213.1 462.3Z" fill="#e5e7eb"/><path d="M413.6 212.4 L416.2 212.4 L421.2 219.7 L418.4 219.7Z" fill="#e5e7eb"/><path d="M426.3 232 L429.6 232 L438 244.2 L434.3 244.2Z" fill="#e5e7eb"/><path d="M445.4 261.4 L449.7 261.4 L463.1 281 L458.2 281Z" fill="#e5e7eb"/><path d="M472.5 303 L478.1 303 L498.2 332.4 L491.7 332.4Z" fill="#e5e7eb"/><path d="M509.2 359.4 L516.6 359.4 L545.1 401 L536.3 401Z" fill="#e5e7eb"/><path d="M552.2 425.5 L561.8 425.5 L586.9 462.3 L576.1 462.3Z" fill="#e5e7eb"/>
+     <!-- painted Bangladeshi bus -->
+     <g transform="translate(216.7 327.5) scale(0.82)">
+       <ellipse cx="0" cy="0" rx="92" ry="8" fill="#000" opacity=".4"/>
+       <rect x="-82" y="-16" width="26" height="16" rx="4" fill="#111827"/><rect x="56" y="-16" width="26" height="16" rx="4" fill="#111827"/>
+       <rect x="-86" y="-178" width="172" height="166" rx="14" fill="#16a34a"/>
+       <rect x="-86" y="-178" width="172" height="26" rx="12" fill="#facc15"/>
+       <path d="M-78 -156 l10 -18 l10 18Z" fill="#ef4444"/><path d="M-58 -156 l10 -18 l10 18Z" fill="#3b82f6"/><path d="M-38 -156 l10 -18 l10 18Z" fill="#ec4899"/><path d="M-18 -156 l10 -18 l10 18Z" fill="#22d3ee"/><path d="M2 -156 l10 -18 l10 18Z" fill="#ef4444"/><path d="M22 -156 l10 -18 l10 18Z" fill="#3b82f6"/><path d="M42 -156 l10 -18 l10 18Z" fill="#ec4899"/><path d="M62 -156 l10 -18 l10 18Z" fill="#22d3ee"/>
+       <rect x="-70" y="-144" width="140" height="56" rx="8" fill="#0b1020"/><rect x="-62" y="-138" width="40" height="44" rx="4" fill="#22d3ee" opacity=".25"/>
+       <rect x="-86" y="-80" width="172" height="12" fill="#ef4444"/>
+       <circle cx="-60" cy="-48" r="7" fill="#facc15"/><circle cx="-20" cy="-48" r="7" fill="#facc15"/><circle cx="20" cy="-48" r="7" fill="#facc15"/><circle cx="60" cy="-48" r="7" fill="#facc15"/>
+       <rect x="-80" y="-36" width="24" height="14" rx="3" fill="#ef4444" filter="url(#g)"/><rect x="56" y="-36" width="24" height="14" rx="3" fill="#ef4444" filter="url(#g)"/>
+       <rect x="-26" y="-34" width="52" height="14" rx="2" fill="#fff"/>
+     </g>
+     <!-- CNG auto-rickshaw -->
+     <g transform="translate(537.6 293.2) scale(0.62)">
+       <ellipse cx="0" cy="0" rx="62" ry="7" fill="#000" opacity=".4"/>
+       <rect x="-58" y="-18" width="20" height="18" rx="5" fill="#111827"/><rect x="38" y="-18" width="20" height="18" rx="5" fill="#111827"/>
+       <path d="M-58 -16 L-58 -110 Q-58 -150 0 -152 Q58 -150 58 -110 L58 -16Z" fill="#22c55e"/>
+       <path d="M-44 -104 Q-44 -136 0 -138 Q44 -136 44 -104 L44 -70 L-44 -70Z" fill="#0b1020"/>
+       <rect x="-58" y="-60" width="116" height="10" fill="#15803d"/>
+       <rect x="-52" y="-42" width="16" height="10" rx="3" fill="#ef4444" filter="url(#g)"/><rect x="36" y="-42" width="16" height="10" rx="3" fill="#ef4444" filter="url(#g)"/>
+     </g>
+     <g stroke="#22d3ee" stroke-width="3" stroke-linecap="round" opacity=".55"><line x1="210" y1="385.9" x2="150" y2="445.9"/><line x1="590" y1="385.9" x2="650" y2="445.9"/><line x1="250" y1="335.9" x2="210" y2="375.9"/><line x1="550" y1="335.9" x2="590" y2="375.9"/></g>
+     <!-- player car -->
+     <g transform="translate(400 405.9)">
+       <ellipse cx="0" cy="2" rx="136" ry="14" fill="#000" opacity=".45"/>
+       <rect x="-124" y="-34" width="44" height="34" rx="9" fill="#111827"/><rect x="80" y="-34" width="44" height="34" rx="9" fill="#111827"/>
+       <path d="M-130 -30 L-126 -84 Q-120 -100 -96 -104 L96 -104 Q120 -100 126 -84 L130 -30 Q130 -18 116 -18 L-116 -18 Q-130 -18 -130 -30Z" fill="url(#car)"/>
+       <path d="M-86 -104 L-66 -156 Q-60 -166 -46 -166 L46 -166 Q60 -166 66 -156 L86 -104Z" fill="#e8590c"/>
+       <path d="M-72 -108 L-56 -150 Q-52 -156 -42 -156 L42 -156 Q52 -156 56 -150 L72 -108Z" fill="#0b1020"/>
+       <path d="M-44 -150 L-10 -150 L-34 -112 L-60 -112Z" fill="#22d3ee" opacity=".35"/>
+       <rect x="-122" y="-84" width="244" height="8" fill="#111827" opacity=".35"/>
+       <rect x="-120" y="-74" width="70" height="18" rx="6" fill="#ef4444" filter="url(#g)"/><rect x="50" y="-74" width="70" height="18" rx="6" fill="#ef4444" filter="url(#g)"/>
+       <rect x="-118" y="-70" width="66" height="5" rx="2" fill="#fecaca"/><rect x="52" y="-70" width="66" height="5" rx="2" fill="#fecaca"/>
+       <rect x="-34" y="-58" width="68" height="22" rx="4" fill="#facc15"/>
+       <text x="0" y="-41" text-anchor="middle" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="900" fill="#111827">BD 07</text>
+       <rect x="-100" y="-28" width="200" height="6" rx="3" fill="#111827" opacity=".45"/>
+     </g>
+</svg>
