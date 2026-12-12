@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Outfit, Plus_Jakarta_Sans, JetBrains_Mono, Oswald } from 'next/font/google';
 import './globals.css';
 import { THEME_INIT_SCRIPT } from '@/lib/theme';
@@ -8,6 +8,7 @@ import { Footer } from '@/components/portal/Footer';
 import { PinkBackdrop } from '@/components/portal/PinkBackdrop';
 import { LibraryProvider } from '@/components/library/LibraryProvider';
 import { getGameLibrary } from '@/lib/gameLibrary';
+import { SITE_CONFIG, SITE_URL, pageMetadata } from '@/lib/seo';
 
 const outfit = Outfit({
   subsets: ['latin'],
@@ -37,22 +38,26 @@ const jetbrainsMono = JetBrains_Mono({
   display: 'swap',
 });
 
+// Site-wide defaults. Change the values in lib/seo.ts, not here.
 export const metadata: Metadata = {
-  title: 'BrightPlay — Play for Fun with Learn',
-  description:
-    'A modern, playful, and safe educational gaming portal for children aged 5 to 15. Discover math, science, puzzle, word, memory, and strategy games designed to make learning fun.',
-  openGraph: {
-    title: 'BrightPlay — Play for Fun with Learn',
-    description:
-      'Discover exciting educational games, explore new challenges, and learn something new while having fun.',
-    type: 'website',
+  metadataBase: new URL(SITE_URL),
+  ...pageMetadata({ description: SITE_CONFIG.description, path: '/' }),
+  title: { default: SITE_CONFIG.defaultTitle, template: SITE_CONFIG.titleTemplate },
+  // No site-wide canonical: each page sets its own.
+  alternates: undefined,
+  applicationName: SITE_CONFIG.name,
+  // Pages are indexed by default; this only allows big picture previews in Google.
+  robots: { 'max-image-preview': 'large' },
+  verification: {
+    google: SITE_CONFIG.googleSiteVerification || undefined,
+    other: SITE_CONFIG.bingSiteVerification
+      ? { 'msvalidate.01': SITE_CONFIG.bingSiteVerification }
+      : undefined,
   },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'BrightPlay — Play for Fun with Learn',
-    description:
-      'Discover exciting educational games, explore new challenges, and learn something new while having fun.',
-  },
+};
+
+export const viewport: Viewport = {
+  themeColor: SITE_CONFIG.themeColor,
 };
 
 export default function RootLayout({

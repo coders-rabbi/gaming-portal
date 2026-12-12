@@ -5,10 +5,33 @@ import { ArrowLeft, Gamepad2 } from 'lucide-react';
 import { getGameLibrary, getLibraryCategory } from '@/lib/gameLibrary';
 import { LibraryGameGrid } from '@/components/library/LibraryGameCard';
 import { CategoryCard } from '@/components/portal/CategoryCard';
-import { categoryAccent, gameCountLabel } from '@/types/gameLibrary';
+import {
+  categoryAccent,
+  gameCountLabel,
+  libraryCategoryHref,
+  libraryGameHref,
+  type LibraryCategory,
+} from '@/types/gameLibrary';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { CATEGORY_SEO, breadcrumbJsonLd, itemListJsonLd, pageMetadata } from '@/lib/seo';
 import { AdvertisementPlaceholder } from '@/components/portal/AdvertisementPlaceholder';
 
 type Params = Promise<{ slug: string }>;
+
+/** Title and description of a category page; override in CATEGORY_SEO (lib/seo.ts). */
+function categorySeo(category: LibraryCategory) {
+  const override = CATEGORY_SEO[category.slug];
+  return {
+    title: override?.title ?? `${category.name} Games`,
+    description:
+      override?.description ??
+      category.description ??
+      `Play free ${category.name.toLowerCase()} games for kids on BrightPlay: ${category.games
+        .map((g) => g.title)
+        .join(', ')}.`,
+    image: override?.image,
+  };
+}
 
 export function generateStaticParams() {
   return getGameLibrary().map((c) => ({ slug: c.slug }));
@@ -18,10 +41,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const { slug } = await params;
   const category = getLibraryCategory(slug);
   if (!category) return {};
-  return {
-    title: `${category.name} Games — BrightPlay`,
-    description: category.description ?? `Play all ${category.name} games on BrightPlay.`,
-  };
+  return pageMetadata({ ...categorySeo(category), path: libraryCategoryHref(category.slug) });
 }
 
 export default async function CategoryDetailPage({ params }: { params: Params }) {
@@ -33,6 +53,20 @@ export default async function CategoryDetailPage({ params }: { params: Params })
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+      <JsonLd
+        data={[
+          breadcrumbJsonLd([
+            { name: 'Home', path: '/' },
+            { name: 'Categories', path: '/categories' },
+            { name: category.name, path: libraryCategoryHref(category.slug) },
+          ]),
+          itemListJsonLd(
+            categorySeo(category).title,
+            libraryCategoryHref(category.slug),
+            category.games.map((g) => ({ name: g.title, path: libraryGameHref(g) })),
+          ),
+        ]}
+      />
       <Link
         href="/categories"
         className="inline-flex items-center gap-1.5 text-sm font-semibold text-subtle hover:text-link transition-colors mb-6"

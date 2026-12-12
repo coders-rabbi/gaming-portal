@@ -1,14 +1,26 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, Gamepad2 } from 'lucide-react';
 import { getGameLibrary } from '@/lib/gameLibrary';
 import { AdvertisementPlaceholder } from '@/components/portal/AdvertisementPlaceholder';
 import { categoryAccent, gameCountLabel, libraryCategoryHref } from '@/types/gameLibrary';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { PAGE_SEO, itemListJsonLd, pageMetadata } from '@/lib/seo';
+
+export const metadata: Metadata = pageMetadata({ ...PAGE_SEO.categories, path: '/categories' });
 
 export default function CategoriesIndexPage() {
   const categories = getGameLibrary();
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+      <JsonLd
+        data={itemListJsonLd(
+          PAGE_SEO.categories.title,
+          '/categories',
+          categories.map((c) => ({ name: c.name, path: libraryCategoryHref(c.slug) })),
+        )}
+      />
       <div className="mb-8">
         <h1 className="font-display uppercase text-3xl sm:text-4xl font-bold text-ink">
           Game Categories

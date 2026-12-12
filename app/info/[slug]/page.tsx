@@ -1,6 +1,9 @@
 import { notFound } from 'next/navigation';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft, ShieldCheck } from 'lucide-react';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { breadcrumbJsonLd, pageMetadata } from '@/lib/seo';
 
 const INFO_PAGES: Record<
   string,
@@ -82,6 +85,23 @@ export function generateStaticParams() {
   return Object.keys(INFO_PAGES).map((slug) => ({ slug }));
 }
 
+// Meta title = page `title`, meta description = `subtitle` + first section (see INFO_PAGES above).
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const page = INFO_PAGES[slug];
+  if (!page) return {};
+  return pageMetadata({
+    // "About BrightPlay" already has the site name; avoid repeating it.
+    title: page.title.replace(/\s*BrightPlay$/, ''),
+    description: `${page.subtitle} ${page.sections[0]?.body ?? ''}`,
+    path: `/info/${slug}`,
+  });
+}
+
 export default async function InfoPage({
   params,
 }: {
@@ -96,6 +116,12 @@ export default async function InfoPage({
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: 'Home', path: '/' },
+          { name: page.title, path: `/info/${slug}` },
+        ])}
+      />
       <Link
         href="/"
         className="inline-flex items-center gap-1.5 text-sm font-semibold text-subtle hover:text-link transition-colors mb-6"

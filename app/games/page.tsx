@@ -3,11 +3,11 @@ import type { Metadata } from 'next';
 import { getGameLibrary } from '@/lib/gameLibrary';
 import { LibraryBrowser, LibraryBrowserWithUrl } from '@/components/library/LibraryBrowser';
 import { AdvertisementPlaceholder } from '@/components/portal/AdvertisementPlaceholder';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { PAGE_SEO, itemListJsonLd, pageMetadata } from '@/lib/seo';
+import { libraryGameHref } from '@/types/gameLibrary';
 
-export const metadata: Metadata = {
-  title: 'All Games — BrightPlay',
-  description: 'Search and play every BrightPlay game, grouped by category.',
-};
+export const metadata: Metadata = pageMetadata({ ...PAGE_SEO.games, path: '/games' });
 
 export default function AllGamesPage() {
   const categories = getGameLibrary();
@@ -15,6 +15,13 @@ export default function AllGamesPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+      <JsonLd
+        data={itemListJsonLd(
+          PAGE_SEO.games.title,
+          '/games',
+          categories.flatMap((c) => c.games.map((g) => ({ name: g.title, path: libraryGameHref(g) }))),
+        )}
+      />
       <div className="mb-8">
         <h1 className="font-display uppercase text-3xl sm:text-4xl font-bold text-ink">All Games</h1>
         <p className="mt-2 text-sm sm:text-base text-subtle max-w-2xl">
