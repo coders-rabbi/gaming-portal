@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdba74"/><stop offset="1" stop-color="#fef3c7"/></linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#sky)"/>
+  <circle cx="650" cy="110" r="62" fill="#fb923c" opacity=".9"/>
+  <path d="M0 300 Q120 240 260 280 T520 260 T800 280 V330 H0Z" fill="#f4b86b"/>
+  <path d="M0 330 Q160 290 330 320 T800 310 V360 H0Z" fill="#e9a052"/>
+  <!-- acacia -->
+  <g transform="translate(560 300)"><path d="M0 0 V-70 L-26 -100 M0 -70 L24 -104" stroke="#6b4220" stroke-width="9" fill="none"/><ellipse cx="0" cy="-108" rx="86" ry="20" fill="#4d7c0f"/></g>
+  <rect y="350" width="800" height="100" fill="#d98f3f"/>
+  <rect y="350" width="800" height="14" fill="#e6a355"/>
+  <!-- giraffe -->
+  <text x="610" y="345" font-size="150" text-anchor="middle">🦒</text>
+  <ellipse cx="560" cy="170" rx="42" ry="24" fill="#fff"/><path d="M540 186 L532 204 L556 190Z" fill="#fff"/>
+  <text x="560" y="178" font-family="Arial Black,Arial,sans-serif" font-size="18" fill="#b91c1c" text-anchor="middle">Help!</text>
+  <!-- jeep -->
+  <g transform="translate(220 360)">
+    <ellipse cx="0" cy="4" rx="110" ry="10" fill="#0003"/>
+    <rect x="-90" y="-60" width="180" height="48" rx="12" fill="#65a30d"/>
+    <rect x="-90" y="-30" width="180" height="18" rx="8" fill="#4d7c0f"/>
+    <rect x="-90" y="-44" width="180" height="7" fill="#facc15"/>
+    <rect x="10" y="-100" width="70" height="44" rx="10" fill="#65a30d"/><rect x="30" y="-94" width="44" height="30" rx="6" fill="#bae6fd"/>
+    <text x="52" y="-64" font-size="28" text-anchor="middle">🧒</text>
+    <text x="-60" y="-62" font-size="34" text-anchor="middle">🐘</text><text x="-22" y="-62" font-size="30" text-anchor="middle">🐒</text>
+    <circle cx="-55" cy="-6" r="22" fill="#1f2937"/><circle cx="-55" cy="-6" r="10" fill="#9ca3af"/>
+    <circle cx="55" cy="-6" r="22" fill="#1f2937"/><circle cx="55" cy="-6" r="10" fill="#9ca3af"/>
+  </g>
+  <!-- question card -->
+  <rect x="40" y="96" width="330" height="120" rx="22" fill="#fffdf5" stroke="#f2d78c" stroke-width="4"/>
+  <text x="205" y="132" font-family="Arial Black,Arial,sans-serif" font-size="20" fill="#1c1917" text-anchor="middle">What does it eat?</text>
+  <rect x="64" y="146" width="80" height="58" rx="14" fill="#bbf7d0"/><text x="104" y="190" font-size="36" text-anchor="middle">🌿</text>
+  <rect x="165" y="146" width="80" height="58" rx="14" fill="#f1f5f9"/><text x="205" y="190" font-size="36" text-anchor="middle">🐟</text>
+  <rect x="266" y="146" width="80" height="58" rx="14" fill="#f1f5f9"/><text x="306" y="190" font-size="36" text-anchor="middle">🍖</text>
+  <text x="400" y="66" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="58" fill="#fff" stroke="#14532d" stroke-width="10" paint-order="stroke" text-anchor="middle">SAFARI SCIENCE</text>
+</svg>

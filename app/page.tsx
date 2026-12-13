@@ -100,7 +100,7 @@ export default function HomePage() {
       {/* 3. Educational */}
       {educational && (
         <EducationalShowcase
-          games={educational.games}
+          games={newestGames(educational.games)}
           allGames={games}
           subjects={subjects}
           href={libraryCategoryHref(educational.slug)}

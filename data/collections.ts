@@ -158,6 +158,11 @@ export const GAME_GENRES: Record<string, string[]> = {
   'educational/planet-journey': ['adventure', 'arcade'],
   'educational/word-game': ['puzzle', 'brain'],
   'racing/rickshaw-ride': ['arcade'],
+  'educational/math-rocket': ['action', 'arcade', 'brain'],
+  'educational/robo-coder': ['puzzle', 'strategy', 'brain'],
+  'educational/spell-castle': ['action', 'brain'],
+  'educational/safari-science': ['adventure'],
+  'educational/pizza-chef': ['puzzle', 'brain'],
 };
 
 /* -------------------------------------------------------------- 3. subjects */
@@ -197,6 +202,11 @@ export const GAME_SUBJECTS: Record<string, string[]> = {
   'casual/magic-sort': ['logic', 'problem-solving'],
   'casual/picture-puzzle': ['logic', 'memory'],
   'casual/block-blaster': ['logic'],
+  'educational/math-rocket': ['math'],
+  'educational/robo-coder': ['logic', 'problem-solving'],
+  'educational/spell-castle': ['vocabulary'],
+  'educational/safari-science': ['science', 'memory'],
+  'educational/pizza-chef': ['math', 'problem-solving'],
 };
 
 /** Skills that a genre trains; used after subject skills on a game's page. */
@@ -219,6 +229,11 @@ export const GENRE_SKILLS: Record<string, string> = {
  * treated as brand new, so a freshly dropped folder lands first in "New Games".
  */
 export const GAME_ADDED_AT: Record<string, string> = {
+  'educational/math-rocket': '2026-12-13',
+  'educational/robo-coder': '2026-12-13',
+  'educational/spell-castle': '2026-12-13',
+  'educational/safari-science': '2026-12-13',
+  'educational/pizza-chef': '2026-12-13',
   'educational/flag-quiz': '2026-12-10',
   'educational/eco-hero': '2026-12-10',
   'casual/archer-master': '2026-12-08',
@@ -249,8 +264,11 @@ export const GAME_ADDED_AT: Record<string, string> = {
 
 /** Editorial order of the homepage "Popular Games" row (no play counts exist yet). */
 export const POPULAR_GAMES: string[] = [
+  'educational/math-rocket',
   'casual/chor-police',
+  'educational/robo-coder',
   'racing/car-racing',
+  'educational/spell-castle',
   'casual/magic-sort',
   'casual/block-blaster',
   'casual/fruit-cutter',

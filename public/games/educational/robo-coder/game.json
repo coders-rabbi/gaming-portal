@@ -1,0 +1,13 @@
+{
+  "title": "Robo Coder",
+  "description": "Program a little robot to collect every gem on floating islands. Learn real coding step by step: sequences, loops, functions, keys, doors and teleporters across 30 puzzle levels. রোবো কোডার: ব্লক সাজিয়ে রোবটকে প্রোগ্রাম করো আর আসল কোডিং শেখো!",
+  "howToPlay": [
+    "Tap ⬆️ forward, ↺ turn left and ↻ turn right to build a program. • ব্লক চেপে প্রোগ্রাম বানাও।",
+    "Press ▶ Run and watch the robot follow your program. • ▶ চাপলে রোবট তোমার প্রোগ্রাম মেনে চলে।",
+    "Collect every 💎 gem. Don't walk off the island! • সব হীরা তোলো, দ্বীপ থেকে পড়ে যেও না!",
+    "🔁 repeats the next block, use − and + to set how many times. • 🔁 পরের ব্লকটা বারবার চালায়।",
+    "⭐ F1 runs your function row, tap a row to choose where blocks go. • ⭐F1 ফাংশনের সারি চালায়।",
+    "Get the 🔑 key before the 🚪 door; 🌀 teleporters zap you across. Stuck? Tap 💡 for a hint."
+  ],
+  "tags": ["coding", "programming", "logic", "robot", "puzzle", "loops", "levels", "kids", "bangla"]
+}

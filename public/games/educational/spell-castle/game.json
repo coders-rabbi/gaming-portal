@@ -1,0 +1,13 @@
+{
+  "title": "Spell Castle",
+  "description": "Monsters are marching to your castle! Spell the English word in the picture and the wizard zaps them with magic. Hear every word aloud with its Bangla meaning — 3-letter words up to 7-letter words, with a boss monster every 5th level. বানান দুর্গ: ছবির শব্দের বানান করে দানব তাড়াও!",
+  "howToPlay": [
+    "Look at the picture and its Bangla meaning. Tap 🔊 to hear the word. • ছবি দেখো, 🔊 চেপে শব্দটা শোনো।",
+    "Tap the letters in the right order to spell it. • সঠিক ক্রমে অক্ষরে টোকা দাও।",
+    "A finished word makes the wizard cast a spell at the monster. • পুরো শব্দ হলে জাদুকর জাদু ছোড়ে।",
+    "Wrong letters let the monster sneak closer. If it reaches the castle you lose a heart. • ভুল অক্ষরে দানব কাছে চলে আসে।",
+    "Stuck? Tap 💡 to see the next letter. You can also type on a keyboard.",
+    "Every 5th level has a crowned boss that needs 3 spells! • প্রতি ৫ম লেভেলে বস দানব!"
+  ],
+  "tags": ["spelling", "english", "words", "vocabulary", "abc", "reading", "castle", "levels", "kids", "bangla"]
+}
