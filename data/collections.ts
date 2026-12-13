@@ -163,6 +163,13 @@ export const GAME_GENRES: Record<string, string[]> = {
   'educational/spell-castle': ['action', 'brain'],
   'educational/safari-science': ['adventure'],
   'educational/pizza-chef': ['puzzle', 'brain'],
+  'educational/story-time': ['creative', 'brain'],
+  'educational/number-stairs': ['puzzle', 'brain'],
+  'educational/shadow-match': ['puzzle', 'brain'],
+  'educational/what-changed': ['puzzle', 'brain'],
+  'educational/who-first': ['puzzle', 'brain'],
+  'educational/robot-path': ['puzzle', 'strategy', 'brain'],
+  'educational/animal-maze': ['puzzle', 'adventure'],
 };
 
 /* -------------------------------------------------------------- 3. subjects */
@@ -207,6 +214,13 @@ export const GAME_SUBJECTS: Record<string, string[]> = {
   'educational/spell-castle': ['vocabulary'],
   'educational/safari-science': ['science', 'memory'],
   'educational/pizza-chef': ['math', 'problem-solving'],
+  'educational/story-time': ['vocabulary'],
+  'educational/number-stairs': ['math', 'logic'],
+  'educational/shadow-match': ['logic'],
+  'educational/what-changed': ['memory'],
+  'educational/who-first': ['logic'],
+  'educational/robot-path': ['logic', 'problem-solving'],
+  'educational/animal-maze': ['logic', 'problem-solving'],
 };
 
 /** Skills that a genre trains; used after subject skills on a game's page. */
@@ -229,6 +243,13 @@ export const GENRE_SKILLS: Record<string, string> = {
  * treated as brand new, so a freshly dropped folder lands first in "New Games".
  */
 export const GAME_ADDED_AT: Record<string, string> = {
+  'educational/story-time': '2026-12-13',
+  'educational/number-stairs': '2026-12-13',
+  'educational/shadow-match': '2026-12-13',
+  'educational/what-changed': '2026-12-13',
+  'educational/who-first': '2026-12-13',
+  'educational/robot-path': '2026-12-13',
+  'educational/animal-maze': '2026-12-13',
   'educational/math-rocket': '2026-12-13',
   'educational/robo-coder': '2026-12-13',
   'educational/spell-castle': '2026-12-13',
