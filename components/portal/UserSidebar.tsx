@@ -60,7 +60,7 @@ export function UserSidebar({
               onClick={() => onSelectTab(item.id)}
               className={`flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-lg text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 isActive
-                  ? 'bg-[#FFD54F] text-[#172554]'
+                  ? 'bg-kl-violet text-white'
                   : 'text-ink hover:bg-soft'
               }`}
             >
@@ -71,7 +71,7 @@ export function UserSidebar({
               {count !== null && (
                 <span
                   className={`text-xs font-mono tabular-nums ${
-                    isActive ? 'text-[#172554]/80' : 'text-subtle'
+                    isActive ? 'text-white/80' : 'text-subtle'
                   }`}
                 >
                   {count}

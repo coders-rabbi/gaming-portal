@@ -3,10 +3,12 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+/* KiduLand is dark-only; the variant stays so older `light:` classes compile (they never match). */
 @custom-variant light (&:where([data-theme="light"] *));
 
 @theme inline {
   --color-page: var(--page);
+  --color-shell: var(--shell);
   --color-surface: var(--surface);
   --color-soft: var(--soft);
   --color-soft-2: var(--soft-2);
@@ -19,18 +21,20 @@
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
   --color-footer: var(--footer);
-  --font-display: var(--font-oswald), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
 
-  --color-brand-blue: #3563E9;
-  --color-brand-sky: #55C8F5;
-  --color-brand-yellow: #FFD54F;
-  --color-brand-green: #48C78E;
-  --color-brand-canvas: #F5F8FF;
-  --color-brand-ink: #172554;
-  --color-brand-muted: #64748B;
+  /* KiduLand palette */
+  --color-kl-violet: #8B5CF6;
+  --color-kl-violet-deep: #6D28D9;
+  --color-kl-sky: #38BDF8;
+  --color-kl-lime: #A3E635;
+  --color-kl-orange: #FB923C;
+  --color-kl-pink: #F472B6;
+  --color-kl-yellow: #FACC15;
+
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-space-grotesk), ui-monospace, SFMono-Regular, monospace;
 
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -67,85 +71,47 @@
 
 :root {
   color-scheme: dark;
-  --page: #2C3F86;
-  --surface: #374C96;
-  --soft: #4157A2;
-  --soft-2: #4C63AE;
-  --ink: #FFFFFF;
-  --subtle: #CDD6F0;
-  --link: #55C8F5;
-  --highlight: #FFD54F;
+  --page: #101426;
+  --shell: #0B1024;
+  --surface: #1C2540;
+  --soft: #222D4A;
+  --soft-2: #2A3657;
+  --ink: #F8FAFC;
+  --subtle: #A7B0C5;
+  --link: #38BDF8;
+  --highlight: #FACC15;
   --danger: #FB7185;
-  --success: #6EE7A8;
-  --line: rgb(255 255 255 / 0.14);
-  --line-strong: rgb(255 255 255 / 0.24);
-  --footer: #293C80;
-  --background: #2C3F86;
-  --foreground: #FFFFFF;
-  --card: #374C96;
-  --card-foreground: #FFFFFF;
-  --popover: #374C96;
-  --popover-foreground: #FFFFFF;
-  --primary: #FFD54F;
-  --primary-foreground: #172554;
-  --secondary: #4C63AE;
-  --secondary-foreground: #FFFFFF;
-  --muted: #4157A2;
-  --muted-foreground: #CDD6F0;
-  --accent: #4C63AE;
-  --accent-foreground: #FFFFFF;
+  --success: #A3E635;
+  --line: rgb(255 255 255 / 0.08);
+  --line-strong: rgb(255 255 255 / 0.16);
+  --footer: #0B1024;
+  --background: #101426;
+  --foreground: #F8FAFC;
+  --card: #1C2540;
+  --card-foreground: #F8FAFC;
+  --popover: #1C2540;
+  --popover-foreground: #F8FAFC;
+  --primary: #8B5CF6;
+  --primary-foreground: #FFFFFF;
+  --secondary: #222D4A;
+  --secondary-foreground: #F8FAFC;
+  --muted: #222D4A;
+  --muted-foreground: #A7B0C5;
+  --accent: #2A3657;
+  --accent-foreground: #F8FAFC;
   --destructive: #FB7185;
-  --border: #5468B0;
-  --input: #6175BC;
-  --ring: #FFD54F;
+  --border: rgb(255 255 255 / 0.1);
+  --input: rgb(255 255 255 / 0.14);
+  --ring: #8B5CF6;
   --radius: 0.75rem;
-  --sidebar: #374C96;
-  --sidebar-foreground: #FFFFFF;
-  --sidebar-primary: #FFD54F;
-  --sidebar-primary-foreground: #172554;
-  --sidebar-accent: #4C63AE;
-  --sidebar-accent-foreground: #FFFFFF;
-  --sidebar-border: #5468B0;
-  --sidebar-ring: #FFD54F;
-}
-
-:root[data-theme="light"] {
-  color-scheme: light;
-  --page: #FFFCFE;
-  --surface: #FFFFFF;
-  --soft: #F5F8FE;
-  --soft-2: #EBF1FF;
-  --ink: #172554;
-  --subtle: #55647F;
-  --link: #2851CC;
-  --highlight: #A14A07;
-  --danger: #D31145;
-  --success: #127038;
-  --line: #E2E8F0;
-  --line-strong: #CBD5E1;
-  --footer: #FFFFFF;
-  --background: #FFFCFE;
-  --foreground: #172554;
-  --card: #FFFFFF;
-  --card-foreground: #172554;
-  --popover: #FFFFFF;
-  --popover-foreground: #172554;
-  --secondary: #EBF1FF;
-  --secondary-foreground: #172554;
-  --muted: #F5F8FE;
-  --muted-foreground: #55647F;
-  --accent: #EBF1FF;
-  --accent-foreground: #172554;
-  --destructive: #D31145;
-  --border: #E2E8F0;
-  --input: #CBD5E1;
-  --ring: #3563E9;
-  --sidebar: #FFFFFF;
-  --sidebar-foreground: #172554;
-  --sidebar-accent: #F5F8FE;
-  --sidebar-accent-foreground: #172554;
-  --sidebar-border: #E2E8F0;
-  --sidebar-ring: #3563E9;
+  --sidebar: #0B1024;
+  --sidebar-foreground: #F8FAFC;
+  --sidebar-primary: #8B5CF6;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #222D4A;
+  --sidebar-accent-foreground: #F8FAFC;
+  --sidebar-border: rgb(255 255 255 / 0.08);
+  --sidebar-ring: #8B5CF6;
 }
 
 @layer base {
@@ -156,11 +122,72 @@
     @apply font-sans scroll-smooth;
   }
   body {
-    @apply bg-page text-ink antialiased selection:bg-[#FFD54F]/40 selection:text-ink;
+    @apply bg-page text-ink antialiased selection:bg-kl-violet/40 selection:text-ink;
   }
   h1, h2, h3, h4, .font-heading {
     font-family: var(--font-heading);
+    letter-spacing: -0.01em;
   }
+}
+
+@layer utilities {
+  /* Horizontal rows scroll without a visible scrollbar */
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  /* Two-tone section titles: "Popular <em>Games</em>" */
+  .kl-accent-violet {
+    background: linear-gradient(90deg, #A78BFA, #8B5CF6);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .kl-accent-lime {
+    background: linear-gradient(90deg, #BEF264, #4ADE80);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .kl-accent-sky {
+    background: linear-gradient(90deg, #7DD3FC, #38BDF8);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .kl-accent-orange {
+    background: linear-gradient(90deg, #FDBA74, #FB923C);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+/* Soft ambient glow behind the whole app; fixed so it never scrolls or repaints */
+.kl-ambient {
+  background:
+    radial-gradient(60rem 30rem at 85% -10%, rgb(139 92 246 / 0.16), transparent 60%),
+    radial-gradient(50rem 28rem at 10% 110%, rgb(56 189 248 / 0.08), transparent 60%);
+}
+
+@keyframes kl-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.kl-skeleton {
+  background: linear-gradient(90deg, #1C2540 0%, #2A3657 50%, #1C2540 100%);
+  background-size: 200% 100%;
+  animation: kl-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes kl-pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgb(139 92 246 / 0.55); }
+  100% { box-shadow: 0 0 0 18px rgb(139 92 246 / 0); }
+}
+.kl-pulse {
+  animation: kl-pulse-ring 1.8s ease-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -171,20 +198,8 @@
     scroll-behavior: auto !important;
   }
 }
-/* Third-party ad frames stay transparent in both themes */
+
+/* Third-party ad frames stay transparent */
 iframe {
   color-scheme: normal;
 }
-
-/* Pink decorative illustrations behind every page */
-@keyframes bp-float {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  50% { transform: translateY(-14px) rotate(4deg); }
-}
-@keyframes bp-twinkle {
-  0%, 100% { opacity: 0.35; transform: scale(0.85); }
-  50% { opacity: 1; transform: scale(1.1); }
-}
-.bp-float { animation: bp-float 9s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-.bp-float-slow { animation: bp-float 13s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-.bp-twinkle { animation: bp-twinkle 3.5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }

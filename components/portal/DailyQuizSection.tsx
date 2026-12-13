@@ -100,7 +100,7 @@ export function DailyQuizSection() {
                       className="mt-2 h-1.5 rounded-full bg-soft-2 overflow-hidden"
                     >
                       <div
-                        className="h-full rounded-full bg-[#FFD54F] transition-[width] duration-300"
+                        className="h-full rounded-full bg-kl-violet transition-[width] duration-300"
                         style={{ width: `${(count / topic.perDay) * 100}%` }}
                       />
                     </div>
@@ -115,7 +115,7 @@ export function DailyQuizSection() {
               type="button"
               disabled={!hydrated}
               onClick={() => setOpen(true)}
-              className="w-full h-12 rounded-full bg-[#FFD54F] text-[#172554] text-sm font-bold uppercase tracking-wider hover:bg-[#FFC928] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-link disabled:opacity-60"
+              className="w-full h-12 rounded-full bg-kl-violet text-white text-sm font-bold uppercase tracking-wider hover:bg-[#9D74F8] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-link disabled:opacity-60"
             >
               {buttonLabel}
             </button>
@@ -138,9 +138,9 @@ export function DailyQuizSection() {
             {contestants.map((player, index) => (
               <li key={player.isYou ? 'you' : player.name}>
                 <details
-                  className={`group rounded-xl bg-soft ${player.isYou ? 'ring-1 ring-inset ring-[#FFD54F]' : ''}`}
+                  className={`group rounded-xl bg-soft ${player.isYou ? 'ring-1 ring-inset ring-kl-violet' : ''}`}
                 >
-                  <summary className="flex items-center gap-3 px-3 py-2.5 rounded-xl cursor-pointer list-none [&::-webkit-details-marker]:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FFD54F]">
+                  <summary className="flex items-center gap-3 px-3 py-2.5 rounded-xl cursor-pointer list-none [&::-webkit-details-marker]:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-kl-violet">
                     <span
                       className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold tabular-nums shrink-0 ${
                         RANK_STYLES[index] ?? 'bg-soft-2 text-ink'

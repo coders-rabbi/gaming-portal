@@ -65,11 +65,11 @@ export function GameLoadingBar({ title, isLoaded, backdrop }: GameLoadingBarProp
         className="relative h-3 w-full max-w-xs overflow-hidden rounded-full bg-white/20 backdrop-blur-sm"
       >
         <div
-          className="h-full rounded-full bg-[#FFD54F] transition-[width] duration-75 ease-linear"
+          className="h-full rounded-full bg-kl-violet transition-[width] duration-75 ease-linear"
           style={{ width: `${percent}%` }}
         />
       </div>
-      <span className="relative font-heading text-lg font-bold tabular-nums text-[#FFD54F] drop-shadow">
+      <span className="relative font-heading text-lg font-bold tabular-nums text-[#C4B5FD] drop-shadow">
         {percent}%
       </span>
     </div>

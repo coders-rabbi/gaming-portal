@@ -10,15 +10,15 @@ const INFO_PAGES: Record<
   { title: string; subtitle: string; sections: { heading: string; body: string }[] }
 > = {
   about: {
-    title: 'About BrightPlay',
-    subtitle: 'Play for Fun with Learn — designed for curious minds aged 5 to 15.',
+    title: 'About KiduLand',
+    subtitle: 'Play for Fun with Learn — designed for curious minds aged 5 to 17.',
     sections: [
       {
         heading: 'Our Mission',
-        body: 'BrightPlay brings together classic game discovery with thoughtfully structured educational concepts across mathematics, reading, science, memory, and creative logic.',
+        body: 'KiduLand brings together classic game discovery with thoughtfully structured educational concepts across mathematics, reading, science, memory, and creative logic.',
       },
       {
-        heading: 'Built for Ages 5–15',
+        heading: 'Built for Ages 5–17',
         body: 'Every game listing includes clear age guidance, skill outcomes, and calm, readable interfaces suitable for independent exploration at home or in the classroom.',
       },
     ],
@@ -47,17 +47,17 @@ const INFO_PAGES: Record<
       },
       {
         heading: 'No Behavioral Tracking',
-        body: 'BrightPlay never uses invasive behavioral ad trackers or third-party data brokers on child-facing pages.',
+        body: 'KiduLand never uses invasive behavioral ad trackers or third-party data brokers on child-facing pages.',
       },
     ],
   },
   terms: {
     title: 'Terms & Conditions',
-    subtitle: 'Simple, transparent guidelines for using the BrightPlay portal.',
+    subtitle: 'Simple, transparent guidelines for using the KiduLand portal.',
     sections: [
       {
         heading: 'Educational & Personal Use',
-        body: 'BrightPlay is designed for safe, respectful personal and classroom learning discovery. All sample game cards and previews in this build represent upcoming portal content.',
+        body: 'KiduLand is designed for safe, respectful personal and classroom learning discovery. All sample game cards and previews in this build represent upcoming portal content.',
       },
       {
         heading: 'Content Standards',
@@ -71,7 +71,7 @@ const INFO_PAGES: Record<
     sections: [
       {
         heading: 'Curated Kid-Safe Catalog',
-        body: 'Every game featured on BrightPlay is reviewed for age suitability, positive feedback loops, and clear educational value before publishing.',
+        body: 'Every game featured on KiduLand is reviewed for age suitability, positive feedback loops, and clear educational value before publishing.',
       },
       {
         heading: 'Clear Advertisement Boundaries',
@@ -95,8 +95,8 @@ export async function generateMetadata({
   const page = INFO_PAGES[slug];
   if (!page) return {};
   return pageMetadata({
-    // "About BrightPlay" already has the site name; avoid repeating it.
-    title: page.title.replace(/\s*BrightPlay$/, ''),
+    // "About KiduLand" already has the site name; avoid repeating it.
+    title: page.title.replace(/\s*KiduLand$/, ''),
     description: `${page.subtitle} ${page.sections[0]?.body ?? ''}`,
     path: `/info/${slug}`,
   });
@@ -133,7 +133,7 @@ export default async function InfoPage({
       <article className="bg-surface rounded-2xl border border-line p-6 sm:p-10 shadow-[0_2px_12px_rgba(23,37,84,0.04)] space-y-6">
         <div className="flex items-center gap-2.5 text-xs font-semibold text-success">
           <ShieldCheck className="w-4 h-4 text-[#48C78E]" aria-hidden="true" />
-          <span>BrightPlay Trust &amp; Portal Information</span>
+          <span>KiduLand Trust &amp; Portal Information</span>
         </div>
 
         <header className="space-y-2 pb-6 border-b border-line">
