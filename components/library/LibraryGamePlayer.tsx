@@ -233,42 +233,38 @@ export function LibraryGamePlayer({ game, moreGames }: LibraryGamePlayerProps) {
             </div>
 
             {/* Title + controls */}
-            <div className="flex flex-col gap-3 border-t border-white/[0.06] bg-[#182039] px-4 py-3.5 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
-              <div className="flex min-w-0 items-center gap-3">
-                <span className="relative hidden h-12 w-[85px] shrink-0 overflow-hidden rounded-xl ring-1 ring-white/10 sm:block">
-                  <LibraryThumbnail game={game} zoomOnHover={false} />
-                </span>
-                <div className="min-w-0">
-                  <h1 className="font-heading text-xl sm:text-2xl font-bold leading-tight text-white break-words">
-                    {game.title}
-                  </h1>
-                  <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                    {genres.slice(0, 3).map((genre) => {
-                      const Icon = GENRE_ICONS[genre.icon];
-                      return (
-                        <Link
-                          key={genre.slug}
-                          href={genreHref(genre)}
-                          className="inline-flex items-center gap-1 rounded-full bg-white/[0.06] px-2 py-0.5 text-xs font-bold text-ink ring-1 ring-white/10 hover:bg-white/[0.12]"
-                        >
-                          <Icon className="h-3 w-3" style={{ color: genre.colors[0] }} aria-hidden="true" />
-                          {genre.name}
-                        </Link>
-                      );
-                    })}
-                    {genres.length === 0 && (
+            {/* Wraps by the card's own width (the sidebars make it narrow on wide screens too) */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.06] bg-[#182039] px-4 py-3.5 sm:px-5">
+              <div className="min-w-0 grow basis-64">
+                <h1 className="font-heading text-xl sm:text-2xl font-bold leading-tight text-white break-words">
+                  {game.title}
+                </h1>
+                <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                  {genres.slice(0, 3).map((genre) => {
+                    const Icon = GENRE_ICONS[genre.icon];
+                    return (
                       <Link
-                        href={libraryCategoryHref(game.categorySlug)}
-                        className="text-xs font-bold text-link hover:underline"
+                        key={genre.slug}
+                        href={genreHref(genre)}
+                        className="inline-flex items-center gap-1 rounded-full bg-white/[0.06] px-2 py-0.5 text-xs font-bold text-ink ring-1 ring-white/10 hover:bg-white/[0.12]"
                       >
-                        {game.categoryName}
+                        <Icon className="h-3 w-3" style={{ color: genre.colors[0] }} aria-hidden="true" />
+                        {genre.name}
                       </Link>
-                    )}
-                  </div>
+                    );
+                  })}
+                  {genres.length === 0 && (
+                    <Link
+                      href={libraryCategoryHref(game.categorySlug)}
+                      className="text-xs font-bold text-link hover:underline"
+                    >
+                      {game.categoryName}
+                    </Link>
+                  )}
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={() => toggleFavorite(key)}
