@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="ছবি দেখে গল্প বলি">
+<title>ছবি দেখে গল্প বলি</title>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1d6"/><stop offset=".55" stop-color="#e8e2ff"/><stop offset="1" stop-color="#d9f2ff"/></linearGradient></defs>
+<rect width="800" height="450" fill="url(#bg)"/>
+<g stroke="#fff" stroke-width="10">
+<rect x="70" y="70" width="200" height="240" rx="28" fill="#ffc2dc" transform="rotate(-7 170 190)"/>
+<rect x="300" y="45" width="200" height="240" rx="28" fill="#b3e3ff"/>
+<rect x="530" y="70" width="200" height="240" rx="28" fill="#ffe08a" transform="rotate(7 630 190)"/>
+</g>
+<g transform="rotate(-7 170 190)">
+<path d="M115 165L120 105L160 135ZM225 165L220 105L180 135Z" fill="#f59e0b"/><circle cx="170" cy="190" r="65" fill="#fbbf24"/>
+<circle cx="147" cy="178" r="9" fill="#2f2450"/><circle cx="193" cy="178" r="9" fill="#2f2450"/><path d="M162 202h16l-8 10z" fill="#e8468f"/>
+<path d="M170 212q-14 18-28 6M170 212q14 18 28 6M105 196l35 6M105 222l36-8M235 196l-35 6M235 222l-36-8" stroke="#2f2450" stroke-width="4" fill="none" stroke-linecap="round"/>
+</g>
+<g>
+<rect x="388" y="185" width="24" height="70" fill="#92582f"/>
+<circle cx="400" cy="130" r="55" fill="#22a06b"/><circle cx="355" cy="170" r="42" fill="#2fbf7f"/><circle cx="445" cy="170" r="42" fill="#2fbf7f"/>
+<path d="M325 255q75-25 150 0" stroke="#22a06b" stroke-width="14" fill="none" stroke-linecap="round"/>
+</g>
+<g transform="rotate(7 630 190)">
+<path d="M630 150c-30-60-90-20-40 0zM630 150c30-60 90-20 40 0z" fill="#e8468f"/>
+<rect x="570" y="150" width="120" height="100" rx="10" fill="#7c5cd6"/><rect x="560" y="145" width="140" height="30" rx="8" fill="#9578e6"/><rect x="617" y="145" width="26" height="105" fill="#e8468f"/>
+</g>
+<text x="400" y="392" font-family="Hind Siliguri,Noto Sans Bengali,Nirmala UI,sans-serif" font-weight="800" font-size="54" fill="#2f2450" text-anchor="middle">ছবি দেখে গল্প বলি</text>
+</svg>

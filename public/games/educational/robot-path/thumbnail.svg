@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="রোবটকে পথ দেখাও">
+<title>রোবটকে পথ দেখাও</title>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dfe6ff"/><stop offset="1" stop-color="#e2fbf4"/></linearGradient>
+<path id="arrow" d="M12 2L3 12h5v10h8V12h5Z" fill="#fff"/>
+</defs>
+<rect width="800" height="450" fill="url(#bg)"/>
+<rect x="30" y="40" width="740" height="260" rx="30" fill="#fff"/>
+<g fill="#efeeff"><rect x="50" y="60" width="132" height="105" rx="14"/><rect x="334" y="60" width="132" height="105" rx="14"/><rect x="618" y="60" width="132" height="105" rx="14"/><rect x="192" y="175" width="132" height="105" rx="14"/><rect x="476" y="175" width="132" height="105" rx="14"/></g>
+<g fill="#e3e0ff"><rect x="192" y="60" width="132" height="105" rx="14"/><rect x="476" y="60" width="132" height="105" rx="14"/><rect x="50" y="175" width="132" height="105" rx="14"/><rect x="618" y="175" width="132" height="105" rx="14"/></g>
+<rect x="334" y="175" width="132" height="105" rx="14" fill="#74c0fc"/>
+<path d="M356 210q14-15 28 0t28 0M392 250q14-15 28 0t28 0" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"/>
+<path d="M170 228H258V112H640" stroke="#f59f00" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 24"/>
+<g transform="translate(624 58)"><ellipse cx="56" cy="90" rx="36" ry="10" fill="#b2f2bb"/><path d="M40 90V14" stroke="#495057" stroke-width="8" stroke-linecap="round"/><path d="M43 16L100 34L43 54Z" fill="#f03e3e"/></g>
+<g transform="translate(486 182)"><path d="M10 78L24 44L46 20L76 18L100 42L110 78Q60 96 10 78Z" fill="#8d93a5"/><path d="M46 20L58 48L24 44ZM76 18L58 48L100 42Z" fill="#aeb4c4"/></g>
+<g transform="translate(56 160) scale(1.25)"><path d="M50 20V9" stroke="#495057" stroke-width="5"/><circle cx="50" cy="9" r="6" fill="#ff6b6b"/><rect x="12" y="58" width="11" height="20" rx="5" fill="#5f6b85"/><rect x="77" y="58" width="11" height="20" rx="5" fill="#5f6b85"/><rect x="27" y="86" width="17" height="10" rx="4" fill="#343a50"/><rect x="56" y="86" width="17" height="10" rx="4" fill="#343a50"/><rect x="24" y="55" width="52" height="33" rx="10" fill="#4dabf7" stroke="#1c6ea4" stroke-width="3"/><circle cx="50" cy="71" r="7" fill="#ffd43b"/><rect x="19" y="19" width="62" height="40" rx="14" fill="#a5d8ff" stroke="#1c6ea4" stroke-width="3"/><rect x="27" y="27" width="46" height="24" rx="10" fill="#1d2440"/><g fill="#69db7c"><circle cx="43" cy="38" r="6"/><circle cx="65" cy="38" r="6"/></g><path d="M44 46q8 4 16 0" stroke="#69db7c" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+<g fill="#6c5ce7"><rect x="262" y="314" width="62" height="56" rx="14"/><rect x="336" y="314" width="62" height="56" rx="14"/><rect x="410" y="314" width="62" height="56" rx="14"/></g>
+<g transform="translate(317 318) rotate(90) scale(2)"><use href="#arrow"/></g>
+<g transform="translate(343 318) scale(2)"><use href="#arrow"/></g>
+<g transform="translate(465 318) rotate(90) scale(2)"><use href="#arrow"/></g>
+<rect x="484" y="314" width="62" height="56" rx="14" fill="#2f9e44"/><path d="M505 326l26 16-26 16Z" fill="#fff"/>
+<text x="400" y="426" font-family="Hind Siliguri,Noto Sans Bengali,Nirmala UI,sans-serif" font-weight="800" font-size="48" text-anchor="middle" fill="#1d1650">রোবটকে পথ দেখাও</text>
+</svg>

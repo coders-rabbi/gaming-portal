@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#d9480f">
+<title>কে আগে? - Who Comes First</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Hind Siliguri","Noto Sans Bengali","Nirmala UI",system-ui,sans-serif;color:#4a2408;background:linear-gradient(170deg,#ffe8cc,#fff6e0 55%,#dff3d8)}
+  button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+  button:focus-visible{outline:4px solid #2563eb;outline-offset:2px}
+  [hidden]{display:none!important}
+  #app{height:100%;height:100dvh;max-width:1000px;margin:0 auto;display:flex;flex-direction:column;gap:7px;padding:8px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+  header{display:flex;align-items:center;gap:7px;flex:0 0 auto}
+  header h1{margin:0;flex:1;min-width:0;font-size:clamp(15px,4vw,21px);line-height:1.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  header button{border:0;border-radius:12px;padding:6px 10px;font-weight:800;font-size:14px;color:#fff;background:#d9480f;box-shadow:0 3px 0 #9c3007;white-space:nowrap}
+  #round{font-weight:800;font-size:13px;background:#fff;border-radius:999px;padding:3px 10px;white-space:nowrap}
+  @media (max-width:560px){.lbl{display:none}}
+
+  #title{flex:0 0 auto;text-align:center;font-weight:800;font-size:clamp(14px,4vmin,20px)}
+  .zone{flex:1 1 0;min-height:0;border-radius:20px;padding:6px;display:grid;place-content:center;gap:8px}
+  #slots{background:rgba(255,255,255,.6);border:3px dashed #f0a868}
+  #tray{background:#fff;box-shadow:0 6px 18px rgba(120,60,10,.14)}
+
+  .slot{width:var(--w);height:var(--h);border-radius:16px;border:3px dashed #e0a26a;background:rgba(255,255,255,.65);position:relative;display:flex;align-items:center;justify-content:center}
+  .slot>b{font-size:calc(var(--w) * .42);color:#e0a26a}
+  .slot.over{border-color:#2563eb;background:#e6efff}
+  .card{container-type:size;width:var(--w);height:var(--h);border-radius:16px;border:3px solid #ffc38a;background:#fff7ee;box-shadow:0 4px 0 #f0a868;padding:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;cursor:grab}
+  .slot .card{position:absolute;inset:-3px;box-shadow:none}
+  .card .art{flex:1;min-height:0;width:100%;position:relative;display:flex;align-items:center;justify-content:center;font-size:min(56cqw,44cqh);line-height:1;pointer-events:none}
+  .card .art small{position:absolute;right:4%;bottom:4%;font-size:.52em}
+  .card .art svg{width:100%;height:100%}
+  .card .cap{flex:0 0 auto;font-weight:800;font-size:clamp(10px,11.5cqw,17px);line-height:1.2;text-align:center;pointer-events:none}
+  .card .num{position:absolute;left:4px;top:4px;width:22px;height:22px;border-radius:50%;background:#d9480f;color:#fff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .card.ok{border-color:#16a34a;background:#e4fbea;cursor:default;animation:pop .4s}
+  .card.ok .num{background:#16a34a}
+  .card.bad{border-color:#e11d48;background:#ffe4e9;animation:shake .45s}
+  .card.dragging{opacity:.3}
+  .gone{width:var(--w);height:var(--h)}
+  #ghost{position:fixed;left:0;top:0;z-index:20;pointer-events:none}
+  @keyframes pop{45%{transform:scale(1.07)}}
+  @keyframes shake{20%,60%{translate:-7px 0}40%,80%{translate:7px 0}}
+
+  #foot{flex:0 0 auto;display:flex;align-items:center;gap:10px;min-height:40px}
+  #msg{flex:1;text-align:center;font-weight:800;font-size:clamp(13px,3.6vmin,18px);line-height:1.35}
+  #hint,#next{border:0;border-radius:12px;padding:8px 14px;font-weight:800;font-size:14px;white-space:nowrap}
+  #hint{background:#ffd54f;box-shadow:0 3px 0 #b7860a}
+  #hint:disabled{opacity:.4;cursor:default}
+  #next{color:#fff;background:#16a34a;box-shadow:0 3px 0 #0f7a36}
+
+  @media (max-height:430px){
+    #app{gap:4px;padding:4px}
+    header button{padding:3px 8px}
+    #title{display:none}
+    .zone{padding:4px;border-radius:14px;gap:5px}
+    #foot{min-height:30px}
+    #hint,#next{padding:4px 10px}
+  }
+  @media (prefers-reduced-motion:reduce){.card.ok,.card.bad{animation:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1 id="heading">🔢 কে আগে?</h1>
+    <span id="round"></span>
+    <button type="button" id="levelsBtn" aria-label="লেভেল ম্যাপ">🗺️<span class="lbl"> লেভেল</span></button>
+    <button type="button" id="mute" aria-label="শব্দ চালু বা বন্ধ">🔊</button>
+  </header>
+  <div id="title"></div>
+  <div class="zone" id="slots" aria-label="ক্রম অনুযায়ী ঘর"></div>
+  <div class="zone" id="tray" aria-label="এলোমেলো ছবি"></div>
+  <div id="foot">
+    <button type="button" id="hint">💡 ইশারা</button>
+    <div id="msg" aria-live="polite"></div>
+    <button type="button" id="next" hidden>▶ পরেরটা</button>
+  </div>
+</div>
+
+<script src="../../_shared/levels.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* ======================================================= drawn pictures */
+  function scene(inner) {
+    return '<svg viewBox="0 0 100 100" aria-hidden="true">' + inner + '</svg>';
+  }
+  var SOIL = '<path d="M4 72Q50 62 96 72V92Q50 98 4 92Z" fill="#8a5a33"/>';
+  var SUN = '<circle cx="82" cy="18" r="10" fill="#ffc933"/>';
+  var ART = {
+    seed: scene(SUN + SOIL + '<ellipse cx="50" cy="80" rx="9" ry="6" fill="#f2c98a" stroke="#5b3418" stroke-width="2" transform="rotate(-20 50 80)"/>'),
+    sprout: scene(SUN + SOIL + '<path d="M50 72V52" stroke="#2f9e44" stroke-width="4" stroke-linecap="round"/><path d="M50 55Q34 56 32 42Q48 40 50 55ZM50 55Q66 56 68 42Q52 40 50 55Z" fill="#51cf66"/>'),
+    plant: scene(SUN + SOIL + '<path d="M50 72V32" stroke="#2f9e44" stroke-width="5" stroke-linecap="round"/><g fill="#40c057"><path d="M50 62Q28 66 24 50Q46 46 50 62ZM50 52Q72 56 78 40Q56 36 50 52ZM50 42Q30 42 30 28Q48 28 50 42ZM50 34Q52 18 66 18Q68 34 50 34Z"/></g>'),
+    tree: scene(SOIL + '<path d="M44 76L46 46H55L57 76Z" fill="#7c4a22"/><g fill="#2f9e44"><circle cx="50" cy="28" r="23"/><circle cx="31" cy="42" r="17"/><circle cx="69" cy="42" r="17"/></g>'),
+    fruit: scene(SOIL + '<path d="M44 76L46 46H55L57 76Z" fill="#7c4a22"/><g fill="#2f9e44"><circle cx="50" cy="28" r="23"/><circle cx="31" cy="42" r="17"/><circle cx="69" cy="42" r="17"/></g><g fill="#fa5252"><circle cx="34" cy="38" r="6"/><circle cx="56" cy="20" r="6"/><circle cx="68" cy="45" r="6"/><circle cx="48" cy="46" r="6"/></g>'),
+    cocoon: scene('<path d="M10 14Q50 4 92 18" stroke="#7c4a22" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M50 12V26" stroke="#8a8f98" stroke-width="2"/><path d="M50 24Q70 36 66 62Q62 86 50 92Q38 86 34 62Q30 36 50 24Z" fill="#a9c46c" stroke="#6b8235" stroke-width="3"/><path d="M36 46Q50 54 64 46M35 60Q50 68 65 60M39 74Q50 81 61 74" stroke="#6b8235" stroke-width="2.5" fill="none"/>')
+  };
+
+  /* ============================================================ sequences */
+  /* SEQUENCES-START */
+  // [title, then the steps in the CORRECT order: [picture, caption, small picture]]
+  // a picture is an emoji, or "@name" for a drawing in ART
+  var SEQUENCES = [
+    ['বীজ থেকে গাছ', ['@seed', 'বীজ'], ['@sprout', 'অঙ্কুর'], ['@tree', 'বড় গাছ']],
+    ['সকাল থেকে রাত', ['🌅', 'সকাল'], ['☀️', 'দুপুর'], ['🌙', 'রাত']],
+    ['ডিম থেকে মুরগি', ['🥚', 'ডিম'], ['🐣', 'ডিম ফুটল'], ['🐔', 'বড় মুরগি']],
+    ['বৃষ্টি আর রংধনু', ['☁️', 'মেঘ জমল'], ['🌧️', 'বৃষ্টি নামল'], ['🌈', 'রংধনু উঠল']],
+    ['হাত ধোয়া', ['🖐️', 'ময়লা হাত', '🟤'], ['🧼', 'সাবান মাখা', '💦'], ['🚰', 'পানিতে ধোয়া', '💧']],
+    ['চিঠি পাঠানো', ['✍️', 'চিঠি লেখা'], ['✉️', 'খামে ভরা'], ['📮', 'ডাকে ফেলা']],
+    ['সকালের রুটিন', ['⏰', 'ঘুম ভাঙল'], ['🪥', 'দাঁত মাজা'], ['🍳', 'নাশতা করা'], ['🏫', 'স্কুলে যাওয়া', '🎒']],
+    ['প্রজাপতির জন্ম', ['🍃', 'পাতায় ডিম', '🥚'], ['🐛', 'শুঁয়োপোকা'], ['@cocoon', 'গুটি'], ['🦋', 'প্রজাপতি']],
+    ['বড় হওয়া', ['👶', 'শিশু'], ['🧒', 'ছোট বাচ্চা'], ['🧑', 'বড় মানুষ'], ['👴', 'বুড়ো দাদু']],
+    ['রাতের রুটিন', ['🍽️', 'রাতের খাবার'], ['🪥', 'দাঁত মাজা'], ['📖', 'গল্প পড়া'], ['😴', 'ঘুমিয়ে পড়া']],
+    ['গাছ লাগাই', ['⛏️', 'মাটি খোঁড়া'], ['@seed', 'বীজ বোনা'], ['🚿', 'পানি দেওয়া', '💧'], ['@sprout', 'চারা বের হলো']],
+    ['জন্মদিন', ['🎈', 'ঘর সাজানো'], ['🕯️', 'মোম জ্বালানো', '🎂'], ['🌬️', 'ফুঁ দেওয়া', '🕯️'], ['🍰', 'কেক খাওয়া']],
+    ['কাগজের নৌকা', ['📄', 'কাগজ নেওয়া'], ['👐', 'ভাঁজ করা', '📄'], ['⛵', 'নৌকা তৈরি'], ['🌊', 'পানিতে ভাসানো', '⛵']],
+    ['মাছ রান্না', ['🎣', 'মাছ ধরা'], ['🔪', 'মাছ কাটা', '🐟'], ['🍳', 'মাছ ভাজা', '🔥'], ['🍽️', 'মজা করে খাওয়া', '😋']],
+    ['ধান থেকে ভাত', ['🌱', 'ধান রোপা'], ['🌾', 'ধান পাকল'], ['🧺', 'ধান কাটা', '🌾'], ['🍲', 'ভাত রান্না', '🔥'], ['🍚', 'গরম ভাত']],
+    ['স্কুলের প্রস্তুতি', ['🛏️', 'ঘুম থেকে ওঠা'], ['🛁', 'গোসল করা'], ['👕', 'পোশাক পরা'], ['🎒', 'ব্যাগ নেওয়া'], ['🚌', 'বাসে ওঠা']],
+    ['বাজার করা', ['📝', 'ফর্দ লেখা'], ['🚶', 'বাজারে যাওয়া'], ['🛒', 'জিনিস বাছা'], ['💵', 'টাকা দেওয়া'], ['🏠', 'ঘরে ফেরা', '🛍️']],
+    ['পানির যাত্রা', ['☀️', 'সাগরে কড়া রোদ', '🌊'], ['♨️', 'বাষ্প উঠল'], ['☁️', 'মেঘ হলো'], ['🌧️', 'বৃষ্টি হলো'], ['🏞️', 'নদী ভরল']],
+    ['বাড়ি বানানো', ['📐', 'নকশা আঁকা'], ['⛏️', 'ভিত খোঁড়া'], ['🧱', 'দেয়াল গাঁথা'], ['🎨', 'রং করা', '🖌️'], ['🏡', 'নতুন বাড়ি']],
+    ['ফলের গাছ', ['@seed', 'বীজ'], ['@sprout', 'অঙ্কুর'], ['@plant', 'ছোট গাছ'], ['@tree', 'বড় গাছ'], ['@fruit', 'ফল ধরল']]
+  ];
+  /* SEQUENCES-END */
+  var ROUNDS = 2;
+
+  /* ================================================================= game */
+  var $ = function (id) { return document.getElementById(id); };
+  var bn = GameLevels.bn;
+
+  var muted = false;
+  try { muted = localStorage.getItem('whoFirst.muted') === '1'; } catch (e) { /* private mode */ }
+  var audio = null;
+  function tone(freqs, type) {
+    if (muted) return;
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === 'suspended') audio.resume();
+      freqs.forEach(function (f, i) {
+        var o = audio.createOscillator(), g = audio.createGain();
+        var at = audio.currentTime + i * 0.09;
+        o.type = type || 'sine';
+        o.frequency.value = f;
+        g.gain.setValueAtTime(0.12, at);
+        g.gain.exponentialRampToValueAtTime(0.001, at + 0.18);
+        o.connect(g).connect(audio.destination);
+        o.start(at);
+        o.stop(at + 0.2);
+      });
+    } catch (e) { /* no sound */ }
+  }
+
+  var level = 1, round = 1, mistakes = 0;
+  var rounds = [];          // the sequences of this level
+  var steps = [];           // steps of the current sequence, correct order
+  var order = [];           // where each step sits in the shuffled tray
+  var slots = [];           // step index in each slot, or null
+  var locked = [];          // slot already proven right
+  var bad = [];             // step indexes shown red for a moment
+  var busy = false, timer = 0, drag = null, swallowClick = false;
+
+  function message(text) { $('msg').textContent = text; }
+  function rand(n) { return Math.floor(Math.random() * n); }
+  function shuffled(n) {
+    var list;
+    do {
+      list = [];
+      for (var i = 0; i < n; i++) list.splice(rand(list.length + 1), 0, i);
+    } while (list.every(function (v, i) { return v === i; }));   // never already solved
+    return list;
+  }
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  function card(step, slot) {
+    var picture = steps[step][0], caption = steps[step][1], extra = steps[step][2];
+    var b = el('button', 'card');
+    b.type = 'button';
+    b.dataset.step = step;
+    b.setAttribute('aria-label', caption);
+    var art = el('span', 'art');
+    if (picture.charAt(0) === '@') art.innerHTML = ART[picture.slice(1)];
+    else art.textContent = picture;
+    if (extra) art.appendChild(el('small', '', extra));
+    b.appendChild(art);
+    b.appendChild(el('span', 'cap', caption));
+    if (slot !== null) b.appendChild(el('span', 'num', bn(slot + 1)));
+    if (slot !== null && locked[slot]) b.classList.add('ok');
+    if (bad.indexOf(step) !== -1) b.classList.add('bad');
+    b.onclick = function () {
+      if (swallowClick) { swallowClick = false; return; }
+      if (busy) return;
+      if (slot === null) place(step, slots.indexOf(null));
+      else takeBack(slot);
+    };
+    b.addEventListener('pointerdown', startDrag);
+    b.addEventListener('pointermove', moveDrag);
+    b.addEventListener('pointerup', dropDrag);
+    b.addEventListener('pointercancel', endDrag);
+    return b;
+  }
+
+  function render() {
+    $('slots').replaceChildren.apply($('slots'), slots.map(function (step, i) {
+      var box = el('div', 'slot');
+      box.dataset.slot = i;
+      box.appendChild(step === null ? el('b', '', bn(i + 1)) : card(step, i));
+      return box;
+    }));
+    $('tray').replaceChildren.apply($('tray'), order.map(function (step) {
+      return slots.indexOf(step) === -1 ? card(step, null) : el('div', 'gone');
+    }));
+    fit();
+  }
+
+  // largest card (4:5) that lets every card of a zone fit
+  function fitZone(zone, n) {
+    var style = getComputedStyle(zone);
+    var w = zone.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    var h = zone.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+    var gap = parseFloat(style.gap) || 8;
+    var best = 0, cols = n;
+    for (var c = 1; c <= n; c++) {
+      var r = Math.ceil(n / c);
+      var size = Math.min((w - gap * (c - 1)) / c, (h - gap * (r - 1)) / r * 0.8);
+      if (size > best + 0.5 || (size > best - 0.5 && c > cols)) { best = size; cols = c; }
+    }
+    return { width: best, cols: cols };
+  }
+  function fit() {
+    var n = steps.length;
+    if (!n || !$('slots').clientWidth) return;
+    var a = fitZone($('slots'), n), b = fitZone($('tray'), n);
+    var width = Math.max(48, Math.min(170, Math.floor(Math.min(a.width, b.width)) - 2));
+    var app = $('app').style;
+    app.setProperty('--w', width + 'px');
+    app.setProperty('--h', Math.floor(width * 1.25) + 'px');
+    $('slots').style.gridTemplateColumns = 'repeat(' + a.cols + ', ' + width + 'px)';
+    $('tray').style.gridTemplateColumns = 'repeat(' + b.cols + ', ' + width + 'px)';
+  }
+
+  function place(step, to) {
+    if (to < 0 || locked[to]) return;
+    var from = slots.indexOf(step);
+    var other = slots[to];
+    if (from !== -1) slots[from] = other;       // swap two slots
+    slots[to] = step;
+    tone([440]);
+    render();
+    if (slots.indexOf(null) === -1) {
+      busy = true;
+      $('hint').disabled = true;
+      timer = setTimeout(check, 500);
+    }
+  }
+
+  function takeBack(slot) {
+    if (locked[slot] || slots[slot] === null) return;
+    slots[slot] = null;
+    render();
+  }
+
+  function check() {
+    var wrong = [];
+    slots.forEach(function (step, i) {
+      if (step === i) locked[i] = true;
+      else wrong.push(step);
+    });
+    if (!wrong.length) { solved(); return; }
+    mistakes++;
+    bad = wrong;
+    tone([220, 165], 'square');
+    render();
+    message('লাল ছবিগুলো ঠিক জায়গায় নেই। আবার সাজাও!');
+    timer = setTimeout(function () {
+      slots = slots.map(function (step, i) { return locked[i] ? step : null; });
+      bad = [];
+      busy = false;
+      $('hint').disabled = false;
+      render();
+    }, 1100);
+  }
+
+  function solved() {
+    busy = true;
+    $('hint').disabled = true;
+    render();
+    tone([523, 659, 784, 1047]);
+    message('✅ ' + steps.map(function (s) { return s[1]; }).join(' → '));
+    if (round < ROUNDS) {
+      $('next').hidden = false;
+      $('next').focus({ preventScroll: true });
+      return;
+    }
+    timer = setTimeout(function () {
+      var stars = mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1;
+      LV.win(stars, mistakes ? 'ভুল বা ইশারা: ' + bn(mistakes) + ' বার' : 'একবারেই সব ঠিক! 👏');
+    }, 1500);
+  }
+
+  // puts the next missing step where it belongs
+  function hint() {
+    if (busy) return;
+    for (var i = 0; i < steps.length; i++) {
+      if (locked[i]) continue;
+      var from = slots.indexOf(i);
+      if (from !== -1) slots[from] = null;
+      slots[i] = i;
+      locked[i] = true;
+      mistakes++;
+      message('💡 ' + bn(i + 1) + ' নম্বরে: ' + steps[i][1]);
+      render();
+      if (slots.indexOf(null) === -1) {
+        busy = true;
+        $('hint').disabled = true;
+        timer = setTimeout(check, 500);
+      }
+      return;
+    }
+  }
+
+  function newRound() {
+    var sequence = SEQUENCES[rounds[round - 1]];
+    steps = sequence.slice(1);
+    order = shuffled(steps.length);
+    slots = steps.map(function () { return null; });
+    locked = steps.map(function () { return false; });
+    bad = [];
+    busy = false;
+    endDrag();
+    $('title').textContent = sequence[0];
+    $('round').innerHTML = '<span class="lbl">পালা </span>' + bn(round) + '/' + bn(ROUNDS);
+    $('next').hidden = true;
+    $('hint').disabled = false;
+    render();
+    message(sequence[0] + ': কে আগে? ছবিতে চাপ দাও বা টেনে বসাও।');
+  }
+
+  /* ------------------------------------------------------------- dragging */
+  function startDrag(e) {
+    swallowClick = false;
+    var b = e.currentTarget;
+    if (drag || busy || e.button > 0 || b.classList.contains('ok')) return;
+    drag = { node: b, step: Number(b.dataset.step), id: e.pointerId, x: e.clientX, y: e.clientY, ghost: null, over: null };
+    try { b.setPointerCapture(e.pointerId); } catch (err) { /* not an active pointer */ }
+  }
+  function slotAt(x, y) {
+    var node = document.elementFromPoint(x, y);
+    return node && node.closest('.slot');
+  }
+  function moveDrag(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (!drag.ghost) {
+      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return;   // still a tap
+      var ghost = drag.node.cloneNode(true);
+      ghost.id = 'ghost';
+      $('app').appendChild(ghost);                 // inside #app to keep --w and --h
+      drag.ghost = ghost;
+      drag.node.classList.add('dragging');
+    }
+    drag.ghost.style.transform = 'translate(' + e.clientX + 'px,' + e.clientY + 'px) translate(-50%,-55%)';
+    var over = slotAt(e.clientX, e.clientY);
+    if (over !== drag.over) {
+      if (drag.over) drag.over.classList.remove('over');
+      if (over) over.classList.add('over');
+      drag.over = over;
+    }
+  }
+  function dropDrag(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var step = drag.step, dragged = !!drag.ghost;
+    var target = dragged ? slotAt(e.clientX, e.clientY) : null;
+    var node = document.elementFromPoint(e.clientX, e.clientY);
+    var toTray = dragged && node && node.closest('#tray');
+    endDrag();
+    if (!dragged) return;                          // a tap: the click event handles it
+    swallowClick = true;
+    if (busy) return;
+    if (target) place(step, Number(target.dataset.slot));
+    else if (toTray && slots.indexOf(step) !== -1) takeBack(slots.indexOf(step));
+  }
+  function endDrag() {
+    if (!drag) return;
+    if (drag.ghost) drag.ghost.remove();
+    if (drag.over) drag.over.classList.remove('over');
+    drag.node.classList.remove('dragging');
+    drag = null;
+  }
+
+  /* ------------------------------------------------------------- levels */
+  function start(n) {
+    clearTimeout(timer);
+    level = n;
+    round = 1;
+    mistakes = 0;
+    // the level's own story, then one seen on an earlier (or the same) level
+    var size = SEQUENCES[n - 1].length;
+    var review = [];
+    for (var i = 0; i < n - 1; i++) if (SEQUENCES[i].length >= size - 1) review.push(i);
+    rounds = [n - 1, review.length ? review[rand(review.length)] : 1];
+    $('heading').innerHTML = '🔢 লেভেল ' + bn(n) + '<span class="lbl"> · ' + SEQUENCES[n - 1][0] + '</span>';
+    newRound();
+    LV.setChip(false);
+  }
+
+  var LV = GameLevels.create({
+    id: 'who-first',
+    total: SEQUENCES.length,
+    theme: 'garden',
+    title: '🗺️ গল্পের ধাপ',
+    names: SEQUENCES.map(function (s) { return s[0]; }),
+    avatar: '🐢',
+    delay: 300,
+    goal: function (n) {
+      return bn(SEQUENCES[n - 1].length - 1) + 'টি ছবি সঠিক ক্রমে সাজাও · ' + bn(ROUNDS) + ' পালা';
+    },
+    onPlay: start,
+    onClose: function () {}
+  });
+
+  $('hint').onclick = hint;
+  $('next').onclick = function () { round++; newRound(); };
+  $('levelsBtn').onclick = function () { endDrag(); LV.open(); };
+  $('mute').onclick = function () {
+    muted = !muted;
+    this.textContent = muted ? '🔇' : '🔊';
+    try { localStorage.setItem('whoFirst.muted', muted ? '1' : '0'); } catch (e) { /* ignore */ }
+  };
+  $('mute').textContent = muted ? '🔇' : '🔊';
+  if (window.ResizeObserver) {
+    var observer = new ResizeObserver(fit);
+    observer.observe($('slots'));
+    observer.observe($('tray'));
+  } else {
+    window.addEventListener('resize', fit);
+  }
+
+  start(LV.level);
+  LV.open();
+})();
+</script>
+</body>
+</html>

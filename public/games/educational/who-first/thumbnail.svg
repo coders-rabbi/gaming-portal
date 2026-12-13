@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="কে আগে?">
+<title>কে আগে?</title>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe8cc"/><stop offset="1" stop-color="#dff3d8"/></linearGradient>
+<path id="soil" d="M-80 55Q0 38 80 55V80Q0 92-80 80Z" fill="#8a5a33"/>
+</defs>
+<rect width="800" height="450" fill="url(#bg)"/>
+<g fill="#fff" stroke="#f0a868" stroke-width="7"><rect x="45" y="70" width="200" height="240" rx="26"/><rect x="300" y="70" width="200" height="240" rx="26"/><rect x="555" y="70" width="200" height="240" rx="26"/></g>
+<g transform="translate(145 200)"><use href="#soil"/><ellipse cy="64" rx="20" ry="13" fill="#f2c98a" stroke="#5b3418" stroke-width="4"/></g>
+<g transform="translate(400 200)"><use href="#soil"/><path d="M0 50V0" stroke="#2f9e44" stroke-width="9" stroke-linecap="round"/><path d="M0 6Q-42 8-46-30Q-4-34 0 6ZM0 6Q42 8 46-30Q4-34 0 6Z" fill="#51cf66"/></g>
+<g transform="translate(655 200)"><use href="#soil"/><path d="M-12 55L-8-10H9L13 55Z" fill="#7c4a22"/><g fill="#2f9e44"><circle cy="-52" r="46"/><circle cx="-38" cy="-24" r="32"/><circle cx="38" cy="-24" r="32"/></g></g>
+<g fill="#d9480f"><circle cx="145" cy="70" r="30"/><circle cx="400" cy="70" r="30"/><circle cx="655" cy="70" r="30"/></g>
+<g font-family="Hind Siliguri,Noto Sans Bengali,Nirmala UI,sans-serif" font-weight="800" text-anchor="middle">
+<g font-size="38" fill="#fff"><text x="145" y="83">১</text><text x="400" y="83">২</text><text x="655" y="83">৩</text></g>
+<text x="400" y="404" font-size="70" fill="#4a2408">কে আগে?</text>
+</g>
+<g stroke="#d9480f" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M256 190h32m-13-13l14 13-14 13M511 190h32m-13-13l14 13-14 13"/></g>
+</svg>

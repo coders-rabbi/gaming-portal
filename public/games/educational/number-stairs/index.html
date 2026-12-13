@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#38a3e8">
+<title>সংখ্যার সিঁড়ি - Number Stairs</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Hind Siliguri","Noto Sans Bengali","Nirmala UI",system-ui,sans-serif;color:#1d2b53;background:linear-gradient(180deg,#8fd6ff,#d9f3ff 60%,#eafbe0)}
+  button{font-family:inherit;cursor:pointer;touch-action:manipulation}
+  button:focus-visible{outline:3px solid #1d2b53;outline-offset:2px}
+  #app{height:100%;height:100dvh;max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:8px;padding:8px}
+  header{display:flex;align-items:center;gap:7px;flex:0 0 auto}
+  header h1{margin:0;flex:1;min-width:0;font-size:clamp(15px,4vw,21px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #hearts{font-size:18px;letter-spacing:1px;white-space:nowrap}
+  header button{border:0;border-radius:12px;padding:6px 10px;font-weight:800;font-size:14px;color:#fff;background:#2563eb;box-shadow:0 3px 0 #1a44a8;white-space:nowrap}
+
+  @media (max-width:430px){.lbl{display:none}#hearts{font-size:15px}}
+
+  #scene{flex:1;min-height:0;position:relative;container-type:size}
+  .step{position:absolute;bottom:0;border-radius:10px 10px 0 0;background:linear-gradient(180deg,#ffd27a 0,#ffd27a 7px,#c9874a 7px,#a96a35);border:2px solid #8a5327;border-bottom:0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px;color:#fff;font-weight:900;font-size:clamp(11px,4cqh,18px);text-shadow:0 1px 2px rgba(0,0,0,.4)}
+  .step.passed{background:linear-gradient(180deg,#b6f08a 0,#b6f08a 7px,#4bb863 7px,#2f8f4a);border-color:#24703a}
+  #kid,#flag{position:absolute;transform:translateX(-50%);line-height:1;pointer-events:none;font-size:min(17cqh,9cqw)}
+  #kid{transition:left .55s cubic-bezier(.45,0,.55,1),bottom .55s cubic-bezier(.3,1.9,.5,1);filter:drop-shadow(0 3px 2px rgba(0,0,0,.3));z-index:2}
+  #kid.shake{animation:shake .5s}
+  @keyframes shake{20%,60%{margin-left:-10px}40%,80%{margin-left:10px}}
+
+  #panel{flex:0 0 auto;background:#fff;border-radius:20px;padding:10px;box-shadow:0 6px 18px rgba(20,60,110,.18);display:flex;flex-direction:column;gap:8px;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+  #seq{display:flex;align-items:flex-start;justify-content:center;gap:clamp(3px,1.4vw,10px)}
+  .cell{display:flex;flex-direction:column;align-items:center;gap:2px;flex:1 1 0;max-width:86px;min-width:0}
+  .num{width:100%;height:clamp(40px,9vh,64px);border-radius:14px;background:#e8f1ff;border:3px solid #bcd4ff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:clamp(17px,5.5vmin,30px)}
+  .num.ask{background:#fff3c4;border:3px dashed #f59e0b;color:#b45309}
+  .num.ok{background:#d9fbe4;border:3px solid #22a06b;color:#157049;animation:pop .35s}
+  @keyframes pop{50%{transform:scale(1.14)}}
+  .gap{font-size:clamp(11px,3.2vmin,15px);font-weight:800;color:#e8468f;min-height:1.4em;white-space:nowrap}
+  #msg{text-align:center;font-weight:800;font-size:clamp(13px,3.6vmin,17px);min-height:1.5em;line-height:1.4}
+  #msg.good{color:#157049}#msg.bad{color:#c81e4a}
+  #choices{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  #choices button{border:0;border-radius:16px;padding:clamp(7px,2vh,14px) 2px;font-weight:900;font-size:clamp(18px,5.5vmin,30px);color:#fff;background:#8b5cd6;box-shadow:0 5px 0 #5c35a0}
+  #choices button:nth-child(2){background:#e8468f;box-shadow:0 5px 0 #a8235f}
+  #choices button:nth-child(3){background:#f08c1a;box-shadow:0 5px 0 #a85d06}
+  #choices button:nth-child(4){background:#22a06b;box-shadow:0 5px 0 #157049}
+  #choices button:active:not(:disabled){transform:translateY(3px)}
+  #choices button:disabled{opacity:.35;cursor:default}
+  #hintBtn{align-self:center;border:0;border-radius:999px;padding:5px 16px;font-weight:800;font-size:13px;background:#eef1fb;color:#1d2b53}
+  #hintBtn:disabled{opacity:.45;cursor:default}
+
+  @media (max-height:460px){
+    #app{gap:4px;padding:4px}
+    header button{padding:3px 8px}
+    #panel{padding:5px 8px;gap:3px;border-radius:14px}
+    .num{height:34px;border-radius:10px}
+    #choices button{padding:4px 2px;box-shadow:none!important}
+    #hintBtn{padding:2px 12px}
+    #msg{min-height:1.3em}
+  }
+  @media (prefers-reduced-motion:reduce){#kid{transition:none}#kid.shake,.num.ok{animation:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1 id="heading">🪜 সংখ্যার সিঁড়ি</h1>
+    <span id="hearts" aria-live="polite"></span>
+    <button type="button" id="levelsBtn" aria-label="লেভেল ম্যাপ">🗺️<span class="lbl"> লেভেল</span></button>
+    <button type="button" id="mute" aria-label="শব্দ চালু বা বন্ধ">🔊</button>
+  </header>
+
+  <div id="scene" aria-hidden="true"></div>
+
+  <div id="panel">
+    <div id="seq" role="group" aria-label="সংখ্যার ধারা"></div>
+    <div id="msg" aria-live="polite"></div>
+    <div id="choices"></div>
+    <button type="button" id="hintBtn">💡 ইশারা</button>
+  </div>
+</div>
+
+<script src="../../_shared/levels.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* ==================================================== questions (pure) */
+  /* GENERATOR-START */
+  function rand(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function any(list) { return list[rand(0, list.length - 1)]; }
+  function bn(n) { return String(n).replace(/\d/g, function (d) { return '০১২৩৪৫৬৭৮৯'[d]; }); }
+
+  // same difference every time; negative step counts down
+  function arithmetic(step, start, length) {
+    var t = [];
+    for (var i = 0; i < length; i++) t.push(start + i * step);
+    return { terms: t, type: 'add', rule: 'প্রতিবার ' + bn(Math.abs(step)) + ' করে ' + (step > 0 ? 'বাড়ছে' : 'কমছে') };
+  }
+  function up(step, start, length) { return arithmetic(step, start, length); }
+  function down(step, length) {
+    return arithmetic(-step, step * (length - 1) + rand(1, 15), length);
+  }
+  function times(factor, start, length) {
+    var t = [start];
+    while (t.length < length) t.push(t[t.length - 1] * factor);
+    return { terms: t, type: 'times', rule: 'প্রতিবার ' + bn(factor) + ' গুণ হচ্ছে' };
+  }
+  function squares() {
+    var first = rand(1, 5), t = [];
+    for (var i = 0; i < 5; i++) t.push((first + i) * (first + i));
+    return { terms: t, type: 'add', rule: 'বর্গ সংখ্যা: ' + bn(first) + '×' + bn(first) + ', ' + bn(first + 1) + '×' + bn(first + 1) + ', …' };
+  }
+  function growing() {
+    var t = [rand(1, 9)], first = rand(1, 3);
+    for (var i = 0; i < 4; i++) t.push(t[i] + first + i);
+    return { terms: t, type: 'add', rule: 'পার্থক্য ১ করে বাড়ছে' };
+  }
+  function zigzag() {
+    var plus = rand(3, 6), minus = rand(1, plus - 1), t = [rand(3, 12)];
+    for (var i = 0; i < 5; i++) t.push(t[i] + (i % 2 === 0 ? plus : -minus));
+    return { terms: t, type: 'add', rule: 'একবার ' + bn(plus) + ' যোগ, একবার ' + bn(minus) + ' বিয়োগ' };
+  }
+  function fibonacci() {
+    var t = [rand(1, 4), rand(2, 6)];
+    while (t.length < 6) t.push(t[t.length - 1] + t[t.length - 2]);
+    return { terms: t, type: 'add', rule: 'আগের দুটি সংখ্যা যোগ করলে পরেরটি' };
+  }
+
+  // [name on the map, maker, where the ❓ goes: 'end' (default) or 'any']
+  var LEVELS = [
+    ['১ করে', function () { return up(1, rand(1, 12), 4); }],
+    ['২ করে', function () { return up(2, 2 * rand(1, 8), 4); }],
+    ['৫ করে', function () { return up(5, 5 * rand(1, 8), 4); }],
+    ['১০ করে', function () { return up(10, 10 * rand(1, 6), 4); }],
+    ['ফাঁকা ঘর', function () { return up(any([2, 5]), rand(1, 20), 5); }, 'any'],
+    ['উল্টো গোনা', function () { return down(1, 4); }],
+    ['৩ করে', function () { return up(3, rand(1, 15), 4); }],
+    ['৪ করে', function () { return up(4, rand(1, 20), 5); }],
+    ['২ করে কমে', function () { return down(2, 5); }],
+    ['ওঠা-নামা', function () { var s = any([5, 10]); return rand(0, 1) ? up(s, rand(1, 30), 5) : down(s, 5); }, 'any'],
+    ['বড় লাফ', function () { return up(rand(6, 9), rand(1, 20), 5); }],
+    ['৩-৪ কমে', function () { return down(any([3, 4]), 5); }],
+    ['শতকের ঘর', function () { var s = any([25, 50, 100]); return up(s, s * rand(1, 6), 5); }],
+    ['দ্বিগুণ', function () { return times(2, rand(1, 6), 5); }],
+    ['ধাঁধার ঘর', function () { return rand(0, 1) ? up(rand(7, 12), rand(3, 30), 5) : down(rand(6, 9), 5); }, 'any'],
+    ['তিন গুণ', function () { return rand(0, 2) ? times(3, rand(1, 4), 4) : times(10, rand(1, 9), 4); }],
+    ['বর্গ সংখ্যা', squares],
+    ['বাড়তি লাফ', growing],
+    ['যোগ-বিয়োগ', zigzag],
+    ['সেরা চূড়া', function () { return any([fibonacci, zigzag, growing, squares])(); }, 'any']
+  ];
+
+  function makeQuestion(level) {
+    var row = LEVELS[level - 1];
+    var q = row[1]();
+    var last = q.terms.length - 1;
+    // the first two stay visible unless the pattern is a simple one
+    q.missing = row[2] === 'any' ? rand(1, last) : last;
+    q.answer = q.terms[q.missing];
+
+    var neighbour = q.terms[q.missing - 1];
+    var gap = Math.abs(q.answer - neighbour) || 1;
+    var near = [q.answer + 1, q.answer - 1, q.answer + gap, q.answer - gap, q.answer + 2, q.answer - 2, q.answer + 10];
+    var choices = [q.answer];
+    while (choices.length < 4) {
+      var c = near.length ? near.splice(rand(0, near.length - 1), 1)[0] : q.answer + rand(3, 20);
+      // a number already on screen would give itself away as wrong
+      if (c >= 0 && choices.indexOf(c) === -1 && q.terms.indexOf(c) === -1) choices.push(c);
+    }
+    for (var i = choices.length - 1; i > 0; i--) {
+      var j = rand(0, i), t = choices[i];
+      choices[i] = choices[j];
+      choices[j] = t;
+    }
+    q.choices = choices;
+    return q;
+  }
+  /* GENERATOR-END */
+
+  /* ================================================================ game */
+  var $ = function (id) { return document.getElementById(id); };
+  var muted = false;
+  try { muted = localStorage.getItem('numberStairs.muted') === '1'; } catch (e) { /* private mode */ }
+
+  var audio = null;
+  function tone(freqs, type) {
+    if (muted) return;
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === 'suspended') audio.resume();
+      freqs.forEach(function (f, i) {
+        var o = audio.createOscillator(), g = audio.createGain();
+        var at = audio.currentTime + i * 0.09;
+        o.type = type || 'sine';
+        o.frequency.value = f;
+        g.gain.setValueAtTime(0.12, at);
+        g.gain.exponentialRampToValueAtTime(0.001, at + 0.18);
+        o.connect(g).connect(audio.destination);
+        o.start(at);
+        o.stop(at + 0.2);
+      });
+    } catch (e) { /* no sound */ }
+  }
+
+  var level = 1, total = 5, climbed = 0, hearts = 3, question = null, lastKey = '', busy = false, timer = 0;
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  function message(text, kind) {
+    $('msg').textContent = text;
+    $('msg').className = kind || '';
+  }
+
+  /* stairs: column 0 is the ground, column "total" is the top */
+  function stepHeight(i) { return 8 + i * (62 / total); }
+  function buildScene() {
+    var width = 100 / (total + 1);
+    var parts = [];
+    for (var i = 0; i <= total; i++) {
+      var s = el('div', 'step', i ? bn(i) : '');
+      s.style.left = i * width + '%';
+      s.style.width = width + '%';
+      s.style.height = stepHeight(i) + '%';
+      parts.push(s);
+    }
+    var flag = el('div', '', '🚩');
+    flag.id = 'flag';
+    flag.style.left = (total + 0.72) * width + '%';
+    flag.style.bottom = stepHeight(total) + '%';
+    var kid = el('div', '', '🧒');
+    kid.id = 'kid';
+    $('scene').replaceChildren.apply($('scene'), parts.concat(flag, kid));
+    moveKid();
+  }
+  function moveKid() {
+    var width = 100 / (total + 1);
+    var kid = $('kid');
+    kid.style.left = (climbed + (climbed === total ? 0.35 : 0.5)) * width + '%';
+    kid.style.bottom = stepHeight(climbed) + '%';
+    var steps = $('scene').querySelectorAll('.step');
+    for (var i = 0; i < steps.length; i++) steps[i].classList.toggle('passed', i > 0 && i <= climbed);
+  }
+
+  function renderHearts() {
+    $('hearts').textContent = '❤️'.repeat(hearts) + '🤍'.repeat(3 - hearts);
+  }
+
+  function renderQuestion() {
+    $('seq').replaceChildren.apply($('seq'), question.terms.map(function (value, i) {
+      var cell = el('div', 'cell');
+      var num = el('div', 'num' + (i === question.missing ? ' ask' : ''), i === question.missing ? '❓' : bn(value));
+      var digits = String(value).length;
+      if (digits > 2) num.style.fontSize = 'clamp(14px,4.2vmin,24px)';
+      cell.appendChild(num);
+      cell.appendChild(el('div', 'gap'));
+      return cell;
+    }));
+    $('choices').replaceChildren.apply($('choices'), question.choices.map(function (value, i) {
+      var b = el('button', '', bn(value));
+      b.type = 'button';
+      b.setAttribute('aria-keyshortcuts', String(i + 1));
+      b.onclick = function () { answer(value, b); };
+      return b;
+    }));
+    $('hintBtn').disabled = false;
+    message('❓ এর জায়গায় কোন সংখ্যা হবে?');
+  }
+
+  function nextQuestion() {
+    var key;
+    for (var tries = 0; tries < 20; tries++) {
+      question = makeQuestion(level);
+      key = question.terms.join() + ':' + question.missing;
+      if (key !== lastKey) break;
+    }
+    lastKey = key;
+    busy = false;
+    renderQuestion();
+  }
+
+  // show the jump between every pair of numbers the child can see
+  function showHint() {
+    if (!question || busy) return;
+    var cells = $('seq').children;
+    var shown = 0;
+    for (var i = 0; i < question.terms.length - 1; i++) {
+      if (i === question.missing || i + 1 === question.missing) continue;
+      var a = question.terms[i], b = question.terms[i + 1];
+      var text = question.type === 'times' ? '×' + bn(b / a) : (b >= a ? '+' : '−') + bn(Math.abs(b - a));
+      cells[i].querySelector('.gap').textContent = text + ' ▸';
+      shown++;
+    }
+    message('💡 ' + (shown > 1 ? 'গোলাপি চিহ্নগুলো দেখে নিয়মটা ধরো।' : question.rule));
+    $('hintBtn').disabled = true;
+  }
+
+  function answer(value, btn) {
+    if (busy || btn.disabled) return;
+    if (value === question.answer) {
+      busy = true;
+      climbed++;
+      var num = $('seq').children[question.missing].querySelector('.num');
+      num.textContent = bn(value);
+      num.className = 'num ok';
+      var buttons = $('choices').children;
+      for (var i = 0; i < buttons.length; i++) buttons[i].disabled = true;
+      $('hintBtn').disabled = true;
+      message('✅ ঠিক! ' + question.rule, 'good');
+      moveKid();
+      tone([523, 659, 784]);
+      if (climbed >= total) {
+        var mistakes = 3 - hearts;
+        LV.win(3 - mistakes, mistakes ? 'ভুল হয়েছে ' + bn(mistakes) + ' বার' : 'একটাও ভুল হয়নি! 👏');
+      } else {
+        timer = setTimeout(nextQuestion, 1500);
+      }
+      return;
+    }
+    btn.disabled = true;
+    hearts--;
+    renderHearts();
+    tone([220, 165], 'square');
+    var kid = $('kid');
+    kid.classList.remove('shake');
+    void kid.offsetWidth;            // restart the animation
+    kid.classList.add('shake');
+    if (hearts <= 0) {
+      busy = true;
+      message('সঠিক উত্তর ছিল ' + bn(question.answer) + ' — ' + question.rule, 'bad');
+      timer = setTimeout(function () { LV.lose(question.rule); }, 1400);
+      return;
+    }
+    showHint();
+    message('আবার ভাবো! গোলাপি চিহ্ন দেখো।', 'bad');
+    if (!$('seq').querySelector('.gap:not(:empty)')) message('আবার ভাবো! ' + question.rule, 'bad');
+  }
+
+  function start(n) {
+    clearTimeout(timer);
+    level = n;
+    total = Math.round(5 + 3 * (n - 1) / 19);
+    climbed = 0;
+    hearts = 3;
+    lastKey = '';
+    $('heading').textContent = '🪜 লেভেল ' + bn(n) + ' · ' + LEVELS[n - 1][0];
+    renderHearts();
+    buildScene();
+    nextQuestion();
+    LV.setChip(false);
+  }
+
+  var LV = GameLevels.create({
+    id: 'number-stairs',
+    total: LEVELS.length,
+    theme: 'sky',
+    title: '🗺️ সিঁড়ির পথ',
+    names: LEVELS.map(function (row) { return row[0]; }),
+    avatar: '🧒',
+    delay: 800,
+    goal: function (n) {
+      return bn(Math.round(5 + 3 * (n - 1) / 19)) + 'টি সিঁড়ি বেয়ে পতাকায় পৌঁছাও। ৩ বার ভুল করা যাবে না।';
+    },
+    onPlay: start,
+    onClose: function () {}
+  });
+
+  $('levelsBtn').onclick = function () { LV.open(); };
+  $('hintBtn').onclick = showHint;
+  $('mute').onclick = function () {
+    muted = !muted;
+    this.textContent = muted ? '🔇' : '🔊';
+    try { localStorage.setItem('numberStairs.muted', muted ? '1' : '0'); } catch (e) { /* ignore */ }
+  };
+  $('mute').textContent = muted ? '🔇' : '🔊';
+  window.addEventListener('keydown', function (e) {
+    var b = $('choices').children[Number(e.key) - 1];
+    if (b) b.click();
+  });
+
+  start(LV.level);
+  LV.open();
+})();
+</script>
+</body>
+</html>

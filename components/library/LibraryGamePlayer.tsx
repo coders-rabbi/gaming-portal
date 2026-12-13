@@ -134,7 +134,8 @@ export function LibraryGamePlayer({ game, moreGames }: LibraryGamePlayerProps) {
                     onLoad={handleFrameLoad}
                     allow="fullscreen; autoplay; gamepad; accelerometer; gyroscope"
                     allowFullScreen
-                    sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-forms allow-modals allow-popups"
+                    // allow-downloads: the Save button in games (Coloring Book, Dress Up) needs it
+                    sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-forms allow-modals allow-popups allow-downloads"
                     className="absolute inset-0 h-full w-full border-0 bg-[#0e131b]"
                   />
                   <GameLoadingBar
