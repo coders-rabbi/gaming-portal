@@ -8,7 +8,7 @@ type AdBannerProps = {
 };
 
 export default function AdBanner({
-  adKey = "06f5f68e7a57ff52413caf7c0bda5c8f",
+  adKey = "1fb418e93ac48e300b445576a834a32b",
   width = 300,
   height = 250,
   className = "",
@@ -27,7 +27,7 @@ export default function AdBanner({
             'params': {}
           };
         <\/script>
-        <script data-cfasync="false" src="https://bicea.org/22/${adKey}"><\/script>
+        <script data-cfasync="false" src="https://bauval.org/22/${adKey}"><\/script>
       </body>
     </html>
   `;

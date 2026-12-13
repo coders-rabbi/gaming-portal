@@ -5,14 +5,15 @@ interface AdvertisementPlaceholderProps {
   className?: string;
 }
 
-const DEFAULT_KEY = "06f5f68e7a57ff52413caf7c0bda5c8f";
+// 300x250
+const DEFAULT_KEY = "1fb418e93ac48e300b445576a834a32b";
 
 const AD_CONFIG: Record<
   AdvertisementPlaceholderProps["variant"],
   { width: number; height: number; adKey: string }
 > = {
-  // 728x90 এর key পেলে শুধু এখানে বদলালেই হবে: width: 728, height: 90, adKey: 'নতুন_key'
-  banner: { width: 728, height: 90, adKey: "19dd77840952e69b112c74461acc41d4" },
+  // 728x90
+  banner: { width: 728, height: 90, adKey: "0d55aa4ccfe9d3faaa40ea5aa61901c0" },
   sidebar: { width: 300, height: 250, adKey: DEFAULT_KEY },
   listing: { width: 300, height: 250, adKey: DEFAULT_KEY },
   details: { width: 300, height: 250, adKey: DEFAULT_KEY },
