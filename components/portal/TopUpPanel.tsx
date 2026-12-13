@@ -26,7 +26,7 @@ type PendingOrder =
   | { kind: 'coins'; pack: CoinPack };
 
 const CARD = 'bg-surface rounded-2xl border border-line p-5 sm:p-6';
-const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD54F]';
+const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kl-violet';
 const format = (value: number) => value.toLocaleString('en-US');
 
 export function TopUpPanel() {
@@ -45,7 +45,7 @@ export function TopUpPanel() {
         <p className="mt-2 text-sm text-subtle">Your tokens and coins are tied to your account.</p>
         <Link
           href="/login"
-          className="mt-5 inline-flex items-center justify-center h-10 px-6 rounded-full bg-[#FFD54F] text-[#172554] text-sm font-bold hover:bg-[#FFC928] transition-colors"
+          className="mt-5 inline-flex items-center justify-center h-10 px-6 rounded-full bg-kl-violet text-white text-sm font-bold hover:bg-[#9D74F8] transition-colors"
         >
           Login
         </Link>
@@ -74,7 +74,7 @@ export function TopUpPanel() {
 
   return (
     <div className="space-y-6">
-      <p className="flex items-start gap-2.5 rounded-xl border border-[#FFD54F]/40 bg-[#FFD54F]/10 px-4 py-3 text-sm text-ink">
+      <p className="flex items-start gap-2.5 rounded-xl border border-kl-violet/40 bg-kl-violet/10 px-4 py-3 text-sm text-ink">
         <Info className="w-4 h-4 mt-0.5 shrink-0 text-highlight" aria-hidden="true" />
         Demo mode: no real money is charged. Ask a parent or guardian before buying anything.
       </p>
@@ -108,7 +108,7 @@ export function TopUpPanel() {
                 onClick={() => setMethod(item)}
                 className={`h-10 px-5 rounded-full text-sm font-semibold border transition-colors cursor-pointer ${FOCUS} ${
                   method === item
-                    ? 'bg-[#FFD54F] border-[#FFD54F] text-[#172554]'
+                    ? 'bg-kl-violet border-kl-violet text-white'
                     : 'border-line-strong text-ink hover:bg-soft'
                 }`}
               >
@@ -127,7 +127,7 @@ export function TopUpPanel() {
               <Button
                 type="button"
                 onClick={() => openOrder({ kind: 'deposit', pack })}
-                className="mt-3 w-full h-10 rounded-full bg-[#FFD54F] text-[#172554] hover:bg-[#FFC928] font-bold cursor-pointer"
+                className="mt-3 w-full h-10 rounded-full bg-kl-violet text-white hover:bg-[#9D74F8] font-bold cursor-pointer"
               >
                 ৳{format(pack.priceBdt)}
               </Button>
@@ -155,7 +155,7 @@ export function TopUpPanel() {
                   type="button"
                   disabled={missing > 0}
                   onClick={() => openOrder({ kind: 'coins', pack })}
-                  className="mt-3 w-full h-10 rounded-full bg-[#FFD54F] text-[#172554] hover:bg-[#FFC928] font-bold cursor-pointer"
+                  className="mt-3 w-full h-10 rounded-full bg-kl-violet text-white hover:bg-[#9D74F8] font-bold cursor-pointer"
                 >
                   {format(pack.tokenCost)} Tokens
                 </Button>
@@ -209,7 +209,7 @@ export function TopUpPanel() {
           <Button
             type="button"
             onClick={confirmOrder}
-            className="h-11 rounded-full bg-[#FFD54F] text-[#172554] hover:bg-[#FFC928] font-bold cursor-pointer"
+            className="h-11 rounded-full bg-kl-violet text-white hover:bg-[#9D74F8] font-bold cursor-pointer"
           >
             Confirm
           </Button>

@@ -1,48 +1,25 @@
 "use client";
 
 import React, { useMemo, useState } from 'react';
-import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { AnimatePresence, motion } from 'motion/react';
-import { ArrowRight, FolderOpen, SearchX } from 'lucide-react';
-import { SearchBar } from '@/components/portal/SearchBar';
-import { Button } from '@/components/ui/button';
-import { LibraryGameGrid } from '@/components/library/LibraryGameCard';
-import {
-  libraryCategoryHref,
-  type LibraryCategory,
-  type LibraryGame,
-} from '@/types/gameLibrary';
+import { ArrowDownUp, FolderOpen, Search, SearchX, X } from 'lucide-react';
+import { GameGrid } from '@/components/games/GameGrid';
+import { FilterChip } from '@/components/games/CollectionView';
+import { newGameKeys, searchGames, sortGames, SORT_OPTIONS, type SortKey } from '@/lib/collections';
+import type { LibraryCategory } from '@/types/gameLibrary';
 
 const ALL = '__all__';
 
-function normalize(value: string): string {
-  return value.toLowerCase().replace(/[-_]+/g, ' ');
-}
-
-function searchGames(games: LibraryGame[], query: string): LibraryGame[] {
-  const tokens = normalize(query).split(/\s+/).filter(Boolean);
-  if (tokens.length === 0) return games;
-  return games.filter((game) => {
-    const haystack = normalize(
-      [game.title, game.folder, game.categoryName, game.description ?? '', ...game.tags].join(' '),
-    );
-    return tokens.every((token) => haystack.includes(token));
-  });
-}
-
 interface LibraryBrowserProps {
   categories: LibraryCategory[];
-  /** Show at most this many games per category row (with a "View all" link). */
-  perCategoryLimit?: number;
   initialQuery?: string;
   initialCategory?: string;
   onStateChange?: (state: { query: string; category: string }) => void;
 }
 
+/** All Games: inline search, category chips and sorting over one responsive grid. */
 export function LibraryBrowser({
   categories,
-  perCategoryLimit,
   initialQuery = '',
   initialCategory = ALL,
   onStateChange,
@@ -51,14 +28,18 @@ export function LibraryBrowser({
   const [category, setCategory] = useState(
     categories.some((c) => c.slug === initialCategory) ? initialCategory : ALL,
   );
+  const [sort, setSort] = useState<SortKey>('featured');
 
   const allGames = useMemo(() => categories.flatMap((c) => c.games), [categories]);
-  const scopedCategories = category === ALL ? categories : categories.filter((c) => c.slug === category);
-  const isSearching = query.trim().length > 0;
-
+  const newKeys = useMemo(() => [...newGameKeys(allGames)], [allGames]);
+  const scoped = useMemo(
+    () => (category === ALL ? allGames : categories.find((c) => c.slug === category)?.games ?? []),
+    [category, categories, allGames],
+  );
+  const trimmed = query.trim();
   const results = useMemo(
-    () => searchGames(scopedCategories.flatMap((c) => c.games), query),
-    [scopedCategories, query],
+    () => sortGames(trimmed ? searchGames(scoped, trimmed) : scoped, sort),
+    [scoped, trimmed, sort],
   );
 
   const update = (next: { query?: string; category?: string }) => {
@@ -73,148 +54,117 @@ export function LibraryBrowser({
 
   if (allGames.length === 0) {
     return (
-      <div className="bg-surface rounded-2xl border border-line py-14 px-6 text-center">
-        <div className="w-12 h-12 rounded-xl bg-soft-2 text-link flex items-center justify-center mx-auto mb-4">
-          <FolderOpen className="w-6 h-6" aria-hidden="true" />
-        </div>
-        <h3 className="font-heading text-xl font-bold text-ink">No games found yet</h3>
-        <p className="mt-2 text-sm text-subtle max-w-md mx-auto">
-          Add a game folder with an <code className="font-mono">index.html</code> inside{' '}
-          <code className="font-mono">public/games/&lt;category&gt;/</code> and it will show up here.
-        </p>
-      </div>
+      <EmptyState icon={<FolderOpen className="h-7 w-7" aria-hidden="true" />} title="No games found yet">
+        Add a game folder with an <code className="font-mono">index.html</code> inside{' '}
+        <code className="font-mono">public/games/&lt;category&gt;/</code> and it will show up here.
+      </EmptyState>
     );
   }
 
   return (
     <div>
       {/* Toolbar */}
-      <div className="bg-surface rounded-2xl border border-line p-4 sm:p-5 shadow-[0_2px_10px_rgba(23,37,84,0.03)] mb-8">
-        <div className="flex flex-col lg:flex-row gap-3 lg:items-center justify-between">
-          <div className="flex-1 max-w-xl">
-            <SearchBar
-              value={query}
-              onChange={(val) => update({ query: val })}
-              placeholder={`Search ${allGames.length} games by name or category...`}
-              ariaLabel="Search all games"
-            />
+      <div className="mb-4 flex flex-col gap-3">
+        <div className="relative max-w-xl">
+          <Search
+            className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-subtle"
+            aria-hidden="true"
+          />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => update({ query: e.target.value })}
+            placeholder={`Filter ${allGames.length} games by name, genre or subject…`}
+            aria-label="Filter games"
+            className="h-11 w-full rounded-full border border-white/10 bg-white/[0.06] pl-11 pr-10 text-[15px] font-semibold text-ink placeholder:font-medium placeholder:text-subtle/80 focus:border-kl-violet focus:outline-none focus:ring-4 focus:ring-kl-violet/20 [&::-webkit-search-cancel-button]:hidden"
+          />
+          {query && (
+            <button
+              type="button"
+              aria-label="Clear filter"
+              onClick={() => update({ query: '' })}
+              className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer rounded-full p-1 text-subtle hover:bg-white/10 hover:text-white"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div
+            role="group"
+            aria-label="Filter by category"
+            className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:flex-wrap lg:px-0"
+          >
+            {[{ slug: ALL, name: 'All Games', count: allGames.length }, ...categories.map((c) => ({ slug: c.slug, name: c.name, count: c.games.length }))].map(
+              (item) => (
+                <FilterChip key={item.slug} active={category === item.slug} onClick={() => update({ category: item.slug })}>
+                  {item.name} <span className="tabular-nums opacity-60">{item.count}</span>
+                </FilterChip>
+              ),
+            )}
           </div>
 
-          <div
-            role="tablist"
-            aria-label="Filter by category"
-            className="flex items-center gap-1 p-1 bg-soft rounded-lg border border-line overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          >
-            {[{ slug: ALL, name: 'All', count: allGames.length }, ...categories.map((c) => ({ slug: c.slug, name: c.name, count: c.games.length }))].map(
-              (item) => {
-                const active = category === item.slug;
-                return (
-                  <button
-                    key={item.slug}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => update({ category: item.slug })}
-                    className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                      active ? 'bg-[#FFD54F] text-[#172554] shadow-xs' : 'text-subtle hover:text-ink'
-                    }`}
-                  >
-                    {item.name}
-                    <span className="ml-1.5 font-mono tabular-nums opacity-70">{item.count}</span>
-                  </button>
-                );
-              },
-            )}
+          <div className="flex items-center gap-2 self-start lg:self-auto">
+            <ArrowDownUp className="h-4 w-4 text-subtle" aria-hidden="true" />
+            <div role="radiogroup" aria-label="Sort games" className="flex rounded-full bg-white/[0.05] p-1 ring-1 ring-white/10">
+              {SORT_OPTIONS.map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={sort === option.value}
+                  onClick={() => setSort(option.value)}
+                  className={`h-8 cursor-pointer whitespace-nowrap rounded-full px-3.5 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kl-sky ${
+                    sort === option.value ? 'bg-kl-violet text-white shadow' : 'text-subtle hover:text-white'
+                  }`}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </div>
 
-      <AnimatePresence mode="wait" initial={false}>
-        {isSearching ? (
-          <motion.div
-            key="results"
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.2 }}
-          >
-            <div className="mb-4 flex items-center justify-between text-xs sm:text-sm text-subtle">
-              <span>
-                <strong className="text-ink font-mono tabular-nums">{results.length}</strong>{' '}
-                {results.length === 1 ? 'game matches' : 'games match'} &ldquo;{query.trim()}&rdquo;
-              </span>
-              <button type="button" onClick={reset} className="font-semibold text-link hover:underline cursor-pointer">
-                Clear search
-              </button>
-            </div>
+      {trimmed && (
+        <p className="mb-3 text-sm text-subtle" aria-live="polite">
+          <strong className="text-ink">{results.length}</strong> {results.length === 1 ? 'game matches' : 'games match'}{' '}
+          &ldquo;{trimmed}&rdquo;
+        </p>
+      )}
 
-            {results.length === 0 ? (
-              <div className="bg-surface rounded-2xl border border-line py-14 px-6 text-center">
-                <div className="w-12 h-12 rounded-xl bg-soft-2 text-link flex items-center justify-center mx-auto mb-4">
-                  <SearchX className="w-6 h-6" aria-hidden="true" />
-                </div>
-                <h3 className="font-heading text-xl font-bold text-ink">No matching games found</h3>
-                <p className="mt-2 text-sm text-subtle max-w-md mx-auto">
-                  Try a different keyword or clear the filters to see every game.
-                </p>
-                <Button
-                  type="button"
-                  onClick={reset}
-                  className="mt-6 h-10 px-5 rounded-xl bg-[#FFD54F] text-[#172554] hover:bg-[#FFC928]"
-                >
-                  Reset Search
-                </Button>
-              </div>
-            ) : (
-              <LibraryGameGrid games={results} priorityCount={4} ads={3} />
-            )}
-          </motion.div>
-        ) : (
-          <motion.div
-            key={`groups-${category}`}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.2 }}
-            className="space-y-10 sm:space-y-12"
-          >
-            {scopedCategories.map((cat, catIdx) => {
-              const shown = perCategoryLimit ? cat.games.slice(0, perCategoryLimit) : cat.games;
-              return (
-                <section key={cat.slug} aria-labelledby={`lib-cat-${cat.slug}`}>
-                  <div className="flex items-end justify-between gap-3 mb-4">
-                    <div className="min-w-0">
-                      <h3
-                        id={`lib-cat-${cat.slug}`}
-                        className="font-heading text-xl sm:text-2xl font-bold text-ink truncate"
-                      >
-                        {cat.name}
-                      </h3>
-                      <p className="text-xs sm:text-sm text-subtle mt-0.5">
-                        <span className="font-mono tabular-nums">{cat.games.length}</span>{' '}
-                        {cat.games.length === 1 ? 'game' : 'games'}
-                        {cat.description ? ` · ${cat.description}` : ''}
-                      </p>
-                    </div>
-                    <Link
-                      href={libraryCategoryHref(cat.slug)}
-                      className="group/link inline-flex items-center gap-1.5 text-sm font-semibold text-link hover:underline whitespace-nowrap shrink-0"
-                    >
-                      View all
-                      <ArrowRight className="w-4 h-4 transition-transform group-hover/link:translate-x-0.5" aria-hidden="true" />
-                    </Link>
-                  </div>
-                  <LibraryGameGrid
-                    games={shown}
-                    priorityCount={catIdx === 0 ? 4 : 0}
-                    showCategory={false}
-                  />
-                </section>
-              );
-            })}
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {results.length === 0 ? (
+        <EmptyState icon={<SearchX className="h-7 w-7" aria-hidden="true" />} title="No matching games">
+          Try a different word, or{' '}
+          <button type="button" onClick={reset} className="cursor-pointer font-bold text-kl-sky hover:underline">
+            show every game
+          </button>
+          .
+        </EmptyState>
+      ) : (
+        <GameGrid games={results} priorityCount={10} newKeys={newKeys} adAfter={10} />
+      )}
+    </div>
+  );
+}
+
+export function EmptyState({
+  icon,
+  title,
+  children,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  children?: React.ReactNode;
+}) {
+  return (
+    <div className="rounded-3xl bg-surface/70 px-6 py-14 text-center ring-1 ring-white/[0.06]">
+      <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-kl-violet/15 text-[#C4B5FD]">
+        {icon}
+      </div>
+      <h2 className="font-heading text-xl font-bold text-white">{title}</h2>
+      {children && <p className="mx-auto mt-2 max-w-md text-sm text-subtle">{children}</p>}
     </div>
   );
 }
@@ -227,14 +177,12 @@ export function LibraryBrowserWithUrl({ categories }: { categories: LibraryCateg
     query: searchParams.get('q') ?? '',
     category: searchParams.get('category') ?? ALL,
   }));
-  const urlQuery = initial.query;
-  const urlCategory = initial.category;
 
   return (
     <LibraryBrowser
       categories={categories}
-      initialQuery={urlQuery}
-      initialCategory={urlCategory}
+      initialQuery={initial.query}
+      initialCategory={initial.category}
       onStateChange={({ query, category }) => {
         const params = new URLSearchParams();
         if (query.trim()) params.set('q', query.trim());

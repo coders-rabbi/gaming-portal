@@ -36,13 +36,13 @@ export const SITE_URL = resolveSiteUrl();
 /* --------------------------------------------------------- 2. site defaults */
 
 export const SITE_CONFIG = {
-  name: 'BrightPlay',
+  name: 'KiduLand',
   /** Home page <title>, also used when a page has no title of its own. */
-  defaultTitle: 'BrightPlay — Play for Fun with Learn',
-  /** Other pages become "<page title> — BrightPlay". */
-  titleTemplate: '%s — BrightPlay',
+  defaultTitle: 'KiduLand — Free Online Games for Kids',
+  /** Other pages become "<page title> — KiduLand". */
+  titleTemplate: '%s — KiduLand',
   description:
-    'Free, safe educational games for children aged 5 to 15. Play math, science, puzzle, word and racing games in your browser, in Bangla and English.',
+    'Free, safe educational games for kids aged 5 to 17. Play math, science, puzzle, word and racing games in your browser, in Bangla and English.',
   /** Google ignores keywords; some other search engines still read them. */
   keywords: [
     'kids games',
@@ -56,9 +56,9 @@ export const SITE_CONFIG = {
   locale: 'en_US',
   /** Picture shown when a link is shared. File lives in public/ — replace it to change (1200×630). */
   shareImage: '/og-image.png',
-  shareImageAlt: 'BrightPlay — Play for Fun with Learn',
+  shareImageAlt: 'KiduLand — Free Online Games for Kids',
   /** Browser address bar colour on phones. */
-  themeColor: '#1A2860',
+  themeColor: '#101426',
   /** Set to "@yourhandle" if the site gets an X/Twitter account. */
   twitterHandle: '',
   /** Verification codes from Google Search Console / Bing Webmaster (leave '' if none). */
@@ -71,21 +71,21 @@ export const SITE_CONFIG = {
 export const PAGE_SEO = {
   games: {
     title: 'All Games',
-    description: 'Search and play every BrightPlay game, grouped by category. Free in your browser.',
+    description: 'Search and play every KiduLand game, grouped by category. Free in your browser.',
   },
   categories: {
     title: 'Game Categories',
     description:
-      'Browse BrightPlay games by category — casual, educational and racing games for children.',
+      'Browse KiduLand games by category — casual, educational and racing games for children.',
   },
   // Private pages: these are never shown in search results (see NO_INDEX below).
   dashboard: {
     title: 'My Dashboard',
     description: 'Your favorite games, recent plays and learner profile.',
   },
-  login: { title: 'Sign In', description: 'Sign in to your BrightPlay account.' },
-  signup: { title: 'Create Account', description: 'Create a BrightPlay account.' },
-  forgotPassword: { title: 'Reset Password', description: 'Reset your BrightPlay password.' },
+  login: { title: 'Sign In', description: 'Sign in to your KiduLand account.' },
+  signup: { title: 'Create Account', description: 'Create a KiduLand account.' },
+  forgotPassword: { title: 'Reset Password', description: 'Reset your KiduLand password.' },
 };
 
 /* --------------------------------------------------------- 4 & 5. overrides */

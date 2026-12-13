@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { Clock, Gamepad2, Heart, Save, User } from 'lucide-react';
 import { usePortal } from '@/components/portal/PortalProvider';
 import { UserSidebar, type DashboardTab } from '@/components/portal/UserSidebar';
-import { LibraryGameGrid } from '@/components/library/LibraryGameCard';
+import { GameGrid } from '@/components/games/GameGrid';
 import { TopUpPanel } from '@/components/portal/TopUpPanel';
 import { LibraryThumbnail } from '@/components/library/LibraryThumbnail';
 import { useLibrary } from '@/components/library/LibraryProvider';
@@ -85,7 +85,7 @@ function Dashboard() {
         </div>
         <Link
           href="/games"
-          className="inline-flex items-center justify-center h-10 px-5 rounded-xl bg-[#FFD54F] text-[#172554] text-sm font-semibold hover:bg-[#FFC928] transition-colors whitespace-nowrap shrink-0 self-start sm:self-auto"
+          className="inline-flex items-center justify-center h-10 px-5 rounded-xl bg-kl-violet text-white text-sm font-semibold hover:bg-[#9D74F8] transition-colors whitespace-nowrap shrink-0 self-start sm:self-auto"
         >
           Discover More Games
         </Link>
@@ -167,7 +167,7 @@ function Dashboard() {
                     </p>
                   </div>
                 ) : (
-                  <LibraryGameGrid games={favoriteGames.slice(0, 4)} />
+                  <GameGrid games={favoriteGames.slice(0, 4)} />
                 )}
               </section>
 
@@ -251,13 +251,13 @@ function Dashboard() {
                   </p>
                   <Link
                     href="/games"
-                    className="inline-flex items-center justify-center h-10 px-5 rounded-xl bg-[#FFD54F] text-[#172554] text-sm font-semibold"
+                    className="inline-flex items-center justify-center h-10 px-5 rounded-xl bg-kl-violet text-white text-sm font-semibold"
                   >
                     Browse All Games
                   </Link>
                 </div>
               ) : (
-                <LibraryGameGrid games={favoriteGames} />
+                <GameGrid games={favoriteGames} />
               )}
             </section>
           )}
@@ -270,7 +270,7 @@ function Dashboard() {
                   Recently Played
                 </h2>
                 <p className="text-sm text-subtle mt-0.5">
-                  Games you recently previewed or explored on BrightPlay.
+                  Games you recently previewed or explored on KiduLand.
                 </p>
               </div>
 
@@ -303,7 +303,7 @@ function Dashboard() {
                       </span>
                       <Link
                         href={libraryGameHref(game)}
-                        className="px-4 py-2 rounded-xl bg-[#FFD54F] text-[#172554] text-xs font-semibold hover:bg-[#FFC928] transition-colors whitespace-nowrap"
+                        className="px-4 py-2 rounded-xl bg-kl-violet text-white text-xs font-semibold hover:bg-[#9D74F8] transition-colors whitespace-nowrap"
                       >
                         Open Preview
                       </Link>
@@ -318,7 +318,7 @@ function Dashboard() {
           {activeTab === 'profile' && (
             <section className="bg-surface rounded-2xl border border-line p-6 sm:p-8 shadow-[0_2px_10px_rgba(23,37,84,0.03)] space-y-6">
               <div className="flex items-center gap-4 pb-6 border-b border-line">
-                <div className="w-16 h-16 rounded-2xl bg-[#FFD54F] text-[#172554] flex items-center justify-center shrink-0">
+                <div className="w-16 h-16 rounded-2xl bg-kl-violet text-white flex items-center justify-center shrink-0">
                   <User className="w-8 h-8" aria-hidden="true" />
                 </div>
                 <div>
@@ -384,7 +384,7 @@ function Dashboard() {
                 <div className="pt-2 flex items-center gap-3">
                   <Button
                     type="submit"
-                    className="h-10 px-5 rounded-xl bg-[#FFD54F] hover:bg-[#FFC928] text-[#172554] font-semibold gap-2 cursor-pointer"
+                    className="h-10 px-5 rounded-xl bg-kl-violet hover:bg-[#9D74F8] text-white font-semibold gap-2 cursor-pointer"
                   >
                     <Save className="w-4 h-4" aria-hidden="true" />
                     <span>Save Preferences</span>

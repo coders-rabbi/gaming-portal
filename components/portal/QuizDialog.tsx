@@ -14,7 +14,7 @@ import { emptyProgress, recordAnswer, type QuizProgress } from '@/lib/quizStore'
 import { countCorrect } from '@/lib/quizScore';
 
 const PRIMARY =
-  'inline-flex items-center justify-center w-full h-11 rounded-full bg-[#FFD54F] text-[#172554] text-sm font-bold hover:bg-[#FFC928] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-link';
+  'inline-flex items-center justify-center w-full h-11 rounded-full bg-kl-violet text-white text-sm font-bold hover:bg-[#9D74F8] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-link';
 
 interface QuizDialogProps {
   open: boolean;
@@ -81,7 +81,7 @@ export function QuizDialog({ open, onOpenChange, day, progress }: QuizDialogProp
                     aria-disabled={answered}
                     aria-pressed={optionIndex === picked}
                     onClick={() => choose(optionIndex)}
-                    className={`flex items-center justify-between gap-3 min-h-11 rounded-xl border px-4 py-2.5 text-left text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD54F] ${
+                    className={`flex items-center justify-between gap-3 min-h-11 rounded-xl border px-4 py-2.5 text-left text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kl-violet ${
                       isRight
                         ? 'border-success bg-soft text-success'
                         : isWrongPick

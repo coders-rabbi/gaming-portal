@@ -43,7 +43,7 @@ export default function ForgotPasswordPage() {
             Reset Your Password
           </h1>
           <p className="mt-1 text-sm text-subtle">
-            Enter the email linked to your BrightPlay account and we&apos;ll send a reset preview link.
+            Enter the email linked to your KiduLand account and we&apos;ll send a reset preview link.
           </p>
         </div>
 
@@ -58,7 +58,7 @@ export default function ForgotPasswordPage() {
             </p>
             <Link
               href="/login"
-              className="inline-flex items-center justify-center w-full h-10 rounded-xl bg-[#FFD54F] text-[#172554] text-sm font-semibold hover:bg-[#FFC928] transition-colors"
+              className="inline-flex items-center justify-center w-full h-10 rounded-xl bg-kl-violet text-white text-sm font-semibold hover:bg-[#9D74F8] transition-colors"
             >
               Return to Sign In
             </Link>
@@ -89,7 +89,7 @@ export default function ForgotPasswordPage() {
 
             <Button
               type="submit"
-              className="w-full h-11 rounded-xl bg-[#FFD54F] hover:bg-[#FFC928] text-[#172554] font-semibold cursor-pointer"
+              className="w-full h-11 rounded-xl bg-kl-violet hover:bg-[#9D74F8] text-white font-semibold cursor-pointer"
             >
               Send Reset Link
             </Button>

@@ -15,6 +15,12 @@ export interface LibraryGame {
   howToPlay: string[];
   tags: string[];
   order?: number;
+  /** Genre slugs (see data/collections.ts); filled in by lib/catalog.ts. */
+  genres?: string[];
+  /** Learning subject slugs (see data/collections.ts); filled in by lib/catalog.ts. */
+  subjects?: string[];
+  /** ISO date the game joined KiduLand; undefined means "just added". */
+  addedAt?: string;
 }
 
 export interface LibraryCategory {
