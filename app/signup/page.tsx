@@ -82,7 +82,7 @@ export default function SignUpPage() {
             </p>
             <Link
               href="/dashboard"
-              className="inline-flex items-center justify-center w-full h-10 rounded-xl bg-[#FFD54F] text-[#172554] text-sm font-semibold hover:bg-[#FFC928] transition-colors"
+              className="inline-flex items-center justify-center w-full h-10 rounded-xl bg-kl-violet text-white text-sm font-semibold hover:bg-[#9D74F8] transition-colors"
             >
               Go to My Dashboard
             </Link>
@@ -149,7 +149,7 @@ export default function SignUpPage() {
                     onClick={() => setAgeGroup(group)}
                     className={`h-10 rounded-xl border text-xs font-semibold transition-colors cursor-pointer ${
                       ageGroup === group
-                        ? 'border-[#FFD54F] bg-soft-2 text-link'
+                        ? 'border-kl-violet bg-soft-2 text-link'
                         : 'border-line-strong bg-surface text-subtle hover:text-ink'
                     }`}
                   >
@@ -211,7 +211,7 @@ export default function SignUpPage() {
 
             <Button
               type="submit"
-              className="w-full h-11 rounded-xl bg-[#FFD54F] hover:bg-[#FFC928] text-[#172554] font-semibold cursor-pointer"
+              className="w-full h-11 rounded-xl bg-kl-violet hover:bg-[#9D74F8] text-white font-semibold cursor-pointer"
             >
               Create Account
             </Button>

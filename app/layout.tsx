@@ -1,40 +1,26 @@
 import type { Metadata, Viewport } from 'next';
-import { Outfit, Plus_Jakarta_Sans, JetBrains_Mono, Oswald } from 'next/font/google';
+import { Nunito, Space_Grotesk } from 'next/font/google';
 import './globals.css';
-import { THEME_INIT_SCRIPT } from '@/lib/theme';
 import { PortalProvider } from '@/components/portal/PortalProvider';
-import { Header } from '@/components/portal/Header';
 import { Footer } from '@/components/portal/Footer';
-import { PinkBackdrop } from '@/components/portal/PinkBackdrop';
 import { LibraryProvider } from '@/components/library/LibraryProvider';
-import { getGameLibrary } from '@/lib/gameLibrary';
+import { Sidebar } from '@/components/shell/Sidebar';
+import { TopBar } from '@/components/shell/TopBar';
+import { MobileTabBar } from '@/components/shell/MobileTabBar';
+import { getCatalog } from '@/lib/catalog';
 import { SITE_CONFIG, SITE_URL, pageMetadata } from '@/lib/seo';
 
-const outfit = Outfit({
+const spaceGrotesk = Space_Grotesk({
   subsets: ['latin'],
-  weight: ['600', '700'],
-  variable: '--font-outfit',
+  weight: ['500', '600', '700'],
+  variable: '--font-space-grotesk',
   display: 'swap',
 });
 
-const plusJakarta = Plus_Jakarta_Sans({
+const nunito = Nunito({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-jakarta',
-  display: 'swap',
-});
-
-const oswald = Oswald({
-  subsets: ['latin'],
-  weight: ['600', '700'],
-  variable: '--font-oswald',
-  display: 'swap',
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: ['500', '600'],
-  variable: '--font-mono',
+  weight: ['400', '600', '700', '800'],
+  variable: '--font-nunito',
   display: 'swap',
 });
 
@@ -58,6 +44,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: SITE_CONFIG.themeColor,
+  colorScheme: 'dark',
 };
 
 export default function RootLayout({
@@ -66,21 +53,26 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      className={`${outfit.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} ${oswald.variable}`}
-    >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
-      </head>
-      <body suppressHydrationWarning className="relative isolate min-h-screen flex flex-col bg-page text-ink">
-        <PinkBackdrop />
-        <LibraryProvider categories={getGameLibrary()}>
+    <html lang="en" suppressHydrationWarning className={`${spaceGrotesk.variable} ${nunito.variable}`}>
+      <body suppressHydrationWarning className="relative isolate min-h-screen bg-page text-ink">
+        <div className="kl-ambient pointer-events-none fixed inset-0 -z-10" aria-hidden="true" />
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-full focus:bg-kl-violet focus:px-4 focus:py-2 focus:font-bold focus:text-white"
+        >
+          Skip to games
+        </a>
+        <LibraryProvider categories={getCatalog()}>
           <PortalProvider>
-            <Header />
-            <main className="flex-1">{children}</main>
-            <Footer />
+            <Sidebar />
+            <div className="flex min-h-screen flex-col md:pl-[76px] lg:pl-[232px]">
+              <TopBar />
+              <main id="main" className="flex-1 min-w-0">
+                {children}
+              </main>
+              <Footer />
+            </div>
+            <MobileTabBar />
           </PortalProvider>
         </LibraryProvider>
       </body>

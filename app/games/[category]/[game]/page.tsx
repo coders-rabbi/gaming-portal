@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { getAllLibraryGames, getGameLibrary, getLibraryGame } from '@/lib/gameLibrary';
+import { getCatalog, getCatalogGame, getCatalogGames } from '@/lib/catalog';
+import { relatedGames } from '@/lib/collections';
 import { LibraryGamePlayer } from '@/components/library/LibraryGamePlayer';
 import { JsonLd } from '@/components/seo/JsonLd';
 import {
@@ -26,18 +27,18 @@ function gameSeo(game: LibraryGame) {
     description:
       override?.description ??
       game.description ??
-      `Play ${name} free in your browser. A ${game.categoryName.toLowerCase()} game for kids on BrightPlay.`,
+      `Play ${name} free in your browser. A ${game.categoryName.toLowerCase()} game for kids on KiduLand.`,
     image: override?.image ?? shareableImage(game.thumbnailUrl),
   };
 }
 
 export function generateStaticParams() {
-  return getGameLibrary().flatMap((c) => c.games.map((g) => ({ category: c.slug, game: g.slug })));
+  return getCatalog().flatMap((c) => c.games.map((g) => ({ category: c.slug, game: g.slug })));
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { category, game: slug } = await params;
-  const game = getLibraryGame(category, slug);
+  const game = getCatalogGame(category, slug);
   if (!game) return {};
   const { title, description, image } = gameSeo(game);
   return pageMetadata({
@@ -51,17 +52,11 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 export default async function LibraryGamePage({ params }: { params: Params }) {
   const { category, game: slug } = await params;
-  const game = getLibraryGame(category, slug);
+  const game = getCatalogGame(category, slug);
   if (!game) notFound();
 
-  // Same-category games first, then the rest of the library.
-  const others = getAllLibraryGames().filter(
-    (g) => !(g.categorySlug === game.categorySlug && g.slug === game.slug),
-  );
-  const moreGames = [
-    ...others.filter((g) => g.categorySlug === game.categorySlug),
-    ...others.filter((g) => g.categorySlug !== game.categorySlug),
-  ].slice(0, 8);
+  // Games that share a genre first, then the same category, then the rest.
+  const moreGames = relatedGames(game, getCatalogGames(), 12);
 
   const seo = gameSeo(game);
   const path = libraryGameHref(game);
@@ -79,7 +74,7 @@ export default async function LibraryGamePage({ params }: { params: Params }) {
       operatingSystem: 'Any',
       isAccessibleForFree: true,
       offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
-      audience: { '@type': 'PeopleAudience', suggestedMinAge: 5, suggestedMaxAge: 15 },
+      audience: { '@type': 'PeopleAudience', suggestedMinAge: 5, suggestedMaxAge: 17 },
       publisher: { '@type': 'Organization', name: SITE_CONFIG.name, url: SITE_URL },
     },
     breadcrumbJsonLd([

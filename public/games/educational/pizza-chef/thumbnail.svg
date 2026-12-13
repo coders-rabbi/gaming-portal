@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1e6"/><stop offset="1" stop-color="#fcd9bd"/></linearGradient>
+    <radialGradient id="crust" cx=".5" cy=".5" r=".5"><stop offset=".85" stop-color="#f5c26b"/><stop offset="1" stop-color="#c97b2c"/></radialGradient>
+    <clipPath id="q1"><path d="M400 300 L400 154 A146 146 0 0 1 546 300 Z"/></clipPath>
+    <clipPath id="q2"><path d="M400 300 L546 300 A146 146 0 0 1 400 446 Z"/></clipPath>
+    <clipPath id="q3"><path d="M400 300 L254 300 A146 146 0 0 1 400 154 Z"/></clipPath>
+  </defs>
+  <rect width="800" height="450" fill="url(#wall)"/>
+  <g fill="#ea580c" opacity=".08"><rect x="0" y="0" width="20" height="20"/><rect x="40" y="0" width="20" height="20"/><rect x="20" y="20" width="20" height="20"/><rect x="740" y="0" width="20" height="20"/><rect x="760" y="20" width="20" height="20"/></g>
+  <rect y="190" width="800" height="260" fill="#b45309"/>
+  <rect y="190" width="800" height="14" fill="#d97706"/>
+  <!-- board + pizza -->
+  <circle cx="400" cy="308" r="200" fill="#92400e"/>
+  <circle cx="400" cy="300" r="196" fill="#c2884a"/>
+  <circle cx="400" cy="300" r="170" fill="url(#crust)"/>
+  <circle cx="400" cy="300" r="146" fill="#dc2626"/>
+  <g clip-path="url(#q1)"><circle cx="400" cy="300" r="146" fill="#fde047"/><g fill="#facc15"><circle cx="450" cy="220" r="9"/><circle cx="500" cy="260" r="8"/><circle cx="470" cy="280" r="7"/></g></g>
+  <g clip-path="url(#q2)"><g fill="#b91c1c" stroke="#991b1b" stroke-width="4"><circle cx="450" cy="340" r="15"/><circle cx="500" cy="320" r="14"/><circle cx="440" cy="400" r="15"/><circle cx="490" cy="380" r="13"/></g></g>
+  <g clip-path="url(#q3)"><g fill="#e7d3b5" stroke="#a8865b" stroke-width="2"><path d="M330 230 a14 14 0 0 1 28 0Z"/><path d="M290 270 a14 14 0 0 1 28 0Z"/><path d="M350 270 a14 14 0 0 1 28 0Z"/><path d="M370 200 a14 14 0 0 1 28 0Z"/></g></g>
+  <g stroke="#fef3c7" stroke-width="5" stroke-linecap="round"><line x1="400" y1="300" x2="400" y2="130"/><line x1="400" y1="300" x2="570" y2="300"/><line x1="400" y1="300" x2="230" y2="300"/><line x1="400" y1="300" x2="400" y2="450"/></g>
+  <!-- customer + order -->
+  <text x="110" y="150" font-size="96" text-anchor="middle">👧</text>
+  <rect x="170" y="70" width="270" height="80" rx="20" fill="#fff" stroke="#fdba74" stroke-width="4"/>
+  <path d="M170 100 L150 110 L170 118Z" fill="#fdba74"/>
+  <g font-family="Arial Black,Arial,sans-serif" font-weight="900" fill="#c2410c" text-anchor="middle">
+    <text x="215" y="102" font-size="22">1</text><line x1="203" y1="108" x2="227" y2="108" stroke="#c2410c" stroke-width="3"/><text x="215" y="132" font-size="22">4</text>
+    <text x="255" y="122" font-size="30">🧀</text>
+    <text x="300" y="102" font-size="22">1</text><line x1="288" y1="108" x2="312" y2="108" stroke="#c2410c" stroke-width="3"/><text x="300" y="132" font-size="22">4</text>
+    <text x="342" y="122" font-size="30">🍄</text>
+    <text x="400" y="122" font-size="30">🔴</text>
+  </g>
+  <text x="400" y="56" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="54" fill="#fff" stroke="#9a3412" stroke-width="10" paint-order="stroke" text-anchor="middle">PIZZA CHEF</text>
+  <text x="690" y="250" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="64" fill="#fde047" stroke="#7c2d12" stroke-width="8" paint-order="stroke" text-anchor="middle">½ ¼</text>
+</svg>

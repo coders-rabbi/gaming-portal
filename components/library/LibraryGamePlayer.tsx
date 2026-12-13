@@ -2,35 +2,67 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { motion } from 'motion/react';
+import { useRouter } from 'next/navigation';
 import {
   ArrowLeft,
   BookOpen,
+  Check,
+  ChevronRight,
   ExternalLink,
   Gamepad2,
   Heart,
+  ListChecks,
   Maximize2,
   Minimize2,
   Play,
   RotateCcw,
-  ShieldCheck,
+  Sparkles,
+  Star,
 } from 'lucide-react';
 import { LibraryThumbnail } from '@/components/library/LibraryThumbnail';
-import { LibraryGameGrid } from '@/components/library/LibraryGameCard';
 import { GameLoadingBar } from '@/components/portal/GameLoadingBar';
-import { AdvertisementPlaceholder } from '@/components/portal/AdvertisementPlaceholder';
 import { SidebarAds } from '@/components/portal/AdSlots';
-import { Leaderboard } from '@/components/portal/Leaderboard';
 import { usePortal } from '@/components/portal/PortalProvider';
-import { Button } from '@/components/ui/button';
-import { gameKey, libraryCategoryHref, type LibraryGame } from '@/types/gameLibrary';
+import { GameShelf } from '@/components/games/GameShelf';
+import { AdRow } from '@/components/games/AdRow';
+import { GENRE_ICONS } from '@/components/games/icons';
+import { gameSkills, genreHref, getGenre } from '@/lib/collections';
+import type { Genre } from '@/data/collections';
+import {
+  gameKey,
+  libraryCategoryHref,
+  libraryGameHref,
+  type LibraryGame,
+} from '@/types/gameLibrary';
 
 interface LibraryGamePlayerProps {
   game: LibraryGame;
   moreGames: LibraryGame[];
 }
 
+const BTN =
+  'inline-flex h-10 items-center justify-center gap-2 rounded-full px-3.5 text-sm font-bold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kl-sky';
+const BTN_GHOST = `${BTN} bg-white/[0.06] text-ink ring-1 ring-white/10 hover:bg-white/[0.12]`;
+
+/** Facts we actually know about a game, shown as "Game Features". */
+function gameFeatures(game: LibraryGame): string[] {
+  const tags = new Set(game.tags.map((t) => t.toLowerCase()));
+  const features = ['Free to play', 'No download needed', 'Fullscreen mode'];
+  if (tags.has('levels')) features.push('Level-based challenges');
+  if (tags.has('quiz')) features.push('Quiz questions');
+  if (tags.has('bangla')) features.push('Bangla language');
+  if (game.orientation === 'portrait') features.push('Made for phones (portrait)');
+  if (game.orientation === 'landscape') features.push('Best in landscape');
+  return features;
+}
+
+/**
+ * Game page: the player is the hero. Artwork + a big Play Now button until the
+ * visitor starts, then the game iframe (unchanged embedding) with restart,
+ * fullscreen and new-tab controls. Details and related games follow below.
+ */
 export function LibraryGamePlayer({ game, moreGames }: LibraryGamePlayerProps) {
+  const router = useRouter();
   const [isPlaying, setIsPlaying] = useState(false);
   const [isFrameLoaded, setIsFrameLoaded] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -41,6 +73,10 @@ export function LibraryGamePlayer({ game, moreGames }: LibraryGamePlayerProps) {
   const { isFavorite, toggleFavorite, recordGamePreview } = usePortal();
   const key = gameKey(game);
   const favorited = isFavorite(key);
+  const genres = (game.genres ?? []).map(getGenre).filter((g): g is Genre => !!g);
+  const skills = gameSkills(game);
+  const features = gameFeatures(game);
+  const sideGames = moreGames.slice(0, 6);
 
   useEffect(() => {
     recordGamePreview(key);
@@ -81,48 +117,65 @@ export function LibraryGamePlayer({ game, moreGames }: LibraryGamePlayerProps) {
     setExpanded((prev) => !prev);
   }, [isPlaying]);
 
+  const goBack = () => {
+    if (window.history.length > 1) router.back();
+    else router.push('/');
+  };
+
   const expandedNow = isFullscreen || expanded;
 
   const stageSize = isFullscreen
     ? 'h-full'
     : isPlaying && game.orientation !== 'landscape'
       ? expanded
-        ? 'h-[90svh] min-h-[560px]'
-        : 'h-[78svh] min-h-[520px] max-h-[780px]'
+        ? 'h-[calc(100svh-5rem)] min-h-[520px]'
+        : 'h-[76svh] min-h-[480px] max-h-[800px]'
       : expanded
         ? 'aspect-[16/10] sm:aspect-[2/1]'
-        : 'aspect-video';
+        : 'aspect-[4/3] sm:aspect-video';
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
-      {/* Breadcrumb */}
-      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-subtle mb-5">
-        <Link
-          href="/games"
-          className="inline-flex items-center gap-1.5 font-semibold text-subtle hover:text-link transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-          <span>All Games</span>
-        </Link>
-        <span aria-hidden="true">/</span>
-        <Link href={libraryCategoryHref(game.categorySlug)} className="font-semibold text-link hover:underline">
-          {game.categoryName}
-        </Link>
-        <span aria-hidden="true">/</span>
-        <span className="text-ink font-medium truncate">{game.title}</span>
-      </nav>
+    <div className="px-4 sm:px-6 lg:px-8 pt-4 sm:pt-5 pb-4">
+      {/* Back + breadcrumb */}
+      <div className="mb-3.5 flex items-center gap-3 min-w-0">
+        <button type="button" onClick={goBack} aria-label="Go back" className={`${BTN_GHOST} w-10 px-0 shrink-0`}>
+          <ArrowLeft className="h-[18px] w-[18px]" aria-hidden="true" />
+        </button>
+        <nav aria-label="Breadcrumb" className="min-w-0">
+          <ol className="flex items-center gap-1.5 text-sm text-subtle min-w-0">
+            <li className="hidden sm:block">
+              <Link href="/" className="font-semibold hover:text-white">
+                Home
+              </Link>
+            </li>
+            <li className="hidden sm:block" aria-hidden="true">
+              <ChevronRight className="h-3.5 w-3.5" />
+            </li>
+            <li>
+              <Link href={libraryCategoryHref(game.categorySlug)} className="font-semibold hover:text-white">
+                {game.categoryName}
+              </Link>
+            </li>
+            <li aria-hidden="true">
+              <ChevronRight className="h-3.5 w-3.5" />
+            </li>
+            <li className="truncate font-bold text-ink" aria-current="page">
+              {game.title}
+            </li>
+          </ol>
+        </nav>
+      </div>
 
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-8">
-        <div className="xl:col-span-9 space-y-6 min-w-0">
-          <motion.section
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-            className={`bg-surface rounded-2xl border border-line shadow-[0_6px_24px_rgba(23,37,84,0.06)] overflow-hidden transition-all ${
-              expanded ? 'ring-2 ring-[#FFD54F]/35' : ''
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_300px] 2xl:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="min-w-0 space-y-5">
+          {/* ---------------------------------------------------------- player */}
+          <section
+            aria-label={`${game.title} game`}
+            className={`overflow-hidden rounded-3xl bg-surface ring-1 shadow-[0_24px_60px_-28px_rgba(0,0,0,0.9)] transition-shadow ${
+              isPlaying ? 'ring-kl-violet/40' : 'ring-white/10'
             }`}
           >
-            <div ref={stageRef} className={`relative w-full overflow-hidden bg-[#172554] ${stageSize}`}>
+            <div ref={stageRef} className={`relative w-full overflow-hidden bg-[#070A17] ${stageSize}`}>
               {isPlaying ? (
                 <>
                   <iframe
@@ -142,188 +195,282 @@ export function LibraryGamePlayer({ game, moreGames }: LibraryGamePlayerProps) {
                     key={`${game.playUrl}-${reloadKey}`}
                     title={game.title}
                     isLoaded={isFrameLoaded}
-                    backdrop={<LibraryThumbnail game={game} priority />}
+                    backdrop={<LibraryThumbnail game={game} priority zoomOnHover={false} />}
                   />
                 </>
               ) : (
-                <>
-                  <LibraryThumbnail game={game} priority />
-                  <div
+                <button
+                  type="button"
+                  onClick={() => setIsPlaying(true)}
+                  aria-label={`Play ${game.title} now`}
+                  className="group absolute inset-0 block w-full cursor-pointer text-left focus-visible:outline-none"
+                >
+                  {/* blurred artwork backdrop */}
+                  <span aria-hidden="true" className="absolute inset-0 scale-110 blur-2xl opacity-60">
+                    <LibraryThumbnail game={game} priority zoomOnHover={false} />
+                  </span>
+                  <span
                     aria-hidden="true"
-                    className="absolute inset-0 bg-gradient-to-t from-[#172554]/80 via-[#172554]/45 to-[#172554]/25"
+                    className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(7,10,23,0.25),rgba(7,10,23,0.85))]"
                   />
-                  <div className="absolute inset-0 flex items-center justify-center p-4 sm:p-6">
-                    <motion.div
-                      initial={{ opacity: 0, scale: 0.96 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={{ duration: 0.25, delay: 0.1 }}
-                      className="w-full max-w-md rounded-2xl bg-surface/95 backdrop-blur-md border border-line p-5 sm:p-7 text-center shadow-[0_18px_40px_rgba(23,37,84,0.28)]"
-                    >
-                      <div className="w-12 h-12 rounded-xl bg-[#FFD54F] text-[#172554] flex items-center justify-center mx-auto mb-3.5 shadow-sm">
-                        <Gamepad2 className="w-6 h-6" aria-hidden="true" />
-                      </div>
-                      <h2 className="font-heading text-xl sm:text-2xl font-bold text-ink">{game.title}</h2>
-                      <p className="mt-1.5 text-xs sm:text-sm text-subtle leading-relaxed">
-                        Ready to play? Click the button to start the game.
-                      </p>
-                      <Button
-                        type="button"
-                        onClick={() => setIsPlaying(true)}
-                        className="mt-4 h-11 px-6 rounded-xl bg-[#FFD54F] hover:bg-[#FFC928] text-[#172554] font-semibold gap-2 cursor-pointer"
-                      >
-                        <Play className="w-4 h-4 fill-current" aria-hidden="true" />
-                        <span>Play Now</span>
-                      </Button>
-                    </motion.div>
-                  </div>
-                </>
+                  <span className="absolute inset-0 flex flex-col items-center justify-center gap-4 sm:gap-5 p-5">
+                    <span className="relative hidden sm:block w-[min(46%,520px)] aspect-video overflow-hidden rounded-2xl ring-2 ring-white/20 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.9)] transition-transform duration-500 group-hover:scale-[1.02]">
+                      <LibraryThumbnail game={game} priority />
+                    </span>
+                    <span className="sm:hidden font-heading text-2xl font-bold text-white text-center drop-shadow-lg line-clamp-2">
+                      {game.title}
+                    </span>
+                    <span className="kl-pulse inline-flex h-14 sm:h-16 items-center gap-3 rounded-full bg-gradient-to-r from-kl-violet to-[#7C4DEB] pl-2 pr-7 sm:pr-9 font-heading text-lg sm:text-2xl font-bold text-white shadow-[0_14px_40px_-10px_rgba(139,92,246,0.95)] ring-2 ring-white/25 transition-transform duration-200 group-hover:scale-105 group-active:scale-95 group-focus-visible:ring-4 group-focus-visible:ring-kl-sky">
+                      <span className="flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full bg-white text-kl-violet">
+                        <Play className="h-5 w-5 sm:h-6 sm:w-6 translate-x-[2px] fill-current" aria-hidden="true" />
+                      </span>
+                      Play Now
+                    </span>
+                    <span className="text-xs sm:text-sm font-semibold text-white/70">Free · No download · Instant play</span>
+                  </span>
+                </button>
               )}
             </div>
 
-            {/* Control bar */}
-            <div className="px-4 sm:px-6 py-4 bg-surface border-t border-line flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="min-w-0">
-                <h1 className="font-display uppercase text-2xl sm:text-[28px] font-bold text-ink break-words">
-                  {game.title}
-                </h1>
-                <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:text-sm text-subtle">
-                  <Link
-                    href={libraryCategoryHref(game.categorySlug)}
-                    className="font-semibold text-link hover:underline"
-                  >
-                    {game.categoryName}
-                  </Link>
-                  {game.tags.map((tag) => (
-                    <React.Fragment key={tag}>
-                      <span aria-hidden="true">·</span>
-                      <span>{tag}</span>
-                    </React.Fragment>
-                  ))}
+            {/* Title + controls */}
+            <div className="flex flex-col gap-3 border-t border-white/[0.06] bg-[#182039] px-4 py-3.5 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="relative hidden h-12 w-[85px] shrink-0 overflow-hidden rounded-xl ring-1 ring-white/10 sm:block">
+                  <LibraryThumbnail game={game} zoomOnHover={false} />
+                </span>
+                <div className="min-w-0">
+                  <h1 className="font-heading text-xl sm:text-2xl font-bold leading-tight text-white break-words">
+                    {game.title}
+                  </h1>
+                  <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                    {genres.slice(0, 3).map((genre) => {
+                      const Icon = GENRE_ICONS[genre.icon];
+                      return (
+                        <Link
+                          key={genre.slug}
+                          href={genreHref(genre)}
+                          className="inline-flex items-center gap-1 rounded-full bg-white/[0.06] px-2 py-0.5 text-xs font-bold text-ink ring-1 ring-white/10 hover:bg-white/[0.12]"
+                        >
+                          <Icon className="h-3 w-3" style={{ color: genre.colors[0] }} aria-hidden="true" />
+                          {genre.name}
+                        </Link>
+                      );
+                    })}
+                    {genres.length === 0 && (
+                      <Link
+                        href={libraryCategoryHref(game.categorySlug)}
+                        className="text-xs font-bold text-link hover:underline"
+                      >
+                        {game.categoryName}
+                      </Link>
+                    )}
+                  </div>
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-                <Button
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <button
                   type="button"
-                  variant="outline"
                   onClick={() => toggleFavorite(key)}
                   aria-pressed={favorited}
-                  className={`h-10 px-4 rounded-xl font-semibold gap-2 cursor-pointer ${
+                  title={favorited ? 'Remove from favorites' : 'Add to favorites'}
+                  className={`${BTN} ${
                     favorited
-                      ? 'border-[#E11D48]/35 bg-[#E11D48]/15 text-danger hover:bg-[#E11D48]/25'
-                      : 'border-line-strong text-ink hover:bg-soft'
+                      ? 'bg-kl-pink/15 text-kl-pink ring-1 ring-kl-pink/40 hover:bg-kl-pink/25'
+                      : 'bg-white/[0.06] text-ink ring-1 ring-white/10 hover:bg-white/[0.12]'
                   }`}
                 >
-                  <Heart className={`w-4 h-4 ${favorited ? 'fill-[#E11D48]' : ''}`} aria-hidden="true" />
+                  <Heart className={`h-4 w-4 ${favorited ? 'fill-current' : ''}`} aria-hidden="true" />
                   <span className="hidden sm:inline">{favorited ? 'Favorited' : 'Favorite'}</span>
-                </Button>
+                </button>
                 {isPlaying && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={restart}
-                    title="Restart game"
-                    className="h-10 px-3.5 rounded-xl border-line-strong text-ink hover:bg-soft gap-2 cursor-pointer"
-                  >
-                    <RotateCcw className="w-4 h-4" aria-hidden="true" />
+                  <button type="button" onClick={restart} title="Restart game" className={BTN_GHOST}>
+                    <RotateCcw className="h-4 w-4" aria-hidden="true" />
                     <span className="hidden sm:inline">Restart</span>
-                  </Button>
+                  </button>
                 )}
                 <a
                   href={game.playUrl}
                   target="_blank"
                   rel="noopener"
                   title="Open in a new tab"
-                  className="inline-flex items-center justify-center h-10 px-3.5 rounded-xl border border-line-strong text-sm font-medium text-ink hover:bg-soft gap-2 transition-colors"
+                  className={BTN_GHOST}
                 >
-                  <ExternalLink className="w-4 h-4" aria-hidden="true" />
+                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
                   <span className="hidden sm:inline">New Tab</span>
                 </a>
-                <Button
+                <button
                   type="button"
-                  variant="outline"
                   onClick={toggleFullscreen}
                   aria-label={expandedNow ? 'Exit fullscreen' : 'Enter fullscreen'}
                   title="Fullscreen"
-                  className="h-10 px-3.5 rounded-xl border-line-strong text-ink hover:bg-soft gap-2 cursor-pointer"
+                  className={`${BTN} bg-kl-violet text-white hover:bg-[#9D74F8]`}
                 >
                   {expandedNow ? (
-                    <>
-                      <Minimize2 className="w-4 h-4" aria-hidden="true" />
-                      <span className="hidden sm:inline">Compact</span>
-                    </>
+                    <Minimize2 className="h-4 w-4" aria-hidden="true" />
                   ) : (
-                    <>
-                      <Maximize2 className="w-4 h-4" aria-hidden="true" />
-                      <span className="hidden sm:inline">Fullscreen</span>
-                    </>
+                    <Maximize2 className="h-4 w-4" aria-hidden="true" />
                   )}
-                </Button>
+                  <span className="hidden sm:inline">{expandedNow ? 'Exit' : 'Fullscreen'}</span>
+                </button>
               </div>
             </div>
-          </motion.section>
+          </section>
 
-          <AdvertisementPlaceholder variant="details" />
-
-          <div className={`grid grid-cols-1 gap-6 ${game.howToPlay.length > 0 ? 'md:grid-cols-2' : ''}`}>
-            <section className="bg-surface rounded-2xl border border-line p-6 shadow-[0_2px_10px_rgba(23,37,84,0.03)] space-y-4">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-lg bg-soft-2 text-link flex items-center justify-center">
-                  <BookOpen className="w-4 h-4" aria-hidden="true" />
-                </div>
-                <h2 className="font-heading text-lg font-bold text-ink">About This Game</h2>
-              </div>
-              <p className="text-sm sm:text-[15px] text-subtle leading-relaxed">
+          {/* ---------------------------------------------------------- details */}
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <InfoCard icon={<BookOpen className="h-[18px] w-[18px] text-kl-sky" />} title="About This Game">
+              <p className="text-[15px] leading-relaxed text-subtle">
                 {game.description ??
-                  `${game.title} is part of the ${game.categoryName} collection. Press Play Now to start, use Fullscreen for the best view, and Restart any time to begin a fresh round.`}
+                  `${game.title} is part of the ${game.categoryName} collection on KiduLand. Press Play Now to start, use Fullscreen for the best view, and Restart any time.`}
               </p>
-            </section>
-
-            {game.howToPlay.length > 0 && (
-              <section className="bg-surface rounded-2xl border border-line p-6 shadow-[0_2px_10px_rgba(23,37,84,0.03)] space-y-4">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-lg bg-[#48C78E]/15 text-success flex items-center justify-center">
-                    <ShieldCheck className="w-4 h-4" aria-hidden="true" />
-                  </div>
-                  <h2 className="font-heading text-lg font-bold text-ink">How to Play</h2>
+              <dl className="mt-4 grid grid-cols-2 gap-2 text-sm">
+                <div className="rounded-xl bg-white/[0.04] px-3 py-2 ring-1 ring-white/[0.06]">
+                  <dt className="text-xs font-semibold text-subtle">Category</dt>
+                  <dd className="font-bold text-white">
+                    <Link href={libraryCategoryHref(game.categorySlug)} className="hover:text-kl-sky">
+                      {game.categoryName}
+                    </Link>
+                  </dd>
                 </div>
-                <ol className="space-y-3">
+                <div className="rounded-xl bg-white/[0.04] px-3 py-2 ring-1 ring-white/[0.06]">
+                  <dt className="text-xs font-semibold text-subtle">Plays on</dt>
+                  <dd className="font-bold text-white">Web browser</dd>
+                </div>
+              </dl>
+            </InfoCard>
+
+            {game.howToPlay.length > 0 ? (
+              <InfoCard icon={<ListChecks className="h-[18px] w-[18px] text-kl-lime" />} title="How to Play">
+                <ol className="space-y-2.5">
                   {game.howToPlay.map((step, index) => (
-                    <li key={step} className="flex items-start gap-3 text-sm text-subtle leading-relaxed">
-                      <span className="w-6 h-6 rounded-lg bg-soft border border-line-strong text-xs font-bold font-mono tabular-nums text-link flex items-center justify-center shrink-0 mt-0.5">
+                    <li key={step} className="flex items-start gap-3 text-[15px] leading-relaxed text-subtle">
+                      <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-kl-lime/15 text-xs font-extrabold tabular-nums text-kl-lime">
                         {index + 1}
                       </span>
                       <span>{step}</span>
                     </li>
                   ))}
                 </ol>
-              </section>
+              </InfoCard>
+            ) : (
+              <InfoCard icon={<Gamepad2 className="h-[18px] w-[18px] text-kl-lime" />} title="How to Play">
+                <p className="text-[15px] leading-relaxed text-subtle">
+                  Press <strong className="text-white">Play Now</strong>. Instructions appear inside the game when it
+                  starts. Use <strong className="text-white">Fullscreen</strong> for the biggest view and{' '}
+                  <strong className="text-white">Restart</strong> to begin again.
+                </p>
+              </InfoCard>
+            )}
+
+            <InfoCard icon={<Sparkles className="h-[18px] w-[18px] text-kl-yellow" />} title="Game Features">
+              <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1 2xl:grid-cols-2">
+                {features.map((f) => (
+                  <li key={f} className="flex items-center gap-2 text-sm font-semibold text-ink">
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-kl-violet/20 text-[#C4B5FD]">
+                      <Check className="h-3 w-3" strokeWidth={3} aria-hidden="true" />
+                    </span>
+                    {f}
+                  </li>
+                ))}
+              </ul>
+            </InfoCard>
+
+            {skills.length > 0 && (
+              <InfoCard icon={<Star className="h-[18px] w-[18px] text-kl-orange" />} title="Skills You Can Develop">
+                <ul className="flex flex-wrap gap-2">
+                  {skills.map((s) => (
+                    <li
+                      key={s}
+                      className="rounded-full bg-gradient-to-r from-kl-orange/15 to-kl-yellow/10 px-3 py-1.5 text-sm font-bold text-[#FED7AA] ring-1 ring-kl-orange/25"
+                    >
+                      {s}
+                    </li>
+                  ))}
+                </ul>
+              </InfoCard>
             )}
           </div>
+
+          {game.tags.length > 0 && (
+            <ul className="flex flex-wrap gap-2" aria-label="Tags">
+              {game.tags.map((tag) => (
+                <li key={tag}>
+                  <Link
+                    href={`/search?q=${encodeURIComponent(tag)}`}
+                    className="inline-block rounded-full bg-white/[0.04] px-3 py-1 text-xs font-bold text-subtle ring-1 ring-white/[0.08] hover:bg-white/[0.1] hover:text-white"
+                  >
+                    #{tag}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
 
-        <aside className="xl:col-span-3 flex flex-col gap-6">
-          <Leaderboard gameSlug={key} gameTitle={game.title} />
+        {/* ------------------------------------------------------------ aside */}
+        <aside className="flex flex-col gap-5 min-w-0">
+          {sideGames.length > 0 && (
+            <section aria-labelledby="up-next-heading" className="rounded-3xl bg-surface/70 p-3.5 ring-1 ring-white/[0.06]">
+              <h2 id="up-next-heading" className="mb-2.5 px-1 font-heading text-lg font-bold text-white">
+                Play Next
+              </h2>
+              <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-1">
+                {sideGames.map((g) => (
+                  <li key={gameKey(g)}>
+                    <Link
+                      href={libraryGameHref(g)}
+                      className="group flex flex-col gap-2 rounded-2xl p-1.5 transition-colors hover:bg-white/[0.05] xl:flex-row xl:items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kl-sky"
+                    >
+                      <span className="relative aspect-video w-full xl:w-[118px] shrink-0 overflow-hidden rounded-xl ring-1 ring-white/10">
+                        <LibraryThumbnail game={g} />
+                      </span>
+                      <span className="min-w-0 px-0.5">
+                        <span className="block truncate text-sm font-bold text-white group-hover:text-kl-sky">
+                          {g.title}
+                        </span>
+                        <span className="block truncate text-xs text-subtle">
+                          {getGenre(g.genres?.[0] ?? '')?.name ?? g.categoryName}
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           <SidebarAds />
         </aside>
       </div>
 
+      <AdRow className="mt-8" />
+
       {moreGames.length > 0 && (
-        <section aria-label="More games" className="mt-14 pt-10 border-t border-line">
-          <div className="flex items-center justify-between gap-3 mb-6">
-            <div>
-              <h2 className="font-heading text-2xl font-bold text-ink">More Games to Play</h2>
-              <p className="text-sm text-subtle mt-1">
-                More from {game.categoryName} and the rest of the library.
-              </p>
-            </div>
-            <Link href="/games" className="text-sm font-semibold text-link hover:underline whitespace-nowrap shrink-0">
-              Browse All
-            </Link>
-          </div>
-          <LibraryGameGrid games={moreGames} ads={1} />
-        </section>
+        <GameShelf
+          id="related-heading"
+          className="mt-9"
+          icon={<Gamepad2 className="h-8 w-8 text-kl-violet" strokeWidth={2.2} />}
+          title="Related"
+          accent="Games"
+          href={libraryCategoryHref(game.categorySlug)}
+          hrefLabel={`More ${game.categoryName}`}
+          games={moreGames}
+        />
       )}
     </div>
+  );
+}
+
+function InfoCard({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
+  return (
+    <section className="rounded-3xl bg-surface/80 p-5 ring-1 ring-white/[0.06]">
+      <h2 className="mb-3 flex items-center gap-2.5 font-heading text-lg font-bold text-white">
+        <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/[0.06]" aria-hidden="true">
+          {icon}
+        </span>
+        {title}
+      </h2>
+      {children}
+    </section>
   );
 }

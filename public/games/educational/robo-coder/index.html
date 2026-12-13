@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Robo Coder — রোবো কোডার</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; font-family: "Nunito", "Hind Siliguri", "Segoe UI", system-ui, sans-serif; color: #10233f; -webkit-user-select: none; user-select: none; background: #8fd3ff; }
+  #app { position: fixed; inset: 0; display: flex; flex-direction: column; }
+  #stageWrap { position: relative; flex: 1 1 auto; min-height: 0; }
+  canvas { display: block; width: 100%; height: 100%; }
+  .hud { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; gap: 6px; pointer-events: none; }
+  .hud > div { display: flex; gap: 6px; align-items: center; pointer-events: auto; }
+  .pill { background: rgba(255,255,255,.88); border-radius: 999px; padding: 6px 12px; font-weight: 900; font-size: clamp(12px, 3.2vmin, 15px); box-shadow: 0 3px 0 rgba(16,35,63,.15); white-space: nowrap; }
+  .ib { width: 38px; height: 38px; border-radius: 50%; border: 0; background: rgba(255,255,255,.9); font-size: 17px; cursor: pointer; box-shadow: 0 3px 0 rgba(16,35,63,.15); }
+  #msg { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); background: rgba(16,35,63,.82); color: #fff; padding: 7px 16px; border-radius: 999px; font-weight: 800; font-size: clamp(12px, 3.3vmin, 15px); white-space: nowrap; max-width: 94%; overflow: hidden; text-overflow: ellipsis; transition: opacity .2s; }
+  #panel { flex: 0 0 auto; background: linear-gradient(180deg, #24335c, #172245); color: #fff; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); box-shadow: 0 -6px 20px rgba(0,0,0,.25); }
+  .row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; padding: 5px; border-radius: 14px; background: rgba(255,255,255,.06); border: 2px solid transparent; cursor: pointer; }
+  .row.active { border-color: #fde047; background: rgba(253,224,71,.1); }
+  .row .lab { flex: 0 0 auto; width: 52px; font-weight: 900; font-size: 12px; text-align: center; line-height: 1.1; }
+  .row .lab small { display: block; font-size: 10px; opacity: .7; }
+  .slots { display: flex; flex-wrap: wrap; gap: 5px; flex: 1; }
+  .slot { width: clamp(34px, 9vw, 46px); height: clamp(34px, 9vw, 46px); border-radius: 10px; border: 2px dashed rgba(255,255,255,.22); display: flex; align-items: center; justify-content: center; font-size: clamp(18px, 5vw, 24px); font-weight: 900; position: relative; }
+  .blk { border: 0; color: #fff; box-shadow: 0 4px 0 rgba(0,0,0,.3); cursor: pointer; }
+  .blk.F { background: #22c55e; } .blk.L { background: #3b82f6; } .blk.R { background: #f97316; } .blk.P { background: #a855f7; } .blk.rep { background: #ec4899; font-size: clamp(12px, 3.4vw, 15px); }
+  .blk.now { outline: 4px solid #fde047; transform: translateY(-3px); }
+  .tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; }
+  .pal, .acts { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .pb { height: clamp(40px, 10vw, 50px); min-width: clamp(40px, 10vw, 50px); padding: 0 10px; border-radius: 14px; border: 0; color: #fff; font: inherit; font-weight: 900; font-size: clamp(16px, 4.6vw, 22px); cursor: pointer; box-shadow: 0 5px 0 rgba(0,0,0,.3); display: flex; align-items: center; gap: 4px; }
+  .pb:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,.3); }
+  .pb small { font-size: 10px; display: block; opacity: .9; line-height: 1; }
+  .pb.F { background: #22c55e; } .pb.L { background: #3b82f6; } .pb.R { background: #f97316; } .pb.P { background: #a855f7; } .pb.rep { background: #ec4899; }
+  .pb.run { background: linear-gradient(180deg, #fde047, #f59e0b); color: #422006; padding: 0 16px; }
+  .pb.gray { background: #475569; font-size: 18px; }
+  .pb[disabled] { opacity: .35; pointer-events: none; }
+  .step { display: flex; align-items: center; background: #ec4899; border-radius: 14px; box-shadow: 0 5px 0 rgba(0,0,0,.3); }
+  .step .pb { box-shadow: none; background: transparent; min-width: 30px; padding: 0 6px; }
+  .hide { display: none !important; }
+  .screen { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 30%, #bfe9ff, #5bb8f0 70%, #2b7cc2); z-index: 10; padding: 20px; text-align: center; }
+  .logo { font-size: clamp(70px, 17vmin, 120px); animation: bob 2s ease-in-out infinite; }
+  h1 { font-size: clamp(34px, 9vmin, 62px); font-weight: 900; color: #fff; text-shadow: 0 5px 0 #1e40af, 0 10px 20px rgba(0,0,0,.25); line-height: 1; }
+  .bn { font-size: clamp(18px, 4.6vmin, 26px); font-weight: 900; color: #1e3a8a; margin-top: 8px; }
+  .desc { margin: 12px auto 22px; max-width: 520px; font-size: clamp(14px, 3.4vmin, 17px); font-weight: 700; color: #0f2d5c; line-height: 1.5; }
+  .big { border: 0; cursor: pointer; font: inherit; font-size: clamp(20px, 5vmin, 28px); font-weight: 900; color: #422006; padding: 14px 44px; border-radius: 999px; background: linear-gradient(180deg, #fde047, #f59e0b); box-shadow: 0 8px 0 #b45309, 0 16px 30px rgba(0,0,0,.25); }
+  .big:active { transform: translateY(5px); box-shadow: 0 3px 0 #b45309; }
+  @keyframes bob { 0%,100% { transform: translateY(0) rotate(-5deg); } 50% { transform: translateY(-12px) rotate(5deg); } }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stageWrap">
+    <canvas id="c"></canvas>
+    <div class="hud">
+      <div><span class="pill" id="lvl">Level 1</span><span class="pill" id="gems">💎 0/1</span></div>
+      <div><button class="ib" id="hintBtn" title="Hint" aria-label="Hint">💡</button><button class="ib" id="mapBtn" title="Level map" aria-label="Level map">🗺️</button><button class="ib" id="sndBtn" aria-label="Sound on or off">🔊</button></div>
+    </div>
+    <div id="msg">Build a program, then press Run! • প্রোগ্রাম বানাও, তারপর চালাও!</div>
+  </div>
+  <div id="panel">
+    <div class="row active" id="rowMain" data-row="main"><div class="lab">MAIN<small>মূল</small></div><div class="slots" id="slotsMain"></div></div>
+    <div class="row hide" id="rowF1" data-row="f1"><div class="lab" style="color:#d8b4fe">⭐ F1<small>ফাংশন</small></div><div class="slots" id="slotsF1"></div></div>
+    <div class="tools">
+      <div class="pal">
+        <button class="pb F" data-cmd="F" title="Forward • সামনে">⬆️</button>
+        <button class="pb L" data-cmd="L" title="Turn left • বাঁয়ে ঘোরো">↺</button>
+        <button class="pb R" data-cmd="R" title="Turn right • ডানে ঘোরো">↻</button>
+        <div class="step" id="repWrap"><button class="pb" id="repMinus" aria-label="Fewer repeats">−</button><button class="pb rep" data-cmd="rep" id="repBtn" title="Repeat the next block • পরের ব্লক বারবার">🔁×3</button><button class="pb" id="repPlus" aria-label="More repeats">+</button></div>
+        <button class="pb P" data-cmd="P" id="fBtn" title="Run function F1 • ফাংশন">⭐F1</button>
+      </div>
+      <div class="acts">
+        <button class="pb gray" id="undoBtn" title="Remove last block • শেষ ব্লক মোছো">⌫</button>
+        <button class="pb gray" id="clearBtn" title="Clear • সব মোছো">🗑️</button>
+        <button class="pb run" id="runBtn">▶ Run</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="title">
+  <div>
+    <div class="logo">🤖</div>
+    <h1>Robo Coder</h1>
+    <div class="bn">রোবো কোডার</div>
+    <p class="desc">Program the robot to collect every 💎 gem! Learn real coding: steps, loops and functions.<br>রোবটকে প্রোগ্রাম করে সব হীরা তোলো — শেখো আসল কোডিং!</p>
+    <button class="big" id="playBtn">▶ Play • খেলো</button>
+  </div>
+</div>
+
+<script src="../../_shared/levels.js"></script>
+<script>
+(function () {
+  'use strict';
+  /* Map legend: '.' floor, '#' empty sky, 'G' gem, 'K' key, 'D' door, 'T' teleporter (pair),
+     '^ > v <' robot start + facing. sol / fsol: a known solution (also used by the hint). */
+  /*LEVELS*/
+  var LEVELS = [
+    { m: ['>..G'], max: 6, sol: 'F F F' },
+    { m: ['>.#', '#.#', '#G#'], max: 6, sol: 'F R F F' },
+    { m: ['G.>.G'], max: 10, sol: 'F F L L F F F F' },
+    { m: ['>.##', '#..#', '##.G'], max: 10, sol: 'F R F L F R F L F' },
+    { m: ['G..#', '##.#', '##.#', '##^#'], max: 7, sol: 'F F F L F F' },
+    { m: ['v.G', '.#.', 'G..'], max: 9, sol: 'F F L F F L F F' },
+    { m: ['##G##', '##.##', '>....', '##.##', '##G##'], max: 12, sol: 'F F L F F L L F F F F' },
+    { m: ['..G', '.#.', '^.G'], max: 10, sol: 'F F R F F R F F' },
+    { m: ['>.T#', '####', '#T.G'], max: 5, sol: 'F F F F' },
+    { m: ['v#.G', '.#.#', 'T#T#'], max: 9, sol: 'F F L L F F R F' },
+    { m: ['>.....G'], max: 3, rep: true, sol: 'r6 F' },
+    { m: ['v#####', '.#####', '.#####', '.....G'], max: 6, rep: true, sol: 'r3 F L r5 F' },
+    { m: ['>....', '####.', '####.', 'G....'], max: 8, rep: true, sol: 'r4 F R r3 F R r4 F' },
+    { m: ['G.....', '#####.', '#####.', '>.....'], max: 8, rep: true, sol: 'r5 F L r3 F L r5 F' },
+    { m: ['>....T', '######', 'T....G'], max: 4, rep: true, sol: 'r9 F F' },
+    { m: ['>.###', '#..##', '##..#', '###.G'], max: 4, rep: true, f1: 4, sol: 'P P P F', fsol: 'F R F L' },
+    { m: ['>G###', '#.G##', '##.G#', '###.G'], max: 4, rep: true, f1: 4, sol: 'r3 P F', fsol: 'F R F L' },
+    { m: ['G...G', '.###.', '.###.', '.###.', '^...G'], max: 3, rep: true, f1: 4, sol: 'r3 P', fsol: 'r4 F R' },
+    { m: ['>..#####', '##...###', '####..G#'], max: 4, rep: true, f1: 5, sol: 'P P F F', fsol: 'F F R F L' },
+    { m: ['>.G.T', '#####', 'T.G.G'], max: 2, rep: true, f1: 4, sol: 'r8 F' },
+    { m: ['>.D.G', '#.###', '#K###'], max: 12, rep: true, f1: 4, sol: 'F R F F L L F F R F F F' },
+    { m: ['>.D.D.G', '#K#K###'], max: 7, rep: true, f1: 6, sol: 'F P F F P r3 F', fsol: 'R F L L F R' },
+    { m: ['>.T####', '#######', 'T..K.DG'], max: 2, rep: true, f1: 4, sol: 'r8 F' },
+    { m: ['G#G#G', '>....'], max: 7, rep: true, f1: 6, sol: 'P r2 F P r2 F P', fsol: 'L F L L F L' },
+    { m: ['G#K#G##', '>....DG'], max: 9, rep: true, f1: 6, sol: 'P r2 F P r2 F P r2 F', fsol: 'L F L L F L' },
+    { m: ['>.####', '#..###', '##..##', '###..#', '####.G'], max: 3, rep: true, f1: 4, sol: 'r4 P F', fsol: 'F R F L' },
+    { m: ['>.G...', '#####.', '...G..', '.#####', '.....G'], max: 11, rep: true, f1: 4, sol: 'P R r2 F R P L r2 F L P', fsol: 'r5 F' },
+    { m: ['>.D.T', '#K###', 'T...G'], max: 11, rep: true, f1: 4, sol: 'F R F L L F R r3 F r4 F' },
+    { m: ['G#G#G#G', '>......'], max: 10, rep: true, f1: 6, sol: 'P r2 F P r2 F P r2 F P', fsol: 'L F L L F L' },
+    { m: ['>.#####', '#.K####', '##.G###', '###..##', '####.DG'], max: 4, rep: true, f1: 4, sol: 'r4 P r2 F', fsol: 'F R F L' }
+  ];
+  /*END*/
+  var TOTAL = LEVELS.length;
+  var DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var cv = $('c'), ctx = cv.getContext('2d');
+  var W = 0, H = 0, DPR = 1;
+
+  /* ---------------------------------------------------------------- sound */
+  var AC = null, muted = false;
+  try { muted = localStorage.getItem('robo-coder-muted') === '1'; } catch (e) {}
+  function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } return AC; }
+  function tone(f, d, type, v, f2, delay) {
+    if (muted) return; var a = ac(); if (!a) return;
+    var t = a.currentTime + (delay || 0), o = a.createOscillator(), g = a.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    g.gain.setValueAtTime(v || 0.1, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+    o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + d + 0.02);
+  }
+  var sfx = {
+    click: function () { tone(700, 0.06, 'square', 0.04); },
+    step: function () { tone(330, 0.08, 'triangle', 0.08, 440); },
+    turn: function () { tone(520, 0.07, 'sine', 0.07, 400); },
+    gem: function () { tone(988, 0.1, 'triangle', 0.1); tone(1319, 0.18, 'triangle', 0.1, null, 0.08); },
+    key: function () { [660, 880, 1100].forEach(function (f, i) { tone(f, 0.1, 'square', 0.05, null, i * 0.06); }); },
+    door: function () { tone(180, 0.25, 'sawtooth', 0.06, 360); },
+    bump: function () { tone(120, 0.15, 'square', 0.08, 80); },
+    tele: function () { tone(300, 0.35, 'sine', 0.1, 1600); },
+    fall: function () { tone(600, 0.6, 'sine', 0.1, 80); },
+    win: function () { [523, 659, 784, 1047, 1319].forEach(function (f, i) { tone(f, 0.2, 'triangle', 0.1, null, i * 0.1); }); },
+    fail: function () { [392, 311].forEach(function (f, i) { tone(f, 0.25, 'triangle', 0.08, null, i * 0.15); }); }
+  };
+  function syncSnd() { $('sndBtn').textContent = muted ? '🔇' : '🔊'; }
+  $('sndBtn').onclick = function () { muted = !muted; syncSnd(); try { localStorage.setItem('robo-coder-muted', muted ? '1' : '0'); } catch (e) {} };
+  syncSnd();
+
+  /* ---------------------------------------------------------------- state */
+  var level = 1, L = LEVELS[0], grid = [], gw = 0, gh = 0, start = null;
+  var prog = { main: [], f1: [] }, activeRow = 'main', repCount = 3;
+  var bot = null, running = false, steps = [], stepI = 0, stepT = 0, runs = 0, hintsUsed = 0;
+  var parts = [], time = 0, totalGems = 0, gotGems = 0, done = false;
+
+  function parseLevel(n) {
+    L = LEVELS[n - 1]; grid = []; gh = L.m.length; gw = L.m[0].length; totalGems = 0;
+    for (var y = 0; y < gh; y++) {
+      grid.push([]);
+      for (var x = 0; x < gw; x++) {
+        var ch = L.m[y][x] || '#';
+        var d = '^>v<'.indexOf(ch);
+        if (d >= 0) { start = { x: x, y: y, d: d }; ch = '.'; }
+        if (ch === 'G') totalGems++;
+        grid[y].push({ t: ch, open: false, taken: false });
+      }
+    }
+  }
+  function resetBot() {
+    for (var y = 0; y < gh; y++) for (var x = 0; x < gw; x++) { grid[y][x].taken = false; grid[y][x].open = false; }
+    bot = { x: start.x, y: start.y, d: start.d, px: start.x, py: start.y, pa: start.d * Math.PI / 2, keys: 0, fall: 0, bump: 0, tele: 0, hop: 0 };
+    gotGems = 0; running = false; steps = []; stepI = 0; done = false;
+    hud(); renderProg();
+  }
+
+  function startLevel(n) {
+    level = n; parseLevel(n);
+    prog = { main: [], f1: [] }; activeRow = 'main'; runs = 0; hintsUsed = 0;
+    $('title').classList.add('hide');
+    $('rowF1').classList.toggle('hide', !L.f1);
+    $('repWrap').classList.toggle('hide', !L.rep);
+    $('fBtn').classList.toggle('hide', !L.f1);
+    resetBot(); layout();
+    var intro = n === 1 ? 'Tap ⬆️ to add steps, then ▶ Run! • ⬆️ চেপে ধাপ যোগ করো, তারপর ▶' :
+      n === 11 ? 'New! 🔁 repeats the NEXT block • নতুন! 🔁 পরের ব্লকটা বারবার চালায়' :
+      n === 16 ? 'New! ⭐F1 runs your function row • নতুন! ⭐F1 ফাংশনের সারি চালায়' :
+      n === 21 ? 'New! Get the 🔑 key to open the 🚪 door • চাবি নিয়ে দরজা খোলো' :
+      n === 9 ? 'New! 🌀 Teleporters zap you across • টেলিপোর্টার তোমাকে অন্য পাশে নেয়' :
+      'Use at most ' + L.max + ' blocks in MAIN • সর্বোচ্চ ' + L.max + 'টি ব্লক';
+    say(intro);
+  }
+
+  function say(t) { $('msg').textContent = t; }
+  function hud() {
+    $('lvl').textContent = 'Level ' + level + '/' + TOTAL;
+    $('gems').textContent = '💎 ' + gotGems + '/' + totalGems + (bot && bot.keys ? '  🔑' + bot.keys : '');
+  }
+
+  /* ---------------------------------------------------------------- program editing */
+  function limit(row) { return row === 'main' ? L.max : (L.f1 || 0); }
+  function add(cmd) {
+    if (running) return;
+    if (done) resetBot();
+    var row = activeRow, list = prog[row];
+    if (cmd === 'P' && row === 'f1') { say('F1 cannot call itself • F1 নিজেকে ডাকতে পারে না'); sfx.bump(); return; }
+    if (list.length >= limit(row)) { say('No more space in ' + (row === 'main' ? 'MAIN' : 'F1') + '! Try 🔁 or ⭐F1 • জায়গা শেষ!'); sfx.bump(); return; }
+    list.push(cmd === 'rep' ? { rep: repCount } : cmd);
+    sfx.click(); renderProg();
+  }
+  function renderProg() {
+    ['main', 'f1'].forEach(function (row) {
+      var box = $(row === 'main' ? 'slotsMain' : 'slotsF1'); box.innerHTML = '';
+      var n = limit(row);
+      for (var i = 0; i < n; i++) {
+        var b = prog[row][i], el = document.createElement('div');
+        el.className = 'slot';
+        if (b !== undefined) {
+          var c = typeof b === 'object' ? 'rep' : b;
+          el.className = 'slot blk ' + c;
+          el.textContent = c === 'F' ? '⬆️' : c === 'L' ? '↺' : c === 'R' ? '↻' : c === 'P' ? '⭐' : '🔁' + b.rep;
+          el.title = 'Tap to remove • মুছতে টোকা দাও';
+          el.dataset.row = row; el.dataset.i = i;
+          el.onclick = function (e) { e.stopPropagation(); if (running) return; if (done) resetBot(); prog[this.dataset.row].splice(+this.dataset.i, 1); sfx.click(); renderProg(); };
+          if (running && steps[stepI - 1]) {
+            var s = steps[stepI - 1];
+            if ((s.row === row && s.i === i) || (row === 'main' && s.callI === i)) el.classList.add('now');
+          }
+        }
+        box.appendChild(el);
+      }
+    });
+    $('rowMain').classList.toggle('active', activeRow === 'main');
+    $('rowF1').classList.toggle('active', activeRow === 'f1');
+  }
+  document.querySelectorAll('.pal [data-cmd]').forEach(function (b) { b.onclick = function () { ac(); add(this.dataset.cmd); }; });
+  function syncRep() { $('repBtn').textContent = '🔁×' + repCount; }
+  $('repMinus').onclick = function () { repCount = Math.max(2, repCount - 1); syncRep(); sfx.click(); };
+  $('repPlus').onclick = function () { repCount = Math.min(9, repCount + 1); syncRep(); sfx.click(); };
+  $('rowMain').onclick = function () { activeRow = 'main'; renderProg(); };
+  $('rowF1').onclick = function () { activeRow = 'f1'; renderProg(); };
+  $('undoBtn').onclick = function () { if (running) return; if (done) resetBot(); prog[activeRow].pop(); sfx.click(); renderProg(); };
+  $('clearBtn').onclick = function () { if (running) return; prog = { main: [], f1: [] }; resetBot(); sfx.click(); };
+
+  /* ---------------------------------------------------------------- run */
+  function expand(list, row, out, callI) {
+    for (var i = 0; i < list.length && out.length < 400; i++) {
+      var b = list[i];
+      if (typeof b === 'object') {
+        var nx = list[i + 1]; if (nx === undefined) continue;
+        for (var k = 0; k < b.rep; k++) emit(nx, i + 1);
+        i++;
+      } else emit(b, i);
+    }
+    function emit(cmd, idx) {
+      if (cmd === 'P') { if (row === 'main') expand(prog.f1, 'f1', out, idx); }
+      else out.push({ c: cmd, row: row, i: idx, callI: callI });
+    }
+    return out;
+  }
+  $('runBtn').onclick = function () {
+    ac();
+    if (running) return;
+    if (!prog.main.length) { say('Add some blocks first! • আগে ব্লক যোগ করো!'); sfx.bump(); return; }
+    resetBot();
+    steps = expand(prog.main, 'main', []);
+    if (!steps.length) { say('Your program does nothing yet • প্রোগ্রামে কিছু নেই'); return; }
+    runs++; running = true; stepI = 0; stepT = 0.25;
+    say('Running… • চলছে…');
+  };
+
+  function cell(x, y) { return y >= 0 && y < gh && x >= 0 && x < gw ? grid[y][x] : null; }
+  function walkable(c) { return c && c.t !== '#'; }
+
+  function doStep(s) {
+    renderProg();
+    if (s.c === 'L') { bot.d = (bot.d + 3) % 4; sfx.turn(); return; }
+    if (s.c === 'R') { bot.d = (bot.d + 1) % 4; sfx.turn(); return; }
+    var nx = bot.x + DX[bot.d], ny = bot.y + DY[bot.d], c = cell(nx, ny);
+    if (c && c.t === 'D' && !c.open) {
+      if (bot.keys > 0) { bot.keys--; c.open = true; sfx.door(); burst(nx, ny, '#fbbf24', 20); }
+      else { bot.bump = 0.3; sfx.bump(); say('The door is locked! Find a 🔑 • দরজা বন্ধ! চাবি খোঁজো'); return; }
+    }
+    bot.x = nx; bot.y = ny; bot.hop = 1; sfx.step();
+    if (!walkable(c)) { bot.fall = 0.001; running = false; sfx.fall(); fail('Oops! The robot fell off • রোবট পড়ে গেছে!'); return; }
+    if (c.t === 'G' && !c.taken) { c.taken = true; gotGems++; sfx.gem(); burst(nx, ny, '#67e8f9', 26); hud(); }
+    if (c.t === 'K' && !c.taken) { c.taken = true; bot.keys++; sfx.key(); burst(nx, ny, '#fde047', 20); hud(); }
+    if (c.t === 'T') {
+      for (var y = 0; y < gh; y++) for (var x = 0; x < gw; x++) {
+        if (grid[y][x].t === 'T' && (x !== nx || y !== ny)) { bot.teleTo = { x: x, y: y }; }
+      }
+      if (bot.teleTo) { bot.tele = 0.5; sfx.tele(); }
+    }
+    if (gotGems === totalGems) { running = false; setTimeout(win, 500); }
+  }
+
+  function fail(text) {
+    done = true; sfx.fail(); say(text + ' Tap a block to change it • ব্লক বদলে আবার চেষ্টা করো');
+    renderProg();
+  }
+
+  function win() {
+    done = true; sfx.win(); confetti();
+    var stars = runs <= 1 ? 3 : runs <= 3 ? 2 : 1;
+    if (hintsUsed) stars = Math.min(stars, 2);
+    var used = prog.main.length + prog.f1.length;
+    say('All gems collected! • সব হীরা পাওয়া গেছে! 🎉');
+    LV.level = level;
+    LV.win(stars, 'Solved in ' + runs + ' run' + (runs > 1 ? 's' : '') + ' with ' + used + ' blocks • ' + runs + ' বার চালিয়ে, ' + used + 'টি ব্লকে' +
+      (level === 10 ? '<br><b style="color:#e8590c">Next: 🔁 loops! সামনে লুপ!</b>' : level === 15 ? '<br><b style="color:#e8590c">Next: ⭐ functions! সামনে ফাংশন!</b>' : ''));
+  }
+
+  /* ---------------------------------------------------------------- hint */
+  $('hintBtn').onclick = function () {
+    if (running || !L) return; ac();
+    var sol = L.sol.split(' '), shown = Math.min(sol.length, 2 + hintsUsed * 2);
+    hintsUsed++;
+    var pretty = function (t) { return t === 'F' ? '⬆️' : t === 'L' ? '↺' : t === 'R' ? '↻' : t === 'P' ? '⭐F1' : '🔁' + t.slice(1); };
+    var txt = '💡 MAIN: ' + sol.slice(0, shown).map(pretty).join(' ') + (shown < sol.length ? ' …' : '');
+    if (L.fsol && hintsUsed > 1) txt += '   F1: ' + L.fsol.split(' ').map(pretty).join(' ');
+    say(txt);
+  };
+
+  /* ---------------------------------------------------------------- effects */
+  function burst(gx, gy, color, n) {
+    var p = toPx(gx, gy);
+    for (var i = 0; i < n; i++) { var a = Math.random() * 6.28, s = 60 + Math.random() * 160; parts.push({ x: p.x, y: p.y - T * 0.3, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 80, life: 0.8, c: color, r: 2 + Math.random() * 4 }); }
+  }
+  function confetti() {
+    var cols = ['#f43f5e', '#fde047', '#22c55e', '#38bdf8', '#a855f7', '#fb923c'];
+    for (var i = 0; i < 120; i++) parts.push({ x: Math.random() * W, y: -20 - Math.random() * 200, vx: (Math.random() - 0.5) * 80, vy: 120 + Math.random() * 160, life: 2.5, c: cols[i % cols.length], r: 3 + Math.random() * 4, sq: true, rot: Math.random() * 6 });
+  }
+
+  /* ---------------------------------------------------------------- layout & draw */
+  var T = 60, ox = 0, oy = 0, clouds = [];
+  function layout() {
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    var r = $('stageWrap').getBoundingClientRect(); W = r.width; H = r.height;
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    if (!gw) return;
+    T = Math.max(26, Math.min(96, Math.min((W - 30) / gw, (H - 110) / (gh + 0.35))));
+    ox = (W - gw * T) / 2; oy = Math.max(56, (H - gh * T) / 2 + 8);
+    if (!clouds.length) for (var i = 0; i < 7; i++) clouds.push({ x: Math.random() * W, y: Math.random() * H * 0.8, s: 0.6 + Math.random() * 0.8, v: 6 + Math.random() * 10 });
+  }
+  function toPx(gx, gy) { return { x: ox + (gx + 0.5) * T, y: oy + (gy + 0.5) * T }; }
+  function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+
+  var last = performance.now();
+  function frame(now) {
+    var dt = Math.min(0.05, (now - last) / 1000); last = now; time += dt;
+    update(dt); draw(); requestAnimationFrame(frame);
+  }
+  function update(dt) {
+    clouds.forEach(function (c) { c.x += c.v * dt; if (c.x > W + 100) c.x = -120; });
+    parts = parts.filter(function (p) { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; if (!p.sq) p.vy += 300 * dt; else p.rot += dt * 5; return p.life > 0 && p.y < H + 40; });
+    if (!bot) return;
+    var k = Math.min(1, dt * 12);
+    bot.px += (bot.x - bot.px) * k; bot.py += (bot.y - bot.py) * k;
+    var ta = bot.d * Math.PI / 2, da = ta - bot.pa;
+    while (da > Math.PI) da -= Math.PI * 2; while (da < -Math.PI) da += Math.PI * 2;
+    bot.pa += da * k;
+    if (bot.hop > 0) bot.hop = Math.max(0, bot.hop - dt * 4);
+    if (bot.bump > 0) bot.bump = Math.max(0, bot.bump - dt);
+    if (bot.fall > 0 && bot.fall < 1) bot.fall = Math.min(1, bot.fall + dt * 1.4);
+    if (bot.tele > 0) {
+      bot.tele -= dt;
+      if (bot.tele <= 0.25 && bot.teleTo) { bot.x = bot.px = bot.teleTo.x; bot.y = bot.py = bot.teleTo.y; burst(bot.x, bot.y, '#c084fc', 24); bot.teleTo = null; }
+    }
+    if (running) {
+      stepT -= dt;
+      if (stepT <= 0 && bot.tele <= 0) {
+        if (stepI < steps.length) { doStep(steps[stepI++]); stepT = 0.42; }
+        else if (running) { running = false; fail('Program ended but some 💎 are left • কিছু হীরা বাকি'); }
+      }
+    }
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    var g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#7dd3fc'); g.addColorStop(1, '#e0f2fe');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    // sun
+    ctx.fillStyle = 'rgba(253,224,71,.85)'; ctx.beginPath(); ctx.arc(W - 60, 70, 34, 0, 7); ctx.fill();
+    ctx.fillStyle = 'rgba(253,224,71,.25)'; ctx.beginPath(); ctx.arc(W - 60, 70, 52 + Math.sin(time * 2) * 4, 0, 7); ctx.fill();
+    clouds.forEach(function (c) { cloud(c.x, c.y, c.s); });
+    if (!gw) return;
+    // island shadow
+    ctx.fillStyle = 'rgba(30,64,120,.12)'; ctx.beginPath(); ctx.ellipse(ox + gw * T / 2, oy + gh * T + T * 0.55, gw * T * 0.5, T * 0.3, 0, 0, 7); ctx.fill();
+    var side = Math.max(6, T * 0.22);
+    for (var y = 0; y < gh; y++) for (var x = 0; x < gw; x++) {
+      var c = grid[y][x]; if (c.t === '#') continue;
+      var px = ox + x * T, py = oy + y * T, bobY = Math.sin(time * 1.6 + x * 0.7 + y * 0.9) * 1.5;
+      // dirt side
+      ctx.fillStyle = '#8b5a2b'; rr(px + 2, py + 6 + bobY, T - 4, T - 4 + side - 4, T * 0.16); ctx.fill();
+      ctx.fillStyle = '#6b4220'; rr(px + 2, py + T * 0.7 + bobY, T - 4, side + 2, T * 0.12); ctx.fill();
+      // grass top
+      var gg = ctx.createLinearGradient(0, py, 0, py + T);
+      gg.addColorStop(0, (x + y) % 2 ? '#86efac' : '#7ee39f'); gg.addColorStop(1, (x + y) % 2 ? '#4ade80' : '#3fcf74');
+      ctx.fillStyle = gg; rr(px + 2, py + 2 + bobY, T - 4, T - 6, T * 0.16); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.22)'; rr(px + 6, py + 5 + bobY, T - 12, T * 0.18, T * 0.08); ctx.fill();
+      var cx = px + T / 2, cy = py + T / 2 + bobY - 2;
+      if (c.t === 'G' && !c.taken) gem(cx, cy, T);
+      if (c.t === 'K' && !c.taken) key(cx, cy, T);
+      if (c.t === 'D' && !c.open) door(cx, cy, T);
+      if (c.t === 'T') portal(cx, cy, T);
+    }
+    // start marker
+    var sp = toPx(start.x, start.y);
+    ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 3; ctx.setLineDash([6, 6]);
+    ctx.beginPath(); ctx.arc(sp.x, sp.y, T * 0.36, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+    drawBot();
+    parts.forEach(function (p) {
+      ctx.globalAlpha = Math.min(1, p.life * 2); ctx.fillStyle = p.c;
+      if (p.sq) { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); ctx.restore(); }
+      else { ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }
+    });
+    ctx.globalAlpha = 1;
+  }
+  function cloud(x, y, s) {
+    ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath();
+    ctx.arc(x, y, 22 * s, 0, 7); ctx.arc(x + 24 * s, y - 10 * s, 26 * s, 0, 7); ctx.arc(x + 52 * s, y, 20 * s, 0, 7); ctx.arc(x + 26 * s, y + 6 * s, 22 * s, 0, 7); ctx.fill();
+  }
+  function gem(x, y, t) {
+    var s = t * 0.24, b = Math.sin(time * 3 + x) * t * 0.05;
+    ctx.save(); ctx.translate(x, y - t * 0.08 + b);
+    ctx.fillStyle = 'rgba(0,0,0,.15)'; ctx.beginPath(); ctx.ellipse(0, s * 1.5 - b, s * 0.8, s * 0.25, 0, 0, 7); ctx.fill();
+    ctx.shadowColor = '#67e8f9'; ctx.shadowBlur = 16;
+    ctx.fillStyle = '#22d3ee'; ctx.beginPath(); ctx.moveTo(0, -s); ctx.lineTo(s, -s * 0.25); ctx.lineTo(0, s * 1.1); ctx.lineTo(-s, -s * 0.25); ctx.closePath(); ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#a5f3fc'; ctx.beginPath(); ctx.moveTo(0, -s); ctx.lineTo(s, -s * 0.25); ctx.lineTo(0, -s * 0.05); ctx.lineTo(-s, -s * 0.25); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#0891b2'; ctx.beginPath(); ctx.moveTo(0, -s * 0.05); ctx.lineTo(s, -s * 0.25); ctx.lineTo(0, s * 1.1); ctx.closePath(); ctx.fill();
+    var tw = Math.abs(Math.sin(time * 4 + y)); ctx.fillStyle = 'rgba(255,255,255,' + tw + ')';
+    ctx.beginPath(); ctx.arc(-s * 0.4, -s * 0.45, s * 0.12, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+  function key(x, y, t) {
+    var s = t * 0.18; ctx.save(); ctx.translate(x, y + Math.sin(time * 3) * t * 0.04); ctx.rotate(-0.5);
+    ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#a16207'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(-s, 0, s * 0.8, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#7ee39f'; ctx.beginPath(); ctx.arc(-s, 0, s * 0.32, 0, 7); ctx.fill();
+    ctx.fillStyle = '#facc15'; ctx.fillRect(-s * 0.3, -s * 0.2, s * 2.2, s * 0.4); ctx.strokeRect(-s * 0.3, -s * 0.2, s * 2.2, s * 0.4);
+    ctx.fillRect(s * 1.3, 0, s * 0.35, s * 0.6); ctx.fillRect(s * 0.8, 0, s * 0.35, s * 0.45);
+    ctx.restore();
+  }
+  function door(x, y, t) {
+    var w = t * 0.62, h = t * 0.72; ctx.save(); ctx.translate(x, y);
+    ctx.fillStyle = '#92400e'; rr(-w / 2, -h / 2 - t * 0.08, w, h, w * 0.4); ctx.fill();
+    ctx.fillStyle = '#b45309'; rr(-w / 2 + 4, -h / 2 - t * 0.08 + 4, w - 8, h - 8, w * 0.35); ctx.fill();
+    ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2; for (var i = -1; i <= 1; i++) { ctx.beginPath(); ctx.moveTo(i * w * 0.22, -h * 0.3); ctx.lineTo(i * w * 0.22, h * 0.36); ctx.stroke(); }
+    ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(0, t * 0.02, t * 0.08, 0, 7); ctx.fill();
+    ctx.fillStyle = '#422006'; ctx.fillRect(-t * 0.02, t * 0.03, t * 0.04, t * 0.08);
+    ctx.restore();
+  }
+  function portal(x, y, t) {
+    ctx.save(); ctx.translate(x, y);
+    for (var i = 0; i < 3; i++) {
+      ctx.strokeStyle = ['#c084fc', '#a855f7', '#e9d5ff'][i]; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.ellipse(0, 0, t * (0.34 - i * 0.08), t * (0.22 - i * 0.05), 0, time * (2 + i) , time * (2 + i) + 4.5); ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(168,85,247,.35)'; ctx.beginPath(); ctx.ellipse(0, 0, t * 0.3, t * 0.19, 0, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+  function drawBot() {
+    var p = toPx(bot.px, bot.py), t = T;
+    var hop = Math.sin(bot.hop * Math.PI) * t * 0.18;
+    var sc = 1 - bot.fall * 0.9, dropY = bot.fall * t * 2;
+    if (bot.tele > 0) sc *= Math.abs(bot.tele - 0.25) / 0.25;
+    var bx = bot.bump > 0 ? Math.sin(bot.bump * 60) * 4 : 0;
+    ctx.save(); ctx.translate(p.x + bx, p.y - t * 0.12 - hop + dropY); ctx.scale(sc, sc);
+    ctx.globalAlpha = 1 - bot.fall * 0.6;
+    var s = t * 0.36;
+    // shadow
+    ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(0, s * 1.05 + hop, s * 0.8, s * 0.22, 0, 0, 7); ctx.fill();
+    // direction arrow on the ground
+    ctx.save(); ctx.translate(0, s * 0.2); ctx.rotate(bot.pa);
+    ctx.fillStyle = '#fde047'; ctx.strokeStyle = '#a16207'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, -s * 1.55); ctx.lineTo(s * 0.38, -s * 1.1); ctx.lineTo(-s * 0.38, -s * 1.1); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.restore();
+    // wheels + body
+    ctx.fillStyle = '#334155'; rr(-s * 0.85, s * 0.55, s * 0.5, s * 0.45, s * 0.15); ctx.fill(); rr(s * 0.35, s * 0.55, s * 0.5, s * 0.45, s * 0.15); ctx.fill();
+    var bg = ctx.createLinearGradient(0, -s, 0, s); bg.addColorStop(0, '#60a5fa'); bg.addColorStop(1, '#2563eb');
+    ctx.fillStyle = bg; rr(-s * 0.8, -s * 0.15, s * 1.6, s * 0.85, s * 0.25); ctx.fill();
+    ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(0, s * 0.28, s * 0.14, 0, 7); ctx.fill();
+    // head
+    ctx.fillStyle = '#e2e8f0'; rr(-s * 0.7, -s * 1.05, s * 1.4, s * 0.95, s * 0.3); ctx.fill();
+    ctx.fillStyle = '#0f172a'; rr(-s * 0.55, -s * 0.92, s * 1.1, s * 0.66, s * 0.2); ctx.fill();
+    var lx = DX[bot.d] * s * 0.12, ly = DY[bot.d] * s * 0.06, blink = (time % 3.2) < 0.12 ? 0.2 : 1;
+    ctx.fillStyle = '#4ade80';
+    ctx.beginPath(); ctx.ellipse(-s * 0.22 + lx, -s * 0.6 + ly, s * 0.12, s * 0.14 * blink, 0, 0, 7); ctx.ellipse(s * 0.22 + lx, -s * 0.6 + ly, s * 0.12, s * 0.14 * blink, 0, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(lx, -s * 0.48 + ly, s * 0.14, 0.2, Math.PI - 0.2); ctx.stroke();
+    // antenna
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, -s * 1.05); ctx.lineTo(0, -s * 1.35); ctx.stroke();
+    ctx.fillStyle = running ? (Math.floor(time * 8) % 2 ? '#f43f5e' : '#fde047') : '#f43f5e';
+    ctx.beginPath(); ctx.arc(0, -s * 1.42, s * 0.12, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+
+  /* ---------------------------------------------------------------- boot */
+  var LV = GameLevels.create({
+    id: 'robo-coder', total: TOTAL, theme: 'lab', layout: 'grid', chip: false,
+    title: '🤖 Robo Coder • লেভেল',
+    goal: function (n) {
+      var l = LEVELS[n - 1];
+      var what = n <= 10 ? 'Steps & turns • ধাপ আর মোড়' : n <= 15 ? '🔁 Loops • লুপ' : n <= 20 ? '⭐ Functions • ফাংশন' : n <= 25 ? '🔑 Keys & doors • চাবি আর দরজা' : '🏆 Master coder • মাস্টার';
+      return what + ' · max ' + l.max + ' blocks • সর্বোচ্চ ' + l.max + ' ব্লক';
+    },
+    onPlay: function (n) { startLevel(n); },
+    onClose: function () { if (!bot) $('title').classList.remove('hide'); }
+  });
+  $('mapBtn').onclick = function () { LV.open(); };
+  $('playBtn').onclick = function () { ac(); $('title').classList.add('hide'); LV.open(); };
+  window.addEventListener('resize', layout);
+  if (window.ResizeObserver) new ResizeObserver(layout).observe($('stageWrap'));
+  layout();
+  var qp = /[?&]level=(\d+)/.exec(location.search);
+  if (qp) startLevel(Math.max(1, Math.min(TOTAL, +qp[1])));
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

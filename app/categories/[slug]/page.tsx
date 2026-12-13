@@ -1,20 +1,17 @@
 import { notFound } from 'next/navigation';
-import Link from 'next/link';
 import type { Metadata } from 'next';
-import { ArrowLeft, Gamepad2 } from 'lucide-react';
-import { getGameLibrary, getLibraryCategory } from '@/lib/gameLibrary';
-import { LibraryGameGrid } from '@/components/library/LibraryGameCard';
-import { CategoryCard } from '@/components/portal/CategoryCard';
-import {
-  categoryAccent,
-  gameCountLabel,
-  libraryCategoryHref,
-  libraryGameHref,
-  type LibraryCategory,
-} from '@/types/gameLibrary';
+import { Gamepad2, LayoutGrid } from 'lucide-react';
+import { getCatalog, getCatalogCategory, getCatalogGames } from '@/lib/catalog';
+import { CollectionView } from '@/components/games/CollectionView';
+import { GenreTiles } from '@/components/games/GenreTiles';
+import { PageHeader } from '@/components/games/PageHeader';
+import { SectionHeader } from '@/components/games/SectionHeader';
+import { GENRE_ICONS } from '@/components/games/icons';
+import { GENRES } from '@/data/collections';
+import { genresWithGames, newGameKeys } from '@/lib/collections';
+import { libraryCategoryHref, libraryGameHref, type LibraryCategory } from '@/types/gameLibrary';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { CATEGORY_SEO, breadcrumbJsonLd, itemListJsonLd, pageMetadata } from '@/lib/seo';
-import { AdvertisementPlaceholder } from '@/components/portal/AdvertisementPlaceholder';
 
 type Params = Promise<{ slug: string }>;
 
@@ -26,7 +23,7 @@ function categorySeo(category: LibraryCategory) {
     description:
       override?.description ??
       category.description ??
-      `Play free ${category.name.toLowerCase()} games for kids on BrightPlay: ${category.games
+      `Play free ${category.name.toLowerCase()} games for kids on KiduLand: ${category.games
         .map((g) => g.title)
         .join(', ')}.`,
     image: override?.image,
@@ -34,25 +31,33 @@ function categorySeo(category: LibraryCategory) {
 }
 
 export function generateStaticParams() {
-  return getGameLibrary().map((c) => ({ slug: c.slug }));
+  return getCatalog().map((c) => ({ slug: c.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { slug } = await params;
-  const category = getLibraryCategory(slug);
+  const category = getCatalogCategory(slug);
   if (!category) return {};
   return pageMetadata({ ...categorySeo(category), path: libraryCategoryHref(category.slug) });
 }
 
 export default async function CategoryDetailPage({ params }: { params: Params }) {
   const { slug } = await params;
-  const category = getLibraryCategory(slug);
+  const category = getCatalogCategory(slug);
   if (!category) notFound();
 
-  const otherCategories = getGameLibrary().filter((c) => c.slug !== category.slug);
+  const allGames = getCatalogGames();
+  const newKeys = [...newGameKeys(allGames)];
+  // A folder category may share its look with a genre tile (Racing, Educational)
+  const genre = GENRES.find((g) => g.categorySlug === category.slug);
+  const Icon = genre ? GENRE_ICONS[genre.icon] : Gamepad2;
+  const seo = categorySeo(category);
+  const otherGenres = genresWithGames(allGames)
+    .filter((g) => g.genre.categorySlug !== category.slug)
+    .map(({ genre: g, games }) => ({ genre: g, count: games.length }));
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+    <div className="px-4 sm:px-6 lg:px-8 pt-5 sm:pt-6 pb-4">
       <JsonLd
         data={[
           breadcrumbJsonLd([
@@ -61,65 +66,38 @@ export default async function CategoryDetailPage({ params }: { params: Params })
             { name: category.name, path: libraryCategoryHref(category.slug) },
           ]),
           itemListJsonLd(
-            categorySeo(category).title,
+            seo.title,
             libraryCategoryHref(category.slug),
             category.games.map((g) => ({ name: g.title, path: libraryGameHref(g) })),
           ),
         ]}
       />
-      <Link
-        href="/categories"
-        className="inline-flex items-center gap-1.5 text-sm font-semibold text-subtle hover:text-link transition-colors mb-6"
-      >
-        <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-        <span>All Categories</span>
-      </Link>
 
-      <section className="bg-surface rounded-2xl border border-line p-6 sm:p-8 shadow-[0_2px_12px_rgba(23,37,84,0.04)] mb-10">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-          <div className="space-y-3 min-w-0">
-            <p className="text-xs font-semibold text-link">Category Collection</p>
-            <h1 className="font-display uppercase text-3xl sm:text-4xl font-bold text-ink break-words">
-              {category.name}
-            </h1>
-            {category.description && (
-              <p className="text-sm sm:text-base text-subtle leading-relaxed max-w-2xl">{category.description}</p>
-            )}
-          </div>
-          <div className={`w-full sm:w-auto sm:min-w-[220px] rounded-2xl border border-line p-5 flex items-center gap-4 shrink-0 ${categoryAccent(category.slug)}`}>
-            <div className="w-14 h-14 rounded-xl bg-surface shadow-xs flex items-center justify-center shrink-0">
-              <Gamepad2 className="w-7 h-7" aria-hidden="true" />
-            </div>
-            <div>
-              <p className="font-heading text-2xl font-bold text-ink tabular-nums">{category.games.length}</p>
-              <p className="text-xs font-medium text-subtle">
-                {category.games.length === 1 ? 'Playable game' : 'Playable games'}
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
+      <PageHeader
+        icon={<Icon className="h-7 w-7 sm:h-8 sm:w-8" strokeWidth={2.2} />}
+        colors={genre?.colors}
+        title={category.name}
+        accent="Games"
+        count={category.games.length}
+        description={category.description ?? seo.description}
+        breadcrumb={[
+          { href: '/', label: 'Home' },
+          { href: '/categories', label: 'Categories' },
+        ]}
+      />
 
-      <section aria-label={`${category.name} games`} className="mb-12">
-        <div className="flex items-center justify-between mb-5">
-          <h2 className="font-heading text-2xl font-bold text-ink">Games in {category.name}</h2>
-          <span className="text-xs sm:text-sm text-subtle font-mono tabular-nums">
-            {gameCountLabel(category.games.length)}
-          </span>
-        </div>
-        <LibraryGameGrid games={category.games} priorityCount={4} showCategory={false} ads={3} />
-      </section>
+      <CollectionView games={category.games} newKeys={newKeys} excludeGenre={genre?.slug} />
 
-      <AdvertisementPlaceholder variant="banner" />
-
-      {otherCategories.length > 0 && (
-        <section aria-label="Other categories" className="mt-12">
-          <h2 className="font-heading text-xl sm:text-2xl font-bold text-ink mb-5">Other Categories</h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-4">
-            {otherCategories.map((c, idx) => (
-              <CategoryCard key={c.slug} category={c} index={idx} />
-            ))}
-          </div>
+      {otherGenres.length > 0 && (
+        <section aria-labelledby="more-categories-heading" className="mt-12">
+          <SectionHeader
+            id="more-categories-heading"
+            icon={<LayoutGrid className="h-7 w-7 text-kl-violet" strokeWidth={2.4} />}
+            title="More"
+            accent="Categories"
+            href="/categories"
+          />
+          <GenreTiles genres={otherGenres} />
         </section>
       )}
     </div>

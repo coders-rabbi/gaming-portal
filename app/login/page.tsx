@@ -74,7 +74,7 @@ export default function LoginPage() {
             <div className="pt-2 flex flex-col gap-2">
               <Link
                 href="/dashboard"
-                className="inline-flex items-center justify-center h-10 rounded-xl bg-[#FFD54F] text-[#172554] text-sm font-semibold hover:bg-[#FFC928] transition-colors"
+                className="inline-flex items-center justify-center h-10 rounded-xl bg-kl-violet text-white text-sm font-semibold hover:bg-[#9D74F8] transition-colors"
               >
                 Open Learner Dashboard
               </Link>
@@ -147,7 +147,7 @@ export default function LoginPage() {
 
             <Button
               type="submit"
-              className="w-full h-11 rounded-xl bg-[#FFD54F] hover:bg-[#FFC928] text-[#172554] font-semibold cursor-pointer"
+              className="w-full h-11 rounded-xl bg-kl-violet hover:bg-[#9D74F8] text-white font-semibold cursor-pointer"
             >
               Sign In
             </Button>
@@ -174,7 +174,7 @@ export default function LoginPage() {
         )}
 
         <p className="mt-6 text-center text-sm text-subtle">
-          New to BrightPlay?{' '}
+          New to KiduLand?{' '}
           <Link href="/signup" className="font-semibold text-link hover:underline">
             Create an account
           </Link>

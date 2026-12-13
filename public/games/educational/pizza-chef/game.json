@@ -1,0 +1,13 @@
+{
+  "title": "Pizza Fraction Chef",
+  "description": "Run your own pizza shop! Customers order pizzas like \"½ mushroom, ¼ olives\" — cut the pizza into equal slices, add the right toppings and serve before they lose patience. Learn halves, quarters, thirds, sixths, eighths and equivalent fractions across 25 days. ভগ্নাংশ পিৎজা শেফ: ক্রেতা যেমন চায় তেমন ভাগ করে পিৎজা বানাও!",
+  "howToPlay": [
+    "Read the order: each topping comes with a fraction of the pizza. • অর্ডারে প্রতিটি টপিংয়ের ভগ্নাংশ দেখো।",
+    "1 ✂️ Cut the pizza into 2, 3, 4, 6 or 8 equal slices. • পিৎজা সমান ভাগে কাটো।",
+    "2 Pick a topping and tap slices to add it (🧽 removes it). • টপিং বেছে স্লাইসে টোকা দাও।",
+    "3 🛎️ Serve! 2/4 counts the same as 1/2: equivalent fractions work. • ২/৪ আর ১/২ একই!",
+    "Serve before the patience bar runs out or the customer leaves. • ধৈর্যের দাগ শেষ হওয়ার আগে পরিবেশন করো।",
+    "Every 5th day is a rush hour with more customers! 🪙 Tips are saved."
+  ],
+  "tags": ["fractions", "math", "pizza", "cooking", "halves", "quarters", "equivalent fractions", "levels", "kids", "bangla"]
+}
