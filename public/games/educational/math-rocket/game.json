@@ -1,0 +1,13 @@
+{
+  "title": "Math Rocket Rescue",
+  "description": "Asteroids are falling on the planet! Blast the one with the right answer — addition, subtraction, times tables and division across 30 levels with a boss every 5th level. অঙ্ক রকেট: সঠিক উত্তরের উল্কা ভেঙে গ্রহ বাঁচাও!",
+  "howToPlay": [
+    "Read the sum at the top. • উপরের অঙ্কটা পড়ো।",
+    "Tap the asteroid with the right answer before it lands. • সঠিক উত্তরের উল্কায় টোকা দাও, মাটিতে পড়ার আগেই।",
+    "Keyboard: ← → to move, Space to fire, or press 1–4. • কিবোর্ডে ← → আর স্পেস, বা ১–৪ চাপো।",
+    "If the right asteroid lands you lose a heart. 3 correct in a row gives a x2 combo! • সঠিক উল্কা পড়ে গেলে একটা হার্ট কমে।",
+    "Catch power-ups: ❤️ extra shield, 🐢 slow time, 💥 clears wrong rocks.",
+    "Every 5th level is a boss fight! • প্রতি ৫ম লেভেলে বস!"
+  ],
+  "tags": ["math", "addition", "subtraction", "multiplication", "division", "space", "rocket", "levels", "kids", "bangla"]
+}

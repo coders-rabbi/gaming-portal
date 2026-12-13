@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1030"/><stop offset="1" stop-color="#2a1660"/></linearGradient>
+    <radialGradient id="neb" cx="0.25" cy="0.3" r="0.6"><stop offset="0" stop-color="#8b5cf6" stop-opacity=".55"/><stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/></radialGradient>
+    <radialGradient id="neb2" cx="0.85" cy="0.2" r="0.5"><stop offset="0" stop-color="#38bdf8" stop-opacity=".4"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></radialGradient>
+    <linearGradient id="pl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d7dceb"/><stop offset="1" stop-color="#7b849a"/></linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cbd5e1"/><stop offset=".45" stop-color="#fff"/><stop offset="1" stop-color="#94a3b8"/></linearGradient>
+    <linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff7ae"/><stop offset=".4" stop-color="#fb923c"/><stop offset="1" stop-color="#f43f5e" stop-opacity="0"/></linearGradient>
+    <radialGradient id="r1" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#c79a74"/><stop offset="1" stop-color="#5c3a22"/></radialGradient>
+    <radialGradient id="r2" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#8fb4c9"/><stop offset="1" stop-color="#2d4a5c"/></radialGradient>
+    <radialGradient id="r3" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#b69ad1"/><stop offset="1" stop-color="#4a2d66"/></radialGradient>
+    <linearGradient id="title" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fde047"/><stop offset=".5" stop-color="#fb923c"/><stop offset="1" stop-color="#f472b6"/></linearGradient>
+    <linearGradient id="trail" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffaa50" stop-opacity="0"/><stop offset="1" stop-color="#ffaa50" stop-opacity=".55"/></linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#sky)"/>
+  <rect width="800" height="450" fill="url(#neb)"/>
+  <rect width="800" height="450" fill="url(#neb2)"/>
+  <g fill="#fff">
+    <circle cx="60" cy="40" r="1.6"/><circle cx="140" cy="120" r="1.2"/><circle cx="230" cy="60" r="2"/><circle cx="330" cy="30" r="1.3"/><circle cx="420" cy="140" r="1.6"/><circle cx="520" cy="70" r="1.2"/><circle cx="610" cy="30" r="2"/><circle cx="700" cy="110" r="1.4"/><circle cx="760" cy="40" r="1.8"/><circle cx="90" cy="230" r="1.3"/><circle cx="700" cy="250" r="1.5"/><circle cx="480" cy="230" r="1.1"/>
+  </g>
+  <circle cx="690" cy="120" r="34" fill="#fbbf24" opacity=".75"/>
+  <ellipse cx="690" cy="120" rx="58" ry="10" fill="none" stroke="#fde68a" stroke-width="4" opacity=".6"/>
+  <!-- asteroids -->
+  <path d="M110 130 L130 90 L180 160 L200 200 Z" fill="url(#trail)"/>
+  <polygon points="150,150 190,140 215,170 205,210 165,222 135,195 132,165" fill="url(#r1)" stroke="#00000055" stroke-width="4"/>
+  <text x="174" y="196" font-family="Arial Rounded MT Bold,Arial,sans-serif" font-weight="900" font-size="38" fill="#fff" stroke="#1b1030" stroke-width="6" paint-order="stroke" text-anchor="middle">12</text>
+  <polygon points="560,165 600,155 628,185 618,228 578,240 548,212 545,182" fill="url(#r2)" stroke="#00000055" stroke-width="4"/>
+  <text x="587" y="212" font-family="Arial Rounded MT Bold,Arial,sans-serif" font-weight="900" font-size="38" fill="#fff" stroke="#1b1030" stroke-width="6" paint-order="stroke" text-anchor="middle">24</text>
+  <polygon points="380,215 412,205 436,230 428,262 396,272 372,250 370,228" fill="url(#r3)" stroke="#00000055" stroke-width="4"/>
+  <text x="403" y="252" font-family="Arial Rounded MT Bold,Arial,sans-serif" font-weight="900" font-size="30" fill="#fff" stroke="#1b1030" stroke-width="6" paint-order="stroke" text-anchor="middle">9</text>
+  <!-- laser + explosion -->
+  <line x1="300" y1="330" x2="185" y2="182" stroke="#fde047" stroke-width="10" stroke-linecap="round" opacity=".9"/>
+  <line x1="300" y1="330" x2="185" y2="182" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+  <g fill="#fde047"><circle cx="210" cy="150" r="6"/><circle cx="140" cy="140" r="5"/><circle cx="225" cy="205" r="4"/><circle cx="130" cy="215" r="5"/></g>
+  <!-- planet -->
+  <ellipse cx="400" cy="760" rx="620" ry="360" fill="#38bdf8" opacity=".25"/>
+  <ellipse cx="400" cy="770" rx="600" ry="350" fill="url(#pl)"/>
+  <g fill="#00000022"><ellipse cx="160" cy="440" rx="40" ry="10"/><ellipse cx="620" cy="438" rx="50" ry="12"/></g>
+  <!-- rocket -->
+  <g transform="translate(300 360) rotate(-18) scale(1.6)">
+    <path d="M-12 28 Q0 75 12 28 Z" fill="url(#fl)"/>
+    <path d="M-16 10 L-30 34 L-14 30 Z M16 10 L30 34 L14 30 Z" fill="#ef4444"/>
+    <path d="M0 -44 C22 -24 18 20 14 32 L-14 32 C-18 20 -22 -24 0 -44 Z" fill="url(#body)"/>
+    <path d="M0 -44 C10 -36 14 -28 15 -22 L-15 -22 C-14 -28 -10 -36 0 -44 Z" fill="#ef4444"/>
+    <circle cx="0" cy="-4" r="9" fill="#1e3a8a"/><circle cx="0" cy="-4" r="6.5" fill="#38bdf8"/><circle cx="-2" cy="-6" r="2.2" fill="#fff" opacity=".8"/>
+  </g>
+  <!-- question card -->
+  <rect x="470" y="300" width="300" height="80" rx="22" fill="#7c3aed" stroke="#ffffff66" stroke-width="4"/>
+  <text x="620" y="356" font-family="Arial Rounded MT Bold,Arial,sans-serif" font-weight="900" font-size="44" fill="#fff" text-anchor="middle">3 × 8 = ?</text>
+  <text x="400" y="62" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="54" fill="url(#title)" stroke="#1b1030" stroke-width="8" paint-order="stroke" text-anchor="middle">MATH ROCKET</text>
+</svg>

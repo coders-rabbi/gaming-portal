@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Safari Science — সাফারি বিজ্ঞান</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #1f6f3b; font-family: "Nunito", "Hind Siliguri", "Segoe UI", system-ui, sans-serif; color: #1c1917; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .hud { position: fixed; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; padding: 8px 10px; gap: 6px; pointer-events: none; z-index: 3; }
+  .hud > div { display: flex; gap: 6px; align-items: center; pointer-events: auto; }
+  .pill { background: rgba(255,255,255,.9); border-radius: 999px; padding: 6px 12px; font-weight: 900; font-size: clamp(12px, 3.2vmin, 15px); white-space: nowrap; box-shadow: 0 3px 0 rgba(0,0,0,.15); }
+  .ib { width: 38px; height: 38px; border-radius: 50%; border: 0; background: rgba(255,255,255,.92); font-size: 17px; cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,.15); }
+  #qcard { position: fixed; left: 50%; top: 54px; transform: translateX(-50%) scale(.9); opacity: 0; pointer-events: none; transition: all .3s cubic-bezier(.2,1.4,.4,1); z-index: 3; width: min(560px, 94vw); background: #fffdf5; border-radius: 24px; padding: 12px 14px 14px; box-shadow: 0 8px 0 #c2a25a, 0 18px 40px rgba(0,0,0,.3); border: 3px solid #f2d78c; text-align: center; }
+  #qcard.show { opacity: 1; transform: translateX(-50%) scale(1); pointer-events: auto; }
+  #qtext { font-size: clamp(17px, 4.6vmin, 24px); font-weight: 900; line-height: 1.2; }
+  #qbn { font-size: clamp(14px, 3.7vmin, 18px); font-weight: 800; color: #9a6b12; margin-top: 2px; }
+  #opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(6px, 2vw, 12px); margin-top: 10px; }
+  .op { border: 0; cursor: pointer; font: inherit; border-radius: 18px; padding: 8px 4px 10px; background: linear-gradient(180deg, #ffffff, #f1f5f9); box-shadow: 0 5px 0 #cbd5e1, 0 8px 16px rgba(0,0,0,.08); transition: transform .1s; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .op:active { transform: translateY(3px); box-shadow: 0 2px 0 #cbd5e1; }
+  .op .e { font-size: clamp(34px, 10vmin, 54px); line-height: 1.1; }
+  .op .t { font-weight: 900; font-size: clamp(12px, 3.3vmin, 15px); line-height: 1.1; }
+  .op .b { font-weight: 800; font-size: clamp(11px, 3vmin, 13px); color: #64748b; }
+  .op.ok { background: linear-gradient(180deg, #bbf7d0, #4ade80); box-shadow: 0 5px 0 #16a34a; animation: pop .35s; }
+  .op.no { background: #e2e8f0; opacity: .5; animation: shake .35s; pointer-events: none; }
+  #fact { margin-top: 10px; background: #ecfccb; border-radius: 14px; padding: 8px 10px; font-weight: 800; font-size: clamp(12px, 3.3vmin, 15px); color: #365314; display: none; }
+  #toast { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(.6); opacity: 0; font-size: clamp(28px, 8vmin, 50px); font-weight: 900; color: #fff; text-shadow: 0 4px 0 rgba(0,0,0,.3); pointer-events: none; transition: all .25s; z-index: 4; white-space: nowrap; }
+  #toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  .screen { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; padding: 20px; text-align: center; background: radial-gradient(circle at 50% 30%, #fef08a, #84cc16 55%, #166534); }
+  .hide { display: none !important; }
+  .logo { font-size: clamp(70px, 17vmin, 120px); animation: bob 2.2s ease-in-out infinite; }
+  h1 { font-size: clamp(36px, 9vmin, 64px); font-weight: 900; line-height: 1; color: #fff; text-shadow: 0 5px 0 #14532d, 0 12px 24px rgba(0,0,0,.3); }
+  .bn { font-size: clamp(18px, 4.6vmin, 26px); font-weight: 900; color: #14532d; margin-top: 8px; }
+  .desc { margin: 12px auto 22px; max-width: 520px; font-size: clamp(14px, 3.4vmin, 17px); color: #052e16; font-weight: 800; line-height: 1.5; }
+  .big { border: 0; cursor: pointer; font: inherit; font-size: clamp(20px, 5vmin, 28px); font-weight: 900; color: #422006; padding: 14px 40px; border-radius: 999px; background: linear-gradient(180deg, #fde047, #f59e0b); box-shadow: 0 8px 0 #b45309, 0 16px 30px rgba(0,0,0,.25); margin: 4px; }
+  .big.alt { background: linear-gradient(180deg, #ffffff, #e2e8f0); box-shadow: 0 8px 0 #94a3b8; color: #14532d; font-size: clamp(16px, 4vmin, 20px); padding: 12px 26px; }
+  .big:active { transform: translateY(5px); }
+  #album { position: fixed; inset: 0; z-index: 11; background: rgba(5,46,22,.88); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .abox { background: #fffdf5; border-radius: 24px; width: min(680px, 96vw); max-height: 90vh; overflow: auto; padding: 16px; text-align: center; }
+  .abox h2 { font-size: clamp(22px, 6vmin, 32px); font-weight: 900; color: #14532d; }
+  .agrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; margin: 14px 0; }
+  .ac { background: #f0fdf4; border-radius: 16px; padding: 8px 4px; border: 2px solid #bbf7d0; }
+  .ac .e { font-size: 40px; }
+  .ac.lock .e { filter: brightness(0) opacity(.25); }
+  .ac .t { font-weight: 900; font-size: 13px; } .ac .b { font-size: 12px; color: #64748b; font-weight: 800; }
+  .wtitle { text-align: left; font-weight: 900; color: #166534; margin-top: 6px; }
+  @keyframes bob { 0%,100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-12px) rotate(4deg); } }
+  @keyframes pop { 0% { transform: scale(1); } 50% { transform: scale(1.12); } 100% { transform: scale(1); } }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud">
+  <div><span class="pill" id="lvl">Level 1</span><span class="pill" id="prog">🐾 0/6</span></div>
+  <div><button class="ib" id="albBtn" title="Animal album" aria-label="Animal album">📒</button><button class="ib" id="mapBtn" title="Level map" aria-label="Level map">🗺️</button><button class="ib" id="sndBtn" aria-label="Sound on or off">🔊</button></div>
+</div>
+<div id="qcard"><div id="qtext"></div><div id="qbn"></div><div id="opts"></div><div id="fact"></div></div>
+<div id="toast"></div>
+
+<div class="screen" id="title">
+  <div>
+    <div class="logo">🚙🦒</div>
+    <h1>Safari Science</h1>
+    <div class="bn">সাফারি বিজ্ঞান</div>
+    <p class="desc">Drive through the jungle, the savanna, the ocean and the icy north. Answer animal questions to rescue them and fill your sticker album!<br>জঙ্গল, মরু, সমুদ্র আর বরফের দেশে ঘুরে প্রাণীদের উদ্ধার করো!</p>
+    <button class="big" id="playBtn">▶ Play • খেলো</button><br>
+    <button class="big alt" id="albBtn2">📒 Album • অ্যালবাম</button>
+  </div>
+</div>
+<div id="album" class="hide"><div class="abox"><h2>📒 My Animal Album • আমার অ্যালবাম</h2><div id="albumBody"></div><button class="big" id="albClose">✓ Close • বন্ধ</button></div></div>
+
+<script src="../../_shared/levels.js"></script>
+<script>
+(function () {
+  'use strict';
+  var FOODS = {
+    banana: ['🍌', 'Bananas', 'কলা'], leaves: ['🌿', 'Leaves & grass', 'পাতা ও ঘাস'], meat: ['🍖', 'Meat', 'মাংস'],
+    nuts: ['🌰', 'Nuts & seeds', 'বাদাম ও বীজ'], bamboo: ['🎋', 'Bamboo', 'বাঁশ'], mice: ['🐭', 'Mice', 'ইঁদুর'],
+    insects: ['🦗', 'Insects', 'পোকামাকড়'], fish: ['🐟', 'Fish', 'মাছ'], krill: ['🦐', 'Tiny shrimp (krill)', 'ছোট চিংড়ি'],
+    jelly: ['🪼', 'Jellyfish', 'জেলিফিশ'], crabs: ['🦀', 'Crabs', 'কাঁকড়া'], seals: ['🦭', 'Seals', 'সিল মাছ'], moss: ['🍄', 'Moss & lichen', 'শৈবাল ও শ্যাওলা']
+  };
+  var HOMES = {
+    jungle: ['🌴', 'Jungle & forest', 'জঙ্গল ও বন'], savanna: ['🏜️', 'Savanna & desert', 'তৃণভূমি ও মরুভূমি'],
+    ocean: ['🌊', 'Ocean', 'সমুদ্র'], ice: ['❄️', 'Icy north', 'বরফের দেশ']
+  };
+  var DIETS = {
+    herb: ['🌿', 'Plant-eater', 'তৃণভোজী'], carn: ['🍖', 'Meat-eater', 'মাংসাশী'], omni: ['🍽️', 'Eats both', 'সর্বভুক']
+  };
+  // [emoji, English, Bangla, food, diet, fun fact EN, fun fact BN]
+  var WORLDS = [
+    { id: 'jungle', name: 'Jungle', bn: 'জঙ্গল', animals: [
+      ['🐒', 'Monkey', 'বানর', 'banana', 'omni', 'Monkeys use their tails like an extra hand!', 'বানর লেজকে বাড়তি হাতের মতো ব্যবহার করে!'],
+      ['🐘', 'Elephant', 'হাতি', 'leaves', 'herb', 'Elephants drink with their trunk like a straw.', 'হাতি শুঁড় দিয়ে পাইপের মতো পানি খায়।'],
+      ['🐅', 'Tiger', 'বাঘ', 'meat', 'carn', 'No two tigers have the same stripes!', 'কোনো দুটো বাঘের ডোরা এক রকম নয়!'],
+      ['🦜', 'Parrot', 'টিয়া পাখি', 'nuts', 'herb', 'Parrots can copy words they hear.', 'টিয়া পাখি শোনা কথা নকল করতে পারে।'],
+      ['🦍', 'Gorilla', 'গরিলা', 'leaves', 'herb', 'Gorillas build a new leafy bed every night.', 'গরিলা প্রতি রাতে পাতা দিয়ে নতুন বিছানা বানায়।'],
+      ['🐼', 'Panda', 'পান্ডা', 'bamboo', 'herb', 'Pandas eat bamboo for about 12 hours a day!', 'পান্ডা দিনে প্রায় ১২ ঘণ্টা বাঁশ খায়!'],
+      ['🐍', 'Snake', 'সাপ', 'mice', 'carn', 'Snakes smell with their tongue.', 'সাপ জিভ দিয়ে গন্ধ পায়।'],
+      ['🦥', 'Sloth', 'স্লথ', 'leaves', 'herb', 'Sloths move so slowly that plants grow on their fur.', 'স্লথ এত ধীরে চলে যে লোমে শ্যাওলা জন্মায়।']
+    ] },
+    { id: 'savanna', name: 'Savanna', bn: 'তৃণভূমি ও মরু', animals: [
+      ['🦁', 'Lion', 'সিংহ', 'meat', 'carn', 'A lion\'s roar can be heard 8 km away!', 'সিংহের গর্জন ৮ কিলোমিটার দূর থেকে শোনা যায়!'],
+      ['🦒', 'Giraffe', 'জিরাফ', 'leaves', 'herb', 'Giraffes are the tallest animals on Earth.', 'জিরাফ পৃথিবীর সবচেয়ে লম্বা প্রাণী।'],
+      ['🦓', 'Zebra', 'জেব্রা', 'leaves', 'herb', 'Zebra stripes help confuse biting flies.', 'জেব্রার ডোরা কামড়ানো মাছিকে বিভ্রান্ত করে।'],
+      ['🐪', 'Camel', 'উট', 'leaves', 'herb', 'A camel\'s hump stores fat, not water.', 'উটের কুঁজে চর্বি জমা থাকে, পানি নয়।'],
+      ['🦂', 'Scorpion', 'বিছা', 'insects', 'carn', 'Scorpions glow under ultraviolet light!', 'অতিবেগুনি আলোয় বিছা জ্বলজ্বল করে!'],
+      ['🦎', 'Lizard', 'টিকটিকি', 'insects', 'carn', 'Some lizards can drop their tail to escape.', 'কিছু টিকটিকি পালাতে লেজ খসিয়ে ফেলে।'],
+      ['🦅', 'Eagle', 'ঈগল', 'mice', 'carn', 'Eagles can see a mouse from very high up.', 'ঈগল অনেক উঁচু থেকেও ইঁদুর দেখতে পায়।'],
+      ['🦏', 'Rhino', 'গণ্ডার', 'leaves', 'herb', 'A rhino\'s horn is made of the same stuff as your nails.', 'গণ্ডারের শিং নখের মতো জিনিস দিয়ে তৈরি।']
+    ] },
+    { id: 'ocean', name: 'Ocean', bn: 'সমুদ্র', animals: [
+      ['🐬', 'Dolphin', 'ডলফিন', 'fish', 'carn', 'Dolphins call each other with special whistles.', 'ডলফিন শিস দিয়ে একে অপরকে ডাকে।'],
+      ['🐋', 'Whale', 'তিমি', 'krill', 'carn', 'The blue whale is the biggest animal ever!', 'নীল তিমি সবচেয়ে বড় প্রাণী!'],
+      ['🦈', 'Shark', 'হাঙর', 'fish', 'carn', 'Sharks keep growing new teeth all their life.', 'হাঙরের সারা জীবন নতুন দাঁত গজায়।'],
+      ['🐢', 'Sea turtle', 'সামুদ্রিক কচ্ছপ', 'jelly', 'omni', 'Sea turtles come back to the beach where they hatched.', 'কচ্ছপ ডিম পাড়তে জন্মের সৈকতে ফিরে আসে।'],
+      ['🐙', 'Octopus', 'অক্টোপাস', 'crabs', 'carn', 'An octopus has three hearts and blue blood!', 'অক্টোপাসের তিনটা হৃদপিণ্ড আর নীল রক্ত!'],
+      ['🦭', 'Seal', 'সিল', 'fish', 'carn', 'Seals can sleep under water.', 'সিল পানির নিচে ঘুমাতে পারে।'],
+      ['🐡', 'Pufferfish', 'পটকা মাছ', 'crabs', 'omni', 'Pufferfish puff up like a balloon when scared.', 'ভয় পেলে পটকা মাছ বেলুনের মতো ফুলে যায়।'],
+      ['🦀', 'Crab', 'কাঁকড়া', 'fish', 'omni', 'Crabs walk sideways!', 'কাঁকড়া পাশাপাশি হাঁটে!']
+    ] },
+    { id: 'ice', name: 'Icy North', bn: 'বরফের দেশ', animals: [
+      ['🐧', 'Penguin', 'পেঙ্গুইন', 'fish', 'carn', 'Penguins cannot fly, but they swim super fast.', 'পেঙ্গুইন উড়তে পারে না, কিন্তু খুব দ্রুত সাঁতার কাটে।'],
+      ['🐻‍❄️', 'Polar bear', 'মেরু ভালুক', 'seals', 'carn', 'Under its white fur, a polar bear has black skin.', 'সাদা লোমের নিচে মেরু ভালুকের চামড়া কালো।'],
+      ['🦌', 'Reindeer', 'বলগা হরিণ', 'moss', 'herb', 'Reindeer can see ultraviolet light.', 'বলগা হরিণ অতিবেগুনি আলো দেখতে পায়।'],
+      ['🐺', 'Wolf', 'নেকড়ে', 'meat', 'carn', 'Wolves live and hunt in family groups called packs.', 'নেকড়েরা দল বেঁধে থাকে ও শিকার করে।'],
+      ['🦉', 'Snowy owl', 'তুষার পেঁচা', 'mice', 'carn', 'Owls can turn their head almost all the way round.', 'পেঁচা মাথা প্রায় পুরো ঘুরিয়ে ফেলতে পারে।'],
+      ['🐇', 'Arctic hare', 'মেরু খরগোশ', 'leaves', 'herb', 'Arctic hares turn white in winter to hide in snow.', 'শীতে মেরু খরগোশ সাদা হয়ে বরফে লুকায়।'],
+      ['🦊', 'Arctic fox', 'মেরু শিয়াল', 'mice', 'omni', 'An arctic fox wraps its fluffy tail around itself like a blanket.', 'মেরু শিয়াল লেজ কম্বলের মতো জড়িয়ে ঘুমায়।'],
+      ['🐳', 'Beluga whale', 'বেলুগা তিমি', 'fish', 'carn', 'Belugas are called "sea canaries" because they sing.', 'বেলুগা গান গায় বলে একে "সমুদ্রের ক্যানারি" বলে।']
+    ] }
+  ];
+  /* Distractors are always clearly wrong: a plant-eater is never offered "insects" as a wrong answer it might eat. */
+  var WRONG_FOOD = {
+    herb: ['meat', 'mice', 'fish', 'seals', 'krill', 'crabs', 'insects'],
+    carn: ['banana', 'leaves', 'nuts', 'bamboo', 'moss'],
+    omni: ['bamboo', 'seals', 'krill', 'moss']
+  };
+  /* Animals that also live somewhere else get no "where does it live" question. */
+  var HOME_AMBIGUOUS = ['Snake', 'Eagle', 'Panda', 'Crab', 'Seal', 'Wolf', 'Reindeer', 'Lizard'];
+  var TOTAL = 24, PER = 6;
+  function worldOf(lv) { return Math.min(3, Math.floor((lv - 1) / PER)); }
+  function isFinale(lv) { return lv % PER === 0; }
+  function typesFor(lv) {
+    var k = (lv - 1) % PER;
+    if (isFinale(lv)) return ['name', 'food', 'home', 'diet'];
+    return k < 2 ? ['name', 'food'] : k < 4 ? ['name', 'food', 'home'] : ['food', 'home', 'diet'];
+  }
+
+  var $ = function (id) { return document.getElementById(id); };
+  var cv = $('c'), ctx = cv.getContext('2d'), W = 0, H = 0, DPR = 1, S = 1;
+  function resize() { DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); S = Math.max(0.6, Math.min(1.3, Math.min(W / 700, H / 700))); }
+
+  /* ---------------------------------------------------------------- sound */
+  var AC = null, muted = false;
+  try { muted = localStorage.getItem('safari-science-muted') === '1'; } catch (e) {}
+  function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } return AC; }
+  function tone(f, d, type, v, f2, delay) {
+    if (muted) return; var a = ac(); if (!a) return;
+    var t = a.currentTime + (delay || 0), o = a.createOscillator(), g = a.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    g.gain.setValueAtTime(v || 0.1, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+    o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + d + 0.02);
+  }
+  var sfx = {
+    honk: function () { tone(330, 0.12, 'square', 0.05); tone(330, 0.18, 'square', 0.05, null, 0.16); },
+    pop: function () { tone(500, 0.12, 'sine', 0.1, 900); },
+    good: function () { [659, 784, 1047].forEach(function (f, i) { tone(f, 0.14, 'triangle', 0.1, null, i * 0.08); }); },
+    bad: function () { tone(220, 0.25, 'square', 0.05, 150); },
+    win: function () { [523, 659, 784, 1047, 1319].forEach(function (f, i) { tone(f, 0.22, 'triangle', 0.1, null, i * 0.1); }); }
+  };
+  function speak(text) { if (muted || !window.speechSynthesis) return; try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = 0.9; speechSynthesis.speak(u); } catch (e) {} }
+  function syncSnd() { $('sndBtn').textContent = muted ? '🔇' : '🔊'; }
+  $('sndBtn').onclick = function () { muted = !muted; syncSnd(); try { localStorage.setItem('safari-science-muted', muted ? '1' : '0'); } catch (e) {} };
+  syncSnd();
+
+  /* ---------------------------------------------------------------- album */
+  var album = {};
+  try { album = JSON.parse(localStorage.getItem('safari-science-album') || '{}') || {}; } catch (e) {}
+  function saveAlbum() { try { localStorage.setItem('safari-science-album', JSON.stringify(album)); } catch (e) {} }
+  function showAlbum() {
+    var html = '', got = 0, all = 0;
+    WORLDS.forEach(function (w) {
+      html += '<div class="wtitle">' + HOMES[w.id][0] + ' ' + w.name + ' • ' + w.bn + '</div><div class="agrid">';
+      w.animals.forEach(function (a) {
+        all++; var has = album[a[1]]; if (has) got++;
+        html += '<div class="ac' + (has ? '' : ' lock') + '"><div class="e">' + a[0] + '</div><div class="t">' + (has ? a[1] : '???') + '</div><div class="b">' + (has ? a[2] : '') + '</div></div>';
+      });
+      html += '</div>';
+    });
+    $('albumBody').innerHTML = '<p style="font-weight:900;color:#166534">' + got + ' / ' + all + ' animals rescued • ' + got + 'টি প্রাণী উদ্ধার</p>' + html;
+    $('album').classList.remove('hide');
+  }
+  $('albBtn').onclick = showAlbum; $('albBtn2').onclick = showAlbum;
+  $('albClose').onclick = function () { $('album').classList.add('hide'); };
+
+  /* ---------------------------------------------------------------- state */
+  var state = 'title', level = 1, wi = 0, qs = [], qi = 0, mistakes = 0, rescued = [];
+  var scroll = 0, speed = 0, driveT = 0, animal = null, time = 0, parts = [], wheelA = 0;
+
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function pickOthers(pool, not, n) { return shuffle(pool.filter(function (x) { return x !== not; })).slice(0, n); }
+
+  function buildQuestions(lv) {
+    var w = worldOf(lv), types = typesFor(lv), pool = [];
+    if (isFinale(lv)) { for (var k = 0; k <= w; k++) WORLDS[k].animals.forEach(function (a) { pool.push({ a: a, w: k }); }); }
+    else WORLDS[w].animals.forEach(function (a) { pool.push({ a: a, w: w }); });
+    pool = shuffle(pool).slice(0, PER);
+    return pool.map(function (p, i) {
+      var type = types[i % types.length], a = p.a;
+      if (type === 'home' && HOME_AMBIGUOUS.indexOf(a[1]) >= 0) type = 'food';
+      var q = { animal: a, world: p.w, type: type };
+      if (type === 'name') {
+        var others = pickOthers(WORLDS[p.w].animals, a, 2);
+        q.text = 'Which one is the ' + a[1] + '?'; q.bn = 'কোনটা ' + a[2] + '?';
+        q.opts = shuffle([a].concat(others)).map(function (o) { return { e: o[0], t: o[1], b: o[2], ok: o === a }; });
+      } else if (type === 'food') {
+        var foods = pickOthers(WRONG_FOOD[a[4]], a[3], 2).concat([a[3]]);
+        q.text = 'What does the ' + a[1] + ' eat?'; q.bn = a[2] + ' কী খায়?';
+        q.opts = shuffle(foods).map(function (f) { return { e: FOODS[f][0], t: FOODS[f][1], b: FOODS[f][2], ok: f === a[3] }; });
+      } else if (type === 'home') {
+        var near = { ocean: 'ice', ice: 'ocean' }[WORLDS[p.w].id];
+        var homes = pickOthers(Object.keys(HOMES).filter(function (h) { return h !== near; }), WORLDS[p.w].id, 2).concat([WORLDS[p.w].id]);
+        q.text = 'Where does the ' + a[1] + ' live?'; q.bn = a[2] + ' কোথায় থাকে?';
+        q.opts = shuffle(homes).map(function (h) { return { e: HOMES[h][0], t: HOMES[h][1], b: HOMES[h][2], ok: h === WORLDS[p.w].id }; });
+      } else {
+        q.text = 'Is the ' + a[1] + ' a plant-eater or a meat-eater?'; q.bn = a[2] + ' কী তৃণভোজী না মাংসাশী?';
+        q.opts = ['herb', 'carn', 'omni'].map(function (d) { return { e: DIETS[d][0], t: DIETS[d][1], b: DIETS[d][2], ok: d === a[4] }; });
+      }
+      return q;
+    });
+  }
+
+  function hud() { $('lvl').textContent = (isFinale(level) ? '🏆 Finale ' : 'Level ') + level; $('prog').textContent = '🐾 ' + rescued.length + '/' + PER; }
+  function toast(t) { var el = $('toast'); el.innerHTML = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(function () { el.classList.remove('show'); }, 800); }
+
+  function startLevel(n) {
+    level = n; wi = worldOf(n); qs = buildQuestions(n); qi = 0; mistakes = 0; rescued = []; animal = null;
+    $('title').classList.add('hide'); $('qcard').classList.remove('show');
+    state = 'drive'; driveT = 1.6; hud(); sfx.honk();
+  }
+  function arrive() {
+    var q = qs[qi];
+    animal = { e: q.animal[0], x: W * 0.74, y: groundY(), t: 0, jump: 0, done: false };
+    state = 'ask'; sfx.pop();
+    setTimeout(function () { if (state === 'ask') showQ(q); }, 500);
+  }
+  function showQ(q) {
+    $('qtext').textContent = q.text; $('qbn').textContent = q.bn; $('fact').style.display = 'none';
+    var box = $('opts'); box.innerHTML = '';
+    q.opts.forEach(function (o) {
+      var b = document.createElement('button'); b.className = 'op';
+      b.innerHTML = '<span class="e">' + o.e + '</span><span class="t">' + o.t + '</span><span class="b">' + o.b + '</span>';
+      b.onclick = function () { answer(o, b, q); };
+      box.appendChild(b);
+    });
+    $('qcard').classList.add('show');
+    speak(q.text);
+  }
+  function answer(o, btn, q) {
+    if (state !== 'ask') return; ac();
+    if (o.ok) {
+      state = 'rescue'; btn.classList.add('ok'); sfx.good();
+      document.querySelectorAll('.op').forEach(function (b) { b.style.pointerEvents = 'none'; });
+      var a = q.animal; album[a[1]] = 1; saveAlbum(); rescued.push(a[0]); hud();
+      $('fact').innerHTML = '💡 ' + a[5] + '<br>' + a[6]; $('fact').style.display = 'block';
+      toast(['Rescued! • উদ্ধার!', 'Great! • দারুণ!', 'Correct! • ঠিক!'][Math.floor(Math.random() * 3)]);
+      burst(animal.x, animal.y - 60 * S, ['#fde047', '#4ade80', '#38bdf8', '#f472b6'], 40);
+      animal.jump = 0.001;
+      setTimeout(function () {
+        $('qcard').classList.remove('show'); qi++;
+        if (qi >= qs.length) { win(); return; }
+        state = 'drive'; driveT = 1.8; sfx.honk();
+      }, 2600);
+    } else {
+      mistakes++; btn.classList.add('no'); sfx.bad();
+    }
+  }
+  function win() {
+    state = 'over'; sfx.win(); confetti();
+    var st = mistakes <= 1 ? 3 : mistakes <= 3 ? 2 : 1;
+    LV.level = level;
+    var next = level < TOTAL && isFinale(level) ? '<br><b style="color:#16a34a">New world unlocked: ' + WORLDS[worldOf(level + 1)].name + ' • ' + WORLDS[worldOf(level + 1)].bn + '!</b>' : '';
+    LV.win(st, 'Rescued ' + rescued.join(' ') + '<br>' + (mistakes === 0 ? 'No mistakes! কোনো ভুল নেই!' : mistakes + ' mistake' + (mistakes > 1 ? 's' : '') + ' • ' + mistakes + 'টি ভুল') + next);
+  }
+
+  /* ---------------------------------------------------------------- scene */
+  function groundY() { return H * 0.78; }
+  function burst(x, y, cols, n) { for (var i = 0; i < n; i++) { var a = Math.random() * 6.28, s = (80 + Math.random() * 200) * S; parts.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 80, life: 1, c: cols[i % cols.length], r: (3 + Math.random() * 4) * S }); } }
+  function confetti() { var cols = ['#f43f5e', '#fde047', '#22c55e', '#38bdf8', '#a855f7']; for (var i = 0; i < 120; i++) parts.push({ x: Math.random() * W, y: -Math.random() * 200, vx: (Math.random() - 0.5) * 60, vy: 100 + Math.random() * 150, life: 3, c: cols[i % 5], r: 4, sq: true }); }
+
+  var last = performance.now();
+  function frame(now) { var dt = Math.min(0.05, (now - last) / 1000); last = now; time += dt; update(dt); draw(); requestAnimationFrame(frame); }
+  function update(dt) {
+    var target = state === 'drive' || state === 'title' ? 240 * S : 0;
+    if (state === 'title') target = 90 * S;
+    speed += (target - speed) * Math.min(1, dt * 3);
+    scroll += speed * dt; wheelA += speed * dt / (18 * S);
+    if (state === 'drive') { driveT -= dt; if (driveT <= 0) arrive(); }
+    if (animal) {
+      animal.t += dt;
+      if (state === 'drive') animal.x -= speed * dt;
+      if (animal.jump > 0) { animal.jump = Math.min(1, animal.jump + dt * 1.2); }
+      if (animal.x < -80) animal = null;
+    }
+    parts = parts.filter(function (p) { p.life -= dt * (p.sq ? 0.4 : 1); p.x += p.vx * dt; p.y += p.vy * dt; if (!p.sq) p.vy += 300 * dt; return p.life > 0 && p.y < H + 30; });
+  }
+
+  var SKY = [['#a7f3d0', '#e0f2fe'], ['#fdba74', '#fef3c7'], ['#7dd3fc', '#e0f2fe'], ['#bfdbfe', '#f8fafc']];
+  function draw() {
+    var w = state === 'title' ? Math.floor(time / 6) % 4 : wi, gY = groundY();
+    var g = ctx.createLinearGradient(0, 0, 0, gY); g.addColorStop(0, SKY[w][0]); g.addColorStop(1, SKY[w][1]);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    // sun
+    ctx.fillStyle = w === 1 ? '#fb923c' : '#fde047'; ctx.globalAlpha = 0.9; ctx.beginPath(); ctx.arc(W * 0.85, gY * 0.25, (w === 1 ? 60 : 40) * S, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+    clouds(w);
+    if (w === 0) jungle(gY); else if (w === 1) savanna(gY); else if (w === 2) ocean(gY); else arctic(gY);
+    drawAnimal(gY);
+    if (w === 2) boat(gY); else jeep(gY, w);
+    parts.forEach(function (p) {
+      ctx.globalAlpha = Math.min(1, p.life * 2); ctx.fillStyle = p.c;
+      if (p.sq) ctx.fillRect(p.x, p.y, p.r * 2, p.r); else { ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }
+    });
+    ctx.globalAlpha = 1;
+    if (w === 3) snow();
+  }
+  function px(f, width) { return -((scroll * f) % width); }
+  function clouds(w) {
+    ctx.fillStyle = 'rgba(255,255,255,' + (w === 1 ? 0.5 : 0.85) + ')';
+    for (var i = 0; i < 5; i++) {
+      var x = ((i * 260 - scroll * 0.08) % (W + 300) + W + 300) % (W + 300) - 150, y = 50 + (i % 3) * 40;
+      ctx.beginPath(); ctx.arc(x, y, 22 * S, 0, 7); ctx.arc(x + 26 * S, y - 10 * S, 28 * S, 0, 7); ctx.arc(x + 56 * S, y, 22 * S, 0, 7); ctx.fill();
+    }
+  }
+  function wave(y, amp, len, f, col, off) {
+    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0, H);
+    for (var x = 0; x <= W + 20; x += 16) ctx.lineTo(x, y - Math.sin((x + scroll * f) / len + (off || 0)) * amp - Math.sin((x + scroll * f) / (len * 0.37)) * amp * 0.35);
+    ctx.lineTo(W, H); ctx.fill();
+  }
+  function repeatDraw(f, gap, fn) { var o = px(f, gap); for (var x = o - gap; x < W + gap; x += gap) fn(x); }
+  function jungle(gY) {
+    wave(gY - 120 * S, 40 * S, 160, 0.15, '#4d9a5a');
+    wave(gY - 60 * S, 30 * S, 120, 0.3, '#2f7d44', 2);
+    repeatDraw(0.55, 210 * S, function (x) { palm(x + 40 * S, gY - 8, 1.1 * S); });
+    ctx.fillStyle = '#7a5230'; ctx.fillRect(0, gY, W, H - gY);
+    ctx.fillStyle = '#9b6b3f'; ctx.fillRect(0, gY, W, 14 * S);
+    repeatDraw(1, 160 * S, function (x) { bush(x, gY + 4 * S, '#22a447'); });
+    repeatDraw(1.3, 130 * S, function (x) { ctx.fillStyle = '#5b3a1e'; ctx.fillRect(x, gY + 40 * S, 30 * S, 6 * S); });
+  }
+  function savanna(gY) {
+    wave(gY - 90 * S, 26 * S, 220, 0.12, '#f4b86b');
+    wave(gY - 40 * S, 18 * S, 150, 0.3, '#e9a052', 1);
+    repeatDraw(0.5, 300 * S, function (x) { acacia(x + 60 * S, gY - 10 * S, S); });
+    repeatDraw(0.8, 240 * S, function (x) { cactus(x + 120 * S, gY + 6 * S, S); });
+    ctx.fillStyle = '#d98f3f'; ctx.fillRect(0, gY, W, H - gY);
+    ctx.fillStyle = '#e6a355'; ctx.fillRect(0, gY, W, 14 * S);
+    repeatDraw(1.2, 90 * S, function (x) { ctx.fillStyle = '#c47a2c'; ctx.beginPath(); ctx.ellipse(x, gY + 50 * S, 12 * S, 4 * S, 0, 0, 7); ctx.fill(); });
+  }
+  function ocean(gY) {
+    repeatDraw(0.15, 420 * S, function (x) { ctx.fillStyle = '#86c98a'; ctx.beginPath(); ctx.ellipse(x + 100 * S, gY - 20 * S, 90 * S, 30 * S, 0, Math.PI, 0); ctx.fill(); palm(x + 100 * S, gY - 40 * S, 0.6 * S); });
+    wave(gY - 10 * S, 8 * S, 60, 0.4, '#38bdf8');
+    wave(gY + 10 * S, 10 * S, 50, 0.8, '#0ea5e9', 1);
+    wave(gY + 40 * S, 8 * S, 40, 1.1, '#0284c7', 2);
+    repeatDraw(1.1, 200 * S, function (x) { ctx.font = Math.round(26 * S) + 'px system-ui'; ctx.globalAlpha = 0.5; ctx.fillStyle = '#000'; ctx.fillText('🐟', x, gY + 90 * S + Math.sin(time * 2 + x) * 6); ctx.globalAlpha = 1; });
+  }
+  function arctic(gY) {
+    ctx.fillStyle = '#cbd5e1';
+    repeatDraw(0.12, 380 * S, function (x) { ctx.beginPath(); ctx.moveTo(x, gY - 20); ctx.lineTo(x + 120 * S, gY - 210 * S); ctx.lineTo(x + 250 * S, gY - 20); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(x + 85 * S, gY - 150 * S); ctx.lineTo(x + 120 * S, gY - 210 * S); ctx.lineTo(x + 155 * S, gY - 150 * S); ctx.fill(); ctx.fillStyle = '#cbd5e1'; });
+    wave(gY - 30 * S, 14 * S, 140, 0.35, '#e2e8f0');
+    repeatDraw(0.6, 280 * S, function (x) { ctx.fillStyle = '#bae6fd'; ctx.beginPath(); ctx.moveTo(x, gY); ctx.lineTo(x + 30 * S, gY - 60 * S); ctx.lineTo(x + 70 * S, gY - 40 * S); ctx.lineTo(x + 90 * S, gY); ctx.fill(); });
+    ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, gY, W, H - gY);
+    ctx.fillStyle = '#e2e8f0'; ctx.fillRect(0, gY + 10 * S, W, 8 * S);
+  }
+  function snow() { ctx.fillStyle = 'rgba(255,255,255,.85)'; for (var i = 0; i < 60; i++) { var x = (i * 97 + time * 20 * (1 + i % 3)) % W, y = (i * 53 + time * 40 * (1 + i % 2)) % H; ctx.beginPath(); ctx.arc(x, y, 2 + (i % 3), 0, 7); ctx.fill(); } }
+  function palm(x, y, s) {
+    ctx.strokeStyle = '#8b5a2b'; ctx.lineWidth = 10 * s; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 14 * s, y - 70 * s, x + 4 * s, y - 130 * s); ctx.stroke();
+    ctx.fillStyle = '#1f9d4c';
+    for (var i = 0; i < 6; i++) { var a = -Math.PI / 2 + (i - 2.5) * 0.55 + Math.sin(time + x) * 0.05; ctx.beginPath(); ctx.ellipse(x + 4 * s + Math.cos(a) * 30 * s, y - 130 * s + Math.sin(a) * 18 * s + 10 * s, 38 * s, 10 * s, a, 0, 7); ctx.fill(); }
+  }
+  function bush(x, y, c) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, 24 * S, Math.PI, 0); ctx.arc(x + 26 * S, y, 30 * S, Math.PI, 0); ctx.arc(x + 54 * S, y, 22 * S, Math.PI, 0); ctx.fill(); }
+  function acacia(x, y, s) { ctx.strokeStyle = '#6b4220'; ctx.lineWidth = 8 * s; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - 70 * s); ctx.lineTo(x - 26 * s, y - 100 * s); ctx.moveTo(x, y - 70 * s); ctx.lineTo(x + 24 * s, y - 104 * s); ctx.stroke(); ctx.fillStyle = '#4d7c0f'; ctx.beginPath(); ctx.ellipse(x, y - 108 * s, 80 * s, 18 * s, 0, 0, 7); ctx.fill(); }
+  function cactus(x, y, s) { ctx.fillStyle = '#3f8f3f'; ctx.fillRect(x - 8 * s, y - 70 * s, 16 * s, 70 * s); ctx.fillRect(x - 26 * s, y - 50 * s, 10 * s, 26 * s); ctx.fillRect(x - 26 * s, y - 30 * s, 22 * s, 8 * s); ctx.fillRect(x + 16 * s, y - 60 * s, 10 * s, 28 * s); ctx.fillRect(x + 4 * s, y - 38 * s, 22 * s, 8 * s); }
+  function drawAnimal(gY) {
+    if (!animal) return;
+    var a = animal, j = a.jump, jeepX = W * 0.26;
+    var x = a.x + (jeepX - a.x) * j, y = gY - 20 * S - Math.sin(Math.min(1, a.t * 3) * Math.PI / 2) * 10 * S - Math.sin(j * Math.PI) * 160 * S;
+    var sc = (1 - j * 0.6) * (0.6 + Math.min(1, a.t * 3) * 0.4) * (1 + Math.sin(a.t * 6) * 0.04);
+    if (j >= 1) return;
+    ctx.save(); ctx.translate(x, y);
+    ctx.fillStyle = 'rgba(0,0,0,.15)'; ctx.beginPath(); ctx.ellipse(0, 26 * S, 44 * S * sc, 10 * S * sc, 0, 0, 7); ctx.fill();
+    ctx.scale(sc, sc);
+    ctx.font = Math.round(96 * S) + 'px "Segoe UI Emoji", "Apple Color Emoji", system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+    ctx.fillStyle = '#000'; ctx.scale(-1, 1); ctx.fillText(a.e, 0, 30 * S); ctx.scale(-1, 1);
+    if (state === 'ask' && j === 0) {
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(46 * S, -96 * S, 40 * S, 22 * S, 0, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(26 * S, -80 * S); ctx.lineTo(18 * S, -64 * S); ctx.lineTo(40 * S, -78 * S); ctx.fill();
+      ctx.fillStyle = '#b91c1c'; ctx.font = '900 ' + Math.round(16 * S) + 'px Nunito, system-ui'; ctx.textBaseline = 'middle'; ctx.fillText('Help!', 46 * S, -96 * S);
+    }
+    ctx.restore();
+  }
+  function jeep(gY, w) {
+    var x = W * 0.26, y = gY + 6 * S, s = S, b = speed > 5 ? Math.sin(time * 18) * 1.5 : 0;
+    ctx.save(); ctx.translate(x, y + b); ctx.scale(s, s);
+    // dust
+    if (speed > 20) { ctx.fillStyle = w === 3 ? 'rgba(255,255,255,.7)' : 'rgba(180,140,90,.35)'; for (var i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(-90 - i * 18 - (time * 80 % 18), -8 - i * 4, 8 + i * 3, 0, 7); ctx.fill(); } }
+    ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(0, 4, 100, 10, 0, 0, 7); ctx.fill();
+    // rescued animals riding in the back
+    ctx.font = '30px "Segoe UI Emoji", system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = '#000';
+    rescued.forEach(function (e, i) { ctx.fillText(e, -60 + (i % 3) * 26, -58 - Math.floor(i / 3) * 18 + Math.sin(time * 6 + i) * 2); });
+    // body
+    ctx.fillStyle = '#65a30d'; rr(-90, -60, 180, 48, 12); ctx.fill();
+    ctx.fillStyle = '#4d7c0f'; rr(-90, -30, 180, 18, 8); ctx.fill();
+    ctx.fillStyle = '#facc15'; ctx.fillRect(-90, -44, 180, 7);
+    // cabin
+    ctx.fillStyle = '#65a30d'; rr(10, -100, 70, 44, 10); ctx.fill();
+    ctx.fillStyle = '#bae6fd'; rr(30, -94, 44, 30, 6); ctx.fill();
+    // driver
+    ctx.font = '28px "Segoe UI Emoji", system-ui'; ctx.fillStyle = '#000'; ctx.fillText('🧒', 52, -64);
+    ctx.fillStyle = '#d6a96b'; ctx.beginPath(); ctx.ellipse(52, -88, 22, 6, 0, 0, 7); ctx.fill(); ctx.fillRect(40, -100, 24, 12);
+    ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(88, -40, 6, 0, 7); ctx.fill();
+    wheel(-55, -6); wheel(55, -6);
+    ctx.restore();
+  }
+  function wheel(x, y) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(wheelA);
+    ctx.fillStyle = '#1f2937'; ctx.beginPath(); ctx.arc(0, 0, 22, 0, 7); ctx.fill();
+    ctx.fillStyle = '#9ca3af'; ctx.beginPath(); ctx.arc(0, 0, 10, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#4b5563'; ctx.lineWidth = 4; for (var i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(i * 1.57) * 20, Math.sin(i * 1.57) * 20); ctx.stroke(); }
+    ctx.restore();
+  }
+  function boat(gY) {
+    var x = W * 0.26, y = gY + 16 * S + Math.sin(time * 2.4) * 4 * S, s = S;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(time * 2) * 0.03); ctx.scale(s, s);
+    ctx.font = '30px "Segoe UI Emoji", system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = '#000';
+    rescued.forEach(function (e, i) { ctx.fillText(e, -50 + (i % 3) * 28, -34 - Math.floor(i / 3) * 18); });
+    ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.moveTo(-100, -30); ctx.lineTo(100, -30); ctx.lineTo(76, 16); ctx.lineTo(-80, 16); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.fillRect(-96, -24, 192, 8);
+    ctx.fillStyle = '#e2e8f0'; rr(20, -76, 56, 46, 8); ctx.fill(); ctx.fillStyle = '#bae6fd'; rr(30, -68, 36, 22, 5); ctx.fill();
+    ctx.font = '26px "Segoe UI Emoji", system-ui'; ctx.fillStyle = '#000'; ctx.fillText('🧒', 48, -42);
+    ctx.fillStyle = 'rgba(255,255,255,.7)'; for (var i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(-110 - i * 16, 10, 6 + i * 2 + Math.sin(time * 8 + i) * 2, 0, 7); ctx.fill(); }
+    ctx.restore();
+  }
+  function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+
+  /* ---------------------------------------------------------------- boot */
+  var LV = GameLevels.create({
+    id: 'safari-science', total: TOTAL, theme: 'road', layout: 'horizontal', chip: false,
+    title: '🚙 Safari Science • লেভেল',
+    names: Array.from({ length: TOTAL }, function (_, i) { var n = i + 1; return isFinale(n) ? '🏆 ' + WORLDS[worldOf(n)].name : WORLDS[worldOf(n)].name; }),
+    goal: function (n) {
+      var w = WORLDS[worldOf(n)], t = typesFor(n), label = { name: 'names নাম', food: 'food খাবার', home: 'homes বাসা', diet: 'diet খাদ্যাভ্যাস' };
+      return HOMES[w.id][0] + ' ' + w.name + ' • ' + w.bn + ' · Rescue 6 animals • ৬টি প্রাণী উদ্ধার করো · ' + t.map(function (k) { return label[k]; }).join(', ') + (isFinale(n) ? ' · 🏆 mixed finale!' : '');
+    },
+    onPlay: function (n) { startLevel(n); },
+    onClose: function () { if (state === 'title') $('title').classList.remove('hide'); }
+  });
+  $('mapBtn').onclick = function () { LV.open(); };
+  $('playBtn').onclick = function () { ac(); $('title').classList.add('hide'); LV.open(); };
+  window.addEventListener('resize', resize); resize();
+  var qp = /[?&]level=(\d+)/.exec(location.search);
+  if (qp) startLevel(Math.max(1, Math.min(TOTAL, +qp[1])));
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

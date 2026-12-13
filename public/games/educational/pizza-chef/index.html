@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Pizza Fraction Chef — পিৎজা শেফ</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #7c2d12; font-family: "Nunito", "Hind Siliguri", "Segoe UI", system-ui, sans-serif; color: #3b1d0f; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+  #app { position: fixed; inset: 0; display: flex; flex-direction: column; }
+  #stage { position: relative; flex: 1 1 auto; min-height: 0; }
+  canvas { display: block; width: 100%; height: 100%; }
+  .hud { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; gap: 6px; pointer-events: none; z-index: 2; }
+  .hud > div { display: flex; gap: 6px; align-items: center; pointer-events: auto; }
+  .pill { background: rgba(255,255,255,.92); border-radius: 999px; padding: 6px 12px; font-weight: 900; font-size: clamp(12px, 3.2vmin, 15px); white-space: nowrap; box-shadow: 0 3px 0 rgba(0,0,0,.2); }
+  .ib { width: 38px; height: 38px; border-radius: 50%; border: 0; background: rgba(255,255,255,.92); font-size: 17px; cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,.2); }
+  #order { position: absolute; top: 54px; left: calc(max(58px, 11%) + 52px); right: max(10px, 12%); z-index: 2; background: #fff; border-radius: 20px; padding: 8px 16px 10px; box-shadow: 0 6px 0 rgba(0,0,0,.18), 0 12px 24px rgba(0,0,0,.2); text-align: center; max-width: 94vw; border: 3px solid #fdba74; }
+  #order::after { content: ''; position: absolute; left: -17px; top: 26px; border: 9px solid transparent; border-right-color: #fdba74; }
+  #otext { font-weight: 900; font-size: clamp(15px, 4.2vmin, 22px); display: flex; flex-wrap: wrap; gap: 4px 10px; justify-content: center; align-items: center; }
+  #obn { font-weight: 800; font-size: clamp(12px, 3.3vmin, 15px); color: #9a3412; margin-top: 2px; }
+  .fr { display: inline-flex; flex-direction: column; align-items: center; line-height: 1; font-weight: 900; vertical-align: middle; margin: 0 2px; color: #c2410c; }
+  .fr b { font-size: .85em; } .fr i { font-style: normal; font-size: .85em; border-top: 2px solid currentColor; padding-top: 1px; }
+  .patience { height: 8px; border-radius: 9px; background: #fde7d3; margin-top: 6px; overflow: hidden; }
+  .patience > div { height: 100%; width: 100%; background: linear-gradient(90deg, #22c55e, #a3e635); transition: width .3s linear, background .3s; }
+  #panel { flex: 0 0 auto; background: linear-gradient(180deg, #fef3c7, #fde68a); padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); box-shadow: 0 -6px 20px rgba(0,0,0,.25); border-top: 4px solid #f59e0b; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; margin-bottom: 6px; }
+  .lab { font-weight: 900; font-size: clamp(12px, 3.2vmin, 14px); color: #92400e; margin-right: 4px; }
+  .b { border: 0; cursor: pointer; font: inherit; font-weight: 900; border-radius: 14px; min-width: clamp(40px, 10vw, 52px); height: clamp(40px, 10vw, 50px); padding: 0 10px; font-size: clamp(15px, 4.3vw, 20px); background: #fff; color: #7c2d12; box-shadow: 0 4px 0 #d97706; }
+  .b:active { transform: translateY(3px); box-shadow: 0 1px 0 #d97706; }
+  .b.on { background: #f97316; color: #fff; box-shadow: 0 4px 0 #9a3412; }
+  .b.serve { background: linear-gradient(180deg, #4ade80, #16a34a); color: #fff; box-shadow: 0 5px 0 #14532d; padding: 0 22px; font-size: clamp(17px, 4.8vw, 22px); }
+  .b small { font-size: 10px; display: block; line-height: 1; opacity: .8; }
+  #toast { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%) scale(.6); opacity: 0; font-size: clamp(18px, 5vmin, 32px); font-weight: 900; color: #fff; text-shadow: 0 3px 0 rgba(0,0,0,.35); pointer-events: none; transition: all .25s; z-index: 3; text-align: center; max-width: 94%; background: rgba(67,20,7,.86); padding: 10px 18px; border-radius: 18px; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+  #toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  .screen { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; padding: 20px; text-align: center; background: radial-gradient(circle at 50% 30%, #fed7aa, #f97316 60%, #9a3412); }
+  .hide { display: none !important; }
+  .logo { font-size: clamp(70px, 17vmin, 120px); animation: spin 6s linear infinite; display: inline-block; }
+  h1 { font-size: clamp(34px, 9vmin, 62px); font-weight: 900; line-height: 1; color: #fff; text-shadow: 0 5px 0 #7c2d12, 0 12px 24px rgba(0,0,0,.3); }
+  .bn { font-size: clamp(18px, 4.6vmin, 26px); font-weight: 900; color: #7c2d12; margin-top: 8px; }
+  .desc { margin: 12px auto 22px; max-width: 520px; font-size: clamp(14px, 3.4vmin, 17px); color: #431407; font-weight: 800; line-height: 1.5; }
+  .big { border: 0; cursor: pointer; font: inherit; font-size: clamp(20px, 5vmin, 28px); font-weight: 900; color: #fff; padding: 14px 44px; border-radius: 999px; background: linear-gradient(180deg, #4ade80, #16a34a); box-shadow: 0 8px 0 #14532d, 0 16px 30px rgba(0,0,0,.25); }
+  .big:active { transform: translateY(5px); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <canvas id="c"></canvas>
+    <div class="hud">
+      <div><span class="pill" id="hearts">❤️❤️❤️</span><span class="pill" id="lvl">Day 1</span><span class="pill" id="coins">🪙 0</span></div>
+      <div><button class="ib" id="mapBtn" title="Level map" aria-label="Level map">🗺️</button><button class="ib" id="sndBtn" aria-label="Sound on or off">🔊</button></div>
+    </div>
+    <div id="order" class="hide"><div id="otext"></div><div id="obn"></div><div class="patience"><div id="pat"></div></div></div>
+    <div id="toast"></div>
+  </div>
+  <div id="panel">
+    <div class="row"><span class="lab">1 ✂️ Cut into • কাটো</span><span id="cuts"></span></div>
+    <div class="row"><span class="lab">2 Topping • টপিং</span><span id="tops"></span></div>
+    <div class="row"><button class="b" id="clearBtn" title="Start again • আবার শুরু">🔄</button><button class="b serve" id="serveBtn">🛎️ Serve • পরিবেশন</button></div>
+  </div>
+</div>
+
+<div class="screen" id="title">
+  <div>
+    <div class="logo">🍕</div>
+    <h1>Pizza Fraction Chef</h1>
+    <div class="bn">ভগ্নাংশ পিৎজা শেফ</div>
+    <p class="desc">Customers want pizzas like "½ mushroom, ¼ olives"! Cut the pizza into equal slices, add toppings and serve it right.<br>ক্রেতা যেমন চায় তেমন ভাগ করে টপিং দাও — খেলতে খেলতে ভগ্নাংশ শেখো!</p>
+    <button class="big" id="playBtn">▶ Play • খেলো</button>
+  </div>
+</div>
+
+<script src="../../_shared/levels.js"></script>
+<script>
+(function () {
+  'use strict';
+  var TOPS = {
+    cheese: { e: '🧀', en: 'cheese', bn: 'পনির' },
+    pepperoni: { e: '🔴', en: 'pepperoni', bn: 'পেপারোনি' },
+    mushroom: { e: '🍄', en: 'mushroom', bn: 'মাশরুম' },
+    olive: { e: '🫒', en: 'olives', bn: 'জলপাই' },
+    pepper: { e: '🫑', en: 'peppers', bn: 'ক্যাপসিকাম' }
+  };
+  var TOP_KEYS = Object.keys(TOPS);
+  var TOTAL = 25;
+  function isRush(lv) { return lv % 5 === 0; }
+  function cfg(lv) {
+    var c = {
+      cuts: lv <= 5 ? [2, 4] : lv <= 10 ? [2, 3, 4, 6] : [2, 3, 4, 6, 8],
+      customers: isRush(lv) ? 5 : 3 + Math.floor(lv / 8),
+      patience: (isRush(lv) ? 34 : 48) - lv * 0.6,
+      tops: lv <= 10 ? 1 : lv <= 20 ? 2 : 3
+    };
+    if (lv <= 2) c.dens = [2];
+    else if (lv <= 5) c.dens = [2, 4];
+    else if (lv <= 10) c.dens = [3, 6, 2];
+    else if (lv <= 15) c.dens = [2, 4, 3, 6];
+    else if (lv <= 20) c.dens = [4, 6, 8, 2];
+    else c.dens = [8, 4, 6, 3];
+    c.equiv = lv >= 16; // orders like 2/4 that are best cut into 2 or 8
+    return c;
+  }
+  function gcd(a, b) { return b ? gcd(b, a % b) : a; }
+  function ri(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+
+  /* An order: a list of {top, n, d} whose total is at most 1, cuttable with one of the allowed slice counts. */
+  function makeOrder(c) {
+    for (var tries = 0; tries < 200; tries++) {
+      var d = c.dens[ri(0, c.dens.length - 1)];
+      var cut = c.cuts.filter(function (k) { return k % d === 0; });
+      if (!cut.length) continue;
+      var k = Math.min(c.tops, d);
+      var tops = shuffle(TOP_KEYS.slice()).slice(0, k), left = d, items = [];
+      for (var i = 0; i < tops.length && left > 0; i++) {
+        var maxN = left - (tops.length - 1 - i);
+        if (maxN < 1) break;
+        var n = i === tops.length - 1 && Math.random() < 0.5 ? ri(1, maxN) : ri(1, Math.max(1, Math.min(maxN, Math.ceil(d / 2))));
+        items.push({ top: tops[i], n: n, d: d }); left -= n;
+      }
+      if (!items.length) continue;
+      // simplest form, unless we want to teach equivalence (then sometimes show the unsimplified one)
+      items.forEach(function (it) { var g = gcd(it.n, it.d); if (!(c.equiv && Math.random() < 0.5)) { it.n /= g; it.d /= g; } });
+      if (items.length === 1 && items[0].n === items[0].d && Math.random() < 0.7) continue; // rarely "whole pizza"
+      return items;
+    }
+    return [{ top: 'cheese', n: 1, d: 2 }];
+  }
+
+  var $ = function (id) { return document.getElementById(id); };
+  var cv = $('c'), ctx = cv.getContext('2d'), W = 0, H = 0, DPR = 1;
+
+  /* ---------------------------------------------------------------- sound */
+  var AC = null, muted = false;
+  try { muted = localStorage.getItem('pizza-chef-muted') === '1'; } catch (e) {}
+  function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } return AC; }
+  function tone(f, d, type, v, f2, delay) {
+    if (muted) return; var a = ac(); if (!a) return;
+    var t = a.currentTime + (delay || 0), o = a.createOscillator(), g = a.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    g.gain.setValueAtTime(v || 0.1, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+    o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + d + 0.02);
+  }
+  var sfx = {
+    cut: function () { tone(1400, 0.08, 'sawtooth', 0.04, 500); },
+    plop: function () { tone(260, 0.1, 'sine', 0.12, 520); },
+    bell: function () { tone(1568, 0.5, 'sine', 0.1); tone(2093, 0.4, 'sine', 0.06, null, 0.02); },
+    coin: function () { tone(988, 0.08, 'square', 0.05); tone(1319, 0.2, 'square', 0.05, null, 0.08); },
+    bad: function () { tone(200, 0.3, 'square', 0.06, 130); },
+    angry: function () { tone(160, 0.5, 'sawtooth', 0.08, 90); },
+    win: function () { [523, 659, 784, 1047, 1319].forEach(function (f, i) { tone(f, 0.22, 'triangle', 0.1, null, i * 0.1); }); },
+    lose: function () { [392, 330, 262].forEach(function (f, i) { tone(f, 0.3, 'triangle', 0.08, null, i * 0.18); }); }
+  };
+  function syncSnd() { $('sndBtn').textContent = muted ? '🔇' : '🔊'; }
+  $('sndBtn').onclick = function () { muted = !muted; syncSnd(); try { localStorage.setItem('pizza-chef-muted', muted ? '1' : '0'); } catch (e) {} };
+  syncSnd();
+
+  /* ---------------------------------------------------------------- state */
+  var state = 'title', level = 1, C = cfg(1), hearts = 3, served = 0, mistakes = 0, coins = 0;
+  var order = null, slices = 0, slots = [], tool = 'cheese', patience = 1, cust = null, time = 0, parts = [], cutAnim = 0, hover = -1, seeds = [];
+  try { coins = +localStorage.getItem('pizza-chef-coins') || 0; } catch (e) {}
+
+  function frac(n, d) { return '<span class="fr"><b>' + n + '</b><i>' + d + '</i></span>'; }
+  function hud() {
+    var h = ''; for (var i = 0; i < 3; i++) h += i < hearts ? '❤️' : '🖤';
+    $('hearts').textContent = h;
+    $('lvl').textContent = (isRush(level) ? '🎉 Rush ' : 'Day ') + level + ' • ' + served + '/' + C.customers;
+    $('coins').textContent = '🪙 ' + coins;
+  }
+  function toast(t, c) { var el = $('toast'); el.innerHTML = t; el.style.color = c || '#fff'; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(function () { el.classList.remove('show'); }, 1300); }
+
+  function buildButtons() {
+    var cb = $('cuts'); cb.innerHTML = '';
+    C.cuts.forEach(function (n) {
+      var b = document.createElement('button'); b.className = 'b' + (slices === n ? ' on' : ''); b.textContent = n;
+      b.title = 'Cut into ' + n + ' equal slices • ' + n + ' সমান ভাগ';
+      b.onclick = function () { cut(n); }; cb.appendChild(b);
+    });
+    var tb = $('tops'); tb.innerHTML = '';
+    var keys = TOP_KEYS.slice(); keys.push('plain');
+    keys.forEach(function (k) {
+      var b = document.createElement('button'); b.className = 'b' + (tool === k ? ' on' : '');
+      b.innerHTML = k === 'plain' ? '🧽' : TOPS[k].e; b.title = k === 'plain' ? 'Plain (remove topping) • টপিং মোছো' : TOPS[k].en + ' • ' + TOPS[k].bn;
+      b.onclick = function () { tool = k; sfx.plop(); buildButtons(); }; tb.appendChild(b);
+    });
+  }
+
+  function startLevel(n) {
+    level = n; C = cfg(n); hearts = 3; served = 0; mistakes = 0; parts = [];
+    $('title').classList.add('hide'); state = 'play'; hud(); nextCustomer();
+  }
+  var FACES = ['👦', '👧', '🧒', '👨', '👩', '👴', '👵', '🧑', '👱', '🧔'];
+  function nextCustomer() {
+    order = makeOrder(C); slices = 0; slots = []; patience = 1; tool = order[0].top;
+    cust = { e: FACES[ri(0, FACES.length - 1)], x: -100, t: 0, leaving: 0, mood: 0 };
+    var en = [], bn = [];
+    order.forEach(function (it) { en.push(TOPS[it.top].e + ' ' + frac(it.n, it.d) + ' ' + TOPS[it.top].en); bn.push(TOPS[it.top].bn + ' ' + it.n + '/' + it.d + ' অংশে'); });
+    var used = order.reduce(function (s, it) { return s + it.n / it.d; }, 0);
+    $('otext').innerHTML = 'I want ' + en.join(' + ') + (used < 0.999 ? ' <span style="color:#78716c">(rest plain • বাকিটা সাদা)</span>' : '') + '!';
+    $('obn').textContent = 'আমি চাই: ' + bn.join(', ');
+    $('order').classList.remove('hide');
+    buildButtons(); hud();
+  }
+
+  function cut(n) {
+    if (state !== 'play') return; ac();
+    slices = n; slots = []; seeds = [];
+    for (var i = 0; i < n; i++) { slots.push(null); seeds.push(Math.random() * 1000); }
+    cutAnim = 1; sfx.cut(); buildButtons();
+  }
+  function place(i) {
+    if (state !== 'play' || !slices) { if (!slices) toast('First cut the pizza ✂️ • আগে কাটো'); return; }
+    var v = tool === 'plain' ? null : tool;
+    slots[i] = slots[i] === v ? null : v;
+    sfx.plop(); burstAt(i);
+  }
+
+  function check() {
+    if (!slices) return { ok: false, msg: 'Cut the pizza first! ✂️ • আগে পিৎজা কাটো!' };
+    var counts = {};
+    slots.forEach(function (t) { if (t) counts[t] = (counts[t] || 0) + 1; });
+    for (var i = 0; i < order.length; i++) {
+      var it = order[i], have = counts[it.top] || 0;
+      if (have * it.d !== it.n * slices) {
+        if ((it.n * slices) % it.d !== 0) return { ok: false, msg: 'Can\'t make ' + it.n + '/' + it.d + ' with ' + slices + ' slices — try another cut! • অন্যভাবে কাটো!' };
+        return { ok: false, msg: 'You made ' + have + '/' + slices + ' ' + TOPS[it.top].en + ', I need ' + it.n + '/' + it.d + ' • ' + have + '/' + slices + ' হয়েছে, দরকার ' + it.n + '/' + it.d };
+      }
+      delete counts[it.top];
+    }
+    var extra = Object.keys(counts);
+    if (extra.length) return { ok: false, msg: 'I didn\'t ask for ' + TOPS[extra[0]].en + '! • ' + TOPS[extra[0]].bn + ' চাইনি!' };
+    return { ok: true };
+  }
+  $('serveBtn').onclick = function () {
+    if (state !== 'play') return; ac();
+    var r = check();
+    if (!r.ok) { mistakes++; sfx.bad(); toast(r.msg, '#fde68a'); cust.mood = 1; patience = Math.max(0.05, patience - 0.08); return; }
+    // equivalent-fraction bonus message
+    var eq = order.filter(function (it) { return slices !== it.d; })[0];
+    var tip = Math.round(5 + patience * 10);
+    coins += tip; served++; saveCoins();
+    sfx.bell(); setTimeout(sfx.coin, 250);
+    toast(eq ? '✅ ' + (eq.n * slices / eq.d) + '/' + slices + ' = ' + eq.n + '/' + eq.d + ' — Yummy! +' + tip + '🪙' : 'Yummy! • মজা! +' + tip + '🪙', '#bbf7d0');
+    confettiPizza(); cust.leaving = 0.001; cust.mood = -1; state = 'serving'; hud();
+    setTimeout(function () {
+      if (served >= C.customers) win(); else { state = 'play'; nextCustomer(); }
+    }, 1500);
+  };
+  $('clearBtn').onclick = function () { if (state !== 'play') return; slices = 0; slots = []; sfx.cut(); buildButtons(); };
+  function saveCoins() { try { localStorage.setItem('pizza-chef-coins', coins); } catch (e) {} }
+
+  function customerLeft() {
+    hearts--; sfx.angry(); toast('Too slow! The customer left 😠 • ক্রেতা চলে গেল', '#fecaca'); hud();
+    cust.leaving = 0.001; cust.mood = 2; state = 'serving';
+    setTimeout(function () { if (hearts <= 0) lose(); else { state = 'play'; nextCustomer(); } }, 1400);
+  }
+  function win() {
+    state = 'over'; $('order').classList.add('hide'); setTimeout(sfx.win, 200);
+    var st = hearts === 3 && mistakes <= 1 ? 3 : hearts >= 2 && mistakes <= 4 ? 2 : 1;
+    LV.level = level;
+    LV.win(st, 'Served ' + served + ' happy customers • ' + served + ' জন খুশি ক্রেতা · 🪙 ' + coins +
+      (mistakes ? '<br>' + mistakes + ' wrong pizza' + (mistakes > 1 ? 's' : '') + ' • ' + mistakes + 'টি ভুল' : '<br>Perfect pizzas! সব নিখুঁত!') +
+      (level === 5 ? '<br><b style="color:#7c3aed">Next: thirds & sixths! সামনে তৃতীয়াংশ!</b>' : level === 10 ? '<br><b style="color:#7c3aed">Next: two toppings! সামনে দুই টপিং!</b>' : level === 15 ? '<br><b style="color:#7c3aed">Next: equivalent fractions! সামনে সমতুল ভগ্নাংশ!</b>' : ''));
+  }
+  function lose() { state = 'over'; $('order').classList.add('hide'); setTimeout(sfx.lose, 200); LV.level = level; LV.lose('Served ' + served + ' of ' + C.customers + ' • ' + served + '/' + C.customers + ' জনকে খাইয়েছ'); }
+
+  /* ---------------------------------------------------------------- geometry & input */
+  function pizzaGeom() { var r = Math.max(70, Math.min(W * 0.34, H * 0.3, 210)); return { x: W / 2, y: H * 0.6, r: r }; }
+  function sliceAt(px, py) {
+    var g = pizzaGeom(), dx = px - g.x, dy = py - g.y, d = Math.hypot(dx, dy);
+    if (!slices || d > g.r * 1.05) return -1;
+    var a = Math.atan2(dy, dx) + Math.PI / 2; if (a < 0) a += Math.PI * 2;
+    return Math.floor(a / (Math.PI * 2 / slices)) % slices;
+  }
+  cv.addEventListener('pointerdown', function (e) {
+    ac(); var r = cv.getBoundingClientRect(), i = sliceAt(e.clientX - r.left, e.clientY - r.top);
+    if (i >= 0) place(i); else if (!slices && state === 'play') { var g = pizzaGeom(); if (Math.hypot(e.clientX - r.left - g.x, e.clientY - r.top - g.y) < g.r) toast('First cut the pizza ✂️ • আগে কাটো'); }
+  });
+  cv.addEventListener('pointermove', function (e) { var r = cv.getBoundingClientRect(); hover = sliceAt(e.clientX - r.left, e.clientY - r.top); });
+  window.addEventListener('keydown', function (e) {
+    if (state !== 'play') return;
+    var n = parseInt(e.key, 10); if (C.cuts.indexOf(n) >= 0) cut(n);
+    if (e.key === 'Enter') $('serveBtn').click();
+  });
+
+  /* ---------------------------------------------------------------- draw */
+  function resize() { DPR = Math.min(2, devicePixelRatio || 1); var r = $('stage').getBoundingClientRect(); W = r.width; H = r.height; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); }
+  function burstAt(i) { var g = pizzaGeom(), a = (i + 0.5) * Math.PI * 2 / slices - Math.PI / 2; burst(g.x + Math.cos(a) * g.r * 0.6, g.y + Math.sin(a) * g.r * 0.6, 8, '#fde68a'); }
+  function burst(x, y, n, c) { for (var i = 0; i < n; i++) { var a = Math.random() * 6.28, s = 60 + Math.random() * 120; parts.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 60, life: 0.6, c: c, r: 3 }); } }
+  function confettiPizza() { var g = pizzaGeom(); var cols = ['#f43f5e', '#fde047', '#22c55e', '#38bdf8', '#fb923c']; for (var i = 0; i < 60; i++) { var a = Math.random() * 6.28, s = 100 + Math.random() * 260; parts.push({ x: g.x, y: g.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 120, life: 1.2, c: cols[i % 5], r: 4 }); } }
+
+  var last = performance.now();
+  function frame(now) { var dt = Math.min(0.05, (now - last) / 1000); last = now; time += dt; update(dt); draw(); requestAnimationFrame(frame); }
+  function update(dt) {
+    parts = parts.filter(function (p) { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 400 * dt; return p.life > 0; });
+    if (cutAnim > 0) cutAnim = Math.max(0, cutAnim - dt * 3);
+    if (cust) {
+      cust.t += dt;
+      var target = Math.max(58, W * 0.11);
+      if (cust.leaving > 0) { cust.leaving += dt; cust.x += (cust.mood === 2 ? -1 : 1) * 500 * dt; }
+      else cust.x += (target - cust.x) * Math.min(1, dt * 4);
+    }
+    if (state === 'play') {
+      patience -= dt / C.patience;
+      var p = $('pat'); p.style.width = Math.max(0, patience * 100) + '%';
+      p.style.background = patience > 0.5 ? 'linear-gradient(90deg,#22c55e,#a3e635)' : patience > 0.25 ? 'linear-gradient(90deg,#f59e0b,#fde047)' : 'linear-gradient(90deg,#dc2626,#f87171)';
+      if (cust && cust.mood !== 1) cust.mood = patience < 0.25 ? 1 : 0;
+      if (patience <= 0) customerLeft();
+    }
+  }
+  function draw() {
+    // wall
+    var g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#fff1e6'); g.addColorStop(1, '#fcd9bd');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(234,88,12,.08)'; for (var y = 0; y < H * 0.42; y += 28) for (var x = (y / 28) % 2 ? 14 : 0; x < W; x += 28) ctx.fillRect(x, y, 14, 14);
+    // menu boards + lamps
+    
+    ctx.fillStyle = '#fff'; ctx.font = '900 13px Nunito, system-ui'; ctx.textAlign = 'center';
+    
+    // customer
+    if (cust) {
+      var cy = 104, bob = Math.sin(cust.t * 3) * 3;
+      ctx.font = Math.round(Math.min(76, H * 0.13)) + 'px "Segoe UI Emoji", "Apple Color Emoji", system-ui'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#000';
+      ctx.textAlign = 'center'; ctx.fillText(cust.e, cust.x, cy + bob);
+      ctx.font = '30px "Segoe UI Emoji", system-ui';
+      ctx.fillText(cust.mood === -1 ? '😋' : cust.mood === 2 ? '😠' : cust.mood === 1 ? '😟' : '🙂', cust.x + 30, cy + 46 + bob);
+    }
+    // counter
+    var cTop = H * 0.34;
+    ctx.fillStyle = '#b45309'; ctx.fillRect(0, cTop, W, H - cTop);
+    ctx.fillStyle = '#d97706'; ctx.fillRect(0, cTop, W, 14);
+    ctx.fillStyle = 'rgba(0,0,0,.06)'; for (var k = 0; k < W; k += 60) ctx.fillRect(k, cTop + 14, 2, H);
+    drawPizza();
+    parts.forEach(function (p) { ctx.globalAlpha = Math.min(1, p.life * 2); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); });
+    ctx.globalAlpha = 1;
+  }
+  function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  function rnd(seed) { var s = seed; return function () { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
+  function drawPizza() {
+    var g = pizzaGeom();
+    // board
+    ctx.fillStyle = '#92400e'; ctx.beginPath(); ctx.arc(g.x, g.y + 8, g.r * 1.18, 0, 7); ctx.fill();
+    ctx.fillStyle = '#c2884a'; ctx.beginPath(); ctx.arc(g.x, g.y, g.r * 1.16, 0, 7); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,.08)'; ctx.lineWidth = 2; for (var ring = 0.4; ring < 1.15; ring += 0.18) { ctx.beginPath(); ctx.arc(g.x, g.y, g.r * ring, 0, 7); ctx.stroke(); }
+    // crust + sauce
+    var cg = ctx.createRadialGradient(g.x, g.y, g.r * 0.85, g.x, g.y, g.r); cg.addColorStop(0, '#f5c26b'); cg.addColorStop(1, '#c97b2c');
+    ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(g.x, g.y, g.r, 0, 7); ctx.fill();
+    ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(g.x, g.y, g.r * 0.86, 0, 7); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.beginPath(); ctx.arc(g.x - g.r * 0.2, g.y - g.r * 0.25, g.r * 0.4, 0, 7); ctx.fill();
+    if (slices) {
+      var step = Math.PI * 2 / slices;
+      for (var i = 0; i < slices; i++) {
+        var a0 = -Math.PI / 2 + i * step, a1 = a0 + step;
+        ctx.save(); ctx.beginPath(); ctx.moveTo(g.x, g.y); ctx.arc(g.x, g.y, g.r * 0.86, a0, a1); ctx.closePath(); ctx.clip();
+        if (slots[i]) topping(slots[i], g, a0, a1, seeds[i]);
+        if (i === hover && state === 'play') { ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(g.x - g.r, g.y - g.r, g.r * 2, g.r * 2); }
+        ctx.restore();
+      }
+      // cut lines
+      var cl = 1 - cutAnim;
+      ctx.strokeStyle = '#fef3c7'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+      for (i = 0; i < slices; i++) { var a = -Math.PI / 2 + i * step; ctx.beginPath(); ctx.moveTo(g.x, g.y); ctx.lineTo(g.x + Math.cos(a) * g.r * cl, g.y + Math.sin(a) * g.r * cl); ctx.stroke(); }
+      // slice counters around the board
+      ctx.font = '900 ' + Math.round(Math.max(11, g.r * 0.11)) + 'px Nunito, system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      for (i = 0; i < slices; i++) { var am = -Math.PI / 2 + (i + 0.5) * step; ctx.fillStyle = 'rgba(120,53,15,.85)'; ctx.fillText(i + 1, g.x + Math.cos(am) * g.r * 1.08, g.y + Math.sin(am) * g.r * 1.08); }
+    } else {
+      ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.font = '900 ' + Math.round(g.r * 0.14) + 'px Nunito, system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('✂️ Cut me first!', g.x, g.y - g.r * 0.08); ctx.font = '800 ' + Math.round(g.r * 0.11) + 'px "Hind Siliguri", system-ui'; ctx.fillText('আগে কাটো', g.x, g.y + g.r * 0.12);
+    }
+  }
+  function topping(t, g, a0, a1, seed) {
+    var R = rnd(Math.floor(seed)), r = g.r * 0.86;
+    function pt() { var a = a0 + (0.12 + R() * 0.76) * (a1 - a0), d = r * (0.18 + R() * 0.72); return { x: g.x + Math.cos(a) * d, y: g.y + Math.sin(a) * d }; }
+    var n = Math.max(3, Math.round(16 * (a1 - a0) / Math.PI)), i, p;
+    if (t === 'cheese') {
+      ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(g.x, g.y, r * 0.97, 0, 7); ctx.fill();
+      ctx.fillStyle = '#facc15'; for (i = 0; i < n * 2; i++) { p = pt(); ctx.beginPath(); ctx.arc(p.x, p.y, r * 0.06, 0, 7); ctx.fill(); }
+      ctx.fillStyle = '#fff7ae'; for (i = 0; i < n; i++) { p = pt(); ctx.beginPath(); ctx.ellipse(p.x, p.y, r * 0.05, r * 0.025, R() * 3, 0, 7); ctx.fill(); }
+    } else if (t === 'pepperoni') {
+      for (i = 0; i < n; i++) { p = pt(); ctx.fillStyle = '#991b1b'; ctx.beginPath(); ctx.arc(p.x, p.y, r * 0.11, 0, 7); ctx.fill(); ctx.fillStyle = '#b91c1c'; ctx.beginPath(); ctx.arc(p.x, p.y, r * 0.09, 0, 7); ctx.fill(); ctx.fillStyle = '#7f1d1d'; ctx.beginPath(); ctx.arc(p.x + r * 0.03, p.y - r * 0.02, r * 0.015, 0, 7); ctx.arc(p.x - r * 0.03, p.y + r * 0.03, r * 0.015, 0, 7); ctx.fill(); }
+    } else if (t === 'mushroom') {
+      for (i = 0; i < n; i++) { p = pt(); ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(R() * 6); ctx.fillStyle = '#e7d3b5'; ctx.beginPath(); ctx.arc(0, 0, r * 0.085, Math.PI, 0); ctx.fill(); ctx.fillStyle = '#f5ead8'; ctx.fillRect(-r * 0.025, 0, r * 0.05, r * 0.07); ctx.strokeStyle = '#a8865b'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, r * 0.085, Math.PI, 0); ctx.stroke(); ctx.restore(); }
+    } else if (t === 'olive') {
+      for (i = 0; i < n; i++) { p = pt(); ctx.fillStyle = '#1f2937'; ctx.beginPath(); ctx.arc(p.x, p.y, r * 0.055, 0, 7); ctx.fill(); ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(p.x, p.y, r * 0.022, 0, 7); ctx.fill(); }
+    } else if (t === 'pepper') {
+      ctx.lineWidth = Math.max(2, r * 0.025); ctx.strokeStyle = '#16a34a';
+      for (i = 0; i < n; i++) { p = pt(); ctx.beginPath(); ctx.ellipse(p.x, p.y, r * 0.08, r * 0.05, R() * 3, 0, 7); ctx.stroke(); }
+    }
+  }
+
+  /* ---------------------------------------------------------------- boot */
+  var LV = GameLevels.create({
+    id: 'pizza-chef', total: TOTAL, theme: 'fruit', layout: 'vertical', chip: false,
+    title: '🍕 Pizza Chef • দিন',
+    names: Array.from({ length: TOTAL }, function (_, i) { return isRush(i + 1) ? '🎉 Rush' : 'Day ' + (i + 1); }),
+    goal: function (n) {
+      var c = cfg(n), what = n <= 5 ? 'halves & quarters • অর্ধেক ও চতুর্থাংশ' : n <= 10 ? 'thirds & sixths • তৃতীয়াংশ ও ষষ্ঠাংশ' : n <= 15 ? 'two toppings • দুই টপিং' : n <= 20 ? 'equivalent fractions • সমতুল ভগ্নাংশ' : 'eighths, 3 toppings • অষ্টমাংশ';
+      return what + ' · ' + c.customers + ' customers • ' + c.customers + ' জন ক্রেতা' + (isRush(n) ? ' · 🎉 rush hour!' : '');
+    },
+    onPlay: function (n) { startLevel(n); },
+    onClose: function () { if (state === 'title') $('title').classList.remove('hide'); else if (state === 'paused') state = 'play'; }
+  });
+  $('mapBtn').onclick = function () { if (state === 'play') state = 'paused'; LV.open(); };
+  $('playBtn').onclick = function () { ac(); $('title').classList.add('hide'); LV.open(); };
+  window.addEventListener('resize', resize);
+  if (window.ResizeObserver) new ResizeObserver(resize).observe($('stage'));
+  resize();
+  var qp = /[?&]level=(\d+)/.exec(location.search);
+  if (qp) startLevel(Math.max(1, Math.min(TOTAL, +qp[1])));
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
