@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Breakout</title>
+  <meta name="description" content="Smash every brick with a bouncing ball in this neon brick breaker." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E🧱%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="../../_shared/native-ad.js"></script>
+</head>
+<body>
+  <div class="app">
+    <header class="hud">
+      <div class="stat"><span>Score</span><strong id="score">0</strong></div>
+      <div class="stat"><span>Level</span><strong id="lvl">1</strong></div>
+      <div class="stat"><span>Best</span><strong id="best">0</strong></div>
+      <div class="stat"><span>Lives</span><strong id="lives" aria-label="3 lives">♥♥♥</strong></div>
+      <div class="hud-actions">
+        <button class="hud-btn" id="pauseBtn" type="button" aria-label="Pause" title="Pause (P)">❚❚</button>
+        <button class="hud-btn" id="soundBtn" type="button" aria-label="Mute sound" title="Sound">🔊</button>
+      </div>
+    </header>
+
+    <main class="stage" id="stage">
+      <canvas id="game" aria-label="Breakout game area" role="img"></canvas>
+
+      <section class="overlay" id="startScreen">
+        <div class="panel">
+          <h1 class="title">BREAKOUT</h1>
+          <p class="sub">Bounce the ball, break every brick, and don't let it fall.</p>
+          <ul class="howto">
+            <li><kbd>←</kbd> <kbd>→</kbd> / <kbd>A</kbd> <kbd>D</kbd> or mouse to move</li>
+            <li class="touch-only">Drag anywhere to move the paddle</li>
+            <li><kbd>Space</kbd>, click or tap to launch</li>
+          </ul>
+          <button class="btn" id="startBtn" type="button">Play levels</button>
+        </div>
+      </section>
+
+      <section class="overlay hidden" id="pauseScreen">
+        <div class="panel">
+          <h2 class="title small">Paused</h2>
+          <button class="btn" id="resumeBtn" type="button">Resume</button>
+        </div>
+      </section>
+
+      <section class="overlay hidden" id="endScreen">
+        <div class="panel">
+          <h2 class="title small" id="endTitle">Game over</h2>
+          <p class="final">Score <strong id="finalScore">0</strong></p>
+          <p class="new-best hidden" id="newBest">★ New high score!</p>
+          <button class="btn" id="restartBtn" type="button">Play again</button>
+        </div>
+      </section>
+
+      <p class="launch-hint hidden" id="launchHint">Press <kbd>Space</kbd> or tap to launch</p>
+    </main>
+  </div>
+  <script src="lvmap.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

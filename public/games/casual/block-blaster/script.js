@@ -4,8 +4,8 @@ const ADS = {
   every: 1,          // প্রতি কয়বার বাটন ক্লিকে একবার বিজ্ঞাপন (১ = প্রতিবার, ৩ = প্রতি তিনবারে একবার)
   countdown: 5,      // কত সেকেন্ড পরে "চালিয়ে যান" বাটন সক্রিয় হবে
   height: 320,       // বিজ্ঞাপনের ফ্রেমের উচ্চতা (px)
-  src: "https://bicea.org/21/a9f8edcccd05e377d261fee79a2b7ea8",
-  containerId: "container-a9f8edcccd05e377d261fee79a2b7ea8",
+  src: "https://bauval.org/21/c210f00b5e0462adec9b6b5eefbb22ef",
+  containerId: "container-c210f00b5e0462adec9b6b5eefbb22ef",
 };
 
 const SIZE = 8;

@@ -1,0 +1,129 @@
+*, *::before, *::after { box-sizing: border-box; }
+
+:root {
+  --bg: #060714;
+  --line: rgba(255, 255, 255, 0.08);
+  --fg: #f1f2ff;
+  --muted: #8f94c0;
+  --hot: #f43f5e;
+}
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none;
+}
+
+.app { height: 100%; display: flex; flex-direction: column; }
+
+.hud {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 4vw, 30px);
+  padding: 8px clamp(12px, 3vw, 20px);
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(180deg, #100f26, #0a0a1c);
+}
+.stat { display: flex; flex-direction: column; line-height: 1.1; }
+.stat span { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.stat strong { font-size: clamp(16px, 3.2vw, 21px); font-variant-numeric: tabular-nums; }
+#score { color: #ff7aa2; }
+#lives { color: var(--hot); letter-spacing: 2px; }
+.hud-actions { margin-left: auto; display: flex; gap: 8px; }
+.hud-btn {
+  width: 36px; height: 36px; border-radius: 10px;
+  border: 1px solid var(--line); background: rgba(255, 255, 255, 0.05);
+  color: var(--fg); font-size: 14px; cursor: pointer;
+}
+.hud-btn:hover { background: rgba(255, 255, 255, 0.1); }
+
+.stage { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; padding: clamp(4px, 1.5vw, 12px); }
+canvas { display: block; border-radius: 12px; box-shadow: 0 0 0 1px var(--line), 0 30px 80px -30px rgba(244, 63, 94, 0.35); cursor: none; }
+
+.overlay {
+  position: absolute; inset: 0;
+  display: grid; place-items: center;
+  background: rgba(4, 4, 16, 0.7);
+  backdrop-filter: blur(4px);
+  padding: 16px;
+  z-index: 2;
+  animation: fade 0.25s ease;
+}
+.hidden { display: none !important; }
+.panel {
+  text-align: center;
+  width: min(380px, 100%);
+  background: rgba(16, 15, 38, 0.95);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: clamp(18px, 4vw, 30px);
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.9);
+  animation: pop 0.3s cubic-bezier(.2, 1.2, .4, 1);
+}
+.title {
+  margin: 0;
+  font-size: clamp(32px, 7vw, 48px);
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  background: linear-gradient(90deg, #f43f5e, #f59e0b, #a855f7);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.title.small { font-size: clamp(26px, 6vw, 36px); letter-spacing: 0.04em; }
+.sub { color: var(--muted); font-size: 14px; line-height: 1.5; margin: 10px 0 14px; }
+.howto { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 6px; color: var(--muted); font-size: 13px; }
+kbd {
+  display: inline-block; padding: 1px 6px; border-radius: 6px;
+  border: 1px solid var(--line); border-bottom-width: 2px;
+  background: rgba(255, 255, 255, 0.06); color: var(--fg);
+  font-family: ui-monospace, monospace; font-size: 12px;
+}
+.final { margin: 12px 0 4px; color: var(--muted); font-size: 18px; }
+.final strong { color: var(--fg); font-size: 26px; }
+.new-best { margin: 4px 0 0; color: #fbbf24; font-weight: 800; }
+.btn {
+  margin-top: 12px;
+  border: 0; border-radius: 999px; padding: 12px 28px;
+  font: inherit; font-size: 15px; font-weight: 800;
+  color: #fff; background: linear-gradient(135deg, #f43f5e, #a855f7);
+  box-shadow: 0 10px 30px -10px #f43f5e;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: scale(0.96); }
+
+.launch-hint {
+  position: absolute; bottom: 14%; left: 0; right: 0;
+  text-align: center; margin: 0;
+  font-size: 14px; font-weight: 600; color: rgba(255, 255, 255, 0.75);
+  pointer-events: none;
+  animation: blink 1.4s ease-in-out infinite;
+}
+
+.touch-only { display: none; }
+@media (pointer: coarse) { .touch-only { display: list-item; } }
+
+@keyframes fade { from { opacity: 0; } }
+@keyframes pop { from { transform: scale(0.9); opacity: 0; } }
+@keyframes blink { 50% { opacity: 0.35; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay, .panel, .launch-hint { animation: none; }
+}
+
+/* ── KiduLand portal colours ── */
+:root { --bg: #101426; --fg: #F8FAFC; --muted: #A7B0C5; --hot: #F472B6; --line: rgb(255 255 255 / .1); }
+.hud { background: linear-gradient(180deg, #1C2540, #101426); }
+#score { color: #38BDF8; }
+canvas { box-shadow: 0 0 0 1px var(--line), 0 30px 80px -30px rgb(139 92 246 / .55); }
+.overlay { background: rgb(8 11 26 / .75); }
+.panel { background: rgb(28 37 64 / .97); }
+.title { background: linear-gradient(90deg, #A78BFA, #38BDF8, #F472B6); -webkit-background-clip: text; background-clip: text; }
+.btn { background: linear-gradient(135deg, #8B5CF6, #6D28D9); box-shadow: 0 10px 30px -10px #8B5CF6; }

@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7c5cd6">
+<title>ছবি দেখে গল্প বলি - Story Time</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Hind Siliguri","Noto Sans Bengali","Nirmala UI",system-ui,sans-serif;color:#2f2450;background:linear-gradient(160deg,#fff1d6,#e8e2ff 55%,#d9f2ff)}
+  button{font-family:inherit;cursor:pointer;-webkit-user-select:none;user-select:none}
+  button:focus-visible,textarea:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+  #app{height:100%;height:100dvh;max-width:1000px;margin:0 auto;display:flex;flex-direction:column;gap:8px;padding:8px}
+  header{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+  header h1{margin:0;flex:1;min-width:0;font-size:clamp(14px,3.6vw,21px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  header button{border:0;border-radius:12px;padding:7px 10px;font-weight:800;font-size:13px;color:#fff;background:#7c5cd6;box-shadow:0 3px 0 #53399c;white-space:nowrap}
+  header button:active{transform:translateY(2px)}
+  @media (max-width:430px){header{flex-wrap:wrap}header h1{flex-basis:100%;text-align:center}header button{flex:1}}
+
+  main{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px}
+  #cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;flex:0 0 auto}
+  .card{position:relative;border:4px solid #fff;border-radius:20px;box-shadow:0 5px 14px rgba(60,40,110,.2);height:clamp(112px,24vh,170px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;animation:flip .45s backwards}
+  @keyframes flip{from{transform:rotateY(90deg)}to{transform:none}}
+  .card .role{position:absolute;left:6px;top:5px;background:rgba(255,255,255,.9);border-radius:999px;font-size:11px;font-weight:800;padding:1px 8px}
+  .card .pic{font-size:clamp(46px,min(13vw,13vh),84px);line-height:1.15;border:0;background:none;padding:0;filter:drop-shadow(0 4px 3px rgba(0,0,0,.18))}
+  .card .nm{font-size:clamp(14px,3.6vw,18px);font-weight:800;text-align:center;line-height:1.2;padding:0 4px}
+  .card .swap{position:absolute;right:4px;top:4px;width:28px;height:28px;border-radius:50%;border:0;background:#fff;font-size:14px;padding:0;box-shadow:0 2px 5px rgba(0,0,0,.2)}
+
+  #work{flex:1 0 auto;display:flex;flex-direction:column;gap:8px}
+  #goal{background:#fff;border-radius:14px;padding:6px 10px;font-weight:700;font-size:13.5px;text-align:center}
+  #hint{display:block;font-weight:600;color:#6b5f91;font-size:12.5px}
+  #tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  #tabs button{border:3px solid transparent;border-radius:14px;background:rgba(255,255,255,.65);padding:7px;font-weight:800;font-size:16px;color:#5b4b86}
+  #tabs button.on{background:#fff;border-color:#e8468f;color:#2f2450}
+  .pane{flex:1 0 auto;background:#fff;border-radius:18px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:0 5px 14px rgba(60,40,110,.12)}
+  .pane[hidden],[hidden]{display:none!important}
+
+  #rec{width:84px;height:84px;border-radius:50%;border:6px solid #ffd2e4;background:#e8468f;color:#fff;font-size:34px;flex:0 0 auto}
+  #rec.on{background:#dc2626;animation:pulse 1.2s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(220,38,38,.5)}100%{box-shadow:0 0 0 18px rgba(220,38,38,0)}}
+  #meter{width:min(260px,100%);height:10px;border-radius:9px;background:#eee9fb;overflow:hidden}
+  #meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#48c78e,#ffd54f)}
+  #recMsg{font-weight:700;font-size:14px;text-align:center}
+  #player{width:min(340px,100%);height:40px}
+
+  #chips{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}
+  #chips button{border:0;border-radius:999px;padding:4px 10px;font-size:13.5px;font-weight:700;background:#eee9fb;color:#3d2d70}
+  #chips button.word{background:#ffe9a8;color:#5c3d00}
+  #text{width:100%;flex:1 0 76px;min-height:76px;resize:none;border:3px solid #e4defa;border-radius:14px;padding:8px 10px;font:600 16px/1.6 "Hind Siliguri","Noto Sans Bengali","Nirmala UI",system-ui,sans-serif;color:#2f2450}
+  #count{font-weight:700;font-size:13px;text-align:center}
+
+  .done{border:0;border-radius:14px;padding:9px 22px;font-weight:800;font-size:16px;color:#fff;background:#22a06b;box-shadow:0 4px 0 #157049}
+  .done:disabled{background:#b9b4cc;box-shadow:0 4px 0 #938ea8;cursor:not-allowed}
+
+  /* wide frames (desktop player, phone on its side): pictures left, story right */
+  @media (min-aspect-ratio:5/4){
+    main{display:grid;grid-template-columns:minmax(150px,32%) minmax(0,1fr);grid-template-rows:minmax(0,1fr);overflow:hidden}
+    #cards{grid-template-columns:1fr;grid-template-rows:repeat(3,minmax(84px,1fr));overflow:auto;min-height:0;padding-bottom:4px}
+    .card{height:auto}
+    .card .pic{font-size:clamp(34px,12vh,80px)}
+    .card .nm{font-size:clamp(13px,3.6vh,18px)}
+    #work{overflow:auto;min-height:0}
+  }
+  @media (max-height:520px){
+    #app{gap:5px;padding:5px}
+    header button{padding:4px 8px}
+    #hint{display:none}
+    #goal{padding:3px 8px;font-size:12.5px}
+    #tabs button{padding:3px;font-size:14px}
+    .pane{padding:6px;gap:5px}
+    #rec{width:60px;height:60px;font-size:24px;border-width:4px}
+  }
+
+  /* story book and finish card */
+  .ov{position:fixed;inset:0;z-index:50;background:rgba(30,15,60,.6);display:flex;padding:12px;overflow:auto}
+  .box{margin:auto;width:min(520px,100%);max-height:100%;overflow:auto;background:#fff;border-radius:22px;padding:16px;text-align:center}
+  .box h2{margin:0 0 6px;font-size:22px}
+  .stars{font-size:38px;color:#f5b301;letter-spacing:4px}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+  .btns button,.story button{border:0;border-radius:12px;padding:9px 16px;font-weight:800;font-size:14px;background:#eee9fb;color:#2f2450}
+  .btns button.pri{background:#e8468f;color:#fff}
+  .story{border:2px solid #e4defa;border-radius:14px;padding:10px;margin-top:8px;text-align:left}
+  .story .top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:26px}
+  .story small{font-size:12px;color:#6b5f91;font-weight:700}
+  .story p{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+  .story audio{width:100%;height:38px;margin:6px 0}
+  .party{position:fixed;top:-40px;z-index:60;font-size:26px;pointer-events:none;animation:fall 2.2s linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+  @media (prefers-reduced-motion:reduce){.card,.party,#rec.on{animation:none}.party{display:none}}
+</style>
+<script src="../../_shared/native-ad.js"></script>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1 id="heading">📖 ছবি দেখে গল্প বলি</h1>
+    <button type="button" id="levelsBtn">🗺️ লেভেল</button>
+    <button type="button" id="freeBtn">🎲 ইচ্ছেমতো</button>
+    <button type="button" id="bookBtn">📚 খাতা</button>
+  </header>
+
+  <main>
+    <section id="cards" aria-label="গল্পের তিনটি ছবি"></section>
+
+    <section id="work">
+      <div id="goal"><span id="goalText"></span><span id="hint"></span></div>
+      <div id="tabs" role="tablist">
+        <button type="button" role="tab" id="tabSpeak">🎤 মুখে বলি</button>
+        <button type="button" role="tab" id="tabWrite">✍️ লিখে বলি</button>
+      </div>
+
+      <div class="pane" id="speakPane">
+        <button type="button" id="rec" aria-label="রেকর্ড শুরু">🎤</button>
+        <div id="recMsg" aria-live="polite"></div>
+        <div id="meter" hidden><i></i></div>
+        <audio id="player" controls hidden></audio>
+        <button type="button" class="done" id="speakDone" disabled>✅ গল্প শেষ</button>
+      </div>
+
+      <div class="pane" id="writePane" hidden>
+        <div id="chips"></div>
+        <textarea id="text" maxlength="3000" placeholder="এখানে তোমার গল্প লেখো… যেমন: একদিন …" aria-label="তোমার গল্প"></textarea>
+        <div id="count" aria-live="polite"></div>
+        <button type="button" class="done" id="writeDone" disabled>✅ গল্প শেষ</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="../../_shared/levels.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var bn = GameLevels.bn;
+
+  /* ------------------------------------------------------------ pictures */
+  // one row per level: [who, where, what], each "emoji name"
+  var LEVELS = [
+    ['🐱 বিড়াল', '🏡 বাড়ি', '⚽ বল'],
+    ['👧 মেয়ে', '🌷 বাগান', '🦋 প্রজাপতি'],
+    ['👦 ছেলে', '🏞️ নদী', '⛵ নৌকা'],
+    ['🐶 কুকুর', '🏫 স্কুল', '🎒 ব্যাগ'],
+    ['👵 দাদি', '🌾 গ্রাম', '🥭 আম'],
+    ['🐰 খরগোশ', '🌳 বন', '🥕 গাজর'],
+    ['🐘 হাতি', '🎪 মেলা', '🎈 বেলুন'],
+    ['🦁 সিংহ', '⛰️ পাহাড়', '🐭 ইঁদুর'],
+    ['🐢 কচ্ছপ', '🏖️ সমুদ্রতীর', '🐚 ঝিনুক'],
+    ['👨‍🌾 কৃষক', '🌧️ বৃষ্টি', '🌈 রংধনু'],
+    ['🐒 বানর', '🛒 বাজার', '🍌 কলা'],
+    ['🐟 মাছ', '🌊 সাগর', '💍 আংটি'],
+    ['👩‍🚀 নভোচারী', '🌕 চাঁদ', '🚀 রকেট'],
+    ['🦉 পেঁচা', '🌃 রাত', '🔦 টর্চ'],
+    ['🤖 রোবট', '🏙️ শহর', '🔑 চাবি'],
+    ['🐧 পেঙ্গুইন', '❄️ বরফ', '🍦 আইসক্রিম'],
+    ['🐯 বাঘ', '🛶 খাল', '🍯 মধু'],
+    ['🧚 পরী', '🏰 রাজপ্রাসাদ', '👑 মুকুট'],
+    ['🐉 ড্রাগন', '🌋 আগ্নেয়গিরি', '🥚 ডিম'],
+    ['🧙 জাদুকর', '🏝️ দ্বীপ', '🗺️ মানচিত্র']
+  ];
+  var ROLES = ['কে?', 'কোথায়?', 'কী?'];
+  var BACKS = [
+    'linear-gradient(160deg,#ffe1ee,#ffc2dc)',
+    'linear-gradient(160deg,#d7f3ff,#b3e3ff)',
+    'linear-gradient(160deg,#fff3c4,#ffe08a)'
+  ];
+  var HINTS = [
+    'ভাবো: সে কেমন ছিল? সেখানে কী দেখল?',
+    'ভাবো: প্রথমে কী হলো? তারপর কী হলো?',
+    'ভাবো: কোনো বিপদ হলো? কে সাহায্য করল?',
+    'ভাবো: গল্পের শেষে সবাই কেমন ছিল?',
+    'ভাবো: তুমি সেখানে থাকলে কী করতে?'
+  ];
+  var STARTERS = ['একদিন', 'হঠাৎ', 'তারপর', 'কিন্তু', 'তাই', 'শেষে', '।'];
+
+  function parse(s) {
+    var i = s.indexOf(' ');
+    return { emoji: s.slice(0, i), name: s.slice(i + 1) };
+  }
+  function pick(column, avoid) {
+    var choice;
+    do { choice = LEVELS[Math.floor(Math.random() * LEVELS.length)][column]; } while (avoid && parse(choice).name === avoid);
+    return parse(choice);
+  }
+
+  // longer stories on later levels; every 5th level is a hard one
+  function needSentences(n) { return Math.round(2 + 3 * (n - 1) / 19) + (n % 5 === 0 ? 1 : 0); }
+  function needSeconds(n) { return Math.round(10 + 25 * (n - 1) / 19) + (n % 5 === 0 ? 10 : 0); }
+
+  var level = 0;            // 0 = free play
+  var cards = [];
+  var mode = 'speak';
+  var needS = 2, needT = 10;
+
+  /* ------------------------------------------------------------ cards */
+  function renderCards(only) {
+    var wrap = $('cards');
+    var nodes = cards.map(function (c, i) {
+      if (only !== undefined && only !== i) return wrap.children[i];
+      var card = document.createElement('div');
+      card.className = 'card';
+      card.style.background = BACKS[i];
+      card.style.animationDelay = (only === undefined ? i * 0.12 : 0) + 's';
+      var role = document.createElement('span');
+      role.className = 'role';
+      role.textContent = ROLES[i];
+      var pic = document.createElement('button');
+      pic.type = 'button';
+      pic.className = 'pic';
+      pic.textContent = c.emoji;
+      pic.setAttribute('aria-label', c.name);
+      pic.onclick = function () { say(c.name); };
+      var nm = document.createElement('div');
+      nm.className = 'nm';
+      nm.textContent = c.name;
+      card.appendChild(role);
+      card.appendChild(pic);
+      card.appendChild(nm);
+      if (!level) {
+        var swap = document.createElement('button');
+        swap.type = 'button';
+        swap.className = 'swap';
+        swap.textContent = '🔄';
+        swap.setAttribute('aria-label', 'এই ছবিটা বদলাও');
+        swap.onclick = function () {
+          cards[i] = pick(i, c.name);
+          renderCards(i);
+          renderChips();
+          updateCount();
+        };
+        card.appendChild(swap);
+      }
+      return card;
+    });
+    wrap.replaceChildren.apply(wrap, nodes);
+  }
+
+  function newRound(n) {
+    level = n;
+    cards = n ? LEVELS[n - 1].map(parse) : [pick(0), pick(1), pick(2)];
+    needS = n ? needSentences(n) : 2;
+    needT = n ? needSeconds(n) : 10;
+    $('heading').textContent = n ? '📖 লেভেল ' + bn(n) : '📖 ইচ্ছেমতো গল্প';
+    $('goalText').textContent = '🎯 ৩টি ছবি দিয়ে গল্প বানাও — ' + bn(needS) + 'টি বাক্য লেখো বা ' + bn(needT) + ' সেকেন্ড বলো';
+    $('hint').textContent = HINTS[n ? (n - 1) % HINTS.length : Math.floor(Math.random() * HINTS.length)];
+    resetRecording();
+    $('text').value = '';
+    renderCards();
+    renderChips();
+    updateCount();
+  }
+
+  /* ------------------------------------------------------------ writing */
+  function insert(word) {
+    var t = $('text');
+    var a = t.selectionStart, b = t.selectionEnd;
+    var before = t.value.slice(0, a), after = t.value.slice(b);
+    var add = word;
+    if (word === '।') before = before.replace(/\s+$/, '');
+    else if (before && !/\s$/.test(before)) add = ' ' + add;
+    add += ' ';
+    if (before.length + add.length + after.length > t.maxLength) return;
+    t.value = before + add + after;
+    t.focus();
+    t.selectionStart = t.selectionEnd = before.length + add.length;
+    updateCount();
+  }
+
+  function renderChips() {
+    var list = cards.map(function (c) { return [c.name, 'word']; })
+      .concat(STARTERS.map(function (s) { return [s, '']; }));
+    $('chips').replaceChildren.apply($('chips'), list.map(function (item) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = item[1];
+      b.textContent = item[0];
+      b.onclick = function () { insert(item[0]); };
+      return b;
+    }));
+  }
+
+  // different sentences with at least two words each
+  function countSentences(text) {
+    var seen = {};
+    text.split(/[।.!?\n]+/).forEach(function (s) {
+      var clean = s.trim().replace(/\s+/g, ' ');
+      if (clean.split(' ').length >= 2) seen['s' + clean] = 1;
+    });
+    return Object.keys(seen).length;
+  }
+  function usedWords(text) {
+    return cards.filter(function (c) { return text.indexOf(c.name) !== -1; }).length;
+  }
+  function updateCount() {
+    var text = $('text').value;
+    var s = countSentences(text);
+    $('count').textContent = 'বাক্য: ' + bn(s) + '/' + bn(needS) + ' · ছবির শব্দ: ' + bn(usedWords(text)) + '/৩' +
+      (s < needS && text.trim() ? ' · বাক্যের শেষে । দাও' : '');
+    $('writeDone').disabled = s < needS;
+  }
+  $('text').addEventListener('input', updateCount);
+
+  /* ------------------------------------------------------------ recording */
+  var recorder = null, stream = null, audioCtx = null, timer = 0, meterTimer = 0;
+  var blob = null, blobUrl = '', seconds = 0, session = 0, asking = false;
+
+  function releaseMic() {
+    clearInterval(timer);
+    clearInterval(meterTimer);
+    if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
+    stream = null;
+    if (audioCtx) audioCtx.close().catch(function () {});
+    audioCtx = null;
+    $('meter').hidden = true;
+    $('rec').className = '';
+    $('rec').textContent = '🎤';
+    $('rec').setAttribute('aria-label', 'রেকর্ড শুরু');
+  }
+
+  function resetRecording() {
+    session++;            // anything still running for the old round is ignored
+    asking = false;
+    if (recorder && recorder.state !== 'inactive') recorder.stop();
+    recorder = null;
+    releaseMic();
+    blob = null;
+    seconds = 0;
+    if (blobUrl) URL.revokeObjectURL(blobUrl);
+    blobUrl = '';
+    $('player').removeAttribute('src');
+    $('player').hidden = true;
+    $('speakDone').disabled = true;
+    $('recMsg').textContent = 'বোতামে চাপ দাও, তারপর গল্পটা বলো';
+  }
+
+  function micProblem() {
+    $('recMsg').textContent = 'মাইক্রোফোন পাওয়া যাচ্ছে না। অনুমতি দাও, অথবা "✍️ লিখে বলি" চাপো।';
+  }
+
+  function watchLevel(state) {
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    audioCtx = new Ctx();
+    var analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 512;
+    audioCtx.createMediaStreamSource(stream).connect(analyser);
+    var data = new Uint8Array(analyser.fftSize);
+    $('meter').hidden = false;
+    // setInterval, not requestAnimationFrame: recording must still be heard if the tab is hidden
+    meterTimer = setInterval(function () {
+      analyser.getByteTimeDomainData(data);
+      var peak = 0;
+      for (var i = 0; i < data.length; i++) peak = Math.max(peak, Math.abs(data[i] - 128) / 128);
+      if (audioCtx.state === 'running') {
+        state.samples++;
+        state.peak = Math.max(state.peak, peak);
+      }
+      $('meter').firstElementChild.style.width = Math.min(100, peak * 180) + '%';
+    }, 100);
+  }
+
+  function startRecording() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) return micProblem();
+    resetRecording();
+    asking = true;
+    var mine = session;
+    $('recMsg').textContent = 'মাইক্রোফোন চালু হচ্ছে…';
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (s) {
+      if (mine !== session) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
+      asking = false;
+      stream = s;
+      var chunks = [];
+      var state = { peak: 0, samples: 0 };
+      var started = Date.now();
+      recorder = new MediaRecorder(s);
+      recorder.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); };
+      recorder.onstop = function () {
+        if (mine !== session) return;
+        seconds = Math.floor((Date.now() - started) / 1000);
+        var type = recorder.mimeType;
+        releaseMic();
+        // judge silence only when the microphone was really sampled several times
+        if (state.samples >= 5 && state.peak < 0.02) {
+          seconds = 0;
+          $('recMsg').textContent = 'তোমার গলা শোনা যায়নি। মাইক্রোফোনের কাছে এসে আবার বলো।';
+          return;
+        }
+        blob = new Blob(chunks, { type: type });
+        blobUrl = URL.createObjectURL(blob);
+        $('player').src = blobUrl;
+        $('player').hidden = false;
+        var enough = seconds >= needT;
+        $('speakDone').disabled = !enough;
+        $('recMsg').textContent = enough
+          ? '👏 দারুণ! শুনে দেখো, তারপর "গল্প শেষ" চাপো।'
+          : bn(seconds) + ' সেকেন্ড হলো। আরেকটু বড় করে আবার বলো (' + bn(needT) + ' সেকেন্ড)।';
+      };
+      recorder.start();
+      $('rec').className = 'on';
+      $('rec').textContent = '⏹';
+      $('rec').setAttribute('aria-label', 'রেকর্ড থামাও');
+      watchLevel(state);
+      var tick = function () {
+        var t = Math.floor((Date.now() - started) / 1000);
+        $('recMsg').textContent = '🔴 শুনছি… ' + bn(t) + ' সেকেন্ড' + (t >= needT ? ' ✅' : ' / ' + bn(needT));
+        if (t >= 180) recorder.stop();   // three minutes is plenty
+      };
+      tick();
+      timer = setInterval(tick, 250);
+    }).catch(function () {
+      if (mine !== session) return;
+      asking = false;
+      releaseMic();
+      micProblem();
+    });
+  }
+
+  $('rec').onclick = function () {
+    if (recorder && recorder.state === 'recording') recorder.stop();
+    else if (!asking) startRecording();
+  };
+
+  function setMode(m) {
+    mode = m;
+    if (m !== 'speak' && recorder && recorder.state === 'recording') recorder.stop();
+    $('speakPane').hidden = m !== 'speak';
+    $('writePane').hidden = m !== 'write';
+    [['tabSpeak', 'speak'], ['tabWrite', 'write']].forEach(function (t) {
+      $(t[0]).className = t[1] === m ? 'on' : '';
+      $(t[0]).setAttribute('aria-selected', String(t[1] === m));
+    });
+  }
+  $('tabSpeak').onclick = function () { setMode('speak'); };
+  $('tabWrite').onclick = function () { setMode('write'); };
+
+  /* ------------------------------------------------------------ read aloud */
+  function bnVoice() {
+    if (!window.speechSynthesis) return null;
+    return speechSynthesis.getVoices().filter(function (v) { return /^bn/i.test(v.lang); })[0] || null;
+  }
+  function say(text) {
+    var voice = bnVoice();
+    if (!voice) return;
+    speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.voice = voice;
+    u.lang = voice.lang;
+    u.rate = 0.9;
+    speechSynthesis.speak(u);
+  }
+  if (window.speechSynthesis) speechSynthesis.getVoices();   // voices load lazily
+
+  /* ------------------------------------------------------------ story book */
+  // Kept in IndexedDB on this device only; nothing is uploaded.
+  var memory = [];
+  var dbPromise = new Promise(function (resolve) {
+    try {
+      var req = indexedDB.open('brightplay_story_time', 1);
+      req.onupgradeneeded = function () { req.result.createObjectStore('stories', { keyPath: 'id' }); };
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { resolve(null); };
+    } catch (e) { resolve(null); }
+  });
+
+  function store(run, write) {
+    return dbPromise.then(function (db) {
+      if (!db) return null;
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction('stories', write ? 'readwrite' : 'readonly');
+        var req = run(tx.objectStore('stories'));
+        tx.oncomplete = function () { resolve(req.result); };
+        tx.onerror = tx.onabort = function () { reject(tx.error); };
+      });
+    });
+  }
+  function saveStory(story) {
+    return store(function (s) { return s.put(story); }, true)
+      .then(function (r) { if (r === null) memory.push(story); })
+      .catch(function () { memory.push(story); });
+  }
+  function allStories() {
+    return store(function (s) { return s.getAll(); })
+      .catch(function () { return null; })
+      .then(function (list) { return (list || []).concat(memory).sort(function (a, b) { return b.id - a.id; }); });
+  }
+  function removeStory(id) {
+    memory = memory.filter(function (s) { return s.id !== id; });
+    return store(function (s) { return s['delete'](id); }, true).catch(function () {});
+  }
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function button(label, cls, onClick) {
+    var b = el('button', cls, label);
+    b.type = 'button';
+    b.onclick = onClick;
+    return b;
+  }
+
+  var overlay = null, bookUrls = [];
+  function closeOverlay() {
+    if (window.speechSynthesis) speechSynthesis.cancel();
+    bookUrls.forEach(function (u) { URL.revokeObjectURL(u); });
+    bookUrls = [];
+    if (overlay) overlay.remove();
+    overlay = null;
+    $('app').inert = false;
+  }
+  function openOverlay() {
+    closeOverlay();
+    overlay = el('div', 'ov');
+    var box = el('div', 'box');
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    overlay.appendChild(box);
+    $('app').inert = true;
+    document.body.appendChild(overlay);
+    return box;
+  }
+
+  function openBook() {
+    if (recorder && recorder.state === 'recording') recorder.stop();
+    allStories().then(function (list) {
+      var box = openOverlay();
+      var mine = overlay;
+      box.appendChild(el('h2', '', '📚 আমার গল্পের খাতা'));
+      if (!list.length) box.appendChild(el('p', '', 'এখনো কোনো গল্প নেই। একটা গল্প বানাও!'));
+      list.forEach(function (story) {
+        var item = el('div', 'story');
+        var top = el('div', 'top');
+        top.appendChild(el('span', '', story.pictures.join(' ')));
+        top.appendChild(el('small', '', new Date(story.id).toLocaleDateString('bn-BD')));
+        item.appendChild(top);
+        if (story.text) item.appendChild(el('p', '', story.text));
+        if (story.blob) {
+          var audio = el('audio');
+          audio.controls = true;
+          var url = URL.createObjectURL(story.blob);
+          bookUrls.push(url);
+          audio.src = url;
+          item.appendChild(audio);
+        }
+        if (story.text && bnVoice()) item.appendChild(button('🔊 পড়ে শোনাও', '', function () { say(story.text); }));
+        var sure = false;
+        var del = button('🗑 মুছো', '', function () {
+          if (!sure) { sure = true; del.textContent = 'আবার চাপলে মুছে যাবে'; return; }
+          removeStory(story.id).then(function () { if (overlay === mine) openBook(); });
+        });
+        item.appendChild(del);
+        box.appendChild(item);
+      });
+      var row = el('div', 'btns');
+      var close = button('✕ বন্ধ', 'pri', closeOverlay);
+      row.appendChild(close);
+      box.appendChild(row);
+      close.focus({ preventScroll: true });
+    });
+  }
+
+  function party() {
+    var bits = ['🎉', '⭐', '🎈', '✨', '🌟'];
+    for (var i = 0; i < 22; i++) {
+      var p = el('div', 'party', bits[i % bits.length]);
+      p.style.left = Math.random() * 100 + '%';
+      p.style.animationDelay = Math.random() * 0.8 + 's';
+      document.body.appendChild(p);
+      setTimeout(p.remove.bind(p), 3200);
+    }
+  }
+
+  /* ------------------------------------------------------------ finish */
+  function finish() {
+    var written = mode === 'write';
+    var text = written ? $('text').value.trim() : '';
+    var ratio = written ? countSentences(text) / needS : seconds / needT;
+    var stars = ratio >= 2 || (written && ratio >= 1.5 && usedWords(text) === 3) ? 3 : ratio >= 1.5 ? 2 : 1;
+    saveStory({
+      id: Date.now(),
+      pictures: cards.map(function (c) { return c.emoji; }),
+      text: text,
+      blob: written ? null : blob
+    });
+    $('speakDone').disabled = $('writeDone').disabled = true;   // one save per story
+    party();
+    var note = 'গল্পটা তোমার খাতায় রাখা হলো 📚<br>বড় গল্প বললে বেশি তারা পাবে।';
+    if (level) { LV.win(stars, note); return; }
+    var box = openOverlay();
+    box.appendChild(el('h2', '', '🎉 দারুণ গল্প!'));
+    box.appendChild(el('div', 'stars', '★★★'.slice(0, stars) + '☆☆☆'.slice(0, 3 - stars)));
+    box.appendChild(el('p', '', 'গল্পটা তোমার খাতায় রাখা হলো 📚'));
+    var row = el('div', 'btns');
+    var next = button('🎲 নতুন ছবি', 'pri', function () { closeOverlay(); newRound(0); });
+    row.appendChild(next);
+    row.appendChild(button('📚 খাতা দেখো', '', openBook));
+    box.appendChild(row);
+    next.focus();
+  }
+  $('speakDone').onclick = finish;
+  $('writeDone').onclick = finish;
+
+  /* ------------------------------------------------------------ levels */
+  var LV = GameLevels.create({
+    id: 'story-time',
+    total: LEVELS.length,
+    theme: 'garden',
+    title: '🗺️ গল্পের পথ',
+    names: LEVELS.map(function (row) { return parse(row[1]).name; }),
+    goal: function (n) {
+      return LEVELS[n - 1].map(function (s) { return parse(s).emoji; }).join(' ') + '<br>' +
+        bn(needSentences(n)) + 'টি বাক্য বা ' + bn(needSeconds(n)) + ' সেকেন্ডের গল্প';
+    },
+    onPlay: function (n) { newRound(n); LV.setChip(false); },
+    onClose: function () {}
+  });
+
+  $('levelsBtn').onclick = function () { resetRecording(); LV.open(); };
+  $('freeBtn').onclick = function () { newRound(0); };
+  $('bookBtn').onclick = openBook;
+
+  setMode('speak');
+  newRound(0);
+  LV.open();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="কী বদলাল?">
+<title>কী বদলাল?</title>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9f4ec"/><stop offset="1" stop-color="#fff4d6"/></linearGradient>
+<path id="star" d="M0-34L9-11 34-9 15 7 21 31 0 18-21 31-15 7-34-9-9-11Z" fill="#ffb703"/>
+<g id="balloon"><path d="M0 26q-12 14 4 30" stroke="#2d2257" stroke-width="3" fill="none"/><ellipse cy="-8" rx="26" ry="32" fill="#e8468f"/><path d="M0 22l-7 8h14z" fill="#e8468f"/></g>
+<g id="ball"><circle r="30" fill="#2563eb"/><path d="M-30 0q30 18 60 0M0-30q-18 30 0 60" stroke="#fff" stroke-width="5" fill="none"/></g>
+<g id="tree"><rect x="-7" y="10" width="14" height="28" fill="#92582f"/><circle cy="-8" r="28" fill="#22a06b"/></g>
+</defs>
+<rect width="800" height="450" fill="url(#bg)"/>
+<g fill="#fff" stroke="#0f766e" stroke-width="7"><rect x="55" y="55" width="310" height="260" rx="28"/><rect x="435" y="55" width="310" height="260" rx="28"/></g>
+<g>
+<use href="#star" transform="translate(135 130)"/><use href="#balloon" transform="translate(285 135)"/>
+<use href="#tree" transform="translate(130 245)"/><use href="#ball" transform="translate(285 248)"/>
+<use href="#star" transform="translate(515 130)"/><use href="#balloon" transform="translate(665 135)"/>
+<use href="#tree" transform="translate(510 245)"/>
+</g>
+<circle cx="665" cy="248" r="46" fill="#fff3c4" stroke="#f59e0b" stroke-width="6" stroke-dasharray="14 9"/>
+<text x="665" y="272" font-family="Trebuchet MS,Arial" font-weight="900" font-size="68" fill="#b45309" text-anchor="middle">?</text>
+<circle cx="400" cy="185" r="30" fill="#ffd54f"/><path d="M386 185h26m-10-11l12 11-12 11" stroke="#4a2600" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="400" y="410" font-family="Hind Siliguri,Noto Sans Bengali,Nirmala UI,sans-serif" font-weight="800" font-size="66" fill="#0f3d39" text-anchor="middle">কী বদলাল?</text>
+</svg>

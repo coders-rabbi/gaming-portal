@@ -1,6 +1,6 @@
 import React from 'react';
 import { GameCard, type GameCardVariant } from '@/components/games/GameCard';
-import { AdRow } from '@/components/games/AdRow';
+import { NativeAd } from '@/components/ads/NativeAd';
 import { gameKey, type LibraryGame } from '@/types/gameLibrary';
 
 const COLUMNS: Record<GameCardVariant, string> = {
@@ -43,7 +43,7 @@ export function GameGrid({
             showGenre={showGenre}
           />
           {adAfter !== undefined && idx + 1 === adAfter && idx + 1 < games.length && (
-            <AdRow className="col-span-full my-1" />
+            <NativeAd className="col-span-full my-1" />
           )}
         </React.Fragment>
       ))}

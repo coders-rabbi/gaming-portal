@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#6a4fc8">
+<title>ছায়া মেলাও - Shadow Match</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Hind Siliguri","Noto Sans Bengali","Nirmala UI",system-ui,sans-serif;color:#2d2257;background:linear-gradient(170deg,#ffe9b8,#ffd9ec 55%,#cfe8ff)}
+  button{font-family:inherit;cursor:pointer;touch-action:manipulation}
+  button:focus-visible{outline:4px solid #2563eb;outline-offset:2px}
+  #app{height:100%;height:100dvh;max-width:1000px;margin:0 auto;display:flex;flex-direction:column;gap:8px;padding:8px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+  header{display:flex;align-items:center;gap:7px;flex:0 0 auto}
+  header h1{margin:0;flex:1;min-width:0;font-size:clamp(15px,4vw,21px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  header button{border:0;border-radius:12px;padding:6px 10px;font-weight:800;font-size:14px;color:#fff;background:#6a4fc8;box-shadow:0 3px 0 #47338f;white-space:nowrap}
+  #round{font-weight:800;font-size:13px;background:#fff;border-radius:999px;padding:3px 10px;white-space:nowrap}
+  @media (max-width:430px){.lbl{display:none}}
+
+  #board{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+  .zone{min-height:0;min-width:0;border-radius:20px;padding:8px;display:flex;flex-direction:column;gap:4px}
+  #shadowZone{flex:3 1 0;background:rgba(255,255,255,.55)}
+  #objectZone{flex:2 1 0;background:#fff;box-shadow:0 6px 18px rgba(70,40,120,.15)}
+  .zone h2{margin:0;font-size:13px;text-align:center;color:#6b5a9c;flex:0 0 auto}
+  .grid{flex:1;min-height:0;display:grid;place-content:center;gap:8px}
+  .slot{width:var(--s);height:var(--s);border-radius:18px;display:flex;align-items:center;justify-content:center;padding:0;font-size:calc(var(--s) * .62);line-height:1}
+  .slot span{display:block;pointer-events:none}
+
+  .shadow{border:3px dashed #a99bd6;background:#fdfcff}
+  .shadow span{filter:brightness(0);opacity:.82;transition:transform .45s,filter .45s,opacity .45s}
+  .shadow.over{border-color:#f59e0b;background:#fff6dc;transform:scale(1.06)}
+  .shadow.done{border:3px solid #22a06b;background:#e2fbec;cursor:default;animation:pop .45s}
+  .shadow.done span{filter:none;opacity:1;transform:none!important}
+  .shadow.wrong{border-color:#e11d48;background:#ffe4e9;animation:shake .45s}
+  @keyframes pop{45%{transform:scale(1.14)}}
+  @keyframes shake{20%,60%{translate:-8px 0}40%,80%{translate:8px 0}}
+
+  .object{border:3px solid #ffd2e4;background:#fff0f7;box-shadow:0 4px 0 #f5a9c9;touch-action:none;cursor:grab}
+  .object.sel{border-color:#e8468f;background:#ffd6e8;transform:translateY(-4px) scale(1.06)}
+  .object.used{visibility:hidden}
+  .object.dragging{opacity:.3}
+  #ghost{position:fixed;left:0;top:0;z-index:20;pointer-events:none;line-height:1;filter:drop-shadow(0 8px 6px rgba(0,0,0,.3))}
+
+  #msg{flex:0 0 auto;text-align:center;font-weight:800;font-size:clamp(13px,3.6vmin,18px);min-height:1.5em}
+
+  /* wide frames: shadows on the left, objects on the right */
+  @media (min-aspect-ratio:5/4){
+    #board{flex-direction:row}
+  }
+  @media (max-height:430px){
+    #app{gap:4px;padding:4px}
+    header button{padding:3px 8px}
+    .zone{padding:4px;border-radius:14px}
+    .zone h2{display:none}
+    .grid{gap:5px}
+  }
+  @media (prefers-reduced-motion:reduce){.shadow.done,.shadow.wrong{animation:none}.shadow span{transition:none}}
+</style>
+<script src="../../_shared/native-ad.js"></script>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1 id="heading">🌗 ছায়া মেলাও</h1>
+    <span id="round"></span>
+    <button type="button" id="levelsBtn" aria-label="লেভেল ম্যাপ">🗺️<span class="lbl"> লেভেল</span></button>
+    <button type="button" id="mute" aria-label="শব্দ চালু বা বন্ধ">🔊</button>
+  </header>
+  <div id="board">
+    <section class="zone" id="shadowZone"><h2>ছায়া</h2><div class="grid" id="shadows"></div></section>
+    <section class="zone" id="objectZone"><h2>জিনিস</h2><div class="grid" id="objects"></div></section>
+  </div>
+  <div id="msg" aria-live="polite"></div>
+</div>
+
+<script src="../../_shared/levels.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var bn = GameLevels.bn;
+
+  /* Things inside one group must have clearly different outlines. */
+  var GROUPS = {
+    easy:     ['🐘 হাতি', '⭐ তারা', '🍌 কলা', '✈️ উড়োজাহাজ', '☂️ ছাতা', '🌲 গাছ', '🔑 চাবি', '🦋 প্রজাপতি', '🚲 সাইকেল'],
+    animals:  ['🐘 হাতি', '🦒 জিরাফ', '🐇 খরগোশ', '🐢 কচ্ছপ', '🐟 মাছ', '🦆 হাঁস', '🐓 মোরগ', '🐈 বিড়াল', '🐬 ডলফিন', '🐎 ঘোড়া', '🐪 উট', '🐊 কুমির'],
+    fruits:   ['🍌 কলা', '🍇 আঙুর', '🍓 স্ট্রবেরি', '🥕 গাজর', '🍍 আনারস', '🍒 চেরি', '🌽 ভুট্টা', '🍄 মাশরুম', '🍉 তরমুজ', '🍎 আপেল'],
+    vehicles: ['✈️ উড়োজাহাজ', '🚁 হেলিকপ্টার', '🚲 সাইকেল', '⛵ পাল তোলা নৌকা', '🚀 রকেট', '🚂 রেলগাড়ি', '🚜 ট্রাক্টর', '🚗 গাড়ি', '🚢 জাহাজ'],
+    things:   ['🔑 চাবি', '☂️ ছাতা', '✂️ কাঁচি', '🎸 গিটার', '👓 চশমা', '🔨 হাতুড়ি', '👑 মুকুট', '🔔 ঘণ্টা', '🎺 ট্রাম্পেট', '☕ কাপ', '👟 জুতা'],
+    nature:   ['🌲 দেবদারু', '🌵 ক্যাকটাস', '🍁 পাতা', '⭐ তারা', '🌙 চাঁদ', '⚡ বিদ্যুৎ', '☁️ মেঘ', '🌷 টিউলিপ', '🦋 প্রজাপতি', '🌴 নারকেল গাছ']
+  };
+
+  /* name, group, pairs, extra shadows that match nothing, how the shadows are turned */
+  var LEVELS = [
+    ['শুরু', 'easy', 3, 0, 'none'],
+    ['সহজ', 'easy', 3, 0, 'none'],
+    ['পশুপাখি', 'animals', 3, 0, 'none'],
+    ['ফলমূল', 'fruits', 3, 0, 'none'],
+    ['ফাঁদ ছায়া', 'animals', 4, 1, 'none'],
+    ['গাড়িঘোড়া', 'vehicles', 4, 0, 'none'],
+    ['ঘরের জিনিস', 'things', 4, 0, 'none'],
+    ['প্রকৃতি', 'nature', 4, 0, 'none'],
+    ['ফলের ঝুড়ি', 'fruits', 4, 1, 'none'],
+    ['ঘোরানো ছায়া', 'easy', 4, 1, 'small'],
+    ['চিড়িয়াখানা', 'animals', 5, 0, 'small'],
+    ['যন্ত্রপাতি', 'things', 5, 0, 'small'],
+    ['বনের পথ', 'nature', 5, 1, 'small'],
+    ['যাত্রা', 'vehicles', 5, 1, 'small'],
+    ['বড় ফাঁদ', 'animals', 5, 2, 'small'],
+    ['আয়না ছায়া', 'animals', 4, 1, 'mirror'],
+    ['ডিগবাজি', 'things', 5, 1, 'big'],
+    ['ঝড়ের বন', 'nature', 5, 1, 'big'],
+    ['উল্টাপাল্টা', 'vehicles', 5, 2, 'big'],
+    ['ছায়ার রাজা', 'all', 6, 2, 'big']
+  ];
+  var ROUNDS = 2;
+
+  function rand(n) { return Math.floor(Math.random() * n); }
+  function shuffle(list) {
+    for (var i = list.length - 1; i > 0; i--) {
+      var j = rand(i + 1), t = list[i];
+      list[i] = list[j];
+      list[j] = t;
+    }
+    return list;
+  }
+  function parse(s) {
+    var i = s.indexOf(' ');
+    return { emoji: s.slice(0, i), name: s.slice(i + 1) };
+  }
+  function pool(group) {
+    if (group !== 'all') return GROUPS[group].slice();
+    var seen = {};
+    // one entry per picture; a mix of animals and objects keeps outlines apart
+    return GROUPS.animals.concat(GROUPS.things, GROUPS.vehicles).filter(function (s) {
+      var key = parse(s).emoji;
+      if (seen[key]) return false;
+      seen[key] = true;
+      return true;
+    });
+  }
+  function turn(kind) {
+    var sign = rand(2) ? 1 : -1;
+    if (kind === 'small') return 'rotate(' + sign * (20 + rand(25)) + 'deg)';
+    if (kind === 'mirror') return 'scaleX(-1)';
+    if (kind === 'big') return ['rotate(90deg)', 'rotate(-90deg)', 'rotate(180deg)', 'scaleX(-1) rotate(45deg)'][rand(4)];
+    return 'none';
+  }
+
+  /* ------------------------------------------------------------- sound */
+  var muted = false;
+  try { muted = localStorage.getItem('shadowMatch.muted') === '1'; } catch (e) { /* private mode */ }
+  var audio = null;
+  function tone(freqs, type) {
+    if (muted) return;
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === 'suspended') audio.resume();
+      freqs.forEach(function (f, i) {
+        var o = audio.createOscillator(), g = audio.createGain();
+        var at = audio.currentTime + i * 0.09;
+        o.type = type || 'sine';
+        o.frequency.value = f;
+        g.gain.setValueAtTime(0.12, at);
+        g.gain.exponentialRampToValueAtTime(0.001, at + 0.18);
+        o.connect(g).connect(audio.destination);
+        o.start(at);
+        o.stop(at + 0.2);
+      });
+    } catch (e) { /* no sound */ }
+  }
+
+  /* ------------------------------------------------------------- game */
+  var level = 1, round = 1, mistakes = 0, left = 0, selected = null, drag = null, timer = 0, swallowClick = false;
+
+  function message(text) { $('msg').textContent = text; }
+
+  function slot(cls, item, label) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'slot ' + cls;
+    b.setAttribute('aria-label', label);
+    var s = document.createElement('span');
+    s.textContent = item.emoji;
+    b.appendChild(s);
+    return b;
+  }
+
+  // biggest square size that fits every slot of a zone
+  function fit(grid) {
+    var n = grid.children.length;
+    var w = grid.clientWidth, h = grid.clientHeight, gap = parseFloat(getComputedStyle(grid).gap) || 8;
+    if (!n || !w || !h) return;
+    var best = 0, cols = 1;
+    for (var c = 1; c <= n; c++) {
+      var r = Math.ceil(n / c);
+      var s = Math.min((w - gap * (c - 1)) / c, (h - gap * (r - 1)) / r);
+      if (s > best) { best = s; cols = c; }
+    }
+    var size = Math.max(36, Math.min(150, Math.floor(best) - 6));   // room for lift and borders
+    grid.style.setProperty('--s', size + 'px');
+    grid.style.gridTemplateColumns = 'repeat(' + cols + ', ' + size + 'px)';
+  }
+  function fitAll() { fit($('shadows')); fit($('objects')); }
+
+  function newRound() {
+    var row = LEVELS[level - 1];
+    var items = shuffle(pool(row[1])).map(parse);
+    var pairs = items.slice(0, row[2]);
+    var decoys = items.slice(row[2], row[2] + row[3]);
+    selected = null;
+    endDrag();
+    left = pairs.length;
+    $('round').innerHTML = '<span class="lbl">পালা </span>' + bn(round) + '/' + bn(ROUNDS);
+
+    var shadows = shuffle(pairs.concat(decoys)).map(function (item, i) {
+      var b = slot('shadow', item, 'ছায়া ' + bn(i + 1));
+      b.item = item;
+      b.firstChild.style.transform = turn(row[4]);
+      b.onclick = function () {
+        if (b.classList.contains('done')) return;
+        if (selected) attempt(selected, b);
+        else message('আগে একটা জিনিস বেছে নাও 👇');
+      };
+      return b;
+    });
+    $('shadows').replaceChildren.apply($('shadows'), shadows);
+
+    var objects = shuffle(pairs.slice()).map(function (item) {
+      var b = slot('object', item, item.name);
+      b.item = item;
+      b.onclick = function () {
+        if (swallowClick) { swallowClick = false; return; }
+        select(b);
+      };
+      b.addEventListener('pointerdown', startDrag);
+      b.addEventListener('pointermove', moveDrag);
+      b.addEventListener('pointerup', dropDrag);
+      b.addEventListener('pointercancel', endDrag);
+      return b;
+    });
+    $('objects').replaceChildren.apply($('objects'), objects);
+    fitAll();
+    message(row[3] ? 'সাবধান! কিছু ছায়া কারও সাথে মিলবে না।' : 'জিনিসটা টেনে তার ছায়ার উপর ছাড়ো।');
+  }
+
+  function select(object) {
+    if (selected) selected.classList.remove('sel');
+    selected = selected === object ? null : object;
+    if (selected) {
+      selected.classList.add('sel');
+      message(selected.item.name + ' — এর ছায়া কোনটা?');
+    }
+  }
+
+  function attempt(object, shadow) {
+    if (object.classList.contains('used') || shadow.classList.contains('done')) return;
+    object.classList.remove('sel');
+    selected = null;
+    if (object.item.emoji === shadow.item.emoji) {
+      object.classList.add('used');
+      object.disabled = true;
+      shadow.classList.add('done');
+      shadow.setAttribute('aria-label', object.item.name);
+      left--;
+      tone([523, 659, 784]);
+      message('✅ ' + object.item.name + '!');
+      if (!left) roundDone();
+      return;
+    }
+    mistakes++;
+    tone([220, 165], 'square');
+    shadow.classList.remove('wrong');
+    void shadow.offsetWidth;          // restart the animation
+    shadow.classList.add('wrong');
+    setTimeout(function () { shadow.classList.remove('wrong'); }, 500);
+    message('এটা নয়, আবার দেখো 🙂');
+  }
+
+  function roundDone() {
+    if (round < ROUNDS) {
+      message('👏 সব মিলেছে! আরেক পালা…');
+      timer = setTimeout(function () { round++; newRound(); }, 1300);
+      return;
+    }
+    message('🎉 দারুণ!');
+    var stars = mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1;
+    LV.win(stars, mistakes ? 'ভুল হয়েছে ' + bn(mistakes) + ' বার' : 'একটাও ভুল হয়নি! 👏');
+  }
+
+  /* ------------------------------------------------------------- dragging */
+  function startDrag(e) {
+    if (drag || e.button > 0) return;
+    var object = e.currentTarget;
+    swallowClick = false;
+    drag = { object: object, id: e.pointerId, x: e.clientX, y: e.clientY, ghost: null, over: null };
+    try { object.setPointerCapture(e.pointerId); } catch (err) { /* not an active pointer */ }
+  }
+  function shadowAt(x, y) {
+    var node = document.elementFromPoint(x, y);
+    var s = node && node.closest('.shadow');
+    return s && !s.classList.contains('done') ? s : null;
+  }
+  function moveDrag(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (!drag.ghost) {
+      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return;   // still a tap
+      if (selected) { selected.classList.remove('sel'); selected = null; }
+      var ghost = document.createElement('div');
+      ghost.id = 'ghost';
+      ghost.textContent = drag.object.item.emoji;
+      ghost.style.fontSize = getComputedStyle(drag.object).fontSize;
+      document.body.appendChild(ghost);
+      drag.ghost = ghost;
+      drag.object.classList.add('dragging');
+    }
+    drag.ghost.style.transform = 'translate(' + e.clientX + 'px,' + e.clientY + 'px) translate(-50%,-60%)';
+    var over = shadowAt(e.clientX, e.clientY);
+    if (over !== drag.over) {
+      if (drag.over) drag.over.classList.remove('over');
+      if (over) over.classList.add('over');
+      drag.over = over;
+    }
+  }
+  function dropDrag(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var object = drag.object, dragged = !!drag.ghost;
+    var target = dragged ? shadowAt(e.clientX, e.clientY) : null;
+    endDrag();
+    if (!dragged) return;             // a tap: the click event handles it
+    swallowClick = true;
+    if (target) attempt(object, target);
+  }
+  function endDrag() {
+    if (!drag) return;
+    if (drag.ghost) drag.ghost.remove();
+    if (drag.over) drag.over.classList.remove('over');
+    drag.object.classList.remove('dragging');
+    drag = null;
+  }
+
+  /* ------------------------------------------------------------- levels */
+  function start(n) {
+    clearTimeout(timer);
+    level = n;
+    round = 1;
+    mistakes = 0;
+    $('heading').textContent = '🌗 লেভেল ' + bn(n) + ' · ' + LEVELS[n - 1][0];
+    newRound();
+    LV.setChip(false);
+  }
+
+  var LV = GameLevels.create({
+    id: 'shadow-match',
+    total: LEVELS.length,
+    theme: 'candy',
+    title: '🗺️ ছায়ার দেশ',
+    names: LEVELS.map(function (row) { return row[0]; }),
+    avatar: '🌗',
+    delay: 900,
+    goal: function (n) {
+      var row = LEVELS[n - 1];
+      var turned = { none: '', small: ' · ছায়া একটু ঘোরানো', mirror: ' · ছায়া উল্টো দিকে', big: ' · ছায়া ঘোরানো' }[row[4]];
+      return bn(row[2]) + 'টি জোড়া, ' + bn(ROUNDS) + ' পালা' + (row[3] ? ' · ' + bn(row[3]) + 'টি ফাঁদ ছায়া' : '') + turned;
+    },
+    onPlay: start,
+    onClose: function () {}
+  });
+
+  $('levelsBtn').onclick = function () { endDrag(); LV.open(); };
+  $('mute').onclick = function () {
+    muted = !muted;
+    this.textContent = muted ? '🔇' : '🔊';
+    try { localStorage.setItem('shadowMatch.muted', muted ? '1' : '0'); } catch (e) { /* ignore */ }
+  };
+  $('mute').textContent = muted ? '🔇' : '🔊';
+  if (window.ResizeObserver) {
+    var observer = new ResizeObserver(fitAll);
+    observer.observe($('shadows'));
+    observer.observe($('objects'));
+  } else {
+    window.addEventListener('resize', fitAll);
+  }
+
+  start(LV.level);
+  LV.open();
+})();
+</script>
+</body>
+</html>

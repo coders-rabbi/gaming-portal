@@ -1,0 +1,153 @@
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #12304f;
+  font-family: ui-rounded, "SF Pro Rounded", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(#5fc8ff, #bdeaff);
+}
+
+canvas { display: block; cursor: pointer; }
+
+.hud {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  gap: 8px;
+  z-index: 3;
+}
+.hud-btn {
+  width: 36px; height: 36px;
+  border-radius: 12px;
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  background: rgba(13, 40, 70, 0.35);
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  z-index: 2;
+  pointer-events: none;
+  text-align: center;
+  padding: 16px;
+  color: #fff;
+}
+.overlay .card, .overlay .btn { pointer-events: auto; }
+.hidden { display: none !important; }
+
+.logo {
+  margin: 0 0 4vh;
+  font-size: clamp(34px, 9vmin, 64px);
+  font-weight: 900;
+  color: #fff;
+  letter-spacing: 0.02em;
+  text-shadow: 0 4px 0 #0e4a7a, 0 8px 18px rgba(0, 0, 0, 0.25);
+  -webkit-text-stroke: 2px #0e4a7a;
+  animation: bob 1.6s ease-in-out infinite;
+}
+.logo span { color: #ffd23f; margin-left: 0.2em; }
+
+.tap {
+  margin: 18vh 0 0;
+  font-weight: 800;
+  font-size: clamp(14px, 3.6vmin, 20px);
+  text-shadow: 0 2px 0 rgba(14, 74, 122, 0.9);
+}
+.hand { font-size: 34px; animation: tapHand 0.9s ease-in-out infinite; }
+.best-line { margin: 4px 0 0; font-weight: 700; text-shadow: 0 2px 0 rgba(14, 74, 122, 0.9); }
+
+kbd {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  font-family: inherit;
+}
+
+.card {
+  background: #fff7e0;
+  color: #5a3b12;
+  border: 4px solid #5a3b12;
+  border-radius: 20px;
+  padding: 18px 26px 22px;
+  min-width: min(280px, 86vw);
+  box-shadow: 0 8px 0 #5a3b12, 0 20px 40px rgba(0, 0, 0, 0.25);
+  animation: drop 0.45s cubic-bezier(.2, 1.4, .4, 1);
+}
+.card h2 { margin: 0 0 12px; font-size: clamp(26px, 6vmin, 36px); font-weight: 900; color: #ff7a3d; -webkit-text-stroke: 1px #5a3b12; }
+
+.results { display: flex; gap: 16px; justify-content: center; }
+.results div {
+  display: flex;
+  flex-direction: column;
+  background: #ffe9b0;
+  border-radius: 12px;
+  padding: 8px 18px;
+  min-width: 90px;
+}
+.results span { font-size: 12px; font-weight: 800; text-transform: uppercase; opacity: 0.7; }
+.results strong { font-size: 30px; font-weight: 900; }
+.new-best { margin: 10px 0 0; font-weight: 900; color: #e23d6d; animation: pulse 0.9s ease infinite; }
+
+.btn {
+  margin-top: 16px;
+  border: 3px solid #5a3b12;
+  border-radius: 14px;
+  padding: 10px 26px;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 900;
+  color: #fff;
+  background: #3cc35a;
+  box-shadow: 0 5px 0 #5a3b12;
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+.btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #5a3b12; }
+
+@keyframes bob { 50% { transform: translateY(-8px); } }
+@keyframes tapHand { 50% { transform: translateY(8px) scale(0.92); } }
+@keyframes drop { from { transform: translateY(-40px); opacity: 0; } }
+@keyframes pulse { 50% { opacity: 0.5; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .logo, .hand, .card, .new-best { animation: none; }
+}
+
+/* ── KiduLand portal colours ── */
+html, body { background: #101426; }
+.stage { background: linear-gradient(#101426, #2A3657); }
+.hud-btn { background: rgb(28 37 64 / .85); border-color: rgb(255 255 255 / .2); }
+.logo { text-shadow: 0 4px 0 #4C1D95, 0 8px 18px rgb(0 0 0 / .4); -webkit-text-stroke: 2px #4C1D95; }
+.logo span { color: #FACC15; }
+.tap, .best-line { text-shadow: 0 2px 0 rgb(11 16 36 / .9); }
+.card { background: #1C2540; color: #F8FAFC; border-color: #8B5CF6; box-shadow: 0 8px 0 #4C1D95, 0 20px 40px rgb(0 0 0 / .45); }
+.card h2 { color: #C4B5FD; -webkit-text-stroke: 0; }
+.results div { background: #222D4A; }
+.new-best { color: #F472B6; }
+.btn { background: linear-gradient(135deg, #8B5CF6, #6D28D9); border-color: #C4B5FD; box-shadow: 0 5px 0 #4C1D95; }
+.btn:active { box-shadow: 0 1px 0 #4C1D95; }

@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>কী বদলাল? - What Changed</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Hind Siliguri","Noto Sans Bengali","Nirmala UI",system-ui,sans-serif;color:#0f3d39;background:linear-gradient(170deg,#c9f4ec,#e8fbf7 60%,#fff4d6)}
+  button{font-family:inherit;cursor:pointer;touch-action:manipulation}
+  button:focus-visible{outline:4px solid #2563eb;outline-offset:-4px}
+  [hidden]{display:none!important}
+  #app{height:100%;height:100dvh;max-width:1000px;margin:0 auto;display:flex;flex-direction:column;gap:7px;padding:8px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+  header{display:flex;align-items:center;gap:7px;flex:0 0 auto}
+  header h1{margin:0;flex:1;min-width:0;font-size:clamp(15px,4vw,21px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  header button{border:0;border-radius:12px;padding:6px 10px;font-weight:800;font-size:14px;color:#fff;background:#0f766e;box-shadow:0 3px 0 #0a4f4a;white-space:nowrap}
+  #round{font-weight:800;font-size:13px;background:#fff;border-radius:999px;padding:3px 10px;white-space:nowrap}
+  #hearts{font-size:16px;white-space:nowrap}
+  @media (max-width:560px){.lbl{display:none}#hearts{font-size:13px}}
+
+  #bar{flex:0 0 auto;height:10px;border-radius:9px;background:#fff;overflow:hidden}
+  #bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ef4444,#f59e0b 40%,#22c55e)}
+
+  #stage{flex:1;min-height:0;position:relative;border-radius:22px;overflow:hidden;border:5px solid #fff;box-shadow:0 8px 22px rgba(15,70,65,.2)}
+  #scene{position:absolute;inset:0;display:grid}
+  .cell{container-type:size;position:relative;border:3px solid transparent;border-radius:18px;background:none;padding:0;color:#000;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center}
+  .cell span{display:block;font-size:min(62cqw,62cqh);line-height:1;pointer-events:none;filter:drop-shadow(0 4px 3px rgba(0,0,0,.25))}
+  .cell:disabled{color:#000;cursor:default}
+  .cell.hit{border-color:#16a34a;background:rgba(255,255,255,.75);animation:pop .45s}
+  .cell.was{border:3px dashed #16a34a;background:rgba(255,255,255,.4)}
+  .cell.miss{border-color:#e11d48;background:rgba(255,228,233,.75);animation:shake .45s}
+  @keyframes pop{45%{transform:scale(1.1)}}
+  @keyframes shake{20%,60%{translate:-7px 0}40%,80%{translate:7px 0}}
+
+  #curtain{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:12px;color:#fff;background:repeating-linear-gradient(90deg,#b91c4b 0 34px,#d92d5e 34px 68px)}
+  #curtain b{font-size:clamp(17px,5vmin,28px);text-shadow:0 2px 4px rgba(0,0,0,.35)}
+  #curtain button{border:0;border-radius:16px;padding:11px 28px;font-weight:900;font-size:clamp(16px,4.5vmin,21px);color:#4a2600;background:#ffd54f;box-shadow:0 5px 0 #b7860a}
+
+  #foot{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:10px;min-height:38px}
+  #msg{flex:1;text-align:center;font-weight:800;font-size:clamp(13px,3.6vmin,18px);line-height:1.35}
+  #peek{border:0;border-radius:12px;padding:7px 12px;font-weight:800;font-size:13px;color:#4a2600;background:#ffd54f;box-shadow:0 3px 0 #b7860a;white-space:nowrap}
+  #peek:disabled{opacity:.4;cursor:default}
+
+  @media (max-height:430px){
+    #app{gap:4px;padding:4px}
+    header button{padding:3px 8px}
+    #bar{height:6px}
+    #stage{border-width:3px;border-radius:14px}
+    #foot{min-height:28px}
+    #peek{padding:3px 10px}
+  }
+  @media (prefers-reduced-motion:reduce){.cell.hit,.cell.miss{animation:none}}
+</style>
+<script src="../../_shared/native-ad.js"></script>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1 id="heading">🔍 কী বদলাল?</h1>
+    <span id="hearts" aria-live="polite"></span>
+    <span id="round"></span>
+    <button type="button" id="levelsBtn" aria-label="লেভেল ম্যাপ">🗺️<span class="lbl"> লেভেল</span></button>
+    <button type="button" id="mute" aria-label="শব্দ চালু বা বন্ধ">🔊</button>
+  </header>
+
+  <div id="bar" aria-hidden="true"><i id="fill"></i></div>
+
+  <div id="stage">
+    <div id="scene"></div>
+    <div id="curtain"><b id="curtainText"></b><button type="button" id="go">👀 দেখাও</button></div>
+  </div>
+
+  <div id="foot">
+    <div id="msg" aria-live="polite"></div>
+    <button type="button" id="peek">👀 আবার দেখি</button>
+  </div>
+</div>
+
+<script src="../../_shared/levels.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* ================================================== puzzle maker (pure) */
+  /* GENERATOR-START */
+  var THEMES = {
+    room:    { bg: 'linear-gradient(180deg,#ffe8c7 0 68%,#c98a52 68%)', items: ['⚽ বল', '🧸 টেডি', '📕 বই', '🎸 গিটার', '⏰ ঘড়ি', '🎈 বেলুন', '👟 জুতা', '🎒 ব্যাগ', '☂️ ছাতা', '🕯️ মোমবাতি', '🐈 বিড়াল', '🪁 ঘুড়ি', '🎁 উপহার'] },
+    garden:  { bg: 'linear-gradient(180deg,#bfe9ff 0 45%,#8fd65f 45%)', items: ['🌳 গাছ', '🌻 সূর্যমুখী', '🦋 প্রজাপতি', '🐝 মৌমাছি', '🐞 লেডিবাগ', '🍄 মাশরুম', '🌷 টিউলিপ', '🐇 খরগোশ', '🐌 শামুক', '🐦 পাখি', '🍎 আপেল', '🐸 ব্যাঙ', '🌈 রংধনু'] },
+    sea:     { bg: 'linear-gradient(180deg,#9fe3ff 0,#3aa6e0 55%,#1668a8)', items: ['🐟 মাছ', '🐠 রঙিন মাছ', '🐙 অক্টোপাস', '🦀 কাঁকড়া', '🐢 কচ্ছপ', '🐬 ডলফিন', '🐳 তিমি', '🐚 ঝিনুক', '⛵ নৌকা', '🦈 হাঙর', '⚓ নোঙর', '⭐ তারা'] },
+    kitchen: { bg: 'linear-gradient(180deg,#fff1f4 0 62%,#d9a86c 62%)', items: ['🍎 আপেল', '🍌 কলা', '🍇 আঙুর', '🥕 গাজর', '🍞 পাউরুটি', '🥚 ডিম', '🥛 দুধ', '🍰 কেক', '☕ কাপ', '🍓 স্ট্রবেরি', '🌽 ভুট্টা', '🍉 তরমুজ', '🍍 আনারস'] },
+    space:   { bg: 'radial-gradient(circle at 30% 20%,#43327e,#161c4e 55%,#070a22)', items: ['🚀 রকেট', '🌙 চাঁদ', '⭐ তারা', '🪐 শনি গ্রহ', '🛸 সসার', '🤖 রোবট', '👽 এলিয়েন', '🛰️ স্যাটেলাইট', '☄️ ধূমকেতু', '🌍 পৃথিবী', '☀️ সূর্য', '🔭 দুরবিন'] },
+    road:    { bg: 'linear-gradient(180deg,#cfeeff 0 40%,#9aa3ad 40%)', items: ['🚗 গাড়ি', '🚌 বাস', '🚲 সাইকেল', '🚒 দমকল', '🚑 অ্যাম্বুলেন্স', '🚜 ট্রাক্টর', '🚁 হেলিকপ্টার', '🚦 সিগন্যাল', '🏠 বাড়ি', '🌴 নারকেল গাছ', '🐄 গরু', '🚓 পুলিশ গাড়ি'] }
+  };
+
+  /* name, theme, how many things, how many changes, which kinds of change */
+  var LEVELS = [
+    ['খেলাঘর', 'room', 4, 1, ['swap']],
+    ['সরল কে?', 'room', 4, 1, ['move']],
+    ['বাগান', 'garden', 5, 1, ['gone']],
+    ['নতুন অতিথি', 'garden', 5, 1, ['new']],
+    ['চোখ খোলা', 'room', 6, 1, ['swap', 'move', 'gone']],
+    ['নীল সাগর', 'sea', 6, 1, ['swap', 'move']],
+    ['ডুব সাঁতার', 'sea', 6, 1, ['gone', 'new']],
+    ['ছোট-বড়', 'kitchen', 6, 1, ['size']],
+    ['জায়গা বদল', 'kitchen', 6, 1, ['trade']],
+    ['জোড়া চমক', 'garden', 6, 2, ['swap', 'move', 'gone']],
+    ['মহাকাশ', 'space', 7, 1, ['swap', 'move', 'size']],
+    ['তারার দেশ', 'space', 7, 1, ['gone', 'new', 'trade']],
+    ['রাজপথ', 'road', 7, 1, ['swap', 'move', 'gone']],
+    ['যানজট', 'road', 8, 1, ['swap', 'trade', 'size']],
+    ['ডাবল ধাঁধা', 'sea', 8, 2, ['swap', 'move', 'gone', 'new']],
+    ['রান্নাঘর', 'kitchen', 8, 1, ['swap', 'move', 'gone', 'trade']],
+    ['ভরা ঘর', 'room', 9, 1, ['swap', 'move', 'gone', 'new']],
+    ['ঘন বাগান', 'garden', 9, 2, ['swap', 'move', 'gone']],
+    ['গ্যালাক্সি', 'space', 9, 2, ['swap', 'new', 'size', 'trade']],
+    ['গোয়েন্দা সেরা', 'road', 9, 3, ['swap', 'move', 'gone', 'size']]
+  ];
+  var CELLS = 12;
+
+  function rand(n) { return Math.floor(Math.random() * n); }
+  function shuffle(list) {
+    for (var i = list.length - 1; i > 0; i--) {
+      var j = rand(i + 1), t = list[i];
+      list[i] = list[j];
+      list[j] = t;
+    }
+    return list;
+  }
+  function parse(s) {
+    var i = s.indexOf(' ');
+    return { emoji: s.slice(0, i), name: s.slice(i + 1) };
+  }
+  function thing(item) {
+    // dx, dy nudge a thing inside its cell so the picture does not look like a table
+    return { emoji: item.emoji, name: item.name, scale: 1, dx: rand(17) - 8, dy: rand(13) - 6 };
+  }
+
+  /*
+   * Returns { before, after, changes }. before/after are arrays of CELLS slots
+   * (null = empty). Each change lists the cells that count as a correct tap.
+   */
+  function makePuzzle(level) {
+    var row = LEVELS[level - 1];
+    var items = shuffle(THEMES[row[1]].items.slice()).map(parse);
+    var spare = items.slice(row[2]);
+    var spots = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+    var before = [];
+    for (var i = 0; i < CELLS; i++) before.push(null);
+    items.slice(0, row[2]).forEach(function (item, k) { before[spots[k]] = thing(item); });
+    var after = before.slice();
+    var filled = spots.slice(0, row[2]);      // cells with a thing, not yet changed
+    var empty = spots.slice(row[2]);          // cells never used by a change
+    var changes = [];
+
+    var kinds = shuffle(row[4].slice());
+    for (var n = 0; n < row[3]; n++) {
+      var kind = kinds[n % kinds.length];
+      var at, to, other, old, now;
+      if (kind === 'new') {
+        at = empty.pop();
+        now = thing(spare.pop());
+        after[at] = now;
+        changes.push({ kind: kind, cells: [at], text: now.name + ' নতুন এসেছে' });
+        continue;
+      }
+      at = filled.pop();
+      old = before[at];
+      if (kind === 'gone') {
+        after[at] = null;
+        changes.push({ kind: kind, cells: [at], text: old.name + ' হারিয়ে গেছে' });
+      } else if (kind === 'swap') {
+        now = thing(spare.pop());
+        after[at] = now;
+        changes.push({ kind: kind, cells: [at], text: old.name + ' বদলে ' + now.name + ' হয়েছে' });
+      } else if (kind === 'move') {
+        to = empty.pop();
+        after[at] = null;
+        after[to] = old;
+        changes.push({ kind: kind, cells: [to, at], text: old.name + ' সরে গেছে' });
+      } else if (kind === 'size') {
+        var bigger = rand(2) === 1;
+        after[at] = { emoji: old.emoji, name: old.name, scale: bigger ? 1.5 : 0.55, dx: old.dx, dy: old.dy };
+        changes.push({ kind: kind, cells: [at], text: old.name + (bigger ? ' বড় হয়ে গেছে' : ' ছোট হয়ে গেছে') });
+      } else {                                 // trade places
+        other = filled.pop();
+        after[at] = before[other];
+        after[other] = old;
+        changes.push({ kind: kind, cells: [at, other], text: old.name + ' আর ' + before[other].name + ' জায়গা বদলেছে' });
+      }
+    }
+    return { before: before, after: after, changes: changes, theme: row[1] };
+  }
+  /* GENERATOR-END */
+
+  /* ================================================================ game */
+  var $ = function (id) { return document.getElementById(id); };
+  var bn = GameLevels.bn;
+  var ROUNDS = 3, SHOW_MS = 5000, PEEK_MS = 2000;
+
+  var level = 1, round = 1, hearts = 3, mistakes = 0, puzzle = null, cols = 4;
+  var found = [], phase = 'ready', timers = [], ticker = 0, peeked = false;
+
+  var muted = false;
+  try { muted = localStorage.getItem('whatChanged.muted') === '1'; } catch (e) { /* private mode */ }
+  var audio = null;
+  function tone(freqs, type) {
+    if (muted) return;
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === 'suspended') audio.resume();
+      freqs.forEach(function (f, i) {
+        var o = audio.createOscillator(), g = audio.createGain();
+        var at = audio.currentTime + i * 0.09;
+        o.type = type || 'sine';
+        o.frequency.value = f;
+        g.gain.setValueAtTime(0.12, at);
+        g.gain.exponentialRampToValueAtTime(0.001, at + 0.18);
+        o.connect(g).connect(audio.destination);
+        o.start(at);
+        o.stop(at + 0.2);
+      });
+    } catch (e) { /* no sound */ }
+  }
+
+  function message(text) { $('msg').textContent = text; }
+  function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+  function stopTimers() {
+    timers.forEach(clearTimeout);
+    timers = [];
+    clearInterval(ticker);
+  }
+
+  function renderStatus() {
+    $('hearts').textContent = '❤️'.repeat(hearts) + '🤍'.repeat(3 - hearts);
+    $('round').innerHTML = '<span class="lbl">পালা </span>' + bn(round) + '/' + bn(ROUNDS);
+  }
+
+  function renderScene(slots) {
+    var cells = slots.map(function (t, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cell';
+      b.setAttribute('aria-label', t ? t.name : 'ফাঁকা জায়গা ' + bn(i + 1));
+      if (t) {
+        var s = document.createElement('span');
+        s.textContent = t.emoji;
+        s.style.transform = 'translate(' + t.dx + '%,' + t.dy + '%) scale(' + t.scale + ')';
+        b.appendChild(s);
+      }
+      b.onclick = function () { tap(i); };
+      return b;
+    });
+    $('scene').replaceChildren.apply($('scene'), cells);
+  }
+
+  function curtain(text, button) {
+    $('curtain').hidden = false;
+    $('curtainText').textContent = text;
+    $('go').hidden = !button;
+  }
+
+  function countdown(ms) {
+    var start = Date.now();
+    clearInterval(ticker);
+    $('fill').style.width = '100%';
+    ticker = setInterval(function () {
+      var left = Math.max(0, 1 - (Date.now() - start) / ms);
+      $('fill').style.width = left * 100 + '%';
+      if (!left) clearInterval(ticker);
+    }, 50);
+  }
+
+  /* wait for the child to press the button, so the 5 seconds are never missed */
+  function ready(text) {
+    stopTimers();
+    phase = 'ready';
+    $('fill').style.width = '100%';
+    $('peek').disabled = true;
+    curtain(text || 'মন দিয়ে দেখবে? সময় ৫ সেকেন্ড!', true);
+    message('বোতাম চাপলেই ছবি দেখা যাবে');
+  }
+
+  function newRound(text) {
+    puzzle = makePuzzle(level);
+    var box = $('stage');
+    cols = box.clientWidth >= box.clientHeight ? 4 : 3;
+    $('scene').style.gridTemplateColumns = 'repeat(' + cols + ', 1fr)';
+    $('scene').style.gridTemplateRows = 'repeat(' + CELLS / cols + ', 1fr)';
+    $('scene').style.background = THEMES[puzzle.theme].bg;
+    found = puzzle.changes.map(function () { return false; });
+    peeked = false;
+    renderStatus();
+    $('scene').replaceChildren();
+    ready(text);
+    $('go').focus({ preventScroll: true });
+  }
+
+  function show() {
+    if (phase !== 'ready') return;
+    stopTimers();
+    phase = 'show';
+    renderScene(puzzle.before);
+    $('curtain').hidden = true;
+    message('👀 ভালো করে দেখো…');
+    countdown(SHOW_MS);
+    later(function () {
+      phase = 'hidden';
+      curtain('🤫 কিছু একটা বদলে যাচ্ছে…', false);
+      message('');
+      later(guess, 1400);
+    }, SHOW_MS);
+  }
+
+  function guess() {
+    phase = 'guess';
+    renderScene(puzzle.after);
+    $('curtain').hidden = true;
+    $('fill').style.width = '0%';
+    $('peek').disabled = peeked;
+    var n = puzzle.changes.length;
+    message(n > 1 ? bn(n) + 'টা জিনিস বদলেছে। সবগুলোতে চাপ দাও!' : 'কী বদলাল? সেখানে চাপ দাও!');
+  }
+
+  function peek() {
+    if (phase !== 'guess' || peeked) return;
+    peeked = true;
+    mistakes++;                        // costs a star, not a heart
+    phase = 'peek';
+    $('peek').disabled = true;
+    renderScene(puzzle.before);
+    message('👀 আগের ছবি');
+    countdown(PEEK_MS);
+    later(function () { guess(); markFound(); }, PEEK_MS);
+  }
+
+  function cellAt(i) { return $('scene').children[i]; }
+
+  function markFound() {
+    puzzle.changes.forEach(function (change, k) {
+      if (!found[k]) return;
+      change.cells.forEach(function (i) {
+        cellAt(i).classList.add(puzzle.after[i] ? 'hit' : 'was');
+        cellAt(i).disabled = true;
+      });
+    });
+  }
+
+  function tap(i) {
+    if (phase !== 'guess') return;
+    var k = -1;
+    puzzle.changes.forEach(function (change, n) {
+      if (change.cells.indexOf(i) !== -1) k = n;
+    });
+    if (k >= 0) {
+      if (found[k]) return;
+      found[k] = true;
+      markFound();
+      tone([523, 659, 784]);
+      var left = found.filter(function (f) { return !f; }).length;
+      message('✅ ' + puzzle.changes[k].text + '!' + (left ? ' আরও ' + bn(left) + 'টা বাকি।' : ''));
+      if (!left) finishRound();
+      return;
+    }
+    mistakes++;
+    hearts--;
+    renderStatus();
+    tone([220, 165], 'square');
+    var cell = cellAt(i);
+    cell.classList.add('miss');
+    later(function () { cell.classList.remove('miss'); }, 600);
+    if (hearts > 0) {
+      message('এটা বদলায়নি, আবার দেখো 🙂');
+      return;
+    }
+    // out of hearts: show the answer, then fail the level
+    found = found.map(function () { return true; });
+    markFound();
+    phase = 'done';
+    $('peek').disabled = true;
+    message(puzzle.changes.map(function (c) { return c.text; }).join(', '));
+    later(function () { LV.lose('সবুজ ঘরে দেখো কী বদলেছিল।'); }, 1600);
+  }
+
+  function finishRound() {
+    phase = 'done';
+    $('peek').disabled = true;
+    if (round < ROUNDS) {
+      later(function () { round++; newRound('👏 ঠিক হয়েছে! পরের ছবি?'); }, 2000);
+      return;
+    }
+    later(function () {
+      var stars = mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1;
+      LV.win(stars, mistakes ? 'ভুল বা আবার দেখা: ' + bn(mistakes) + ' বার' : 'দারুণ স্মৃতিশক্তি! 👏');
+    }, 900);
+  }
+
+  function start(n) {
+    stopTimers();
+    level = n;
+    round = 1;
+    hearts = 3;
+    mistakes = 0;
+    $('heading').innerHTML = '🔍 লেভেল ' + bn(n) + '<span class="lbl"> · ' + LEVELS[n - 1][0] + '</span>';
+    newRound();
+    LV.setChip(false);
+  }
+
+  // leaving the picture half way (map, other tab) starts the same puzzle again
+  function interrupt() {
+    if (phase === 'show' || phase === 'hidden') ready();
+    else if (phase === 'peek') { stopTimers(); guess(); markFound(); }
+  }
+
+  var LV = GameLevels.create({
+    id: 'what-changed',
+    total: LEVELS.length,
+    theme: 'school',
+    title: '🗺️ গোয়েন্দার পথ',
+    names: LEVELS.map(function (row) { return row[0]; }),
+    avatar: '🕵️',
+    delay: 300,
+    goal: function (n) {
+      var row = LEVELS[n - 1];
+      return bn(row[2]) + 'টি জিনিস, ' + bn(row[3]) + 'টি বদল, ' + bn(ROUNDS) + ' পালা';
+    },
+    onPlay: start,
+    onClose: function () {}
+  });
+
+  $('go').onclick = show;
+  $('peek').onclick = peek;
+  $('levelsBtn').onclick = function () { interrupt(); LV.open(); };
+  document.addEventListener('visibilitychange', function () { if (document.hidden) interrupt(); });
+  $('mute').onclick = function () {
+    muted = !muted;
+    this.textContent = muted ? '🔇' : '🔊';
+    try { localStorage.setItem('whatChanged.muted', muted ? '1' : '0'); } catch (e) { /* ignore */ }
+  };
+  $('mute').textContent = muted ? '🔇' : '🔊';
+
+  start(LV.level);
+  LV.open();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Mini Supermarket</title>
+  <meta name="description" content="Follow a shopping list, fill your basket, pay at the checkout and count your change." />
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="kit.css" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="../../_shared/portal-theme.css" />
+  <script src="../../_shared/native-ad.js"></script>
+</head>
+<body>
+  <main id="stage" class="stage" aria-label="Mini Supermarket play area">
+    <div class="sm" id="shop">
+      <aside class="list" aria-label="Shopping list">
+        <h2>📝 My list</h2>
+        <ul id="list"></ul>
+        <div class="basket" id="basket" tabindex="0" role="button" aria-label="Basket"><span class="bk">🧺</span><div id="inBasket"></div></div>
+        <button type="button" class="kit-btn kit-primary" id="toCheckout" disabled>🛒 Go to checkout</button>
+      </aside>
+      <section class="store">
+        <nav class="aisles" id="aisles" aria-label="Aisles"></nav>
+        <div class="shelf" id="shelf"></div>
+      </section>
+    </div>
+    <div class="co" id="checkout" hidden>
+      <div class="counter">
+        <div class="cashier" aria-hidden="true">🧑‍💼</div>
+        <div class="belt" id="belt"></div>
+        <div class="till"><span>Total</span><b id="total">৳0</b></div>
+      </div>
+      <div class="pay">
+        <p class="ask" id="ask" aria-live="polite"></p>
+        <div class="tray" id="tray" tabindex="0" role="button" aria-label="Payment tray"><span>Put money here</span><div id="paid"></div><b id="paidSum">৳0</b></div>
+        <div class="wallet" id="wallet" aria-label="Your wallet"></div>
+        <div class="row"><button type="button" class="kit-btn" id="takeBack">↩️ Take money back</button><button type="button" class="kit-btn kit-primary" id="payBtn">💳 Pay</button></div>
+        <div class="change" id="change" hidden></div>
+      </div>
+    </div>
+  </main>
+  <script src="kit.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

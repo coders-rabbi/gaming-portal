@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#4c3fc7">
+<title>রোবটকে পথ দেখাও - Robot Path</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Hind Siliguri","Noto Sans Bengali","Nirmala UI",system-ui,sans-serif;color:#1d1650;background:linear-gradient(170deg,#dfe6ff,#efeaff 55%,#e2fbf4)}
+  button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+  button:disabled{cursor:default;opacity:.4}
+  button:focus-visible{outline:4px solid #f59f00;outline-offset:2px}
+  [hidden]{display:none!important}
+  #app{height:100%;height:100dvh;max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:7px;padding:8px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+  header{display:flex;align-items:center;gap:7px;flex:0 0 auto}
+  header h1{margin:0;flex:1;min-width:0;font-size:clamp(15px,4vw,21px);line-height:1.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  header button{border:0;border-radius:12px;padding:6px 10px;font-weight:800;font-size:14px;color:#fff;background:#4c3fc7;box-shadow:0 3px 0 #2f2588;white-space:nowrap}
+  #need{font-weight:800;font-size:13px;background:#fff;border-radius:999px;padding:3px 10px;white-space:nowrap}
+  @media (max-width:560px){.lbl{display:none}}
+
+  #main{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:7px}
+  #stage{flex:1 1 0;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center}
+  #board{position:relative;display:grid;background:#fff;border-radius:16px;box-shadow:0 8px 22px rgba(50,35,140,.18);padding:6px}
+  .cell{width:var(--c);height:var(--c);position:relative;display:flex;align-items:center;justify-content:center;background:#f1f0ff;box-shadow:inset 0 0 0 2px #fff;border-radius:8px}
+  .cell.alt{background:#e7e5ff}
+  .cell svg{width:86%;height:86%;pointer-events:none}
+  .cell.water{background:#74c0fc}
+  .cell.water svg{width:100%;height:100%}
+  .cell.taken svg{display:none}
+  #robot{position:absolute;left:6px;top:6px;width:var(--c);height:var(--c);pointer-events:none;transition:transform .3s linear;z-index:2}
+  #robot svg{width:100%;height:100%;display:block}
+  #robot.jump{transition:none}
+  #robot.crash svg{animation:shake .45s}
+  #robot.win svg{animation:hop .5s 3}
+  #robot.wet svg{animation:sink .6s forwards}
+  @keyframes shake{20%,60%{translate:-6px 0}40%,80%{translate:6px 0}}
+  @keyframes hop{50%{translate:0 -18%;rotate:8deg}}
+  @keyframes sink{to{translate:0 20%;scale:.6;opacity:.5}}
+
+  #panel{flex:0 0 auto;display:flex;flex-direction:column;gap:7px}
+  #msg{text-align:center;font-weight:800;font-size:clamp(13px,3.6vmin,17px);line-height:1.4;min-height:2.8em;display:flex;align-items:center;justify-content:center}
+  #program{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;background:#fff;border:3px dashed #a5a0ee;border-radius:14px;padding:6px}
+  .chip,.slot{width:var(--k,42px);height:var(--k,42px);border-radius:10px;flex:0 0 auto}
+  .slot{border:2px dashed #c9c6f5}
+  .chip{position:relative;border:0;padding:0;background:#6c5ce7;box-shadow:0 3px 0 #4634b8;color:#fff;display:flex;align-items:center;justify-content:center}
+  .chip svg{width:70%;height:70%}
+  .chip b{position:absolute;right:-3px;bottom:-4px;border-radius:999px;background:#ffd43b;color:#1d1650;font-size:11.5px;line-height:15px;padding:0 3px}
+  .chip.many svg{width:58%;height:58%;translate:-14% -18%}
+  .chip.sel{outline:4px solid #f59f00;outline-offset:1px}
+  .chip.run{background:#f59f00;box-shadow:0 3px 0 #b87400;scale:1.12}
+  .chip.bad{background:#e03131;box-shadow:0 3px 0 #9c1c1c}
+  .chip:disabled{opacity:1}
+
+  .row{display:flex;gap:7px;justify-content:center}
+  .row button{border:0;border-radius:14px;font-weight:800;min-height:48px;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
+  #pad button{flex:1;max-width:84px;color:#fff;background:#6c5ce7;box-shadow:0 4px 0 #4634b8}
+  #pad svg{width:30px;height:30px;pointer-events:none}
+  #pad #loop{background:#ffd43b;color:#1d1650;box-shadow:0 4px 0 #b7860a;font-size:17px}
+  #tools button{flex:1;max-width:100px;font-size:14px;background:#fff;box-shadow:0 4px 0 #b9b4e8}
+  #tools #run{flex:2;max-width:190px;font-size:17px;color:#fff;background:#2f9e44;box-shadow:0 4px 0 #1d6b2c}
+  #tools #run.stop{background:#e03131;box-shadow:0 4px 0 #9c1c1c}
+
+  @media (min-aspect-ratio:5/4){
+    #main{flex-direction:row;gap:12px}
+    #panel{flex:0 0 clamp(280px,40%,420px);justify-content:center}
+  }
+  @media (max-height:430px){
+    #app{gap:4px;padding:4px}
+    header button{padding:3px 8px}
+    header h1{line-height:1.45}
+    #panel{gap:5px}
+    #msg{font-size:12.5px;min-height:2.6em}
+    #program{padding:4px;gap:4px;--k:32px}
+    .row{gap:5px}
+    .row button{min-height:38px}
+    #pad svg{width:24px;height:24px}
+  }
+  @media (prefers-reduced-motion:reduce){#robot svg{animation:none!important}}
+</style>
+<script src="../../_shared/native-ad.js"></script>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1 id="heading">🤖 রোবটকে পথ দেখাও</h1>
+    <span id="need" hidden></span>
+    <button type="button" id="levelsBtn" aria-label="লেভেল ম্যাপ">🗺️<span class="lbl"> লেভেল</span></button>
+    <button type="button" id="mute" aria-label="শব্দ চালু বা বন্ধ">🔊</button>
+  </header>
+  <div id="main">
+    <div id="stage"><div id="board" role="img" aria-label="রোবটের মাঠ"></div></div>
+    <div id="panel">
+      <div id="msg" aria-live="polite"></div>
+      <div id="program" aria-label="সাজানো তীর"></div>
+      <div class="row" id="pad">
+        <button type="button" data-dir="L" aria-label="বামে"></button>
+        <button type="button" data-dir="U" aria-label="উপরে"></button>
+        <button type="button" data-dir="D" aria-label="নিচে"></button>
+        <button type="button" data-dir="R" aria-label="ডানে"></button>
+        <button type="button" id="loop" aria-label="তীরটি বারবার চালাও">🔁 ×</button>
+      </div>
+      <div class="row" id="tools">
+        <button type="button" id="back">⌫<span class="lbl"> মুছো</span></button>
+        <button type="button" id="clear">🗑️<span class="lbl"> সব</span></button>
+        <button type="button" id="hint">💡<span class="lbl"> ইশারা</span></button>
+        <button type="button" id="run">▶ চালাও</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../../_shared/levels.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* LEVELS-START */
+  // R robot · G flag · # rock · ~ water · * battery · . floor
+  // loop: the 🔁 button is available, and there are only just enough arrow slots
+  var MAX_REPEAT = 6;
+  var LEVELS = [
+    { name: 'প্রথম পা',       map: ['....', 'R..G', '....'] },
+    { name: 'উপরে চলো',       map: ['....', '.G..', '....', '.R..'] },
+    { name: 'মোড় ঘোরো',       map: ['....', '...G', '....', 'R...'] },
+    { name: 'পাথর সামনে',     map: ['.....', '.....', 'R.#.G', '.....', '.....'] },
+    { name: 'আঁকাবাঁকা',       map: ['R....', '###..', '.....', '..###', '..G..'] },
+    { name: 'পানি সাবধান',    map: ['.....', '.~~~.', 'R~G~.', '.~.~.', '.....'] },
+    { name: 'পাথরের বাগান',   map: ['...G.', '.##..', '...#.', '.#...', 'R..#.'] },
+    { name: 'ব্যাটারি নাও',     map: ['.....', '..*..', '.....', 'R...G', '.....'] },
+    { name: 'দুই ব্যাটারি',     map: ['.*.G', '.##.', '....', 'R.*.'] },
+    { name: 'বড় ভ্রমণ',        map: ['G.#.', '...*', '.#..', '.~#.', 'R*..'] },
+    { name: 'লুপ শেখো',       loop: true, slots: 2, map: ['......', 'R....G', '......'] },
+    { name: 'দুই লম্বা পথ',     loop: true, slots: 3, map: ['.....G', '......', '......', '......', '......', 'R.....'] },
+    { name: 'সিঁড়ি বেয়ে',      loop: true, map: ['######G', '####...', '##...##', 'R..####'] },
+    { name: 'সাপের পথ',       loop: true, map: ['R.....', '#####.', '......', '.#####', '.....G'] },
+    { name: 'চার কোণা',       loop: true, map: ['*....*', '.####.', '.####.', '.####.', 'R....G'] },
+    { name: 'দ্বীপের পথ',      loop: true, map: ['R....~~', '~~~~.~~', '*....~~', '.~~~~~~', '......G'] },
+    { name: 'ব্যাটারি শিকার',   loop: true, map: ['*.....G', '.#####.', '.......', '.#####.', 'R.....*'] },
+    { name: 'পাথরের গোলকধাঁধা', loop: true, map: ['G...#..', '###.#..', '....#..', '.####..', '.......', '######.', 'R......'] },
+    { name: 'তিন ব্যাটারি',     loop: true, map: ['*...~.G', '.##.~..', '.##...*', '.####.#', '....*..', '.##.##.', 'R......'] },
+    { name: 'রোবট ওস্তাদ',     loop: true, map: ['R....#*', '~~~#...', '*....#.', '.###.#.', '...#G..', '##.#~~.', '*......'] }
+  ];
+
+  var DIRS = { U: [0, -1], D: [0, 1], L: [-1, 0], R: [1, 0] };
+
+  function parse(level) {
+    var grid = level.map.map(function (row) { return row.split(''); });
+    var info = { cols: grid[0].length, rows: grid.length, grid: grid, batteries: [] };
+    grid.forEach(function (row, y) {
+      row.forEach(function (ch, x) {
+        if (ch === 'R') info.start = [x, y];
+        if (ch === 'G') info.goal = [x, y];
+        if (ch === '*') info.batteries.push([x, y]);
+      });
+    });
+    return info;
+  }
+
+  // what is at a square: 'out', '#', '~' or free ''
+  function blocked(info, x, y) {
+    if (x < 0 || y < 0 || x >= info.cols || y >= info.rows) return 'out';
+    var ch = info.grid[y][x];
+    return ch === '#' || ch === '~' ? ch : '';
+  }
+
+  function batteryAt(info, x, y) {
+    for (var i = 0; i < info.batteries.length; i++) {
+      if (info.batteries[i][0] === x && info.batteries[i][1] === y) return i;
+    }
+    return -1;
+  }
+
+  // shortest program (fewest arrows) that wins: [[dir, repeat], ...] or null
+  function solve(level, maxRepeat) {
+    var info = parse(level), all = (1 << info.batteries.length) - 1;
+    var seen = {}, queue = [{ x: info.start[0], y: info.start[1], got: 0, path: [] }];
+    seen[info.start[0] + ',' + info.start[1] + ',0'] = true;
+    for (var head = 0; head < queue.length; head++) {
+      var node = queue[head];
+      for (var d in DIRS) {
+        var x = node.x, y = node.y, got = node.got;
+        for (var k = 1; k <= maxRepeat; k++) {
+          x += DIRS[d][0];
+          y += DIRS[d][1];
+          if (blocked(info, x, y)) break;
+          var b = batteryAt(info, x, y);
+          if (b !== -1) got |= 1 << b;
+          var path = node.path.concat([[d, k]]);
+          if (x === info.goal[0] && y === info.goal[1] && got === all) return path;
+          var key = x + ',' + y + ',' + got;
+          if (!seen[key]) {
+            seen[key] = true;
+            queue.push({ x: x, y: y, got: got, path: path });
+          }
+        }
+      }
+    }
+    return null;
+  }
+
+  function slotsFor(level, solution) {
+    return level.slots || Math.min(14, solution.length + (level.loop ? 1 : 3));
+  }
+  /* LEVELS-END */
+
+  /* ================================================================ pictures */
+  function svg(inner) { return '<svg viewBox="0 0 100 100" aria-hidden="true">' + inner + '</svg>'; }
+  var ROCK = svg('<path d="M10 78L18 46L38 24L66 22L86 44L92 78Q50 92 10 78Z" fill="#8d93a5"/><path d="M38 24L48 48L18 46ZM66 22L48 48L86 44Z" fill="#aeb4c4"/><path d="M48 48L42 84" stroke="#6d7386" stroke-width="3"/>');
+  var WATER = svg('<g fill="none" stroke="#e7f5ff" stroke-width="5" stroke-linecap="round"><path d="M14 36q9-10 18 0t18 0"/><path d="M48 68q9-10 18 0t18 0"/></g>');
+  var FLAG = svg('<ellipse cx="50" cy="86" rx="28" ry="8" fill="#b2f2bb"/><path d="M36 84V14" stroke="#495057" stroke-width="7" stroke-linecap="round"/><path d="M38 16L80 30L38 46Z" fill="#f03e3e"/>');
+  var BATTERY = svg('<rect x="30" y="22" width="40" height="66" rx="8" fill="#40c057" stroke="#2b8a3e" stroke-width="4"/><rect x="41" y="12" width="18" height="12" rx="3" fill="#2b8a3e"/><path d="M55 34L38 58H49L45 76L63 50H52Z" fill="#ffe066"/>');
+  function robotPicture() {
+    return svg('<path d="M50 20V9" stroke="#495057" stroke-width="5"/><circle cx="50" cy="9" r="6" fill="#ff6b6b"/>' +
+      '<rect x="12" y="58" width="11" height="20" rx="5" fill="#5f6b85"/><rect x="77" y="58" width="11" height="20" rx="5" fill="#5f6b85"/>' +
+      '<rect x="27" y="86" width="17" height="10" rx="4" fill="#343a50"/><rect x="56" y="86" width="17" height="10" rx="4" fill="#343a50"/>' +
+      '<rect x="24" y="55" width="52" height="33" rx="10" fill="#4dabf7" stroke="#1c6ea4" stroke-width="3"/><circle cx="50" cy="71" r="7" fill="#ffd43b"/>' +
+      '<rect x="19" y="19" width="62" height="40" rx="14" fill="#a5d8ff" stroke="#1c6ea4" stroke-width="3"/><rect x="27" y="27" width="46" height="24" rx="10" fill="#1d2440"/>' +
+      '<g id="eyes" fill="#69db7c"><circle cx="39" cy="38" r="6"/><circle cx="61" cy="38" r="6"/></g>' +
+      '<path d="M42 46q8 4 16 0" stroke="#69db7c" stroke-width="3" fill="none" stroke-linecap="round"/>');
+  }
+  var ARROW = { U: 0, R: 90, D: 180, L: 270 };
+  var NAMES = { U: 'উপরে', D: 'নিচে', L: 'বামে', R: 'ডানে' };
+  function arrow(dir) {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(' + ARROW[dir] + ' 12 12)" d="M12 2L3 12h5v10h8V12h5Z" fill="currentColor"/></svg>';
+  }
+
+  /* ==================================================================== game */
+  var $ = function (id) { return document.getElementById(id); };
+  var bn = GameLevels.bn;
+
+  var muted = false;
+  try { muted = localStorage.getItem('robotPath.muted') === '1'; } catch (e) { /* private mode */ }
+  var audio = null;
+  function tone(freqs, type) {
+    if (muted) return;
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === 'suspended') audio.resume();
+      freqs.forEach(function (f, i) {
+        var o = audio.createOscillator(), g = audio.createGain();
+        var at = audio.currentTime + i * 0.09;
+        o.type = type || 'sine';
+        o.frequency.value = f;
+        g.gain.setValueAtTime(0.11, at);
+        g.gain.exponentialRampToValueAtTime(0.001, at + 0.16);
+        o.connect(g).connect(audio.destination);
+        o.start(at);
+        o.stop(at + 0.18);
+      });
+    } catch (e) { /* no sound */ }
+  }
+
+  var level = 1, info = null, solution = [], slots = 0;
+  var program = [];        // [dir, repeat]
+  var selected = -1, failedAt = -1, running = -1;
+  var active = false, won = false, mistakes = 0, timer = 0;
+  var robot = null, cellNodes = [], at = [0, 0], got = 0;
+
+  function message(text) { $('msg').textContent = text; }
+
+  function buildBoard() {
+    var board = $('board');
+    board.textContent = '';
+    cellNodes = [];
+    for (var y = 0; y < info.rows; y++) {
+      for (var x = 0; x < info.cols; x++) {
+        var ch = info.grid[y][x];
+        var cell = document.createElement('div');
+        cell.className = 'cell' + ((x + y) % 2 ? ' alt' : '') + (ch === '~' ? ' water' : '');
+        cell.innerHTML = ch === '#' ? ROCK : ch === '~' ? WATER : ch === 'G' ? FLAG : ch === '*' ? BATTERY : '';
+        board.appendChild(cell);
+        cellNodes.push(cell);
+      }
+    }
+    robot = document.createElement('div');
+    robot.id = 'robot';
+    robot.innerHTML = robotPicture();
+    board.appendChild(robot);
+    board.style.gridTemplateColumns = 'repeat(' + info.cols + ', var(--c))';
+    fit();
+  }
+
+  function fit() {
+    if (!info) return;
+    var stage = $('stage');
+    var cell = Math.floor(Math.min((stage.clientWidth - 14) / info.cols, (stage.clientHeight - 14) / info.rows));
+    cell = Math.max(24, Math.min(96, cell));
+    $('board').style.setProperty('--c', cell + 'px');
+    moveRobot(true);
+  }
+
+  function moveRobot(instant) {
+    if (!robot) return;
+    robot.classList.toggle('jump', !!instant);
+    robot.style.transform = 'translate(calc(var(--c) * ' + at[0] + '), calc(var(--c) * ' + at[1] + '))';
+  }
+
+  function look(dir) {
+    var eyes = robot.querySelector('#eyes');
+    var v = dir ? DIRS[dir] : [0, 0];
+    eyes.setAttribute('transform', 'translate(' + v[0] * 5 + ' ' + v[1] * 4 + ')');
+  }
+
+  function updateNeed() {
+    var total = info.batteries.length;
+    var count = 0;
+    for (var i = 0; i < total; i++) if (got & (1 << i)) count++;
+    $('need').hidden = !total;
+    $('need').textContent = '🔋 ' + bn(count) + '/' + bn(total);
+  }
+
+  function reset() {
+    at = info.start.slice();
+    got = 0;
+    won = false;
+    robot.className = '';
+    look('');
+    moveRobot(true);
+    info.batteries.forEach(function (b) { cellNodes[b[1] * info.cols + b[0]].classList.remove('taken'); });
+    updateNeed();
+  }
+
+  function renderProgram() {
+    var box = $('program');
+    var busy = running !== -1;
+    box.textContent = '';
+    for (var i = 0; i < slots; i++) {
+      if (i >= program.length) {
+        var empty = document.createElement('span');
+        empty.className = 'slot';
+        box.appendChild(empty);
+        continue;
+      }
+      var chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'chip' + (program[i][1] > 1 ? ' many' : '') + (i === selected ? ' sel' : '') + (i === failedAt ? ' bad' : '') + (i === running ? ' run' : '');
+      chip.disabled = busy;
+      chip.dataset.i = i;
+      chip.setAttribute('aria-label', NAMES[program[i][0]] + (program[i][1] > 1 ? ' ' + bn(program[i][1]) + ' বার' : ''));
+      chip.innerHTML = arrow(program[i][0]) + (program[i][1] > 1 ? '<b>×' + bn(program[i][1]) + '</b>' : '');
+      chip.onclick = function () {
+        var n = Number(this.dataset.i);
+        selected = selected === n ? -1 : n;
+        renderProgram();
+        if (selected !== -1) message('তীরটা বেছেছ: এখন অন্য তীরে চাপলে বদলে যাবে, ⌫ দিলে মুছবে।');
+      };
+      box.appendChild(chip);
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('#pad button, #back, #clear, #hint'), function (b) { b.disabled = busy; });
+    $('run').textContent = busy ? '⏹ থামাও' : '▶ চালাও';
+    $('run').classList.toggle('stop', busy);
+    $('run').disabled = !busy && !program.length;
+  }
+
+  // any edit sends the robot back to the start
+  function edited() {
+    failedAt = -1;
+    reset();
+    renderProgram();
+  }
+
+  function addArrow(dir) {
+    if (running !== -1 || !active) return;
+    if (selected !== -1) {                    // replace the chosen arrow
+      program[selected][0] = dir;
+      selected = -1;
+    } else if (program.length < slots) {
+      program.push([dir, 1]);
+    } else {
+      tone([180], 'square');
+      message(LEVELS[level - 1].loop ? 'ঘর ভরে গেছে! 🔁 দিয়ে একই তীর বারবার চালাও।' : 'ঘর ভরে গেছে! কিছু মুছে ছোট পথ খোঁজো।');
+      return;
+    }
+    tone([520]);
+    edited();
+  }
+
+  function repeat() {
+    if (running !== -1 || !active) return;
+    var i = selected !== -1 ? selected : program.length - 1;
+    if (i < 0) { message('আগে একটা তীর বসাও, তারপর 🔁 চাপো।'); return; }
+    program[i][1] = program[i][1] % MAX_REPEAT + 1;
+    tone([620]);
+    edited();
+    message(NAMES[program[i][0]] + ' ' + bn(program[i][1]) + ' বার');
+  }
+
+  function remove() {
+    if (running !== -1 || !program.length) return;
+    program.splice(selected !== -1 ? selected : program.length - 1, 1);
+    selected = -1;
+    tone([330]);
+    edited();
+  }
+
+  function clearAll() {
+    if (running !== -1) return;
+    program = [];
+    selected = -1;
+    edited();
+  }
+
+  function stopRun() {
+    clearTimeout(timer);
+    if (running === -1) return;
+    running = -1;
+    edited();
+  }
+
+  function run() {
+    if (!active) return;
+    if (running !== -1) { stopRun(); message('থামানো হলো। তীর ঠিক করে আবার চালাও।'); return; }
+    if (!program.length) return;
+    selected = -1;
+    failedAt = -1;
+    reset();
+    message('রোবট চলছে…');
+    var i = 0, done = 0;
+    running = 0;
+    renderProgram();
+
+    function step() {
+      if (i >= program.length) {
+        var left = 0;
+        info.batteries.forEach(function (b, n) { if (!(got & (1 << n))) left++; });
+        var onGoal = at[0] === info.goal[0] && at[1] === info.goal[1];
+        fail(-1, onGoal ? 'আরও ' + bn(left) + 'টি ব্যাটারি বাকি! আগে সেগুলো নাও।' : 'তীর শেষ, কিন্তু পতাকায় পৌঁছায়নি। আরও তীর লাগবে, বা পথটা বদলাও।');
+        return;
+      }
+      if (running !== i) { running = i; renderProgram(); }
+      var dir = program[i][0];
+      var x = at[0] + DIRS[dir][0], y = at[1] + DIRS[dir][1];
+      var what = blocked(info, x, y);
+      look(dir);
+      if (what) {
+        if (what === '~') { at = [x, y]; moveRobot(false); robot.classList.add('wet'); }
+        else robot.classList.add('crash');
+        fail(i, what === '~' ? 'ছপাৎ! রোবট পানিতে পড়ল। লাল তীরটা ঠিক করো।' : what === '#' ? 'ঠক! সামনে পাথর। লাল তীরটা ঠিক করো।' : 'ওদিকে রাস্তা নেই! লাল তীরটা ঠিক করো।');
+        return;
+      }
+      at = [x, y];
+      moveRobot(false);
+      var b = batteryAt(info, x, y);
+      if (b !== -1 && !(got & (1 << b))) {
+        got |= 1 << b;
+        cellNodes[y * info.cols + x].classList.add('taken');
+        updateNeed();
+        tone([700, 940]);
+      } else {
+        tone([360 + 30 * (i % 6)]);
+      }
+      if (x === info.goal[0] && y === info.goal[1] && got === (1 << info.batteries.length) - 1) {
+        timer = setTimeout(win, 320);
+        return;
+      }
+      if (++done >= program[i][1]) { i++; done = 0; }
+      timer = setTimeout(step, 340);
+    }
+    timer = setTimeout(step, 250);
+  }
+
+  function fail(chip, text) {
+    mistakes++;
+    tone([220, 160], 'square');
+    failedAt = chip;
+    running = -1;
+    renderProgram();
+    message(text);
+    timer = setTimeout(reset, 1300);
+  }
+
+  function win() {
+    running = -1;
+    active = false;
+    won = true;
+    renderProgram();
+    robot.classList.add('win');
+    tone([523, 659, 784, 1047]);
+    message('🎉 শাবাশ! রোবট পৌঁছে গেছে।');
+    timer = setTimeout(function () {
+      var stars = mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1;
+      LV.win(stars, mistakes ? 'আবার চেষ্টা বা ইশারা: ' + bn(mistakes) + ' বার' : 'একবারেই ঠিক পথ! 👏');
+    }, 1300);
+  }
+
+  // puts the first missing or wrong arrow of a shortest solution in place
+  function hint() {
+    if (running !== -1 || !active) return;
+    var i = 0;
+    while (i < solution.length && program[i] && program[i][0] === solution[i][0] && program[i][1] === solution[i][1]) i++;
+    if (i >= solution.length) { message('সব ঠিক আছে! ▶ চালাও চাপো।'); return; }
+    program = solution.slice(0, i + 1).map(function (c) { return c.slice(); });
+    selected = -1;
+    mistakes++;
+    edited();
+    message('💡 ' + bn(i + 1) + ' নম্বরে: ' + NAMES[solution[i][0]] + (solution[i][1] > 1 ? ' ×' + bn(solution[i][1]) : ''));
+  }
+
+  /* --------------------------------------------------------------- levels */
+  function intro(n) {
+    if (n === 1) return 'তীরগুলো পরপর সাজাও, তারপর ▶ চালাও। রোবট ঠিক এই ক্রমেই চলবে।';
+    if (n === 4) return 'পাথরে ধাক্কা খাওয়া যাবে না। ঘুরে যাও!';
+    if (n === 6) return 'পানিতে পড়া যাবে না। শুকনো পথ খোঁজো।';
+    if (n === 8) return 'আগে 🔋 ব্যাটারি নাও, তারপর পতাকায় যাও।';
+    if (n === 11) return 'নতুন: 🔁 লুপ! একটা তীর বসিয়ে 🔁 চাপলে সেটা বারবার চলবে।';
+    return LEVELS[n - 1].loop ? 'ঘর কম! 🔁 দিয়ে ছোট করে লেখো।' : 'রোবটকে 🚩 পতাকায় পৌঁছে দাও।';
+  }
+
+  function start(n) {
+    clearTimeout(timer);
+    level = n;
+    var data = LEVELS[n - 1];
+    info = parse(data);
+    solution = solve(data, data.loop ? MAX_REPEAT : 1);
+    slots = slotsFor(data, solution);
+    program = [];
+    selected = -1;
+    failedAt = -1;
+    running = -1;
+    mistakes = 0;
+    active = true;
+    $('loop').hidden = !data.loop;
+    $('heading').innerHTML = '🤖 লেভেল ' + bn(n) + '<span class="lbl"> · ' + data.name + '</span>';
+    buildBoard();
+    reset();
+    renderProgram();
+    fit();                 // the panel height may have changed the room for the board
+    message(intro(n));
+    LV.setChip(false);
+  }
+
+  var LV = GameLevels.create({
+    id: 'robot-path',
+    total: LEVELS.length,
+    theme: 'sky',
+    title: '🗺️ রোবটের অভিযান',
+    names: LEVELS.map(function (l) { return l.name; }),
+    avatar: '🤖',
+    delay: 300,
+    goal: function (n) {
+      var data = LEVELS[n - 1];
+      return data.loop ? '🔁 লুপ ব্যবহার করে রোবটকে পতাকায় পৌঁছাও' : 'তীর সাজিয়ে রোবটকে পতাকায় পৌঁছাও';
+    },
+    onPlay: start,
+    onClose: function () {}
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('#pad button[data-dir]'), function (b) {
+    b.innerHTML = arrow(b.dataset.dir);
+    b.onclick = function () { addArrow(b.dataset.dir); };
+  });
+  $('loop').onclick = repeat;
+  $('back').onclick = remove;
+  $('clear').onclick = clearAll;
+  $('hint').onclick = hint;
+  $('run').onclick = run;
+  $('levelsBtn').onclick = function () { stopRun(); LV.open(); };
+  $('mute').onclick = function () {
+    muted = !muted;
+    this.textContent = muted ? '🔇' : '🔊';
+    try { localStorage.setItem('robotPath.muted', muted ? '1' : '0'); } catch (e) { /* ignore */ }
+  };
+  $('mute').textContent = muted ? '🔇' : '🔊';
+
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('.gl-ov, .gl-modal')) return;
+    var dir = { ArrowUp: 'U', ArrowDown: 'D', ArrowLeft: 'L', ArrowRight: 'R' }[e.key];
+    if (dir) addArrow(dir);
+    else if (e.key === 'Backspace') remove();
+    else if (e.key === 'Enter' && !e.target.closest('button')) run();
+    else if ((e.key === 'r' || e.key === 'R') && LEVELS[level - 1].loop) repeat();
+    else return;
+    e.preventDefault();
+  });
+
+  if (window.ResizeObserver) new ResizeObserver(fit).observe($('stage'));
+  else window.addEventListener('resize', fit);
+
+  start(LV.level);
+  LV.open();
+})();
+</script>
+</body>
+</html>

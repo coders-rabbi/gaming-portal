@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#2b8a3e">
+<title>গোলকধাঁধা - Animal Maze</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Hind Siliguri","Noto Sans Bengali","Nirmala UI",system-ui,sans-serif;color:#173b22;background:linear-gradient(170deg,#e3f8e0,#fbf8df 55%,#dff1ff)}
+  button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+  button:focus-visible{outline:4px solid #f59f00;outline-offset:2px}
+  [hidden]{display:none!important}
+  #app{height:100%;height:100dvh;max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:7px;padding:8px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+  header{display:flex;align-items:center;gap:7px;flex:0 0 auto}
+  header h1{margin:0;flex:1;min-width:0;font-size:clamp(15px,4vw,21px);line-height:1.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  header button{border:0;border-radius:12px;padding:6px 10px;font-weight:800;font-size:14px;color:#fff;background:#2b8a3e;box-shadow:0 3px 0 #1b5e29;white-space:nowrap}
+  .pill{font-weight:800;font-size:13px;background:#fff;border-radius:999px;padding:3px 10px;white-space:nowrap}
+  @media (max-width:560px){.lbl{display:none}}
+
+  #main{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:7px}
+  #stage{flex:1 1 0;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}
+  #board{display:block;position:absolute;inset:0;margin:auto;touch-action:none;background:#fffdf3;border-radius:14px;box-shadow:0 8px 22px rgba(30,90,45,.2);cursor:pointer}
+  #panel{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:7px}
+  #msg{text-align:center;font-weight:800;font-size:clamp(13px,3.6vmin,18px);line-height:1.4;min-height:2.8em;display:flex;align-items:center;justify-content:center}
+
+  #pad{display:grid;grid-template-columns:repeat(3,var(--b,62px));grid-template-rows:repeat(2,var(--b,56px));gap:6px}
+  #pad button{border:0;border-radius:14px;color:#fff;background:#37b24d;box-shadow:0 4px 0 #23782f;display:flex;align-items:center;justify-content:center;padding:0}
+  #pad button:active{translate:0 3px;box-shadow:0 1px 0 #23782f}
+  #pad svg{width:52%;height:52%;pointer-events:none}
+  #pad #hint{background:#ffd43b;box-shadow:0 4px 0 #b7860a;font-size:24px}
+  [data-dir="U"]{grid-area:1/2}
+  [data-dir="L"]{grid-area:2/1}
+  [data-dir="D"]{grid-area:2/2}
+  [data-dir="R"]{grid-area:2/3}
+  #hint{grid-area:1/3}
+
+  .floor{fill:#fffdf3}
+  .floor.alt{fill:#f6f4e2}
+  .wall{fill:none;stroke:#2b8a3e;stroke-width:1.5;stroke-linecap:round}
+  .trail{fill:#ffc078}
+  .hint{fill:#f76707;animation:blink .6s infinite alternate}
+  .fog{fill:#0d1b2a;pointer-events:none;transition:opacity .2s}
+  .item{font-size:6.6px;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+  #hero{transition:transform .12s linear;pointer-events:none}
+  #hero.bump text{animation:bump .25s}
+  #hero.eat text{animation:hop .45s 3}
+  #food.eaten{animation:gone .9s forwards;transform-box:fill-box;transform-origin:center}
+  @keyframes blink{to{opacity:.25}}
+  @keyframes bump{35%{translate:0 -1.2px}70%{translate:0 .6px}}
+  @keyframes hop{50%{translate:0 -2px}}
+  @keyframes gone{to{scale:0;opacity:0}}
+
+  @media (min-aspect-ratio:5/4){
+    #main{flex-direction:row;gap:14px}
+    #panel{flex:0 0 clamp(210px,32%,340px);justify-content:center;gap:14px}
+  }
+  @media (max-height:430px){
+    #app{gap:4px;padding:4px}
+    header button{padding:3px 8px}
+    header h1{line-height:1.45}
+    #panel{gap:8px}
+    #msg{font-size:12.5px}
+    #pad{--b:52px;gap:5px}
+  }
+  @media (max-height:700px) and (max-aspect-ratio:5/4){#pad{--b:48px}#msg{min-height:1.5em}}
+  @media (prefers-reduced-motion:reduce){.hint,#hero text{animation:none!important}}
+</style>
+<script src="../../_shared/native-ad.js"></script>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1 id="heading">🧩 গোলকধাঁধা</h1>
+    <span class="pill" id="keyPill" hidden></span>
+    <span class="pill" id="steps" aria-label="কত ধাপ হাঁটা হলো"></span>
+    <button type="button" id="levelsBtn" aria-label="লেভেল ম্যাপ">🗺️<span class="lbl"> লেভেল</span></button>
+    <button type="button" id="mute" aria-label="শব্দ চালু বা বন্ধ">🔊</button>
+  </header>
+  <div id="main">
+    <div id="stage"><svg id="board" role="img" aria-label="গোলকধাঁধা"></svg></div>
+    <div id="panel">
+      <div id="msg" aria-live="polite"></div>
+      <div id="pad">
+        <button type="button" data-dir="U" aria-label="উপরে"></button>
+        <button type="button" data-dir="L" aria-label="বামে"></button>
+        <button type="button" data-dir="D" aria-label="নিচে"></button>
+        <button type="button" data-dir="R" aria-label="ডানে"></button>
+        <button type="button" id="hint" aria-label="ইশারা">💡</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../../_shared/levels.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* MAZE-START */
+  // [animal, its name, "of the animal" form, food, food name, "of the food" form, size, key and door, night]
+  var LEVELS = [
+    ['🐰', 'খরগোশ', 'খরগোশকে', '🥕', 'গাজর', 'গাজরের', 4],
+    ['🐵', 'বানর', 'বানরকে', '🍌', 'কলা', 'কলার', 4],
+    ['🐱', 'বিড়াল', 'বিড়ালকে', '🐟', 'মাছ', 'মাছের', 5],
+    ['🐶', 'কুকুর', 'কুকুরকে', '🦴', 'হাড়', 'হাড়ের', 6],
+    ['🐭', 'ইঁদুর', 'ইঁদুরকে', '🧀', 'পনির', 'পনিরের', 6],
+    ['🐝', 'মৌমাছি', 'মৌমাছিকে', '🌻', 'ফুল', 'ফুলের', 7],
+    ['🐼', 'পান্ডা', 'পান্ডাকে', '🎋', 'বাঁশ', 'বাঁশের', 8],
+    ['🐿️', 'কাঠবিড়ালি', 'কাঠবিড়ালিকে', '🌰', 'বাদাম', 'বাদামের', 7, true],
+    ['🐘', 'হাতি', 'হাতিকে', '🍉', 'তরমুজ', 'তরমুজের', 8, true],
+    ['🐮', 'গরু', 'গরুকে', '🌿', 'ঘাস', 'ঘাসের', 8, true],
+    ['🐸', 'ব্যাঙ', 'ব্যাঙকে', '🦟', 'মশা', 'মশার', 9, true],
+    ['🐻', 'ভালুক', 'ভালুককে', '🍯', 'মধু', 'মধুর', 9, true],
+    ['🐔', 'মুরগি', 'মুরগিকে', '🌽', 'ভুট্টা', 'ভুট্টার', 10, true],
+    ['🦉', 'পেঁচা', 'পেঁচাকে', '🐛', 'পোকা', 'পোকার', 7, false, true],
+    ['🐢', 'কচ্ছপ', 'কচ্ছপকে', '🍓', 'স্ট্রবেরি', 'স্ট্রবেরির', 8, false, true],
+    ['🐧', 'পেঙ্গুইন', 'পেঙ্গুইনকে', '🐠', 'রঙিন মাছ', 'রঙিন মাছের', 9, false, true],
+    ['🦒', 'জিরাফ', 'জিরাফকে', '🍃', 'পাতা', 'পাতার', 9, true, true],
+    ['🐴', 'ঘোড়া', 'ঘোড়াকে', '🍎', 'আপেল', 'আপেলের', 10, true, true],
+    ['🦜', 'টিয়া', 'টিয়াকে', '🌶️', 'মরিচ', 'মরিচের', 11, true, true],
+    ['🦁', 'সিংহ', 'সিংহকে', '🍖', 'মাংস', 'মাংসের', 12, true, true]
+  ];
+
+  // wall bits of a cell
+  var DIRS = { U: { x: 0, y: -1, bit: 1, back: 4 }, R: { x: 1, y: 0, bit: 2, back: 8 }, D: { x: 0, y: 1, bit: 4, back: 1 }, L: { x: -1, y: 0, bit: 8, back: 2 } };
+
+  function seeded(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // the neighbour cell reached from i going dir, or -1 if there is a wall
+  function step(maze, i, dir) {
+    var d = DIRS[dir];
+    return maze.walls[i] & d.bit ? -1 : i + d.x + d.y * maze.size;
+  }
+
+  // breadth-first from a cell; blocked = a cell that cannot be entered
+  function spread(maze, from, blocked) {
+    var dist = [], prev = [], queue = [from];
+    dist[from] = 0;
+    for (var head = 0; head < queue.length; head++) {
+      var i = queue[head];
+      for (var dir in DIRS) {
+        var j = step(maze, i, dir);
+        if (j === -1 || j === blocked || dist[j] !== undefined) continue;
+        dist[j] = dist[i] + 1;
+        prev[j] = i;
+        queue.push(j);
+      }
+    }
+    return { dist: dist, prev: prev };
+  }
+
+  // cells after `from`, up to and including `to`; null if unreachable
+  function route(maze, from, to, blocked) {
+    var tree = spread(maze, from, blocked);
+    if (tree.dist[to] === undefined) return null;
+    var path = [];
+    for (var i = to; i !== from; i = tree.prev[i]) path.unshift(i);
+    return path;
+  }
+
+  function farthest(dist, allow) {
+    var best = -1;
+    for (var i = 0; i < dist.length; i++) {
+      if (dist[i] === undefined || (allow && !allow(i))) continue;
+      if (best === -1 || dist[i] > dist[best]) best = i;
+    }
+    return best;
+  }
+
+  function makeMaze(size, hasKey, seed) {
+    var random = seeded(seed);
+    var maze = { size: size, walls: [], door: -1, key: -1 };
+    var seen = [], i;
+    for (i = 0; i < size * size; i++) maze.walls[i] = 15;
+
+    // carve long winding corridors (depth first)
+    var stack = [Math.floor(random() * size * size)];
+    seen[stack[0]] = true;
+    while (stack.length) {
+      var cell = stack[stack.length - 1], x = cell % size, y = Math.floor(cell / size), choices = [];
+      for (var dir in DIRS) {
+        var d = DIRS[dir], nx = x + d.x, ny = y + d.y;
+        if (nx >= 0 && ny >= 0 && nx < size && ny < size && !seen[ny * size + nx]) choices.push([d, ny * size + nx]);
+      }
+      if (!choices.length) { stack.pop(); continue; }
+      var pick = choices[Math.floor(random() * choices.length)];
+      maze.walls[cell] &= ~pick[0].bit;
+      maze.walls[pick[1]] &= ~pick[0].back;
+      seen[pick[1]] = true;
+      stack.push(pick[1]);
+    }
+
+    var corners = [0, size - 1, size * (size - 1), size * size - 1];
+    maze.start = corners[Math.floor(random() * 4)];
+    maze.goal = farthest(spread(maze, maze.start, -1).dist);
+
+    var path = route(maze, maze.start, maze.goal, -1);
+    if (hasKey) {
+      // a door across the way, and its key down a side branch on this side of it
+      var at = Math.floor(path.length * 0.65);
+      maze.door = path[at];
+      var open = spread(maze, maze.start, maze.door);
+      var onPath = {};
+      path.forEach(function (c) { onPath[c] = true; });
+      maze.key = farthest(open.dist, function (c) { return c !== maze.start && !onPath[c]; });
+      if (maze.key === -1) maze.key = path[Math.floor(at / 2)];
+      maze.best = route(maze, maze.start, maze.key, maze.door).length + route(maze, maze.key, maze.goal, -1).length;
+    } else {
+      maze.best = path.length;
+    }
+    return maze;
+  }
+  /* MAZE-END */
+
+  /* ================================================================== game */
+  var $ = function (id) { return document.getElementById(id); };
+  var bn = GameLevels.bn;
+  var NS = 'http://www.w3.org/2000/svg';
+
+  var muted = false;
+  try { muted = localStorage.getItem('animalMaze.muted') === '1'; } catch (e) { /* private mode */ }
+  var audio = null;
+  function tone(freqs, type) {
+    if (muted) return;
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === 'suspended') audio.resume();
+      freqs.forEach(function (f, i) {
+        var o = audio.createOscillator(), g = audio.createGain();
+        var at = audio.currentTime + i * 0.09;
+        o.type = type || 'sine';
+        o.frequency.value = f;
+        g.gain.setValueAtTime(0.1, at);
+        g.gain.exponentialRampToValueAtTime(0.001, at + 0.14);
+        o.connect(g).connect(audio.destination);
+        o.start(at);
+        o.stop(at + 0.16);
+      });
+    } catch (e) { /* no sound */ }
+  }
+
+  var level = 1, maze = null, night = false;
+  var pos = 0, moves = 0, hints = 0, hasKey = false, active = false;
+  var hero = null, food = null, doorNode = null, keyNode = null, trailGroup = null, hintGroup = null;
+  var fog = [], trailed = {}, seenCells = {};
+  var winTimer = 0, hintTimer = 0, bumpTimer = 0, dragging = false;
+
+  function message(text) { $('msg').textContent = text; }
+
+  function node(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function cellX(i) { return (i % maze.size) * 10; }
+  function cellY(i) { return Math.floor(i / maze.size) * 10; }
+  function item(parent, i, picture, id) {
+    var g = node('g', id ? { id: id } : {}, parent);
+    var t = node('text', { x: cellX(i) + 5, y: cellY(i) + 5.4, 'class': 'item' }, g);
+    t.textContent = picture;
+    return g;
+  }
+
+  function build() {
+    var board = $('board'), n = maze.size, data = LEVELS[level - 1], i;
+    board.textContent = '';
+    board.setAttribute('viewBox', '-1.5 -1.5 ' + (n * 10 + 3) + ' ' + (n * 10 + 3));
+
+    var floor = node('g', {}, board);
+    for (i = 0; i < n * n; i++) {
+      node('rect', { x: cellX(i), y: cellY(i), width: 10, height: 10, 'class': 'floor' + ((i % n + Math.floor(i / n)) % 2 ? ' alt' : '') }, floor);
+    }
+    trailGroup = node('g', {}, board);
+
+    var d = '';
+    for (i = 0; i < n * n; i++) {
+      var x = cellX(i), y = cellY(i), w = maze.walls[i];
+      if (w & 1) d += 'M' + x + ' ' + y + 'h10';
+      if (w & 8) d += 'M' + x + ' ' + y + 'v10';
+      if (i % n === n - 1 && w & 2) d += 'M' + (x + 10) + ' ' + y + 'v10';
+      if (i >= n * (n - 1) && w & 4) d += 'M' + x + ' ' + (y + 10) + 'h10';
+    }
+    node('path', { d: d, 'class': 'wall' }, board);
+    doorNode = maze.door === -1 ? null : item(board, maze.door, '🚪');
+
+    fog = [];
+    if (night) {
+      var dark = node('g', {}, board);
+      for (i = 0; i < n * n; i++) fog.push(node('rect', { x: cellX(i), y: cellY(i), width: 10.1, height: 10.1, 'class': 'fog' }, dark));
+    }
+
+    hintGroup = node('g', {}, board);
+
+    // the hint, the key and the food stay visible in the dark
+    keyNode = maze.key === -1 ? null : item(board, maze.key, '🔑');
+    food = item(board, maze.goal, data[3], 'food');
+    hero = node('g', { id: 'hero' }, board);
+    var face = node('text', { x: 5, y: 5.4, 'class': 'item' }, hero);
+    face.textContent = data[0];
+    fit();
+  }
+
+  function fit() {
+    var stage = $('stage');
+    var side = Math.floor(Math.min(stage.clientWidth, stage.clientHeight) - 6);
+    if (side <= 0) return;
+    $('board').setAttribute('width', side);
+    $('board').setAttribute('height', side);
+  }
+
+  function light() {
+    if (!night) return;
+    var n = maze.size, px = pos % n, py = Math.floor(pos / n);
+    fog.forEach(function (rect, i) {
+      var near = Math.abs(i % n - px) <= 1 && Math.abs(Math.floor(i / n) - py) <= 1;
+      if (near) seenCells[i] = true;
+      rect.style.opacity = near ? 0 : seenCells[i] ? 0.5 : 0.93;
+    });
+  }
+
+  function place(jump) {
+    if (jump) hero.style.transition = 'none';
+    hero.style.transform = 'translate(' + cellX(pos) + 'px, ' + cellY(pos) + 'px)';
+    if (jump) { hero.getBoundingClientRect(); hero.style.transition = ''; }
+    light();
+  }
+
+  function updatePills() {
+    $('steps').textContent = '👣 ' + bn(moves);
+    $('keyPill').hidden = maze.door === -1;
+    $('keyPill').textContent = hasKey ? '🔑 ✓' : '🔒';
+  }
+
+  function target() { return maze.door !== -1 && !hasKey ? maze.key : maze.goal; }
+  function closedDoor() { return maze.door !== -1 && !hasKey ? maze.door : -1; }
+
+  function bump(text) {
+    if (text) message(text);
+    tone([150], 'square');
+    hero.classList.remove('bump');
+    hero.getBoundingClientRect();
+    hero.classList.add('bump');
+    clearTimeout(bumpTimer);
+    bumpTimer = setTimeout(function () { hero.classList.remove('bump'); }, 300);
+  }
+
+  function move(dir, quiet) {
+    if (!active) return false;
+    var to = step(maze, pos, dir);
+    if (to === -1) { if (!quiet) bump(); return false; }
+    if (to === closedDoor()) {
+      bump('🚪 দরজা বন্ধ! আগে 🔑 চাবি আনো।');
+      return false;
+    }
+    if (!trailed[pos]) {
+      trailed[pos] = true;
+      node('circle', { cx: cellX(pos) + 5, cy: cellY(pos) + 5, r: 1.1, 'class': 'trail' }, trailGroup);
+    }
+    pos = to;
+    moves++;
+    place();
+    updatePills();
+    tone([330 + (moves % 5) * 30]);
+    if (pos === maze.key && !hasKey) {
+      hasKey = true;
+      keyNode.remove();
+      doorNode.style.opacity = '0.25';
+      updatePills();
+      tone([660, 880, 1100]);
+      message('🔑 চাবি পেয়েছ! এবার দরজা খুলবে।');
+    }
+    if (pos === maze.goal) win();
+    return true;
+  }
+
+  function win() {
+    active = false;
+    dragging = false;
+    var data = LEVELS[level - 1];
+    hintGroup.textContent = '';
+    food.classList.add('eaten');
+    hero.classList.add('eat');
+    tone([523, 659, 784, 1047]);
+    message('😋 ' + data[1] + ' ' + data[4] + ' পেয়ে গেছে!');
+    winTimer = setTimeout(function () {
+      // wandering in the dark costs more steps, so it is judged more gently
+      var ratio = moves / maze.best;
+      var stars = ratio <= (night ? 1.8 : 1.35) ? 3 : ratio <= (night ? 3 : 2.2) ? 2 : 1;
+      stars = Math.max(1, stars - hints);
+      LV.win(stars, bn(moves) + ' ধাপে পৌঁছেছ (সবচেয়ে ছোট পথ ' + bn(maze.best) + ' ধাপ)');
+    }, 1400);
+  }
+
+  // shows the next few steps towards the key or the food
+  function hint() {
+    if (!active) return;
+    var path = route(maze, pos, target(), closedDoor());
+    if (!path) return;
+    hints++;
+    hintGroup.textContent = '';
+    path.slice(0, 5).forEach(function (i) {
+      node('circle', { cx: cellX(i) + 5, cy: cellY(i) + 5, r: 1.8, 'class': 'hint' }, hintGroup);
+    });
+    message('💡 কমলা বিন্দু ধরে এগোও।');
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(function () { hintGroup.textContent = ''; }, 3500);
+  }
+
+  /* ----------------------------------------------- finger or mouse on board */
+  function cellAt(e) {
+    var box = $('board').getBoundingClientRect(), total = maze.size * 10 + 3;
+    var x = Math.floor(((e.clientX - box.left) / box.width * total - 1.5) / 10);
+    var y = Math.floor(((e.clientY - box.top) / box.height * total - 1.5) / 10);
+    return x < 0 || y < 0 || x >= maze.size || y >= maze.size ? -1 : y * maze.size + x;
+  }
+
+  // walk to a cell that is close by, or straight ahead with no wall between
+  function reach(cell) {
+    if (!active || cell === -1 || cell === pos) return;
+    for (var dir in DIRS) {
+      var line = [], i = pos;
+      while ((i = step(maze, i, dir)) !== -1) {
+        line.push(dir);
+        if (i === cell) {
+          line.every(function (d) { return move(d, true); });
+          return;
+        }
+      }
+    }
+    var path = route(maze, pos, cell, closedDoor());
+    if (!path || path.length > 3) return;
+    path.every(function (next) {
+      for (var d in DIRS) if (step(maze, pos, d) === next) return move(d, true);
+      return false;
+    });
+  }
+
+  $('board').addEventListener('pointerdown', function (e) {
+    if (!active || e.button > 0) return;
+    dragging = true;
+    try { this.setPointerCapture(e.pointerId); } catch (err) { /* not an active pointer */ }
+    reach(cellAt(e));
+  });
+  $('board').addEventListener('pointermove', function (e) { if (dragging) reach(cellAt(e)); });
+  $('board').addEventListener('pointerup', function () { dragging = false; });
+  $('board').addEventListener('pointercancel', function () { dragging = false; });
+
+  /* --------------------------------------------------------------- levels */
+  function intro(n) {
+    var data = LEVELS[n - 1];
+    var text = data[2] + ' ' + data[5] + ' কাছে পৌঁছে দাও!';
+    if (n === 1) return text + ' আঙুল টেনে বা তীর চেপে চলো।';
+    if (data[8]) return '🌙 রাত! শুধু কাছের ঘর দেখা যায়। ' + text;
+    if (data[7]) return '🚪 দরজা খুলতে আগে 🔑 চাবি আনো।';
+    return text;
+  }
+
+  function start(n) {
+    clearTimeout(winTimer);
+    clearTimeout(hintTimer);
+    level = n;
+    var data = LEVELS[n - 1];
+    night = !!data[8];
+    maze = makeMaze(data[6], !!data[7], Math.floor(Math.random() * 1e9));   // a new maze every time
+    pos = maze.start;
+    moves = 0;
+    hints = 0;
+    hasKey = false;
+    dragging = false;
+    trailed = {};
+    seenCells = {};
+    $('heading').innerHTML = '🧩 লেভেল ' + bn(n) + '<span class="lbl"> · ' + data[1] + '</span>';
+    updatePills();
+    message(intro(n));
+    build();
+    place(true);
+    active = true;
+    LV.setChip(false);
+  }
+
+  var LV = GameLevels.create({
+    id: 'animal-maze',
+    total: LEVELS.length,
+    theme: 'garden',
+    title: '🗺️ বনের পথ',
+    names: LEVELS.map(function (l) { return l[1]; }),
+    avatar: '🐰',
+    delay: 300,
+    goal: function (n) {
+      var data = LEVELS[n - 1];
+      return data[0] + ' ' + data[2] + ' ' + data[3] + ' ' + data[5] + ' কাছে পৌঁছাও' + (data[7] ? ' · 🔑' : '') + (data[8] ? ' · 🌙' : '');
+    },
+    onPlay: start,
+    onClose: function () {}
+  });
+
+  var ARROW = { U: 0, R: 90, D: 180, L: 270 };
+  Array.prototype.forEach.call(document.querySelectorAll('#pad button[data-dir]'), function (b) {
+    var dir = b.dataset.dir;
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(' + ARROW[dir] + ' 12 12)" d="M12 2L3 12h5v10h8V12h5Z" fill="currentColor"/></svg>';
+    b.onclick = function () { move(dir); };
+  });
+  $('hint').onclick = hint;
+  $('levelsBtn').onclick = function () { dragging = false; LV.open(); };
+  $('mute').onclick = function () {
+    muted = !muted;
+    this.textContent = muted ? '🔇' : '🔊';
+    try { localStorage.setItem('animalMaze.muted', muted ? '1' : '0'); } catch (e) { /* ignore */ }
+  };
+  $('mute').textContent = muted ? '🔇' : '🔊';
+
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('.gl-ov, .gl-modal')) return;
+    var dir = { ArrowUp: 'U', ArrowDown: 'D', ArrowLeft: 'L', ArrowRight: 'R' }[e.key];
+    if (!dir) return;
+    move(dir);
+    e.preventDefault();
+  });
+
+  if (window.ResizeObserver) new ResizeObserver(fit).observe($('stage'));
+  else window.addEventListener('resize', fit);
+
+  start(LV.level);
+  LV.open();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Flappy Bird</title>
+  <meta name="description" content="Flap through the pipes in a bright cartoon sky." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E🐦%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="../../_shared/native-ad.js"></script>
+</head>
+<body>
+  <main class="stage" id="stage">
+    <canvas id="game" aria-label="Flappy Bird game. Press space, click or tap to flap." role="img"></canvas>
+
+    <div class="hud">
+      <button class="hud-btn" id="pauseBtn" type="button" aria-label="Pause" title="Pause (P)">❚❚</button>
+      <button class="hud-btn" id="soundBtn" type="button" aria-label="Mute sound" title="Sound">🔊</button>
+    </div>
+
+    <section class="overlay" id="readyScreen">
+      <h1 class="logo">Flappy<span>Bird</span></h1>
+      <p class="tap">Tap, click or press <kbd>Space</kbd> to flap</p>
+      <div class="hand" aria-hidden="true">👆</div>
+      <p class="best-line">Best: <strong id="readyBest">0</strong></p>
+    </section>
+
+    <section class="overlay hidden" id="pauseScreen">
+      <div class="card">
+        <h2>Paused</h2>
+        <button class="btn" id="resumeBtn" type="button">Resume</button>
+      </div>
+    </section>
+
+    <section class="overlay hidden" id="overScreen">
+      <div class="card">
+        <h2>Game Over</h2>
+        <div class="results">
+          <div><span>Score</span><strong id="finalScore">0</strong></div>
+          <div><span>Best</span><strong id="finalBest">0</strong></div>
+        </div>
+        <p class="new-best hidden" id="newBest">★ New best!</p>
+        <button class="btn" id="restartBtn" type="button">Play again</button>
+      </div>
+    </section>
+  </main>
+  <script src="lvmap.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

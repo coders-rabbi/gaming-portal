@@ -27,7 +27,7 @@ export function Footer() {
             rel="noopener noreferrer"
             className="font-semibold text-link hover:underline"
           >
-            MN Tech Digital
+            MNTECH DIGITAL
           </a>
         </p>
       </div>

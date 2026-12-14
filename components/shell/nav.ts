@@ -1,4 +1,4 @@
-import { Flame, Gamepad2, GraduationCap, House, LayoutGrid, Sparkles, UserRound, type LucideIcon } from 'lucide-react';
+import { Flame, Gamepad2, GraduationCap, House, LayoutGrid, Sparkles, type LucideIcon } from 'lucide-react';
 
 export interface NavItem {
   href: string;
@@ -19,13 +19,13 @@ export const PRIMARY_NAV: NavItem[] = [
   { href: '/collections/new', label: 'New Games', short: 'New', icon: Sparkles, tint: '#FACC15' },
 ];
 
-export const ACCOUNT_NAV: NavItem = {
-  href: '/dashboard',
-  label: 'My Games',
-  short: 'Me',
-  icon: UserRound,
-  tint: '#F472B6',
-};
+// export const ACCOUNT_NAV: NavItem = {
+//   href: '/dashboard',
+//   label: 'My Games',
+//   short: 'Me',
+//   icon: UserRound,
+//   tint: '#F472B6',
+// };
 
 export const FOOTER_LINKS = [
   { href: '/info/about', label: 'About' },

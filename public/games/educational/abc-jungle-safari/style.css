@@ -1,0 +1,45 @@
+:root {
+  --kit-accent: #15803d;
+  --kit-accent-2: #84cc16;
+  --kit-bg: linear-gradient(180deg, #bbf7d0, #86efac 60%, #4ade80);
+}
+
+.jungle { position: absolute; inset: 0; display: flex; flex-direction: column; background: linear-gradient(180deg, #a7f3d0 0%, #6ee7b7 55%, #34d399 100%); overflow: hidden; }
+.canopy { position: absolute; left: -5%; right: -5%; top: -40px; height: 90px; background: radial-gradient(circle at 10% 70%, #166534 40px, transparent 41px), radial-gradient(circle at 25% 50%, #15803d 50px, transparent 51px), radial-gradient(circle at 45% 70%, #166534 46px, transparent 47px), radial-gradient(circle at 65% 50%, #15803d 54px, transparent 55px), radial-gradient(circle at 85% 70%, #166534 44px, transparent 45px), radial-gradient(circle at 98% 45%, #15803d 50px, transparent 51px); }
+.ground { position: absolute; left: 0; right: 0; bottom: 0; height: 40px; background: #65a30d; border-top: 6px solid #4d7c0f; }
+
+.guide { position: relative; z-index: 3; margin: 26px auto 0; display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 24px; padding: 6px 10px 6px 14px; box-shadow: 0 5px 0 rgba(21, 128, 61, .3); max-width: calc(100% - 24px); }
+.guide-face { font-size: 40px; line-height: 1; }
+.guide p { margin: 0; font-weight: 900; font-size: clamp(18px, 3.8vw, 26px); color: #14532d; }
+.guide p b { color: #dc2626; font-size: 1.25em; }
+.hear { width: 44px; height: 44px; border-radius: 14px; border: 0; background: #dcfce7; font-size: 20px; cursor: pointer; flex: none; }
+
+.field { position: relative; z-index: 2; flex: 1; margin: 6px 10px 44px; }
+.bush {
+  position: absolute; width: var(--s); height: var(--s);
+  transform: translate(-50%, -50%);
+  border: 0; padding: 0; background: none; cursor: pointer; touch-action: manipulation;
+}
+.bush .leaves { position: absolute; inset: 18% 0 0; border-radius: 50% 50% 40% 40%; background: radial-gradient(circle at 30% 40%, #22c55e 30%, transparent 31%), radial-gradient(circle at 70% 40%, #16a34a 30%, transparent 31%), radial-gradient(circle at 50% 70%, #15803d 40%, transparent 41%); }
+.bush .who { position: absolute; left: 50%; top: 2%; transform: translateX(-50%); font-size: calc(var(--s) * .42); line-height: 1; animation: peek 2.6s ease-in-out infinite; animation-delay: var(--d); }
+.bush .sign { position: absolute; left: 50%; bottom: 4%; transform: translateX(-50%); min-width: 58%; padding: 2px 8px; background: #fef3c7; border: 4px solid #92400e; border-radius: 12px; font-weight: 900; font-size: calc(var(--s) * .3); color: #78350f; line-height: 1.15; white-space: nowrap; box-shadow: 0 4px 0 rgba(0,0,0,.2); font-family: "Andika", "Comic Sans MS", var(--kit-font); }
+.bush.word .sign { font-size: calc(var(--s) * .16); padding: 4px 8px; }
+.bush:active .sign { transform: translateX(-50%) scale(.95); }
+.bush.right .sign { background: #bbf7d0; border-color: #15803d; animation: kit-bump .5s; }
+.bush.wrong { animation: kit-shake .4s; }
+.bush.wrong .sign { opacity: .5; }
+.bush.done { opacity: .35; pointer-events: none; }
+.bush.done .sign { background: #bbf7d0; border-color: #15803d; }
+.bush:focus-visible .sign { outline: 4px solid #1d4ed8; }
+@keyframes peek { 0%, 100% { transform: translate(-50%, 18%); } 50% { transform: translate(-50%, 0); } }
+
+/* ── KiduLand portal colours ── */
+html:root { --kit-accent-2: #A3E635; }
+.jungle { background: linear-gradient(180deg, #101426 0%, #12302f 55%, #166534 100%); }
+.ground { background: #1f3d1a; border-top-color: #3f6212; }
+.guide { background: var(--surface); box-shadow: 0 5px 0 rgb(0 0 0 / .35), 0 0 0 1px var(--line); }
+.guide p { color: #ECFCCB; }
+.guide p b { color: var(--yellow); }
+.hear { background: var(--soft-2); }
+.bush .sign { background: var(--soft); border-color: var(--orange); color: #fff; }
+.bush.right .sign, .bush.done .sign { background: #24603a; border-color: var(--lime); }
