@@ -1,12 +1,11 @@
-// বিজ্ঞাপনের সেটিংস (Adsterra 300x250 ব্যানার)
+// বিজ্ঞাপনের সেটিংস (Adsterra নেটিভ ব্যানার)
 const ADS = {
   enabled: true,     // false করলে বিজ্ঞাপন বন্ধ
   every: 1,          // প্রতি কয়বার বাটন ক্লিকে একবার বিজ্ঞাপন (১ = প্রতিবার, ৩ = প্রতি তিনবারে একবার)
   countdown: 5,      // কত সেকেন্ড পরে "চালিয়ে যান" বাটন সক্রিয় হবে
-  key: "1fb418e93ac48e300b445576a834a32b",
-  width: 300,        // ব্যানারের প্রস্থ (px)
-  height: 250,       // ব্যানারের উচ্চতা (px)
-  src: "https://bauval.org/22/", // এর শেষে key যোগ হয়
+  height: 320,       // বিজ্ঞাপনের ফ্রেমের উচ্চতা (px)
+  src: "https://bauval.org/21/c210f00b5e0462adec9b6b5eefbb22ef",
+  containerId: "container-c210f00b5e0462adec9b6b5eefbb22ef",
 };
 
 const SIZE = 8;
@@ -478,9 +477,9 @@ function withAd(next) {
   frame.className = 'block w-full border-0';
   frame.style.height = `min(${ADS.height}px, 65vh)`;
   frame.srcdoc = `<!DOCTYPE html><html><head><meta charset="UTF-8"><base target="_blank"></head>
-    <body style="margin:0;text-align:center">
-      <script>atOptions = ${JSON.stringify({ key: ADS.key, format: 'iframe', height: ADS.height, width: ADS.width, params: {} })};<\/script>
-      <script data-cfasync="false" src="${ADS.src}${ADS.key}"><\/script>
+    <body style="margin:0">
+      <script async data-cfasync="false" src="${ADS.src}"><\/script>
+      <div id="${ADS.containerId}"></div>
     </body></html>`;
   $('adSlot').replaceChildren(frame);
 

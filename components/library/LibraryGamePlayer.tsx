@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   BookOpen,
@@ -18,22 +18,23 @@ import {
   RotateCcw,
   Sparkles,
   Star,
-} from 'lucide-react';
-import { LibraryThumbnail } from '@/components/library/LibraryThumbnail';
-import { GameLoadingBar } from '@/components/portal/GameLoadingBar';
-import { SidebarAds } from '@/components/portal/AdSlots';
-import { usePortal } from '@/components/portal/PortalProvider';
-import { GameShelf } from '@/components/games/GameShelf';
-import { AdRow } from '@/components/games/AdRow';
-import { GENRE_ICONS } from '@/components/games/icons';
-import { gameSkills, genreHref, getGenre } from '@/lib/collections';
-import type { Genre } from '@/data/collections';
+} from "lucide-react";
+import { LibraryThumbnail } from "@/components/library/LibraryThumbnail";
+import { GameLoadingBar } from "@/components/portal/GameLoadingBar";
+import { usePortal } from "@/components/portal/PortalProvider";
+import { GameShelf } from "@/components/games/GameShelf";
+import { NativeAd } from "@/components/ads/NativeAd";
+import { GENRE_ICONS } from "@/components/games/icons";
+import { gameSkills, genreHref, getGenre } from "@/lib/collections";
+import type { Genre } from "@/data/collections";
 import {
   gameKey,
   libraryCategoryHref,
   libraryGameHref,
   type LibraryGame,
-} from '@/types/gameLibrary';
+} from "@/types/gameLibrary";
+import { SimpleAd } from "../ads/SimpleAd";
+import AdBanner from "../ads/AdBanner";
 
 interface LibraryGamePlayerProps {
   game: LibraryGame;
@@ -41,18 +42,19 @@ interface LibraryGamePlayerProps {
 }
 
 const BTN =
-  'inline-flex h-10 items-center justify-center gap-2 rounded-full px-3.5 text-sm font-bold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kl-sky';
+  "inline-flex h-10 items-center justify-center gap-2 rounded-full px-3.5 text-sm font-bold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kl-sky";
 const BTN_GHOST = `${BTN} bg-white/[0.06] text-ink ring-1 ring-white/10 hover:bg-white/[0.12]`;
 
 /** Facts we actually know about a game, shown as "Game Features". */
 function gameFeatures(game: LibraryGame): string[] {
   const tags = new Set(game.tags.map((t) => t.toLowerCase()));
-  const features = ['Free to play', 'No download needed', 'Fullscreen mode'];
-  if (tags.has('levels')) features.push('Level-based challenges');
-  if (tags.has('quiz')) features.push('Quiz questions');
-  if (tags.has('bangla')) features.push('Bangla language');
-  if (game.orientation === 'portrait') features.push('Made for phones (portrait)');
-  if (game.orientation === 'landscape') features.push('Best in landscape');
+  const features = ["Free to play", "No download needed", "Fullscreen mode"];
+  if (tags.has("levels")) features.push("Level-based challenges");
+  if (tags.has("quiz")) features.push("Quiz questions");
+  if (tags.has("bangla")) features.push("Bangla language");
+  if (game.orientation === "portrait")
+    features.push("Made for phones (portrait)");
+  if (game.orientation === "landscape") features.push("Best in landscape");
   return features;
 }
 
@@ -73,7 +75,9 @@ export function LibraryGamePlayer({ game, moreGames }: LibraryGamePlayerProps) {
   const { isFavorite, toggleFavorite, recordGamePreview } = usePortal();
   const key = gameKey(game);
   const favorited = isFavorite(key);
-  const genres = (game.genres ?? []).map(getGenre).filter((g): g is Genre => !!g);
+  const genres = (game.genres ?? [])
+    .map(getGenre)
+    .filter((g): g is Genre => !!g);
   const skills = gameSkills(game);
   const features = gameFeatures(game);
   const sideGames = moreGames.slice(0, 6);
@@ -83,9 +87,10 @@ export function LibraryGamePlayer({ game, moreGames }: LibraryGamePlayerProps) {
   }, [key, recordGamePreview]);
 
   useEffect(() => {
-    const onChange = () => setIsFullscreen(document.fullscreenElement === stageRef.current);
-    document.addEventListener('fullscreenchange', onChange);
-    return () => document.removeEventListener('fullscreenchange', onChange);
+    const onChange = () =>
+      setIsFullscreen(document.fullscreenElement === stageRef.current);
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
   }, []);
 
   const handleFrameLoad = useCallback(() => {
@@ -119,26 +124,31 @@ export function LibraryGamePlayer({ game, moreGames }: LibraryGamePlayerProps) {
 
   const goBack = () => {
     if (window.history.length > 1) router.back();
-    else router.push('/');
+    else router.push("/");
   };
 
   const expandedNow = isFullscreen || expanded;
 
   const stageSize = isFullscreen
-    ? 'h-full'
-    : isPlaying && game.orientation !== 'landscape'
+    ? "h-full"
+    : isPlaying && game.orientation !== "landscape"
       ? expanded
-        ? 'h-[calc(100svh-5rem)] min-h-[520px]'
-        : 'h-[76svh] min-h-[480px] max-h-[800px]'
+        ? "h-[calc(100svh-5rem)] min-h-[520px]"
+        : "h-[76svh] min-h-[480px] max-h-[800px]"
       : expanded
-        ? 'aspect-[16/10] sm:aspect-[2/1]'
-        : 'aspect-[4/3] sm:aspect-video';
+        ? "aspect-[16/10] sm:aspect-[2/1]"
+        : "aspect-[4/3] sm:aspect-video";
 
   return (
     <div className="px-4 sm:px-6 lg:px-8 pt-4 sm:pt-5 pb-4">
       {/* Back + breadcrumb */}
       <div className="mb-3.5 flex items-center gap-3 min-w-0">
-        <button type="button" onClick={goBack} aria-label="Go back" className={`${BTN_GHOST} w-10 px-0 shrink-0`}>
+        <button
+          type="button"
+          onClick={goBack}
+          aria-label="Go back"
+          className={`${BTN_GHOST} w-10 px-0 shrink-0`}
+        >
           <ArrowLeft className="h-[18px] w-[18px]" aria-hidden="true" />
         </button>
         <nav aria-label="Breadcrumb" className="min-w-0">
@@ -152,7 +162,10 @@ export function LibraryGamePlayer({ game, moreGames }: LibraryGamePlayerProps) {
               <ChevronRight className="h-3.5 w-3.5" />
             </li>
             <li>
-              <Link href={libraryCategoryHref(game.categorySlug)} className="font-semibold hover:text-white">
+              <Link
+                href={libraryCategoryHref(game.categorySlug)}
+                className="font-semibold hover:text-white"
+              >
                 {game.categoryName}
               </Link>
             </li>
@@ -172,10 +185,13 @@ export function LibraryGamePlayer({ game, moreGames }: LibraryGamePlayerProps) {
           <section
             aria-label={`${game.title} game`}
             className={`overflow-hidden rounded-3xl bg-surface ring-1 shadow-[0_24px_60px_-28px_rgba(0,0,0,0.9)] transition-shadow ${
-              isPlaying ? 'ring-kl-violet/40' : 'ring-white/10'
+              isPlaying ? "ring-kl-violet/40" : "ring-white/10"
             }`}
           >
-            <div ref={stageRef} className={`relative w-full overflow-hidden bg-[#070A17] ${stageSize}`}>
+            <div
+              ref={stageRef}
+              className={`relative w-full overflow-hidden bg-[#070A17] ${stageSize}`}
+            >
               {isPlaying ? (
                 <>
                   <iframe
@@ -188,14 +204,20 @@ export function LibraryGamePlayer({ game, moreGames }: LibraryGamePlayerProps) {
                     allow="fullscreen; autoplay; gamepad; accelerometer; gyroscope"
                     allowFullScreen
                     // allow-downloads: the Save button in games (Coloring Book, Dress Up) needs it
-                    sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-forms allow-modals allow-popups allow-downloads"
+                    sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads"
                     className="absolute inset-0 h-full w-full border-0 bg-[#0e131b]"
                   />
                   <GameLoadingBar
                     key={`${game.playUrl}-${reloadKey}`}
                     title={game.title}
                     isLoaded={isFrameLoaded}
-                    backdrop={<LibraryThumbnail game={game} priority zoomOnHover={false} />}
+                    backdrop={
+                      <LibraryThumbnail
+                        game={game}
+                        priority
+                        zoomOnHover={false}
+                      />
+                    }
                   />
                 </>
               ) : (
@@ -206,8 +228,15 @@ export function LibraryGamePlayer({ game, moreGames }: LibraryGamePlayerProps) {
                   className="group absolute inset-0 block w-full cursor-pointer text-left focus-visible:outline-none"
                 >
                   {/* blurred artwork backdrop */}
-                  <span aria-hidden="true" className="absolute inset-0 scale-110 blur-2xl opacity-60">
-                    <LibraryThumbnail game={game} priority zoomOnHover={false} />
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-0 scale-110 blur-2xl opacity-60"
+                  >
+                    <LibraryThumbnail
+                      game={game}
+                      priority
+                      zoomOnHover={false}
+                    />
                   </span>
                   <span
                     aria-hidden="true"
@@ -222,11 +251,16 @@ export function LibraryGamePlayer({ game, moreGames }: LibraryGamePlayerProps) {
                     </span>
                     <span className="kl-pulse inline-flex h-14 sm:h-16 items-center gap-3 rounded-full bg-gradient-to-r from-kl-violet to-[#7C4DEB] pl-2 pr-7 sm:pr-9 font-heading text-lg sm:text-2xl font-bold text-white shadow-[0_14px_40px_-10px_rgba(139,92,246,0.95)] ring-2 ring-white/25 transition-transform duration-200 group-hover:scale-105 group-active:scale-95 group-focus-visible:ring-4 group-focus-visible:ring-kl-sky">
                       <span className="flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full bg-white text-kl-violet">
-                        <Play className="h-5 w-5 sm:h-6 sm:w-6 translate-x-[2px] fill-current" aria-hidden="true" />
+                        <Play
+                          className="h-5 w-5 sm:h-6 sm:w-6 translate-x-[2px] fill-current"
+                          aria-hidden="true"
+                        />
                       </span>
                       Play Now
                     </span>
-                    <span className="text-xs sm:text-sm font-semibold text-white/70">Free · No download · Instant play</span>
+                    <span className="text-xs sm:text-sm font-semibold text-white/70">
+                      Free · No download · Instant play
+                    </span>
                   </span>
                 </button>
               )}
@@ -248,7 +282,11 @@ export function LibraryGamePlayer({ game, moreGames }: LibraryGamePlayerProps) {
                         href={genreHref(genre)}
                         className="inline-flex items-center gap-1 rounded-full bg-white/[0.06] px-2 py-0.5 text-xs font-bold text-ink ring-1 ring-white/10 hover:bg-white/[0.12]"
                       >
-                        <Icon className="h-3 w-3" style={{ color: genre.colors[0] }} aria-hidden="true" />
+                        <Icon
+                          className="h-3 w-3"
+                          style={{ color: genre.colors[0] }}
+                          aria-hidden="true"
+                        />
                         {genre.name}
                       </Link>
                     );
@@ -269,18 +307,30 @@ export function LibraryGamePlayer({ game, moreGames }: LibraryGamePlayerProps) {
                   type="button"
                   onClick={() => toggleFavorite(key)}
                   aria-pressed={favorited}
-                  title={favorited ? 'Remove from favorites' : 'Add to favorites'}
+                  title={
+                    favorited ? "Remove from favorites" : "Add to favorites"
+                  }
                   className={`${BTN} ${
                     favorited
-                      ? 'bg-kl-pink/15 text-kl-pink ring-1 ring-kl-pink/40 hover:bg-kl-pink/25'
-                      : 'bg-white/[0.06] text-ink ring-1 ring-white/10 hover:bg-white/[0.12]'
+                      ? "bg-kl-pink/15 text-kl-pink ring-1 ring-kl-pink/40 hover:bg-kl-pink/25"
+                      : "bg-white/[0.06] text-ink ring-1 ring-white/10 hover:bg-white/[0.12]"
                   }`}
                 >
-                  <Heart className={`h-4 w-4 ${favorited ? 'fill-current' : ''}`} aria-hidden="true" />
-                  <span className="hidden sm:inline">{favorited ? 'Favorited' : 'Favorite'}</span>
+                  <Heart
+                    className={`h-4 w-4 ${favorited ? "fill-current" : ""}`}
+                    aria-hidden="true"
+                  />
+                  <span className="hidden sm:inline">
+                    {favorited ? "Favorited" : "Favorite"}
+                  </span>
                 </button>
                 {isPlaying && (
-                  <button type="button" onClick={restart} title="Restart game" className={BTN_GHOST}>
+                  <button
+                    type="button"
+                    onClick={restart}
+                    title="Restart game"
+                    className={BTN_GHOST}
+                  >
                     <RotateCcw className="h-4 w-4" aria-hidden="true" />
                     <span className="hidden sm:inline">Restart</span>
                   </button>
@@ -298,7 +348,9 @@ export function LibraryGamePlayer({ game, moreGames }: LibraryGamePlayerProps) {
                 <button
                   type="button"
                   onClick={toggleFullscreen}
-                  aria-label={expandedNow ? 'Exit fullscreen' : 'Enter fullscreen'}
+                  aria-label={
+                    expandedNow ? "Exit fullscreen" : "Enter fullscreen"
+                  }
                   title="Fullscreen"
                   className={`${BTN} bg-kl-violet text-white hover:bg-[#9D74F8]`}
                 >
@@ -307,7 +359,9 @@ export function LibraryGamePlayer({ game, moreGames }: LibraryGamePlayerProps) {
                   ) : (
                     <Maximize2 className="h-4 w-4" aria-hidden="true" />
                   )}
-                  <span className="hidden sm:inline">{expandedNow ? 'Exit' : 'Fullscreen'}</span>
+                  <span className="hidden sm:inline">
+                    {expandedNow ? "Exit" : "Fullscreen"}
+                  </span>
                 </button>
               </div>
             </div>
@@ -315,32 +369,48 @@ export function LibraryGamePlayer({ game, moreGames }: LibraryGamePlayerProps) {
 
           {/* ---------------------------------------------------------- details */}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <InfoCard icon={<BookOpen className="h-[18px] w-[18px] text-kl-sky" />} title="About This Game">
+            <InfoCard
+              icon={<BookOpen className="h-[18px] w-[18px] text-kl-sky" />}
+              title="About This Game"
+            >
               <p className="text-[15px] leading-relaxed text-subtle">
                 {game.description ??
                   `${game.title} is part of the ${game.categoryName} collection on KiduLand. Press Play Now to start, use Fullscreen for the best view, and Restart any time.`}
               </p>
               <dl className="mt-4 grid grid-cols-2 gap-2 text-sm">
                 <div className="rounded-xl bg-white/[0.04] px-3 py-2 ring-1 ring-white/[0.06]">
-                  <dt className="text-xs font-semibold text-subtle">Category</dt>
+                  <dt className="text-xs font-semibold text-subtle">
+                    Category
+                  </dt>
                   <dd className="font-bold text-white">
-                    <Link href={libraryCategoryHref(game.categorySlug)} className="hover:text-kl-sky">
+                    <Link
+                      href={libraryCategoryHref(game.categorySlug)}
+                      className="hover:text-kl-sky"
+                    >
                       {game.categoryName}
                     </Link>
                   </dd>
                 </div>
                 <div className="rounded-xl bg-white/[0.04] px-3 py-2 ring-1 ring-white/[0.06]">
-                  <dt className="text-xs font-semibold text-subtle">Plays on</dt>
+                  <dt className="text-xs font-semibold text-subtle">
+                    Plays on
+                  </dt>
                   <dd className="font-bold text-white">Web browser</dd>
                 </div>
               </dl>
             </InfoCard>
 
             {game.howToPlay.length > 0 ? (
-              <InfoCard icon={<ListChecks className="h-[18px] w-[18px] text-kl-lime" />} title="How to Play">
+              <InfoCard
+                icon={<ListChecks className="h-[18px] w-[18px] text-kl-lime" />}
+                title="How to Play"
+              >
                 <ol className="space-y-2.5">
                   {game.howToPlay.map((step, index) => (
-                    <li key={step} className="flex items-start gap-3 text-[15px] leading-relaxed text-subtle">
+                    <li
+                      key={step}
+                      className="flex items-start gap-3 text-[15px] leading-relaxed text-subtle"
+                    >
                       <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-kl-lime/15 text-xs font-extrabold tabular-nums text-kl-lime">
                         {index + 1}
                       </span>
@@ -350,21 +420,37 @@ export function LibraryGamePlayer({ game, moreGames }: LibraryGamePlayerProps) {
                 </ol>
               </InfoCard>
             ) : (
-              <InfoCard icon={<Gamepad2 className="h-[18px] w-[18px] text-kl-lime" />} title="How to Play">
+              <InfoCard
+                icon={<Gamepad2 className="h-[18px] w-[18px] text-kl-lime" />}
+                title="How to Play"
+              >
                 <p className="text-[15px] leading-relaxed text-subtle">
-                  Press <strong className="text-white">Play Now</strong>. Instructions appear inside the game when it
-                  starts. Use <strong className="text-white">Fullscreen</strong> for the biggest view and{' '}
-                  <strong className="text-white">Restart</strong> to begin again.
+                  Press <strong className="text-white">Play Now</strong>.
+                  Instructions appear inside the game when it starts. Use{" "}
+                  <strong className="text-white">Fullscreen</strong> for the
+                  biggest view and{" "}
+                  <strong className="text-white">Restart</strong> to begin
+                  again.
                 </p>
               </InfoCard>
             )}
 
-            <InfoCard icon={<Sparkles className="h-[18px] w-[18px] text-kl-yellow" />} title="Game Features">
+            <InfoCard
+              icon={<Sparkles className="h-[18px] w-[18px] text-kl-yellow" />}
+              title="Game Features"
+            >
               <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1 2xl:grid-cols-2">
                 {features.map((f) => (
-                  <li key={f} className="flex items-center gap-2 text-sm font-semibold text-ink">
+                  <li
+                    key={f}
+                    className="flex items-center gap-2 text-sm font-semibold text-ink"
+                  >
                     <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-kl-violet/20 text-[#C4B5FD]">
-                      <Check className="h-3 w-3" strokeWidth={3} aria-hidden="true" />
+                      <Check
+                        className="h-3 w-3"
+                        strokeWidth={3}
+                        aria-hidden="true"
+                      />
                     </span>
                     {f}
                   </li>
@@ -373,7 +459,10 @@ export function LibraryGamePlayer({ game, moreGames }: LibraryGamePlayerProps) {
             </InfoCard>
 
             {skills.length > 0 && (
-              <InfoCard icon={<Star className="h-[18px] w-[18px] text-kl-orange" />} title="Skills You Can Develop">
+              <InfoCard
+                icon={<Star className="h-[18px] w-[18px] text-kl-orange" />}
+                title="Skills You Can Develop"
+              >
                 <ul className="flex flex-wrap gap-2">
                   {skills.map((s) => (
                     <li
@@ -402,13 +491,21 @@ export function LibraryGamePlayer({ game, moreGames }: LibraryGamePlayerProps) {
               ))}
             </ul>
           )}
+
+          <AdBanner />
         </div>
 
         {/* ------------------------------------------------------------ aside */}
         <aside className="flex flex-col gap-5 min-w-0">
           {sideGames.length > 0 && (
-            <section aria-labelledby="up-next-heading" className="rounded-3xl bg-surface/70 p-3.5 ring-1 ring-white/[0.06]">
-              <h2 id="up-next-heading" className="mb-2.5 px-1 font-heading text-lg font-bold text-white">
+            <section
+              aria-labelledby="up-next-heading"
+              className="rounded-3xl bg-surface/70 p-3.5 ring-1 ring-white/[0.06]"
+            >
+              <h2
+                id="up-next-heading"
+                className="mb-2.5 px-1 font-heading text-lg font-bold text-white"
+              >
                 Play Next
               </h2>
               <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-1">
@@ -426,7 +523,8 @@ export function LibraryGamePlayer({ game, moreGames }: LibraryGamePlayerProps) {
                           {g.title}
                         </span>
                         <span className="block truncate text-xs text-subtle">
-                          {getGenre(g.genres?.[0] ?? '')?.name ?? g.categoryName}
+                          {getGenre(g.genres?.[0] ?? "")?.name ??
+                            g.categoryName}
                         </span>
                       </span>
                     </Link>
@@ -435,17 +533,18 @@ export function LibraryGamePlayer({ game, moreGames }: LibraryGamePlayerProps) {
               </ul>
             </section>
           )}
-          <SidebarAds />
+
+          <NativeAd />
         </aside>
       </div>
-
-      <AdRow className="mt-8" />
 
       {moreGames.length > 0 && (
         <GameShelf
           id="related-heading"
           className="mt-9"
-          icon={<Gamepad2 className="h-8 w-8 text-kl-violet" strokeWidth={2.2} />}
+          icon={
+            <Gamepad2 className="h-8 w-8 text-kl-violet" strokeWidth={2.2} />
+          }
           title="Related"
           accent="Games"
           href={libraryCategoryHref(game.categorySlug)}
@@ -457,11 +556,22 @@ export function LibraryGamePlayer({ game, moreGames }: LibraryGamePlayerProps) {
   );
 }
 
-function InfoCard({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
+function InfoCard({
+  icon,
+  title,
+  children,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  children: React.ReactNode;
+}) {
   return (
     <section className="rounded-3xl bg-surface/80 p-5 ring-1 ring-white/[0.06]">
       <h2 className="mb-3 flex items-center gap-2.5 font-heading text-lg font-bold text-white">
-        <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/[0.06]" aria-hidden="true">
+        <span
+          className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/[0.06]"
+          aria-hidden="true"
+        >
           {icon}
         </span>
         {title}

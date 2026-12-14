@@ -36,7 +36,7 @@ export function TopBar() {
           </Link>
 
           {/* Hidden until the saved session is read, so the wrong state never flashes */}
-          <div className={`flex items-center gap-2 ${hydrated ? '' : 'invisible'}`}>
+          {/* <div className={`flex items-center gap-2 ${hydrated ? '' : 'invisible'}`}>
             {isLoggedIn ? (
               <>
                 <WalletPill label="Coins" value={wallet.coins} tone="bg-kl-yellow text-[#422006]">
@@ -73,7 +73,7 @@ export function TopBar() {
                 </Link>
               </>
             )}
-          </div>
+          </div> */}
         </div>
       </div>
     </header>

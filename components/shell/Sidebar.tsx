@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Logo } from '@/components/shell/Logo';
-import { ACCOUNT_NAV, FOOTER_LINKS, PRIMARY_NAV, isActive, type NavItem } from '@/components/shell/nav';
+import { FOOTER_LINKS, PRIMARY_NAV, isActive, type NavItem } from '@/components/shell/nav';
 import { useLibrary } from '@/components/library/LibraryProvider';
 
 /**
@@ -34,14 +34,6 @@ export function Sidebar() {
               <SidebarLink item={item} active={isActive(pathname, item.href)} />
             </li>
           ))}
-        </ul>
-
-        <div className="my-4 h-px bg-white/[0.06]" aria-hidden="true" />
-
-        <ul>
-          <li>
-            <SidebarLink item={ACCOUNT_NAV} active={isActive(pathname, ACCOUNT_NAV.href)} />
-          </li>
         </ul>
 
         {/* Folder categories, so every real category is one click away */}

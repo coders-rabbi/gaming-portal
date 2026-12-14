@@ -1,4 +1,4 @@
-"use client";
+
 
 type AdBannerProps = {
   adKey?: string;
@@ -8,42 +8,37 @@ type AdBannerProps = {
 };
 
 export default function AdBanner({
-  adKey = "1fb418e93ac48e300b445576a834a32b",
-  width = 300,
-  height = 250,
-  className = "",
+  adKey = "0d55aa4ccfe9d3faaa40ea5aa61901c0",
+  width = 728,
+  height = 90,
+  className,
 }: AdBannerProps) {
-  const srcDoc = `
-    <!DOCTYPE html>
-    <html>
-      <head><style>body{margin:0;overflow:hidden}</style></head>
-      <body>
-        <script>
-          atOptions = {
-            'key': '${adKey}',
-            'format': 'iframe',
-            'height': ${height},
-            'width': ${width},
-            'params': {}
-          };
-        <\/script>
-        <script data-cfasync="false" src="https://bauval.org/22/${adKey}"><\/script>
-      </body>
-    </html>
-  `;
+  const options = { key: adKey, format: "iframe", height, width, params: {} };
+  const src = `https://bauval.org/22/${encodeURIComponent(adKey)}`;
+
+  const html = `<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><style>html,body{margin:0;padding:0;overflow:hidden}</style></head>
+<body>
+<script>atOptions = ${JSON.stringify(options)};</script>
+<script data-cfasync="false" src="${src}"></script>
+</body>
+</html>`;
 
   return (
     <div
-      className={`flex justify-center ${className}`}
-      style={{ minHeight: height }}
+      className={className}
+      style={{ display: "flex", justifyContent: "center", overflow: "hidden" }}
     >
       <iframe
-        srcDoc={srcDoc}
+        title="Advertisement"
+        srcDoc={html}
         width={width}
         height={height}
         scrolling="no"
-        title="Advertisement"
-        style={{ border: 0 }}
+        // allow-same-origin: without it the ad script gets no cookie/storage access (NativeAd has it too)
+        sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+        style={{ border: 0, flexShrink: 0 }}
       />
     </div>
   );

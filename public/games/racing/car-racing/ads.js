@@ -3,10 +3,10 @@ const ADS = {
   enabled: true,     // false করলে বিজ্ঞাপন বন্ধ
   every: 1,          // প্রতি কয়বার বাটন ক্লিকে একবার বিজ্ঞাপন (১ = প্রতিবার, ৩ = প্রতি তিনবারে একবার)
   countdown: 5,      // কত সেকেন্ড পরে "চালিয়ে যান" বাটন সক্রিয় হবে
-  key: "1fb418e93ac48e300b445576a834a32b",
-  width: 300,        // ব্যানারের প্রস্থ (px)
-  height: 250,       // ব্যানারের উচ্চতা (px)
-  src: "https://bauval.org/22/", // এর শেষে key যোগ হয়
+  key: "c210f00b5e0462adec9b6b5eefbb22ef", // Adsterra নেটিভ ব্যানার
+  width: 300,        // ফ্রেমের প্রস্থ (px)
+  height: 320,       // ফ্রেমের উচ্চতা (px)
+  src: "https://bauval.org/21/", // এর শেষে key যোগ হয়
 };
 
 const Ads = {
@@ -19,22 +19,21 @@ const Ads = {
     return this.clicks % Math.max(1, ADS.every) === 0;
   },
 
-  // বিজ্ঞাপনের স্ক্রিপ্ট আলাদা sandbox ফ্রেমে চলে, তাই গেমের পেজ বদলাতে বা রিডাইরেক্ট করতে পারে না
+  // বিজ্ঞাপনের স্ক্রিপ্ট আলাদা sandbox ফ্রেমে চলে, প্রতিবার নতুন করে লোড হয়
   createFrame() {
     const frame = document.createElement('iframe');
     frame.title = 'বিজ্ঞাপন';
     frame.width = ADS.width;
     frame.height = ADS.height;
     frame.scrolling = 'no';
-    frame.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox allow-forms');
-    const options = JSON.stringify({ key: ADS.key, format: 'iframe', height: ADS.height, width: ADS.width, params: {} });
+    frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox');
     frame.srcdoc =
       '<!DOCTYPE html><html><head><meta charset="utf-8"><base target="_blank">' +
       '<style>body{margin:0;overflow:hidden;font-family:sans-serif}' +
       '.wait{position:absolute;inset:0;z-index:-1;padding-top:40px;text-align:center;color:#666}</style></head><body>' +
       '<div class="wait">বিজ্ঞাপন লোড হচ্ছে...</div>' +
-      `<script>atOptions = ${options};<\/script>` +
-      `<script data-cfasync="false" src="${ADS.src}${ADS.key}"><\/script>` +
+      `<script async data-cfasync="false" src="${ADS.src}${ADS.key}"><\/script>` +
+      `<div id="container-${ADS.key}"></div>` +
       '</body></html>';
     return frame;
   },

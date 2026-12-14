@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ACCOUNT_NAV, PRIMARY_NAV, isActive } from '@/components/shell/nav';
+import { PRIMARY_NAV, isActive } from '@/components/shell/nav';
 import { useLibrary } from '@/components/library/LibraryProvider';
 
 /** Phone navigation: a thumb-friendly bottom tab bar. */
@@ -15,7 +15,7 @@ export function MobileTabBar() {
     PRIMARY_NAV[1], // All Games
     PRIMARY_NAV[2], // Categories
     ...(hasEducational ? [PRIMARY_NAV[3]] : [PRIMARY_NAV[5]]), // Learn (or New)
-    ACCOUNT_NAV,
+    PRIMARY_NAV[4], // Popular
   ];
 
   return (
