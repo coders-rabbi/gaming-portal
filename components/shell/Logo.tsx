@@ -27,10 +27,10 @@ export function Logo({ compact = false, className = '' }: { compact?: boolean; c
           src="/brand/wordmark.webp"
           alt="KiduLand"
           width={480}
-          height={122}
+          height={152}
           unoptimized
           priority
-          className="h-8 w-auto max-w-none sm:h-9 lg:h-10 transition-transform duration-200 group-hover:scale-105"
+          className="h-10 w-auto max-w-none sm:h-11 lg:h-[52px] transition-transform duration-200 group-hover:scale-105"
         />
       )}
     </Link>
