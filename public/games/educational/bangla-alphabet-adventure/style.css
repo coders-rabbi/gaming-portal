@@ -1,0 +1,81 @@
+/* Bundled font (SIL OFL 1.1, see fonts/OFL.txt) so Bangla renders correctly everywhere. */
+@font-face {
+  font-family: "Noto Sans Bengali Local";
+  src: url("fonts/NotoSansBengali-Bold.ttf") format("truetype");
+  font-weight: 400 900;
+  font-display: swap;
+  unicode-range: U+0980-09FF, U+200C-200D, U+25CC;
+}
+
+:root {
+  --kit-accent: #15803d;
+  --kit-accent-2: #dc2626;
+  --kit-bg: linear-gradient(180deg, #dcfce7, #fef9c3);
+  --kit-bn: "Noto Sans Bengali Local", "Noto Sans Bengali", "Hind Siliguri", "Nirmala UI", "Vrinda", "Kohinoor Bangla", sans-serif;
+  --kit-font: "Noto Sans Bengali Local", "Baloo 2", "Nunito", ui-rounded, "Segoe UI", system-ui, sans-serif;
+}
+
+.bn { font-family: var(--kit-bn); }
+.adventure { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 8px; padding: 2px 12px 12px; }
+.path { flex: none; display: flex; gap: 4px; justify-content: center; flex-wrap: wrap; }
+.path span { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; background: rgba(255,255,255,.7); border: 2px solid #bbf7d0; }
+.path span.on { background: #22c55e; border-color: #15803d; color: #fff; }
+.path span.now { border-color: #dc2626; animation: kit-pulse 1s infinite; }
+
+.card-area { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: rgba(255,255,255,.75); border-radius: 26px; padding: 12px; overflow: auto; }
+.card-area.enter > * { animation: kit-pop .35s cubic-bezier(.2,1.4,.4,1) backwards; }
+.ask { margin: 0; text-align: center; font-weight: 900; font-size: clamp(18px, 3.6vw, 26px); color: #14532d; }
+.ask small { display: block; font-size: 14px; color: #6b7280; font-weight: 700; font-family: var(--kit-font); }
+
+.word-card { display: flex; flex-direction: column; align-items: center; background: #fff; border-radius: 24px; padding: 10px 26px; box-shadow: 0 6px 0 rgba(21, 128, 61, .2); }
+.word-card .pic { font-size: clamp(64px, 14vw, 110px); line-height: 1.1; }
+.word-card .word { font-size: clamp(36px, 8vw, 58px); font-weight: 800; color: #1e293b; letter-spacing: .02em; }
+.word-card .word .gap { display: inline-block; min-width: 1.1em; border-bottom: 5px solid #dc2626; color: #dc2626; text-align: center; }
+.word-card .meaning { font-size: 15px; font-weight: 700; color: #6b7280; font-family: var(--kit-font); }
+
+.big-letter { font-size: clamp(90px, 20vw, 150px); line-height: 1.35; padding-top: .08em; font-weight: 800; color: #dc2626; text-shadow: 0 6px 0 rgba(220, 38, 38, .15); }
+.choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.letter-btn { width: clamp(76px, 15vw, 104px); aspect-ratio: 1; border: 0; border-radius: 24px; cursor: pointer; font-size: clamp(42px, 9vw, 60px); font-weight: 800; color: #fff; box-shadow: 0 6px 0 rgba(0,0,0,.18); touch-action: manipulation; line-height: 1; }
+.letter-btn:nth-child(1) { background: #16a34a; } .letter-btn:nth-child(2) { background: #dc2626; }
+.letter-btn:nth-child(3) { background: #2563eb; } .letter-btn:nth-child(4) { background: #d97706; }
+.pic-btn { min-width: clamp(100px, 20vw, 150px); padding: 10px 12px 8px; border: 0; border-radius: 24px; background: #fff; cursor: pointer; box-shadow: 0 6px 0 rgba(0,0,0,.12); touch-action: manipulation; }
+.pic-btn .pic { font-size: clamp(48px, 10vw, 72px); line-height: 1.1; display: block; }
+.pic-btn .w { font-size: clamp(22px, 4.6vw, 30px); font-weight: 800; display: block; }
+.letter-btn:active, .pic-btn:active { transform: translateY(3px); }
+.letter-btn:disabled, .pic-btn:disabled { opacity: .35; cursor: default; }
+.right { outline: 6px solid #facc15; animation: kit-bump .5s; }
+.seq { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.seq span { width: clamp(62px, 12vw, 86px); aspect-ratio: 1; display: grid; place-items: center; border-radius: 20px; background: #fff; font-size: clamp(36px, 8vw, 52px); font-weight: 800; box-shadow: 0 4px 0 rgba(0,0,0,.1); }
+.seq span.q { background: #fef2f2; color: #dc2626; border: 4px dashed #fca5a5; }
+
+.hear { border: 0; background: #dcfce7; color: #14532d; border-radius: 999px; padding: 8px 16px; font-weight: 800; font-size: 16px; cursor: pointer; font-family: var(--kit-font); }
+
+/* Learn mode */
+.learn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 8px; width: 100%; max-width: 760px; }
+.learn-grid button { aspect-ratio: 1; border: 3px solid #bbf7d0; background: #fff; border-radius: 18px; font-size: 34px; font-weight: 800; cursor: pointer; color: #14532d; line-height: 1; }
+.learn-grid button.seen { background: #dcfce7; border-color: #22c55e; }
+.learn-grid .sec { grid-column: 1 / -1; font-weight: 900; color: #15803d; font-size: 18px; text-align: left; }
+.learn-card { display: flex; align-items: center; gap: 18px; background: #fff; border-radius: 22px; padding: 8px 18px; box-shadow: 0 5px 0 rgba(21,128,61,.2); min-height: 110px; }
+.learn-card .big-letter { font-size: 76px; line-height: 1.4; }
+.learn-card .info { text-align: left; }
+.learn-card .info .word { font-size: 32px; font-weight: 800; }
+.learn-card .info .rom { font-size: 15px; font-weight: 700; color: #6b7280; font-family: var(--kit-font); }
+.learn-card .pic { font-size: 60px; }
+
+/* ── KiduLand portal colours ── */
+html:root { --kit-accent-2: #A3E635; }
+.path span { background: var(--soft); border-color: var(--soft-2); }
+.path span.on { background: var(--lime); border-color: var(--lime); color: #1a2e05; }
+.path span.now { border-color: var(--pink); }
+.card-area { background: rgb(28 37 64 / .8); box-shadow: inset 0 0 0 1px var(--line); }
+.ask { color: #ECFCCB; }
+.ask small, .word-card .meaning, .learn-card .info .rom { color: var(--subtle); }
+.word-card, .pic-btn, .seq span, .learn-card { background: var(--soft); color: #F8FAFC; box-shadow: 0 6px 0 #11182f; }
+.word-card .word { color: #fff; }
+.big-letter { color: var(--pink); text-shadow: 0 6px 0 rgb(244 114 182 / .2); }
+.word-card .word .gap { color: var(--pink); border-color: var(--pink); }
+.seq span.q { background: #3b2338; color: var(--pink); border-color: var(--pink); }
+.hear { background: var(--soft-2); color: #ECFCCB; }
+.learn-grid button { background: var(--soft); border-color: var(--soft-2); color: #F8FAFC; }
+.learn-grid button.seen { background: #24402f; border-color: var(--lime); }
+.learn-grid .sec { color: var(--lime); }

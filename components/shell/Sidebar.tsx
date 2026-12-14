@@ -20,10 +20,10 @@ export function Sidebar() {
     <aside className="fixed inset-y-0 left-0 z-40 hidden md:flex w-[76px] lg:w-[232px] flex-col border-r border-white/[0.06] bg-shell">
       <div className="flex h-16 shrink-0 items-center justify-center lg:justify-start lg:px-5">
         <span className="hidden lg:block">
-          <Logo uid="sb" />
+          <Logo />
         </span>
         <span className="lg:hidden">
-          <Logo uid="sbc" compact />
+          <Logo compact />
         </span>
       </div>
 

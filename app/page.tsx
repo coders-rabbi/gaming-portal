@@ -46,7 +46,7 @@ const homeJsonLd = [
     "@type": "Organization",
     name: SITE_CONFIG.name,
     url: SITE_URL,
-    logo: absoluteUrl("/icon.svg"),
+    logo: absoluteUrl("/brand/icon-512.png"),
   },
 ];
 

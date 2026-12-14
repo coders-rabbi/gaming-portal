@@ -1,0 +1,68 @@
+/*
+ * KiduLand পোর্টালের রঙে গেম কিট (kit.css) সাজানো।
+ * গেমের style.css-এর পরে লোড হয়। রঙগুলো app/globals.css থেকে নেওয়া।
+ */
+:root {
+  --page: #101426;
+  --shell: #0B1024;
+  --surface: #1C2540;
+  --soft: #222D4A;
+  --soft-2: #2A3657;
+  --subtle: #A7B0C5;
+  --line: rgb(255 255 255 / .1);
+  --violet: #8B5CF6;
+  --violet-deep: #6D28D9;
+  --sky: #38BDF8;
+  --lime: #A3E635;
+  --orange: #FB923C;
+  --pink: #F472B6;
+  --yellow: #FACC15;
+  --danger: #FB7185;
+
+  --kit-accent: var(--violet);
+  --kit-accent-2: var(--pink);
+  --kit-ink: #F8FAFC;
+  --kit-muted: var(--subtle);
+  --kit-bg: radial-gradient(circle at 50% -10%, #2b2361 0%, var(--page) 55%, var(--shell) 100%);
+  --kit-card: var(--surface);
+  --kit-good: #16A34A;
+  --kit-try: #EA580C;
+  --kit-info: #2563EB;
+}
+html, body { color-scheme: dark; }
+
+/* উপরের বার */
+.kit-hud { justify-content: safe center; }
+@media (max-width: 900px) { .kit-title-text, .kit-stat-label { display: none; } }
+.kit-title, .kit-stat { background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
+.kit-stat-ico { color: #C4B5FD; }
+.kit-stat[data-id="_lv"] { background: linear-gradient(135deg, var(--violet), var(--violet-deep)); }
+.kit-icon-btn, .kit-icon-btn:hover { background: var(--soft); box-shadow: 0 3px 0 rgb(0 0 0 / .35), 0 0 0 1px var(--line); }
+.kit-icon-btn[aria-pressed="false"].kit-sound { background: #4a2338; }
+
+/* স্ক্রিন ও কার্ড */
+.kit-screen { background: rgb(8 11 26 / .72); }
+.kit-start { background: var(--kit-bg); }
+.kit-card { border: 1px solid var(--line); box-shadow: 0 24px 60px rgb(0 0 0 / .55); }
+.kit-card h1, .kit-card h2 { background: linear-gradient(90deg, #C4B5FD, #F9A8D4); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.kit-howto li, .kit-stats div { background: var(--soft); }
+.kit-howto li::before { color: var(--yellow); }
+.kit-chip { background: var(--soft); border-color: var(--soft-2); }
+.kit-chip[aria-checked="true"] { background: var(--violet); border-color: #C4B5FD; }
+.kit-btn { background: var(--soft-2); }
+.kit-primary { background: linear-gradient(180deg, var(--violet), var(--violet-deep)); }
+.kit-stars span.off { color: var(--soft-2); text-shadow: none; }
+.kit-stars.big span.off .kit-ico { color: #4b587c; fill: var(--soft-2); }
+.kit-earn { background: #2e2a1c; border-color: rgb(250 204 21 / .35); color: #FDE68A; }
+.kit-earn .kit-count { color: var(--yellow); }
+
+/* লেভেল ম্যাপ */
+.kit-map { background: var(--surface); border: 1px solid var(--line); box-shadow: 0 24px 60px rgb(0 0 0 / .55); }
+.kit-pill { background: var(--soft); }
+.kit-pill.gold { background: linear-gradient(135deg, #FDE68A, #FBBF24); }
+.kit-progress { background: var(--shell); }
+.kit-progress span { color: #fff; mix-blend-mode: normal; text-shadow: 0 1px 2px rgb(0 0 0 / .7); }
+.kit-node-name { color: var(--subtle); }
+.kit-node-stars { background: var(--shell); }
+.kit-node-stars .kit-ico { color: #4b587c; fill: var(--soft-2); }
+.kit-node.locked { background: radial-gradient(circle at 35% 30%, #34416a, var(--soft) 70%); box-shadow: 0 6px 0 #141b33; color: #7f8aa8; }

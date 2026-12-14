@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Memory Game</title>
+  <meta name="description" content="Flip cards to find matching pairs: numbers and dots, words and pictures, animals and their babies." />
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="kit.css" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="../../_shared/portal-theme.css" />
+  <script src="../../_shared/native-ad.js"></script>
+</head>
+<body>
+  <main id="stage" class="stage" aria-label="Memory Game play area">
+    <div class="mg">
+      <div class="grid" id="grid" role="grid" aria-label="Memory cards"></div>
+      <div class="bar2">
+        <button type="button" class="kit-btn" id="peek">👀 Peek</button>
+        <p class="learn" id="learn" aria-live="polite"></p>
+      </div>
+    </div>
+  </main>
+  <script src="kit.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

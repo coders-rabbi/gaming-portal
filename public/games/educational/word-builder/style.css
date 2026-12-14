@@ -1,0 +1,45 @@
+:root {
+  --kit-accent: #ea580c;
+  --kit-accent-2: #facc15;
+  --kit-bg: linear-gradient(180deg, #ffedd5, #fef9c3 60%, #e0f2fe);
+}
+
+.wb { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(10px, 2.4vh, 22px); padding: 6px 12px 16px; }
+.picture { display: flex; flex-direction: column; align-items: center; background: #fff; border-radius: 28px; padding: 6px 30px 10px; box-shadow: 0 7px 0 rgba(234, 88, 12, .2); }
+.picture .pic { font-size: clamp(70px, 16vh, 130px); line-height: 1.3; }
+.picture .clue { font-weight: 800; color: #9a3412; font-size: 16px; }
+.picture.enter { animation: kit-pop .4s cubic-bezier(.2,1.4,.4,1); }
+.picture.done .pic { animation: kit-bump .6s; }
+
+.slots, .tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.slot, .tile {
+  width: clamp(52px, 11vw, 74px); height: clamp(58px, 12vw, 82px);
+  border-radius: 18px; display: grid; place-items: center;
+  font-size: clamp(30px, 7vw, 46px); font-weight: 900; text-transform: uppercase;
+  touch-action: manipulation;
+}
+.slot { border: 4px dashed #fdba74; background: rgba(255,255,255,.7); color: #1e293b; cursor: pointer; }
+.slot.filled { border-style: solid; border-color: #fb923c; background: #fff; animation: kit-pop .2s; }
+.slot.hinted { border-color: #22c55e; color: #15803d; cursor: default; }
+.slot.next { border-color: #ea580c; }
+.slots.wrong .slot.filled:not(.hinted) { border-color: #f87171; animation: kit-shake .4s; }
+.slots.right .slot { border-color: #22c55e; background: #dcfce7; }
+.tile { border: 0; color: #fff; cursor: pointer; box-shadow: 0 6px 0 rgba(0,0,0,.18); background: #f97316; transition: transform .1s; }
+.tile:nth-child(3n+2) { background: #8b5cf6; } .tile:nth-child(3n) { background: #0ea5e9; }
+.tile:active { transform: translateY(3px); }
+.tile.used { visibility: hidden; }
+.tools { display: flex; gap: 10px; }
+.tools .kit-btn { min-height: 48px; font-size: 18px; padding: 8px 18px; }
+
+/* ── KiduLand portal colours ── */
+html:root { --kit-accent-2: #FB923C; }
+.picture { background: var(--surface); box-shadow: 0 7px 0 rgb(0 0 0 / .35), 0 0 0 1px var(--line); }
+.picture .clue { color: #FDBA74; }
+.slot { background: rgb(255 255 255 / .04); border-color: rgb(251 146 60 / .55); color: #fff; }
+.slot.filled { background: var(--soft); border-color: var(--orange); }
+.slot.hinted { border-color: var(--lime); color: var(--lime); }
+.slot.next { border-color: var(--yellow); }
+.slots.right .slot { border-color: var(--lime); background: #24402f; }
+.tile { background: #EA580C; }
+.tile:nth-child(3n+2) { background: #7C3AED; }
+.tile:nth-child(3n) { background: #0284C7; }

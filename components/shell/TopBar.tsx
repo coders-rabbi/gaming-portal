@@ -16,7 +16,7 @@ export function TopBar() {
     <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-page/85 backdrop-blur-xl supports-[backdrop-filter]:bg-page/70">
       <div className="flex h-16 items-center gap-3 px-4 sm:px-6 lg:px-8">
         <span className="md:hidden shrink-0">
-          <Logo uid="tb" />
+          <Logo />
         </span>
 
         <SearchBox className="hidden md:block w-full max-w-[560px]" />

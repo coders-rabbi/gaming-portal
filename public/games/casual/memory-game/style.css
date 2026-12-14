@@ -1,0 +1,41 @@
+:root {
+  --kit-accent: #7c3aed;
+  --kit-accent-2: #06b6d4;
+  --kit-bg: linear-gradient(160deg, #ede9fe, #cffafe);
+  --kit-bn: "Noto Sans Bengali", "Hind Siliguri", "Nirmala UI", "Vrinda", "Kohinoor Bangla", sans-serif;
+}
+
+.mg { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 4px 12px 12px; }
+.grid { flex: 1; min-height: 0; width: 100%; display: grid; gap: clamp(6px, 1.4vw, 12px); grid-template-columns: repeat(var(--cols), var(--cw)); grid-auto-rows: var(--ch); justify-content: center; align-content: center; }
+.bar2 { display: flex; align-items: center; gap: 12px; width: min(760px, 100%); }
+.bar2 .kit-btn { min-height: 46px; font-size: 17px; padding: 6px 16px; flex: none; }
+.learn { margin: 0; flex: 1; font-weight: 800; color: #4c1d95; font-size: 16px; min-height: 1.3em; }
+
+.card { position: relative; border: 0; padding: 0; background: none; cursor: pointer; perspective: 800px; touch-action: manipulation; }
+.card .inner { position: absolute; inset: 0; transition: transform .35s cubic-bezier(.4, 0, .2, 1); transform-style: preserve-3d; }
+.card.up .inner, .card.done .inner { transform: rotateY(180deg); }
+.card .face { position: absolute; inset: 0; border-radius: 16px; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: grid; place-items: center; box-shadow: 0 5px 0 rgba(76, 29, 149, .2); }
+.card .back { background: linear-gradient(135deg, #8b5cf6, #06b6d4); }
+.card .back::after { content: "?"; color: rgba(255,255,255,.85); font-size: calc(var(--ch) * .4); font-weight: 900; }
+.card .front { background: #fff; transform: rotateY(180deg); padding: 4px; text-align: center; }
+.card .front .em { font-size: calc(min(var(--cw), var(--ch)) * .48); line-height: 1; }
+.card .front .tx { font-size: calc(min(var(--cw), var(--ch)) * .2); font-weight: 900; color: #1e293b; line-height: 1.1; word-break: break-word; }
+.card .front .num { font-size: calc(min(var(--cw), var(--ch)) * .5); font-weight: 900; color: #7c3aed; line-height: 1; }
+.card .front .dots { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; max-width: 90%; }
+.card .front .dots i { width: calc(min(var(--cw), var(--ch)) * .13); height: calc(min(var(--cw), var(--ch)) * .13); border-radius: 50%; background: #f43f5e; }
+.card.done .front { background: #dcfce7; }
+.card.done { animation: kit-bump .5s; }
+.card.miss .front { background: #ffe4e6; }
+.card:focus-visible .face { outline: 4px solid #1d4ed8; outline-offset: 2px; }
+.bn { font-family: var(--kit-bn); }
+
+/* ── KiduLand portal colours ── */
+.learn { color: #DDD6FE; }
+.card .face { box-shadow: 0 5px 0 rgb(0 0 0 / .35); }
+.card .back { background: linear-gradient(135deg, var(--violet), var(--sky)); }
+.card .front { background: var(--soft); }
+.card .front .tx { color: #F8FAFC; }
+.card .front .num { color: #C4B5FD; }
+.card .front .dots i { background: var(--pink); }
+.card.done .front { background: #24603a; }
+.card.miss .front { background: #5b2340; }

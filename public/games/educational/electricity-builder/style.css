@@ -1,0 +1,53 @@
+:root {
+  --kit-accent: #16a34a;
+  --kit-accent-2: #eab308;
+  --kit-bg: linear-gradient(160deg, #1e293b, #0f172a);
+}
+.kit-title, .kit-stat { background: rgba(255,255,255,.92); }
+.eb { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 8px; padding: 4px 12px 12px; }
+.task { flex: none; background: #fef9c3; border-radius: 18px; padding: 8px 14px; font-weight: 900; color: #713f12; font-size: clamp(15px, 2.4vw, 20px); text-align: center; }
+.task small { display: block; font-weight: 700; font-size: 13px; color: #854d0e; }
+.main { flex: 1; min-height: 0; display: flex; gap: 10px; }
+.board-wrap { flex: 1; min-width: 0; background: #14532d; border-radius: 22px; padding: 10px; display: grid; place-items: center; box-shadow: inset 0 0 0 6px #166534, 0 6px 0 #052e16; background-image: radial-gradient(#22c55e33 2px, transparent 2px); background-size: 22px 22px; }
+#board { width: 100%; height: 100%; max-height: 100%; }
+.side { width: min(230px, 34vw); display: flex; flex-direction: column; gap: 8px; background: #f8fafc; border-radius: 22px; padding: 10px; overflow: auto; }
+.side h2 { margin: 0; font-size: 17px; color: #0f172a; }
+.tray { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 8px; }
+.part { background: #e2e8f0; border-radius: 16px; padding: 4px; display: flex; flex-direction: column; align-items: center; font-weight: 800; font-size: 12px; cursor: grab; touch-action: none; border: 3px solid transparent; }
+.part svg { width: 56px; height: 56px; }
+.part.kit-selected { border-color: #16a34a; background: #dcfce7; }
+.side .kit-btn { min-height: 42px; font-size: 14px; padding: 4px 10px; }
+.status { margin: 0; font-weight: 700; font-size: 14px; color: #334155; background: #fff; border-radius: 14px; padding: 8px; border: 2px solid #e2e8f0; }
+.status.ok { background: #fef9c3; border-color: #facc15; color: #713f12; }
+.slot { fill: rgba(255,255,255,.08); stroke: #86efac; stroke-width: 3; stroke-dasharray: 10 8; }
+.slot.kit-over, .slot.kit-selected-target { fill: rgba(250,204,21,.35); }
+.tile-bg { fill: rgba(255,255,255,.06); }
+.wire { stroke: #cbd5e1; stroke-width: 12; stroke-linecap: round; fill: none; }
+.wire-core { stroke: #f97316; stroke-width: 6; stroke-linecap: round; fill: none; }
+.on .wire-core { stroke: #fde047; }
+.rot { cursor: pointer; }
+.ring { fill: none; stroke: #93c5fd; stroke-width: 2; stroke-dasharray: 4 6; }
+.spark { fill: #fef08a; filter: drop-shadow(0 0 4px #fde047); }
+.bulb-glass { fill: #e2e8f0; stroke: #64748b; stroke-width: 3; transition: fill .3s; }
+.on .bulb-glass { fill: #fde047; filter: drop-shadow(0 0 14px #facc15); }
+.fan-blades { transform-box: fill-box; transform-origin: center; }
+.on .fan-blades { animation: spin .5s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.on .buzz { animation: buzz .1s linear infinite; }
+@keyframes buzz { 50% { transform: translateX(2px); } }
+.sw { cursor: pointer; }
+.lever { transition: transform .25s; transform-box: view-box; }
+@media (max-width: 640px) { .main { flex-direction: column; } .side { width: 100%; max-height: 38%; } }
+
+/* ── KiduLand portal colours ── */
+html:root { --kit-accent-2: #FACC15; }
+.task { background: #2e2a1c; color: #FDE68A; box-shadow: 0 0 0 1px rgb(250 204 21 / .35); }
+.task small { color: #FCD34D; }
+.board-wrap { background-color: #16213f; background-image: radial-gradient(rgb(139 92 246 / .35) 2px, transparent 2px); box-shadow: inset 0 0 0 6px var(--soft-2), 0 6px 0 #0b1024; }
+.slot { stroke: #C4B5FD; }
+.side { background: var(--surface); }
+.side h2 { color: #F8FAFC; }
+.part { background: var(--soft-2); }
+.part.kit-selected { border-color: var(--lime); background: #24402f; }
+.status { background: var(--soft); color: #F8FAFC; border-color: var(--soft-2); }
+.status.ok { background: #2e2a1c; border-color: var(--yellow); color: #FDE68A; }

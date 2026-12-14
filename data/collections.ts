@@ -170,6 +170,17 @@ export const GAME_GENRES: Record<string, string[]> = {
   'educational/who-first': ['puzzle', 'brain'],
   'educational/robot-path': ['puzzle', 'strategy', 'brain'],
   'educational/animal-maze': ['puzzle', 'adventure'],
+  'educational/bangla-alphabet-adventure': ['adventure', 'brain'],
+  'educational/abc-jungle-safari': ['adventure', 'brain'],
+  'educational/word-builder': ['puzzle', 'brain'],
+  'educational/mini-supermarket': ['brain'],
+  'educational/road-safety': ['adventure', 'brain'],
+  'educational/electricity-builder': ['puzzle', 'brain'],
+  'educational/magnet-mission': ['puzzle', 'brain'],
+  'casual/breakout': ['arcade', 'action'],
+  'casual/flappy-bird': ['arcade', 'adventure'],
+  'casual/memory-game': ['puzzle', 'brain'],
+  'casual/tic-tac-toe': ['strategy', 'multiplayer', 'brain'],
 };
 
 /* -------------------------------------------------------------- 3. subjects */
@@ -221,6 +232,15 @@ export const GAME_SUBJECTS: Record<string, string[]> = {
   'educational/who-first': ['logic'],
   'educational/robot-path': ['logic', 'problem-solving'],
   'educational/animal-maze': ['logic', 'problem-solving'],
+  'educational/bangla-alphabet-adventure': ['vocabulary'],
+  'educational/abc-jungle-safari': ['vocabulary'],
+  'educational/word-builder': ['vocabulary'],
+  'educational/mini-supermarket': ['math', 'problem-solving'],
+  'educational/road-safety': ['problem-solving'],
+  'educational/electricity-builder': ['science', 'logic'],
+  'educational/magnet-mission': ['science'],
+  'casual/memory-game': ['memory'],
+  'casual/tic-tac-toe': ['logic'],
 };
 
 /** Skills that a genre trains; used after subject skills on a game's page. */
@@ -243,6 +263,17 @@ export const GENRE_SKILLS: Record<string, string> = {
  * treated as brand new, so a freshly dropped folder lands first in "New Games".
  */
 export const GAME_ADDED_AT: Record<string, string> = {
+  'educational/bangla-alphabet-adventure': '2026-12-14',
+  'educational/abc-jungle-safari': '2026-12-14',
+  'educational/word-builder': '2026-12-14',
+  'educational/mini-supermarket': '2026-12-14',
+  'educational/road-safety': '2026-12-14',
+  'educational/electricity-builder': '2026-12-14',
+  'educational/magnet-mission': '2026-12-14',
+  'casual/breakout': '2026-12-14',
+  'casual/flappy-bird': '2026-12-14',
+  'casual/memory-game': '2026-12-14',
+  'casual/tic-tac-toe': '2026-12-14',
   'educational/story-time': '2026-12-13',
   'educational/number-stairs': '2026-12-13',
   'educational/shadow-match': '2026-12-13',

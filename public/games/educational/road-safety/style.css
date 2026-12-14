@@ -1,0 +1,51 @@
+:root {
+  --kit-accent: #dc2626;
+  --kit-accent-2: #f59e0b;
+  --kit-bg: linear-gradient(180deg, #fef9c3, #dcfce7);
+}
+
+.rs { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 10px; padding: 4px 12px 12px; }
+.street { position: relative; flex: 1; min-height: 0; border-radius: 24px; overflow: hidden; background: #86efac; display: grid; grid-template-rows: 1fr 1.6fr 1fr; }
+.street[hidden] { display: none; }
+.pavement { background: repeating-linear-gradient(90deg, #d6d3d1 0 46px, #a8a29e 46px 48px); display: flex; align-items: center; justify-content: space-around; font-size: clamp(30px, 6vh, 52px); }
+.pavement.top { align-items: flex-end; padding-bottom: 4px; }
+.road { position: relative; background: #374151; border-top: 6px solid #f5f5f4; border-bottom: 6px solid #f5f5f4; }
+.lane { position: absolute; left: 0; right: 0; height: 50%; }
+.lane.l1 { top: 0; } .lane.l2 { bottom: 0; }
+.road::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 4px; margin-top: -2px; background: repeating-linear-gradient(90deg, #facc15 0 30px, transparent 30px 60px); }
+.zebra { position: absolute; left: 50%; width: 15%; margin-left: -7.5%; top: 0; bottom: 0; background: repeating-linear-gradient(0deg, #f5f5f4 0 16px, transparent 16px 32px); opacity: .9; }
+.car { position: absolute; top: 50%; font-size: clamp(36px, 7vh, 62px); line-height: 1; transform: translate(var(--x), -50%); will-change: transform; }
+.lane.l2 .car { transform: translate(var(--x), -50%) scaleX(-1); }
+.signal { position: absolute; right: 10%; top: 6%; display: flex; flex-direction: column; gap: 4px; background: #1f2937; padding: 6px; border-radius: 12px; z-index: 3; }
+.lamp { width: clamp(36px, 6vh, 50px); height: clamp(36px, 6vh, 50px); border-radius: 10px; display: grid; place-items: center; font-size: clamp(22px, 4vh, 32px); background: #111827; filter: grayscale(1) brightness(.4); transition: filter .3s, background .3s; }
+.signal.stop .red { background: #dc2626; filter: none; }
+.signal.go .green { background: #16a34a; filter: none; }
+.kid { position: absolute; left: 50%; bottom: 12%; font-size: clamp(40px, 8vh, 64px); transform: translateX(-50%); transition: bottom 2.2s linear; z-index: 4; }
+.kid.across { bottom: 74%; }
+.kid .eyes { position: absolute; top: -26px; left: 50%; transform: translateX(-50%); font-size: 24px; }
+.kid.look-left { transform: translateX(-50%) scaleX(1); } .kid.look-right { transform: translateX(-50%) scaleX(-1); }
+
+.controls { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.controls .kit-btn { min-height: 58px; font-size: 19px; padding: 6px 18px; }
+.controls .kit-btn.done { background: #bbf7d0; }
+.controls .kit-btn:disabled { opacity: .45; }
+.steps-line { width: 100%; text-align: center; font-weight: 800; color: #7f1d1d; margin: 0; font-size: clamp(15px, 2.6vw, 19px); }
+
+.quiz { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+.quiz[hidden] { display: none; }
+.scene { font-size: clamp(60px, 14vh, 110px); line-height: 1.1; text-align: center; }
+.quiz p { margin: 0; font-size: clamp(20px, 3.6vw, 28px); font-weight: 900; text-align: center; color: #7f1d1d; max-width: 760px; }
+.opts { display: flex; flex-direction: column; gap: 10px; width: min(560px, 100%); }
+.opt { min-height: 58px; border: 0; border-radius: 18px; background: #fff; font-size: clamp(17px, 2.8vw, 21px); font-weight: 800; cursor: pointer; box-shadow: 0 5px 0 #fca5a5; padding: 6px 14px; touch-action: manipulation; }
+.opt:disabled { opacity: .4; }
+.opt.right { background: #bbf7d0; box-shadow: 0 5px 0 #22c55e; }
+
+/* ── KiduLand portal colours ── */
+html:root { --kit-accent-2: #FB923C; }
+.street { background: #14532d; }
+.pavement { background: repeating-linear-gradient(90deg, #3b4669 0 46px, #2A3657 46px 48px); }
+.road { background: #171b2c; }
+.quiz p, .steps-line { color: #FDE68A; }
+.opt { background: var(--soft); color: #F8FAFC; box-shadow: 0 5px 0 #11182f, 0 0 0 1px var(--line); }
+.opt.right { background: #24603a; box-shadow: 0 5px 0 var(--lime); }
+.controls .kit-btn.done { background: #24603a; }

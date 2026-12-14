@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Road Safety Heroes</title>
+  <meta name="description" content="Practise crossing the road safely and learn important road safety rules." />
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="kit.css" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="../../_shared/portal-theme.css" />
+  <script src="../../_shared/native-ad.js"></script>
+</head>
+<body>
+  <main id="stage" class="stage" aria-label="Road Safety Heroes play area">
+    <div class="rs">
+      <div class="street" id="street">
+        <div class="pavement top"><span class="house">🏫</span><span class="tree">🌳</span><span class="tree">🌳</span></div>
+        <div class="road" id="road">
+          <div class="lane l1" id="lane1"></div>
+          <div class="lane l2" id="lane2"></div>
+          <div class="zebra" aria-hidden="true"></div>
+        </div>
+        <div class="pavement bottom"><span class="tree">🌳</span><span class="house">🏠</span></div>
+        <div class="signal" id="signal" aria-live="polite"><span class="lamp red">🧍</span><span class="lamp green">🚶</span></div>
+        <div class="kid" id="kid" aria-hidden="true">🧒</div>
+      </div>
+      <div class="controls" id="controls"></div>
+      <div class="quiz" id="quiz" hidden></div>
+    </div>
+  </main>
+  <script src="kit.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
