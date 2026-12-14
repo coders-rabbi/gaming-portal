@@ -9,6 +9,7 @@ import { TopBar } from '@/components/shell/TopBar';
 import { MobileTabBar } from '@/components/shell/MobileTabBar';
 import { getCatalog } from '@/lib/catalog';
 import { SITE_CONFIG, SITE_URL, pageMetadata } from '@/lib/seo';
+import { GoogleAnalytics } from "@next/third-parties/google";
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ['latin'],
@@ -52,6 +53,7 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const gaId = process.env.NEXT_PUBLIC_GA_ID;
   return (
     <html lang="en" suppressHydrationWarning className={`${spaceGrotesk.variable} ${nunito.variable}`}>
       <body suppressHydrationWarning className="relative isolate min-h-screen bg-page text-ink">
@@ -75,6 +77,7 @@ export default function RootLayout({
             <MobileTabBar />
           </PortalProvider>
         </LibraryProvider>
+        {gaId && <GoogleAnalytics gaId={gaId} />}
       </body>
     </html>
   );
