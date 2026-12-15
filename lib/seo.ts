@@ -18,7 +18,7 @@ import type { Metadata } from 'next';
  * before building for production, otherwise canonical URLs, sitemap and share
  * images will point at localhost.
  */
-const PLACEHOLDER_URL = 'http://localhost:3000';
+const PLACEHOLDER_URL = 'https://kiduland.com';
 
 function resolveSiteUrl(): string {
   // APP_URL is what AI Studio / Cloud Run injects; used only if the first is not set.
