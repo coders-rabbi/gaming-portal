@@ -8,11 +8,8 @@
   }
 
   // ---------- সেটিংস ----------
-  // ম্যাপ লেভেল: প্রতিটা লেভেল একটা রুট, নির্দিষ্ট দূরত্ব পার হলেই লেভেল শেষ
-  const ROUTES = ['সাভার', 'গাজীপুর', 'নারায়ণগঞ্জ', 'মুন্সিগঞ্জ', 'কুমিল্লা', 'ফেনী', 'নোয়াখালী', 'চাঁদপুর', 'চট্টগ্রাম', 'কক্সবাজার',
-    'বান্দরবান', 'রাঙামাটি', 'সিলেট', 'শ্রীমঙ্গল', 'ময়মনসিংহ', 'টাঙ্গাইল', 'বগুড়া', 'রাজশাহী', 'খুলনা', 'সুন্দরবন'];
-  const levelLength = (n) => Math.round((1.4 + (n - 1) * 0.38) * 100) / 100; // কিমি
-  const levelStart = () => 0;
+  // শেষ নেই: যত দূরে যাবে (প্রতি ১.২ কিমিতে একধাপ), গতি আর ট্রাফিক তত বাড়ে
+  const STEP_KM = 1.2;
   const LANES = [-5.25, -1.75, 1.75, 5.25];
   const ROAD_WIDTH = 15;
   const SPAWN_Z = -260;
@@ -295,7 +292,6 @@
   const sound = {
     ctx: null, engine: null, gain: null, muted: false,
     init() {
-      this.unlockVoice();
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       if (!this.ctx) {
@@ -330,26 +326,36 @@
       o.start(t);
       o.stop(t + dur);
     },
-    // ক্র্যাশের ভয়েস: "আমার ভুল হয়েছে, ক্ষমা করে দেন"
-    voice: new Audio('sounds/crash.mp4'),
-    unlocked: false,
-    unlockVoice() {
-      // কিছু মোবাইল ব্রাউজারে প্রথম ক্লিকের সময় অডিও একবার চালু করে রাখতে হয়
-      if (this.unlocked) return;
-      this.unlocked = true;
-      const v = this.voice;
-      v.muted = true;
-      v.play()
-        .then(() => { v.pause(); v.currentTime = 0; v.muted = this.muted; })
-        .catch(() => { this.unlocked = false; });
-    },
+    // ক্র্যাশের শব্দ: গুম করে ধাক্কা + ভাঙচুরের খসখসে আওয়াজ
     crash() {
-      this.voice.currentTime = 0;
-      this.voice.muted = this.muted;
-      this.voice.play().catch((err) => console.warn('crash voice:', err.message));
-    },
-    stopVoice() {
-      this.voice.pause();
+      if (!this.ctx || this.muted) return;
+      const ctx = this.ctx;
+      const t = ctx.currentTime;
+      const len = Math.floor(ctx.sampleRate * 0.9);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
+      const noise = ctx.createBufferSource();
+      noise.buffer = buf;
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(2600, t);
+      lp.frequency.exponentialRampToValueAtTime(200, t + 0.8);
+      const ng = ctx.createGain();
+      ng.gain.setValueAtTime(0.55, t);
+      ng.gain.exponentialRampToValueAtTime(0.001, t + 0.9);
+      noise.connect(lp).connect(ng).connect(ctx.destination);
+      noise.start(t);
+      const thud = ctx.createOscillator();
+      thud.type = 'sawtooth';
+      thud.frequency.setValueAtTime(150, t);
+      thud.frequency.exponentialRampToValueAtTime(38, t + 0.5);
+      const tg = ctx.createGain();
+      tg.gain.setValueAtTime(0.45, t);
+      tg.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+      thud.connect(tg).connect(ctx.destination);
+      thud.start(t);
+      thud.stop(t + 0.6);
     },
     levelUp() {
       [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.22, 'square', i * 0.11));
@@ -367,9 +373,12 @@
   let safeLane = 1;
   let crashTime = 0;
   let crashSpin = 1;
-  let best = Number(localStorage.getItem('turbo-best')) || 0;
+  let best = Math.floor(Number(localStorage.getItem('turbo-best-score'))) || 0; // সর্বোচ্চ স্কোর
   let traffic = [];
   const keys = { left: false, right: false, up: false, down: false };
+
+  // স্কোর: প্রতি ১০ মিটারে ১ পয়েন্ট
+  const scoreNow = () => Math.floor(distance * 100);
 
   const cruiseSpeed = () => Math.min(140 + (level - 1) * 22, 300);
   const trafficSpeed = () => Math.min(40 + (level - 1) * 4, 90);
@@ -518,12 +527,11 @@
     b.classList.remove('hidden');
   }
 
-  function startGame(n = 1) {
+  function startGame() {
     sound.init();
-    sound.stopVoice();
     clearTraffic();
     distance = 0;
-    level = n;
+    level = 1;
     speed = 60;
     lifeUsed = false;
     invincible = 0;
@@ -532,7 +540,7 @@
     fillRoad(65);
     releaseKeys();
     setState('playing');
-    banner(`লেভেল ${bn(level)} — ঢাকা ➜ ${ROUTES[level - 1]}`);
+    banner('🏎️ ঢাকা হাইওয়ে — যাত্রা শুরু!');
   }
 
   const bn = (v) => String(v).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[d]);
@@ -560,25 +568,17 @@
   }
 
   function gameOver() {
-    best = Math.max(best, distance);
-    localStorage.setItem('turbo-best', best.toFixed(3));
-    $('finalDistance').textContent = distance.toFixed(2);
-    $('finalLevel').textContent = level;
-    $('bestOver').textContent = best.toFixed(2);
+    const score = scoreNow();
+    const record = score > best;
+    if (record) {
+      best = score;
+      localStorage.setItem('turbo-best-score', String(best));
+    }
+    $('finalScore').textContent = bn(score);
+    $('finalDistance').textContent = bn(distance.toFixed(2));
+    $('bestOver').textContent = bn(best);
+    show('newBest', record);
     setState('over');
-    show('over', false);
-    LV.lose(`${ROUTES[level - 1]} যেতে আর ${Math.max(0, levelLength(level) - distance).toFixed(2)} কিমি বাকি ছিল`);
-  }
-
-  function finishLevel() {
-    best = Math.max(best, distance);
-    localStorage.setItem('turbo-best', best.toFixed(3));
-    sound.levelUp();
-    clearTraffic();
-    releaseKeys();
-    setState('over');
-    show('over', false);
-    LV.win(lifeUsed ? 2 : 3, `🏁 ${ROUTES[level - 1]} পৌঁছে গেছো!` + (lifeUsed ? ' (ক্র্যাশ ছাড়া পারলে ৩ স্টার)' : ''));
   }
 
   function revive() {
@@ -608,7 +608,6 @@
   // লাইফের জন্য সবসময় বিজ্ঞাপন (ADS.enabled false হলে সরাসরি লাইফ)
   async function watchAd() {
     if (state !== 'revive') return;
-    sound.stopVoice();
     setState('ad');
     const rewarded = ADS.enabled ? await Ads.show(true) : true;
     if (rewarded) {
@@ -637,9 +636,11 @@
 
     distance += (speed / 3600) * dt;
 
-    if (distance >= levelLength(level)) {
-      finishLevel();
-      return;
+    // প্রতি STEP_KM কিমিতে একধাপ কঠিন: গতি, ট্রাফিক আর দৃশ্য বদলায়
+    const step = 1 + Math.floor(distance / STEP_KM);
+    if (step > level) {
+      level = step;
+      banner(`🔥 ${theme().name} — গতি বাড়ছে!`);
     }
 
     const steer = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
@@ -741,12 +742,10 @@
   }
 
   function updateHud() {
-    $('level').textContent = level;
-    $('distance').textContent = distance.toFixed(2);
-    $('speed').textContent = Math.round(speed);
-    const into = distance - levelStart(level);
-    $('progress').style.width = Math.min(100, (into / levelLength(level)) * 100) + '%';
-    $('remaining').textContent = Math.max(0, levelLength(level) - into).toFixed(2);
+    const score = scoreNow();
+    $('score').textContent = bn(score);
+    $('bestHud').textContent = bn(Math.max(best, score));
+    $('speed').textContent = bn(Math.round(speed));
     $('life').textContent = lifeUsed ? '🖤' : '❤️';
   }
 
@@ -804,40 +803,26 @@
 
   function toggleMute() {
     sound.muted = !sound.muted;
-    sound.voice.muted = sound.muted;
     $('muteBtn').textContent = sound.muted ? '🔇' : '🔊';
   }
 
   // বাটনে ফোকাস থেকে গেলে কীবোর্ডে ভুল করে আবার চাপ পড়তে পারে
   document.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => b.blur()));
-  const LV = GameLevels.create({
-    id: 'car-racing',
-    total: ROUTES.length,
-    theme: 'road',
-    layout: 'horizontal',
-    title: '🗺️ বাংলাদেশ হাইওয়ে ম্যাপ',
-    names: ROUTES,
-    avatar: '🚗',
-    chip: false,
-    goal: (n) => `ঢাকা থেকে ${ROUTES[n - 1]} — ${levelLength(n).toFixed(2)} কিমি রাস্তা পার হও`,
-    onPlay: (n) => withAd(() => startGame(n)),
-    onClose: () => setState('menu'),
-  });
-  $('startBtn').onclick = () => LV.open();
-  $('againBtn').onclick = () => LV.open();
+  $('startBtn').onclick = () => withAd(startGame);
+  $('againBtn').onclick = () => withAd(startGame);
   $('adBtn').onclick = watchAd;
   $('skipBtn').onclick = gameOver;
   $('pauseBtn').onclick = togglePause;
   $('resumeBtn').onclick = togglePause;
   $('muteBtn').onclick = toggleMute;
 
-  $('bestMenu').textContent = best.toFixed(2);
+  $('bestMenu').textContent = bn(best);
   camera.position.set(0, 4, 9);
   requestAnimationFrame(frame);
 
   // টেস্টিং-এর জন্য (কনসোল থেকে)
   window.__game = {
-    get info() { return { state, level, distance, speed, lifeUsed, traffic: traffic.length }; },
+    get info() { return { state, level, distance, score: scoreNow(), best, speed, lifeUsed, traffic: traffic.length }; },
     get cars() { return traffic.map((c) => ({ x: c.position.x, z: c.position.z, len: c.userData.length, targetX: c.userData.targetX, safe: c.userData.row.safe })); },
     get playerX() { return player.position.x; },
     addDistance(km) { distance += km; },

@@ -6,17 +6,19 @@ body { font-family: "Hind Siliguri", "Noto Sans Bengali", "Nirmala UI", system-u
 
 #flash { position: fixed; inset: 0; background: #ff2d2d; opacity: 0; pointer-events: none; }
 
-#hud { position: fixed; top: 10px; left: 10px; right: 10px; display: flex; gap: 8px; align-items: stretch; }
-.panel { background: rgba(8, 12, 28, .62); border-radius: 12px; padding: 6px 14px; text-align: center; min-width: 70px; }
-.panel.grow { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+#hud { position: fixed; top: 10px; left: 10px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.panel { background: rgba(8, 12, 28, .62); border-radius: 12px; padding: 6px 12px; text-align: center; min-width: 92px; }
 .label { font-size: 13px; opacity: .85; }
 .value { font-size: 24px; font-weight: 700; }
 .bar { height: 10px; background: rgba(255,255,255,.2); border-radius: 6px; overflow: hidden; }
 .bar > div { height: 100%; width: 0; background: linear-gradient(90deg, #22d3ee, #a3e635); }
-.round { width: 46px; border: 0; border-radius: 12px; background: rgba(8, 12, 28, .62); color: #fff; font-size: 20px; cursor: pointer; }
+.hud-btns { display: flex; gap: 6px; width: 92px; }
+.scorebox { text-align: left; padding: 5px 10px; font-size: 13px; line-height: 1.5; white-space: nowrap; }
+.scorebox b { font-size: 14px; }
+.round { flex: 1; height: 38px; border: 0; border-radius: 12px; background: rgba(8, 12, 28, .62); color: #fff; font-size: 20px; cursor: pointer; }
 
 .coin-ico { display: inline-block; width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fef08a, #f59e0b 70%); border: 2px solid #b45309; flex: none; }
-#coinPill { position: fixed; top: 74px; left: 10px; display: flex; align-items: center; gap: 8px; background: rgba(8, 12, 28, .62); border-radius: 999px; padding: 5px 14px 5px 8px; font-size: 20px; font-weight: 700; color: #fde047; }
+#coinPill { display: flex; align-items: center; justify-content: center; min-width: 92px; gap: 8px; background: rgba(8, 12, 28, .62); border-radius: 999px; padding: 5px 12px 5px 8px; font-size: 20px; font-weight: 700; color: #fde047; }
 #coinPill .coin-ico { width: 22px; height: 22px; }
 #coinPill.pop { animation: coinPop .3s ease-out; }
 @keyframes coinPop { 40% { transform: scale(1.18); } 100% { transform: scale(1); } }
@@ -24,14 +26,6 @@ body { font-family: "Hind Siliguri", "Noto Sans Bengali", "Nirmala UI", system-u
 .stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .stat { display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,.1); border-radius: 999px; padding: 6px 14px; font-size: 15px; }
 .stat b { color: #fde047; }
-.levels-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; width: min(440px, 100%); }
-.levels { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; width: 100%; max-height: 132px; overflow-y: auto; padding: 2px; }
-.lvl { font: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; height: 58px; border: 2px solid rgba(255,255,255,.25); border-radius: 12px; background: rgba(8, 12, 28, .55); color: #fff; cursor: pointer; }
-.lvl b { font-size: 18px; line-height: 1.1; }
-.lvl small { font-size: 15px; line-height: 1; }
-.lvl:hover:not(:disabled) { border-color: #facc15; }
-.lvl.current { border-color: #facc15; background: rgba(250, 204, 21, .18); }
-.lvl.locked { opacity: .45; cursor: default; }
 #toast { position: fixed; top: 24%; left: 0; right: 0; padding: 0 16px; text-align: center; font-size: 34px; font-weight: 800; text-shadow: 0 3px 12px #000; opacity: 0; transition: opacity .3s; pointer-events: none; }
 #toast.show { opacity: 1; }
 
@@ -48,7 +42,8 @@ h2 { font-size: clamp(28px, 6vw, 46px); }
 
 .ad { background: #05070f; z-index: 5; }
 .adbox { position: relative; width: min(440px, 100%); background: #fff; color: #111827; border-radius: 18px; padding: 46px 24px 28px; display: flex; flex-direction: column; gap: 16px; align-items: center; }
-.adbox h2 { font-size: 24px; }
+#adFrame { flex-shrink: 0; max-width: 100%; }
+#adFrame iframe { display: block; margin: 0 auto; max-width: 100%; border: 0; border-radius: 12px; background: #fff; }
 .adbox .bar { width: 100%; background: #e5e7eb; }
 .adtag { position: absolute; top: 12px; left: 14px; background: #facc15; border-radius: 6px; padding: 2px 9px; font-weight: 800; font-size: 13px; }
 
@@ -56,5 +51,5 @@ h2 { font-size: clamp(28px, 6vw, 46px); }
 #touch .group { display: flex; gap: 10px; pointer-events: auto; }
 #touch button { font: inherit; width: 70px; height: 70px; border-radius: 50%; border: 2px solid rgba(255,255,255,.5); background: rgba(8, 12, 28, .45); color: #fff; font-size: 20px; font-weight: 700; touch-action: none; }
 @media (hover: hover) and (pointer: fine) { #touch { display: none !important; } }
-@media (max-width: 520px) { .panel { min-width: 54px; padding: 5px 8px; } .value { font-size: 19px; } .round { width: 36px; } #touch button { width: 62px; height: 62px; font-size: 17px; } #touch .group { gap: 6px; } #coinPill { top: 64px; font-size: 17px; } #toast { font-size: 26px; } .btn { font-size: 19px; padding: 11px 28px; min-width: 200px; } .lvl { height: 50px; } }
-@media (max-height: 560px) { .screen { justify-content: flex-start; gap: 10px; } h1 { font-size: 36px; } .levels { max-height: 116px; } }
+@media (max-width: 520px) { .panel { min-width: 78px; padding: 4px 8px; } .value { font-size: 19px; } .round { height: 34px; } .hud-btns { width: 78px; } #coinPill { min-width: 78px; } .scorebox { font-size: 12px; padding: 4px 8px; } .scorebox b { font-size: 13px; } #touch button { width: 62px; height: 62px; font-size: 17px; } #touch .group { gap: 6px; } #coinPill { font-size: 17px; } #toast { font-size: 26px; } .btn { font-size: 19px; padding: 11px 28px; min-width: 200px; } }
+@media (max-height: 560px) { .screen { justify-content: flex-start; gap: 10px; } h1 { font-size: 36px; } #hud { gap: 4px; } .panel { padding: 2px 8px; } .scorebox { line-height: 1.35; } .label { font-size: 11px; } .value { font-size: 17px; } .round { height: 30px; font-size: 16px; } #coinPill { padding: 2px 10px 2px 6px; font-size: 16px; } #coinPill .coin-ico { width: 17px; height: 17px; } }

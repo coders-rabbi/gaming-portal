@@ -19,11 +19,10 @@ html, body {
   position: fixed;
   top: 10px;
   left: 10px;
-  right: 10px;
   display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  align-items: stretch;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
   z-index: 5;
 }
 
@@ -38,10 +37,11 @@ html, body {
   font-weight: 700;
 }
 
-.stat.wide { min-width: 210px; justify-content: center; }
+.scorebox { padding: 5px 10px; font-size: 13px; font-weight: 400; line-height: 1.5; white-space: nowrap; }
+.scorebox b { font-size: 14px; font-weight: 700; }
+.hud-btns { display: flex; gap: 6px; width: 100px; }
+.hud-btns button { flex: 1; }
 .label, .hint { font-size: 11px; font-weight: 400; opacity: 0.75; }
-.distline { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
-.distline .label { font-size: 14px; }
 
 .bar {
   height: 6px;
@@ -78,7 +78,8 @@ button.primary {
 
 button.primary:hover { filter: brightness(1.12); }
 button.icon { padding: 6px 14px; font-size: 18px; }
-#pauseBtn { margin-left: auto; }
+@media (max-width: 520px) { .scorebox { font-size: 12px; padding: 4px 8px; } .scorebox b { font-size: 13px; } button.icon { padding: 4px 8px; font-size: 16px; } .hud-btns { width: 88px; } }
+@media (max-height: 560px) { #hud { gap: 4px; } .scorebox { padding: 2px 8px; line-height: 1.35; } button.icon { padding: 2px 8px; font-size: 15px; } }
 
 .screen {
   position: fixed;

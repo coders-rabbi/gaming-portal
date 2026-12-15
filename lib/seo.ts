@@ -128,12 +128,12 @@ export const GAME_SEO: Record<string, SeoOverride> = {
   'racing/bike-racing': {
     title: 'Bike Racing 3D',
     description:
-      'বাইক রেসিং 3D — গাড়ি এড়িয়ে, কয়েন তুলে ফিনিশ লাইনে পৌঁছাও! A free 3D bike racing game in your browser.',
+      'বাইক রেসিং 3D — গাড়ি এড়িয়ে, কয়েন তুলে সর্বোচ্চ স্কোর করো! A free endless 3D bike racing game in your browser.',
   },
   'racing/car-racing': {
     title: 'Bangladesh Highway — 3D Car Racing',
     description:
-      'Bangladesh Highway — ট্রাফিক বাঁচিয়ে গাড়ি চালাও আর নতুন নতুন রাস্তা ঘুরে দেখো। A free 3D car racing game with 20 routes.',
+      'Bangladesh Highway — ট্রাফিক বাঁচিয়ে গাড়ি চালাও আর সর্বোচ্চ স্কোর করো। A free endless 3D car racing game in your browser.',
   },
 };
 

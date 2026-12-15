@@ -10,16 +10,16 @@
   <div id="game"></div>
 
   <div id="hud" class="hidden">
-    <div class="stat"><span class="label">লেভেল</span><span id="level">1</span></div>
-    <div class="stat wide">
-      <div class="distline"><span class="label">দূরত্ব</span><span><span id="distance">0.00</span> কিমি</span></div>
-      <div class="bar"><div id="progress"></div></div>
-      <span class="hint">গন্তব্য: <span id="remaining">2.00</span> কিমি বাকি</span>
+    <div class="stat scorebox">
+      <div>স্কোর: <b id="score">০</b></div>
+      <div>সেরা স্কোর: <b id="bestHud">০</b></div>
     </div>
-    <div class="stat"><span class="label">স্পিড</span><span><span id="speed">0</span> km/h</span></div>
-    <div class="stat"><span class="label">এক্সট্রা লাইফ</span><span id="life">❤️</span></div>
-    <button id="pauseBtn" class="icon" title="Pause (P)">⏸</button>
-    <button id="muteBtn" class="icon" title="Sound (M)">🔊</button>
+    <div class="stat scorebox"><div>km/h: <b id="speed">০</b></div></div>
+    <div class="stat scorebox"><div>লাইফ: <span id="life">❤️</span></div></div>
+    <div class="hud-btns">
+      <button id="pauseBtn" class="icon" title="Pause (P)">⏸</button>
+      <button id="muteBtn" class="icon" title="Sound (M)">🔊</button>
+    </div>
   </div>
 
   <div id="banner" class="hidden"></div>
@@ -39,10 +39,10 @@
   <div id="menu" class="screen">
     <div class="card">
       <h1>🏎️ Bangladesh Highway</h1>
-      <p>ট্রাফিক বাঁচিয়ে গাড়ি চালান। নতুন নতুন রাস্তা ঘুরে দেখুন, হঠাৎ লেন বদলানো গাড়ি থেকে সাবধান থাকুন, আর নিজের রেকর্ড ভাঙুন! 🏆</p>
+      <p>ট্রাফিক বাঁচিয়ে গাড়ি চালান আর সর্বোচ্চ স্কোর করুন। যত দূরে যাবেন, গতি তত বাড়বে — হঠাৎ লেন বদলানো গাড়ি থেকে সাবধান! 🏆</p>
       <p class="small">← → বা A D : ডানে-বামে &nbsp;|&nbsp; ↑ : বুস্ট &nbsp;|&nbsp; ↓ : ব্রেক &nbsp;|&nbsp; P : পজ</p>
-      <p class="small">সেরা রেকর্ড: <b id="bestMenu">0.00</b> কিমি</p>
-      <button id="startBtn" class="primary">🗺️ লেভেল ম্যাপ (২০ রুট)</button>
+      <p class="small">🏆 সর্বোচ্চ স্কোর: <b id="bestMenu">০</b></p>
+      <button id="startBtn" class="primary">▶ খেলা শুরু</button>
     </div>
   </div>
 
@@ -77,15 +77,14 @@
   <div id="over" class="screen hidden">
     <div class="card">
       <h2>🏁 গেম ওভার</h2>
-      <p>দূরত্ব: <b id="finalDistance">0.00</b> কিমি</p>
-      <p>লেভেল: <b id="finalLevel">1</b></p>
-      <p class="small">সেরা রেকর্ড: <b id="bestOver">0.00</b> কিমি</p>
+      <p>স্কোর: <b id="finalScore">০</b></p>
+      <p id="newBest" class="tesla hidden">🏆 নতুন সর্বোচ্চ স্কোর!</p>
+      <p class="small">সর্বোচ্চ স্কোর: <b id="bestOver">০</b> · দূরত্ব: <b id="finalDistance">০.০০</b> কিমি</p>
       <button id="againBtn" class="primary">🔄 আবার খেলুন (Play Again)</button>
     </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
-  <script src="../../_shared/levels.js"></script>
   <script src="ads.js"></script>
   <script src="game.js"></script>
 </body>

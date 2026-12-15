@@ -12,23 +12,19 @@
 <div id="flash"></div>
 
 <div id="hud" class="hidden">
-  <div class="panel">
-    <div class="label">লেভেল</div>
-    <div class="value" id="hudLevel">১</div>
+  <div class="panel scorebox">
+    <div>স্কোর: <b id="hudScore">০</b></div>
+    <div>সেরা স্কোর: <b id="hudBest">০</b></div>
   </div>
-  <div class="panel grow">
-    <div class="label"><span id="hudDist">০.০০</span> / <span id="hudGoal">২</span> কিমি</div>
-    <div class="bar"><div id="hudBar"></div></div>
+  <div class="panel scorebox">
+    <div>km/h: <b id="hudSpeed">০</b></div>
   </div>
-  <div class="panel">
-    <div class="value" id="hudSpeed">০</div>
-    <div class="label">কিমি/ঘণ্টা</div>
+  <div id="coinPill" class="hidden" aria-label="কয়েন"><span class="coin-ico" aria-hidden="true"></span><span id="hudCoins">০</span></div>
+  <div class="hud-btns">
+    <button class="round" id="btnSound" aria-label="সাউন্ড">🔊</button>
+    <button class="round" id="btnPause" aria-label="বিরতি">⏸</button>
   </div>
-  <button class="round" id="btnSound" aria-label="সাউন্ড">🔊</button>
-  <button class="round" id="btnPause" aria-label="বিরতি">⏸</button>
 </div>
-
-<div id="coinPill" class="hidden" aria-label="কয়েন"><span class="coin-ico" aria-hidden="true"></span><span id="hudCoins">০</span></div>
 
 <div id="toast"></div>
 
@@ -45,17 +41,12 @@
 
 <section class="screen" id="screenStart">
   <h1>বাইক রেসিং <span>3D</span></h1>
-  <p>গাড়ি এড়িয়ে, কয়েন তুলে ফিনিশ লাইনে পৌঁছাও!</p>
+  <p>গাড়ি এড়িয়ে, কয়েন তুলে সর্বোচ্চ স্কোর করো — যত দূরে যাবে, গতি তত বাড়বে!</p>
   <div class="stats">
     <span class="stat"><span class="coin-ico" aria-hidden="true"></span><b id="menuCoins">০</b> কয়েন</span>
-    <span class="stat">সর্বোচ্চ লেভেল <b id="menuBest">১</b></span>
+    <span class="stat">🏆 সর্বোচ্চ স্কোর <b id="menuBest">০</b></span>
   </div>
   <button class="btn" id="btnStart">খেলা শুরু</button>
-  <p class="small" id="menuMap"></p>
-  <div class="levels-wrap">
-    <p class="small">অথবা লেভেল বেছে নাও</p>
-    <div id="levelPick" class="levels"></div>
-  </div>
   <p class="small">← → লেন বদল &nbsp;|&nbsp; ↑ গতি &nbsp;|&nbsp; ↓ ব্রেক &nbsp;|&nbsp; P বিরতি</p>
 </section>
 
@@ -65,17 +56,10 @@
   <button class="btn secondary" id="btnMenuPause">মেনু</button>
 </section>
 
-<section class="screen hidden" id="screenLevel">
-  <h2 id="levelTitle"></h2>
-  <p id="levelCoins" class="gold"></p>
-  <p id="levelNext"></p>
-  <button class="btn" id="btnNext">পরের লেভেল ▶</button>
-  <button class="btn secondary" id="btnMenuLevel">মেনু</button>
-</section>
-
 <section class="screen hidden" id="screenCrash">
   <h2 class="danger">ক্র্যাশ!</h2>
   <p id="crashInfo"></p>
+  <p id="crashBest" class="gold"></p>
   <p id="crashCoins" class="gold"></p>
   <button class="btn life" id="btnLife">
     <span>লাইফ</span>
@@ -91,7 +75,7 @@
 <section class="screen ad hidden" id="screenAd">
   <div class="adbox">
     <div class="adtag">AD</div>
-    <h2>এখানে বিজ্ঞাপন দেখানো হবে</h2>
+    <div id="adFrame"></div>
     <p id="adTimer"></p>
     <div class="bar"><div id="adBar"></div></div>
     <button class="btn hidden" id="btnAdDone">লাইফ নাও ❤</button>
@@ -99,7 +83,6 @@
 </section>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="../../_shared/levels.js"></script>
 <script src="ads.js"></script>
 <script src="game.js"></script>
 </body>

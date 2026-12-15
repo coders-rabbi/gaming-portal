@@ -11,11 +11,10 @@ const LANES = [-5.25, -1.75, 1.75, 5.25];
 const ROAD_HALF = 7.4;
 const VIEW = 260;          // কত মিটার সামনে পর্যন্ত গাড়ি তৈরি হবে
 
-// ---------- লেভেল ----------
-// লেভেল n এর দূরত্ব = ২n কিমি। লেভেল যত বাড়ে, চ্যালেঞ্জ তত বাড়ে।
+// ---------- কঠিনতা ----------
+// খেলার শেষ নেই: যত দূরে যাবে (n = ১ + দূরত্ব ÷ ১২০০ মি), গতি আর ট্রাফিক তত বাড়ে। n দশমিকও হতে পারে।
 function levelConfig(n) {
   return {
-    length: 1500 + (n - 1) * 400,
     cruise: Math.min(145 + (n - 1) * 10, 210),        // কিমি/ঘণ্টা
     max: Math.min(230 + (n - 1) * 14, 320),
     traffic: Math.min(60 + (n - 1) * 4, 90),          // অন্য গাড়ির গতি
@@ -28,19 +27,17 @@ function levelConfig(n) {
 }
 
 // ---------- সেভ ----------
-// লেভেল, সর্বোচ্চ লেভেল আর জমানো কয়েন ব্রাউজারে সেভ থাকে।
+// সর্বোচ্চ স্কোর আর জমানো কয়েন ব্রাউজারে সেভ থাকে।
 const SAVE_KEY = 'bike-racing-3d:save:v1';
 function loadSave() {
   try {
     const d = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}');
-    const level = Math.max(1, Math.floor(d.level) || 1);
     return {
-      level,
-      best: Math.max(level, Math.floor(d.best) || 1),
-      coins: Math.max(0, Math.floor(d.coins) || 0)
+      coins: Math.max(0, Math.floor(d.coins) || 0),
+      bestScore: Math.max(0, Math.floor(d.bestScore) || 0)
     };
   } catch (e) {
-    return { level: 1, best: 1, coins: 0 };
+    return { coins: 0, bestScore: 0 };
   }
 }
 const save = loadSave();
@@ -363,7 +360,7 @@ const BUILDERS = {
   }
 };
 
-// লেভেল ১-৬ প্রতিটি আলাদা ম্যাপ। এরপর ম্যাপগুলো ঘুরে আসে, পালাক্রমে রাতের রূপে।
+// ৬টি আলাদা দৃশ্য। প্রতি দৌড়ে পরের দৃশ্য আসে; ঘুরে এলে পালাক্রমে রাতের রূপে।
 const MAPS = [
   { key: 'country', name: 'সবুজ গ্রাম', icon: '🌳', sky: 0x87ceeb, ground: 0x4c9a3b, road: 0x2f3238, curb: [0xdc2626, 0xf1f5f9], fog: [70, 240], light: 1 },
   { key: 'city', name: 'ব্যস্ত শহর', icon: '🏙️', sky: 0xa9c7e3, ground: 0x6b7280, road: 0x26282d, curb: [0xfacc15, 0x1f2937], fog: [60, 230], light: 0.95 },
@@ -398,19 +395,6 @@ function buildMap(def) {
   scene.add(group);
   return { group, items };
 }
-
-// ফিনিশ গেট
-const finish = new THREE.Group();
-box(finish, 0.5, 7, 0.5, 0xf8fafc, -ROAD_HALF - 0.6, 3.5, 0);
-box(finish, 0.5, 7, 0.5, 0xf8fafc, ROAD_HALF + 0.6, 3.5, 0);
-for (let i = 0; i < 20; i++) {
-  for (let j = 0; j < 2; j++) {
-    const c = (i + j) % 2 ? 0x111111 : 0xffffff;
-    box(finish, 0.82, 0.7, 0.3, c, -7.8 + i * 0.82, 6 + j * 0.7, 0, true);
-    box(finish, 0.74, 0.02, 0.8, c, -7.03 + i * 0.74, 0.04, j * 0.8, true);
-  }
-}
-scene.add(finish);
 
 // ---------- বাইক ----------
 const wheelGeo = new THREE.TorusGeometry(0.42, 0.15, 10, 22);
@@ -496,10 +480,11 @@ function makeVehicle(heavy) {
 
 // ---------- অবস্থা ----------
 const S = {
-  mode: 'menu',        // menu | play | pause | crashing | crashed | ad | level
-  level: 1,
+  mode: 'menu',        // menu | play | pause | crashing | crashed | ad
+  mapNo: 1 + Math.floor(Math.random() * MAPS.length * 2),   // কোন দৃশ্য (প্রতি দৌড়ে বদলায়)
   cfg: levelConfig(1),
-  dist: 0,             // এই লেভেলে কত মিটার
+  dist: 0,             // এই দৌড়ে কত মিটার
+  score: 0,
   speed: 0,            // কিমি/ঘণ্টা
   lane: 1,
   x: LANES[1],
@@ -508,7 +493,7 @@ const S = {
   crashT: 0,
   nextRow: 0,
   safeLane: 1,
-  runCoins: 0,         // এই লেভেলে তোলা কয়েন
+  runCoins: 0,         // এই দৌড়ে তোলা কয়েন
   time: 0
 };
 let cars = [];
@@ -598,16 +583,13 @@ function spawnRow(at) {
   // এই সারির খালি লেনে কয়েনের লাইন (এই সারির গাড়ি কখনো ওই লেনে যায় না)
   if (Math.random() < 0.75) spawnCoins(S.safeLane, at - 6, 5, 3);
   const rel = (c.max - c.traffic) / 3.6;
-  // লেভেলের শেষের দিকে সারিগুলো আরও ঘন হয়
-  const ramp = 1.1 - 0.2 * clamp(at / c.length, 0, 1);
-  return at + rel * c.reaction * ramp * rand(1, 1.15) + longest + 3;
+  return at + rel * c.reaction * rand(1, 1.15) + longest + 3;
 }
 
 function fillTraffic() {
   // S.nextRow হলো গাড়ির নিজস্ব ফ্রেমে (traffic offset সহ) পরের সারির অবস্থান
   while (S.nextRow - S.trafficShift < S.dist + VIEW) {
     const at = S.nextRow - S.trafficShift;
-    if (at > S.cfg.length - 60) break;
     S.nextRow = spawnRow(at) + S.trafficShift;
   }
 }
@@ -713,7 +695,7 @@ function updateSparks(dt) {
 }
 
 // ---------- UI ----------
-const screens = ['screenStart', 'screenPause', 'screenLevel', 'screenCrash'];
+const screens = ['screenStart', 'screenPause', 'screenCrash'];
 function show(id) {
   screens.forEach(s => $(s).classList.toggle('hidden', s !== id));
 }
@@ -729,11 +711,11 @@ function toast(text) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2000);
 }
+// স্কোর = প্রতি ১০ মিটারে ১ + প্রতি কয়েনে ১০
 function updateHud() {
-  $('hudLevel').textContent = bn(S.level);
-  $('hudDist').textContent = bn((Math.min(S.dist, S.cfg.length) / 1000).toFixed(2));
-  $('hudGoal').textContent = bn(S.cfg.length / 1000);
-  $('hudBar').style.width = Math.min(100, S.dist / S.cfg.length * 100) + '%';
+  S.score = Math.floor(S.dist / 10) + S.runCoins * 10;
+  $('hudScore').textContent = bn(S.score);
+  $('hudBest').textContent = bn(Math.max(save.bestScore, S.score));
   $('hudSpeed').textContent = bn(Math.round(S.speed));
   $('hudCoins').textContent = bn(save.coins);
 }
@@ -780,34 +762,7 @@ function resetBike() {
 // ---------- মেনু ----------
 function renderMenu() {
   $('menuCoins').textContent = bn(save.coins);
-  $('menuBest').textContent = bn(save.best);
-  save.level = LV.unlocked();
-  save.best = save.level;
-  $('menuBest').textContent = bn(save.best) + '/' + bn(LEVEL_COUNT);
-  $('btnStart').textContent = '🗺️ লেভেল ম্যাপ';
-  $('menuMap').textContent = '⭐ ' + bn(LV.totalStars()) + '/' + bn(LEVEL_COUNT * 3) + ' স্টার · ' + mapFor(save.level).def.icon + ' ' + mapName(save.level);
-  $('levelPick').parentElement.style.display = 'none';
-  return;
-
-  // সব আনলক হওয়া লেভেল, সাথে পরের কয়েকটা তালাবদ্ধ (পুরো সারি ভরাতে)
-  const count = Math.ceil(Math.max(save.best + 1, MAPS.length) / MAPS.length) * MAPS.length;
-  const pickEl = $('levelPick');
-  pickEl.textContent = '';
-  for (let i = 1; i <= count; i++) {
-    const b = document.createElement('button');
-    const locked = i > save.best;
-    b.className = 'lvl' + (i === save.level ? ' current' : '') + (locked ? ' locked' : '');
-    b.disabled = locked;
-    b.dataset.level = i;
-    b.title = locked ? 'তালাবদ্ধ' : 'লেভেল ' + bn(i) + ' — ' + mapName(i);
-    b.setAttribute('aria-label', locked ? 'লেভেল ' + bn(i) + ' তালাবদ্ধ' : 'লেভেল ' + bn(i) + ', ' + mapName(i));
-    const num = document.createElement('b');
-    num.textContent = bn(i);
-    const icon = document.createElement('small');
-    icon.textContent = locked ? '🔒' : mapFor(i).def.icon;
-    b.append(num, icon);
-    pickEl.append(b);
-  }
+  $('menuBest').textContent = bn(save.bestScore);
 }
 
 function goMenu() {
@@ -822,16 +777,17 @@ function goMenu() {
   $('flash').style.opacity = 0;
   $('toast').classList.remove('show');
   setPlayingUI(false);
-  applyMap(save.level);
+  applyMap(S.mapNo);
   renderMenu();
   show('screenStart');
 }
 
 // ---------- খেলার ধাপ ----------
-function startLevel(n) {
-  S.level = n;
-  S.cfg = levelConfig(n);
+function startRun() {
+  S.lifeUsed = false;
+  S.cfg = levelConfig(1);
   S.dist = 0;
+  S.score = 0;
   S.speed = 60;
   S.lane = 1;
   S.x = LANES[1];
@@ -840,12 +796,11 @@ function startLevel(n) {
   S.nextRow = 90;
   S.invincible = 0;
   S.runCoins = 0;
-  S.coinGoal = coinGoalFor(n);
   keys.gas = keys.brake = false;
   clearCars();
   clearCoins();
   resetBike();
-  applyMap(n);
+  applyMap(S.mapNo);
   // শুরুতেই একটা কয়েনের লাইন, যাতে খেলোয়াড় বুঝতে পারে কয়েন তুলতে হয়
   spawnCoins(1, 30, 6, 3);
   fillTraffic();
@@ -853,12 +808,7 @@ function startLevel(n) {
   show(null);
   setPlayingUI(true);
   updateHud();
-  toast('লেভেল ' + bn(n) + ' · ' + mapName(n));
-}
-
-function newAttempt(level) {
-  S.lifeUsed = false;
-  startLevel(level);
+  toast(mapName(S.mapNo));
 }
 
 function crash() {
@@ -872,8 +822,13 @@ function showCrashScreen() {
   S.mode = 'crashed';
   setPlayingUI(false);
   $('toast').classList.remove('show');
-  $('crashInfo').textContent = 'লেভেল ' + bn(S.level) + ' — ' + bn((S.dist / 1000).toFixed(2)) + ' / ' + bn(S.cfg.length / 1000) + ' কিমি';
-  $('crashCoins').textContent = 'এই লেভেলে কয়েন: ' + bn(S.runCoins) + ' (তোলা কয়েন জমা থাকবে)';
+  updateHud();
+  const record = S.score > save.bestScore;
+  if (record) { save.bestScore = S.score; persist(); }
+  $('crashInfo').textContent = 'স্কোর: ' + bn(S.score) + ' · ' + bn((S.dist / 1000).toFixed(2)) + ' কিমি';
+  $('crashBest').textContent = record ? '🏆 নতুন সর্বোচ্চ স্কোর!' : 'সর্বোচ্চ স্কোর: ' + bn(save.bestScore);
+  $('crashCoins').textContent = 'এই দৌড়ে কয়েন: ' + bn(S.runCoins) + ' (তোলা কয়েন জমা থাকবে)';
+  S.mapNo += 1;   // পরের দৌড়ে নতুন দৃশ্য
   // প্রথম ক্র্যাশে লাইফ বাটন, দ্বিতীয় ক্র্যাশে শুধু Play Again
   $('btnLife').classList.toggle('hidden', S.lifeUsed);
   show('screenCrash');
@@ -896,37 +851,6 @@ function revive() {
   setPlayingUI(true);
   toast('লাইফ পেয়েছ! ❤');
 }
-
-function completeLevel() {
-  S.mode = 'level';
-  clearCars();
-  clearCoins();
-  resetBike();
-  beep(440, 0.6, 'triangle');
-  setPlayingUI(false);
-
-  persist();
-  show(null);
-  const stars = S.lifeUsed ? 1 : (S.runCoins >= S.coinGoal ? 3 : 2);
-  LV.win(stars, '🏁 ' + mapName(S.level) + ' পার! কয়েন +' + bn(S.runCoins) + ' · মোট ' + bn(save.coins) +
-    (stars < 3 ? '<br><small>৩ স্টার: ক্র্যাশ ছাড়া ' + bn(S.coinGoal) + 'টা কয়েন তোলো</small>' : ''));
-}
-
-const LEVEL_COUNT = 20;
-const LV = GameLevels.create({
-  id: 'bike-racing',
-  total: LEVEL_COUNT,
-  theme: 'road',
-  layout: 'vertical',
-  title: '🏍️ বাইক রেসিং ম্যাপ',
-  names: Array.from({ length: LEVEL_COUNT }, (_, i) => mapFor(i + 1).def.icon + ' ' + mapName(i + 1)),
-  avatar: '🏍️',
-  chip: false,
-  goal: (n) => bn(levelConfig(n).length / 1000) + ' কিমি পথ পার হও · ' + bn(coinGoalFor(n)) + ' কয়েন = ৩ স্টার',
-  onPlay: (n) => { initAudio(); newAttempt(n); },
-  onClose: goMenu,
-});
-function coinGoalFor(n) { return 6 + n * 2; }
 
 function togglePause() {
   if (S.mode === 'play') { S.mode = 'pause'; show('screenPause'); }
@@ -969,19 +893,12 @@ document.querySelectorAll('#touch button').forEach(btn => {
 function onClick(id, fn) {
   $(id).addEventListener('click', () => { $(id).blur(); fn(); });
 }
-onClick('btnStart', () => { initAudio(); show(null); LV.open(); });
-$('levelPick').addEventListener('click', e => {
-  const b = e.target.closest('button[data-level]');
-  if (!b || b.disabled) return;
-  initAudio();
-  newAttempt(Number(b.dataset.level));
-});
-for (const id of ['btnMenuPause', 'btnMenuLevel', 'btnMenuCrash']) onClick(id, goMenu);
+onClick('btnStart', () => { initAudio(); startRun(); });
+for (const id of ['btnMenuPause', 'btnMenuCrash']) onClick(id, goMenu);
 onClick('btnResume', togglePause);
 onClick('btnPause', togglePause);
 onClick('btnSound', () => { muted = !muted; $('btnSound').textContent = muted ? '🔇' : '🔊'; });
-onClick('btnNext', () => LV.open());
-onClick('btnAgain', () => newAttempt(S.level));   // বর্তমান লেভেল আবার শুরু
+onClick('btnAgain', startRun);   // আবার নতুন দৌড়
 onClick('btnLife', () => {
   if (S.mode !== 'crashed' || S.lifeUsed) return;
   S.mode = 'ad';
@@ -1013,6 +930,7 @@ function update(dt) {
   let shake = 0;
 
   if (S.mode === 'play') {
+    S.cfg = levelConfig(1 + S.dist / 1200);   // যত দূরে যাবে, তত দ্রুত ও কঠিন
     const c = S.cfg;
     const target = keys.brake ? c.traffic + 45 : keys.gas ? c.max : c.cruise;
     const rate = keys.brake ? 130 : keys.gas ? 60 : 45;
@@ -1038,8 +956,6 @@ function update(dt) {
         Math.abs(v.x - S.x) < v.halfW + 0.3 && Math.abs(v.s - S.dist) < v.halfL + 1.1)) {
       bike.visible = true;
       crash();
-    } else if (S.dist >= c.length) {
-      completeLevel();
     }
     updateHud();
   } else if (S.mode === 'crashing') {
@@ -1052,16 +968,13 @@ function update(dt) {
     $('flash').style.opacity = Math.max(0, 0.55 - S.crashT);
     S.speed = 0;
     if (S.crashT > 1.4) showCrashScreen();
-  } else if (S.mode === 'menu' || S.mode === 'level') {
+  } else if (S.mode === 'menu') {
     scrollWorld(14 * dt);
-    if (S.mode === 'level') S.dist += 14 * dt;
   }
 
   updateSparks(dt);
   placeCars();
   placeCoins();
-  finish.position.z = -(S.cfg.length - S.dist);
-  finish.visible = S.mode !== 'menu' && finish.position.z > -VIEW && finish.position.z < 20;
   bike.position.x = S.x;
 
   const portrait = camera.aspect < 1;
@@ -1071,7 +984,7 @@ function update(dt) {
 }
 
 S.trafficShift = 0;
-applyMap(save.level);
+applyMap(S.mapNo);
 renderMenu();
 
 let last = performance.now();
@@ -1085,5 +998,5 @@ function loop(now) {
 requestAnimationFrame(loop);
 
 // পরীক্ষার জন্য
-window.__game = { S, save, update, steer, startLevel, goMenu, levelConfig, mapFor, cars: () => cars, coins: () => coins };
+window.__game = { S, save, update, steer, startRun, goMenu, levelConfig, mapFor, cars: () => cars, coins: () => coins };
 })();
