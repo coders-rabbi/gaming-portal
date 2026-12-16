@@ -1,14 +1,3 @@
-/**
- * ============================================================================
- *  SEO SETTINGS — সব SEO / meta data এখান থেকে বদলাও (change everything here)
- * ============================================================================
- *
- *  1. SITE URL      -> .env.local ফাইলে  NEXT_PUBLIC_SITE_URL="https://your-domain.com"
- *  2. SITE_CONFIG   -> site এর নাম, default title/description, share image, keywords
- *  3. PAGE_SEO      -> প্রতিটা fixed page এর title ও description
- *  4. GAME_SEO      -> কোনো নির্দিষ্ট game এর title/description/image বদলাতে
- *  5. CATEGORY_SEO  -> কোনো নির্দিষ্ট category এর title/description বদলাতে
- */
 import type { Metadata } from 'next';
 
 /* ------------------------------------------------------------- 1. site URL */
@@ -38,7 +27,7 @@ export const SITE_URL = resolveSiteUrl();
 export const SITE_CONFIG = {
   name: 'KiduLand',
   /** Home page <title>, also used when a page has no title of its own. */
-  defaultTitle: 'KiduLand — Free Online Games for Kids',
+  defaultTitle: 'KiduLand — play learn explore',
   /** Other pages become "<page title> — KiduLand". */
   titleTemplate: '%s — KiduLand',
   description:
