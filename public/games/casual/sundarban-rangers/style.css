@@ -41,12 +41,33 @@ button { font-family: inherit; }
 
 #touch { position: fixed; inset: 0; z-index: 4; pointer-events: none; }
 #stick { position: absolute; left: 22px; bottom: 22px; width: 130px; height: 130px; border-radius: 50%;
-  background: rgba(255, 255, 255, .08); border: 2px solid rgba(255, 255, 255, .18); pointer-events: auto; touch-action: none; }
-#knob { position: absolute; left: 40px; top: 40px; width: 50px; height: 50px; border-radius: 50%;
-  background: rgba(255, 255, 255, .3); }
-#touch .btns { position: absolute; right: 18px; bottom: 20px; display: flex; gap: 10px; align-items: flex-end; pointer-events: auto; }
-#touch .btns button { width: 66px; height: 66px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .25);
-  background: rgba(255, 255, 255, .12); color: #fff; font-size: 15px; font-weight: 700; touch-action: none; }
-#touch .btns button.big { width: 84px; height: 84px; font-size: 20px; background: rgba(240, 160, 48, .35); }
-#touch .btns button.sm { font-size: 12px; }
-#touch .btns button.on { background: rgba(255, 255, 255, .35); }
+  background: radial-gradient(circle, rgba(255, 255, 255, .04), rgba(255, 255, 255, .12));
+  border: 2px solid rgba(255, 255, 255, .2); pointer-events: auto; touch-action: none; }
+#knob { position: absolute; left: 31%; top: 31%; width: 38%; height: 38%; border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, rgba(255, 255, 255, .55), rgba(255, 255, 255, .22));
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .4); }
+
+/* লড়াইয়ের বোতাম: ২×২ গ্রিড */
+#touch .btns { position: absolute; right: 16px; bottom: 16px; display: grid; grid-template-columns: auto auto;
+  gap: 10px; align-items: center; justify-items: center; pointer-events: auto; }
+#touch .btns button { --sz: 64px; width: var(--sz); height: var(--sz); border-radius: 50%; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 1px; border: 2px solid rgba(255, 255, 255, .25);
+  background: rgba(255, 255, 255, .12); color: #fff; font-size: 13px; font-weight: 700; touch-action: none;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, .35); transition: transform .05s; }
+#touch .btns button i { font-style: normal; font-size: 1.35em; line-height: 1; }
+#touch .btns button.big { --sz: 80px; font-size: 15px; }
+#touch .btns button.punch { background: rgba(240, 150, 40, .42); border-color: rgba(255, 200, 120, .6); }
+#touch .btns button.kick { background: rgba(70, 150, 255, .38); border-color: rgba(150, 200, 255, .6); }
+#touch .btns button.spec { background: rgba(190, 90, 230, .32); }
+#touch .btns button.on { transform: translateY(3px) scale(.95); box-shadow: 0 1px 0 rgba(0, 0, 0, .35); filter: brightness(1.35); }
+
+/* ফোন খাড়া: দৃশ্য উপরে, কন্ট্রোল প্যানেল নিচে */
+body.portrait { flex-direction: column; justify-content: flex-start; }
+body.portrait #topbtns { top: calc(var(--gameH) + 8px); }
+body.portrait #touch { inset: var(--gameH) 0 0 0; display: flex; align-items: center; justify-content: space-between;
+  padding: 44px 5vw calc(18px + env(safe-area-inset-bottom)); pointer-events: auto;
+  background: linear-gradient(180deg, #18261e, #0b120e); border-top: 2px solid rgba(255, 207, 107, .25); }
+body.portrait #stick { position: relative; left: auto; bottom: auto; width: min(42vw, 30vh, 200px); height: min(42vw, 30vh, 200px); }
+body.portrait #touch .btns { position: relative; right: auto; bottom: auto; gap: min(3.5vw, 16px); }
+body.portrait #touch .btns button { --sz: min(18vw, 12vh, 78px); font-size: 13px; }
+body.portrait #touch .btns button.big { --sz: min(24vw, 15vh, 100px); font-size: 16px; }

@@ -4,15 +4,24 @@
   'use strict';
 
   /* ================================================================ বেসিক */
-  const W = 960, H = 540, GY0 = 324, GY1 = 522, GRAV = 1500;
+  const H = 540, GY0 = 324, GY1 = 522, GRAV = 1500;
+  let W = 960; // ফোন খাড়া থাকলে ক্যামেরা কাছে আসে: দেখার অংশ সরু হয়, চরিত্র বড় দেখায়
   const cv = document.getElementById('c');
   const mainCtx = cv.getContext('2d');
   let g = mainCtx;
-  let K = 1;
+  let K = 1, HS = 1;
+  let portrait = false;
 
   function resize() {
-    const r = Math.min(innerWidth / W, innerHeight / H);
+    // ফোন খাড়া থাকলে খেলার দৃশ্য উপরে, নিচের ফাঁকা জায়গায় কন্ট্রোল
+    portrait = innerHeight > innerWidth * 1.05;
+    W = portrait ? 560 : 960;
+    document.body.classList.toggle('portrait', portrait);
+    const r = portrait ? Math.min(innerWidth / W, (innerHeight * 0.56) / H) : Math.min(innerWidth / W, innerHeight / H);
     const cw = Math.max(1, Math.floor(W * r)), ch = Math.max(1, Math.floor(H * r));
+    document.documentElement.style.setProperty('--gameH', ch + 'px');
+    // ছোট পর্দায় স্কোর-লাইফের লেখা পড়া যায় না, তাই HUD আলাদা করে বড় করি
+    HS = Math.min(1.9, Math.max(1, 0.7 / r));
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     cv.style.width = cw + 'px'; cv.style.height = ch + 'px';
     cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
@@ -109,19 +118,19 @@
   const HEROES = {
     rashed: {
       name: 'রাশেদ', role: 'সাবেক কোস্টগার্ড — শক্তিশালী', scale: 1.06, speed: 150, power: 1.3, reach: 0,
-      atkSpeed: 0.92, maxHp: 125, combo: ['jab', 'cross', 'kick'], stats: [0.95, 0.55, 0.6],
+      atkSpeed: 0.92, maxHp: 125, combo: ['jab', 'cross', 'uppercut'], kicks: ['lowkick', 'kick', 'roundhouse'], kickPow: 1, stats: [0.95, 0.55, 0.6],
       look: { skin: '#9a6644', shirt: '#22385a', pants: '#6a6047', boots: '#2a231d', sleeve: 'short',
         hair: '#15110e', hairStyle: 'short', mustache: '#1a1410', stripe: '#d8862a', belt: '#1d1712' },
     },
     nadia: {
       name: 'নাদিয়া', role: 'বন কর্মকর্তা — দ্রুত', scale: 0.95, speed: 188, power: 1.0, reach: 8,
-      atkSpeed: 1.25, maxHp: 98, combo: ['jab', 'kick', 'kick'], stats: [0.65, 1, 0.7],
+      atkSpeed: 1.25, maxHp: 98, combo: ['jab', 'cross', 'uppercut'], kicks: ['lowkick', 'kick', 'roundhouse'], kickPow: 1.25, stats: [0.65, 1, 0.7],
       look: { skin: '#b88160', shirt: '#4e5b30', pants: '#2f3a27', boots: '#1d1a16', sleeve: 'long',
         hair: '#1b1310', hairStyle: 'ponytail', cap: '#3d4824', belt: '#2a2116', patch: '#c9a84a' },
     },
     kader: {
       name: 'কাদের চাচা', role: 'মৌয়াল লাঠিয়াল — লম্বা পাল্লা', scale: 1.0, speed: 140, power: 1.1, reach: 0,
-      atkSpeed: 0.9, maxHp: 108, staff: true, combo: ['thrust', 'thrust', 'swing'], stats: [0.75, 0.5, 1],
+      atkSpeed: 0.9, maxHp: 108, staff: true, combo: ['thrust', 'thrust', 'swing'], kicks: ['lowkick', 'kick', 'roundhouse'], kickPow: 0.9, stats: [0.75, 0.5, 1],
       look: { skin: '#7c5034', shirt: '#d6cdb5', pants: '#2d5a8a', lungi: '#2d5a8a', lungi2: '#8a2f2a',
         sandal: '#4a3020', sleeve: 'half', hair: '#d0cbc2', hairStyle: 'bald', beard: '#e8e4dc',
         tupi: '#f2eee6', gamchha: '#b8342b' },
@@ -142,10 +151,14 @@
   const ATK = {
     jab: { dur: 0.24, a0: 0.22, a1: 0.5, range: 60, dmg: 7 },
     cross: { dur: 0.3, a0: 0.25, a1: 0.52, range: 64, dmg: 9 },
-    kick: { dur: 0.42, a0: 0.28, a1: 0.56, range: 78, dmg: 12 },
+    kick: { dur: 0.42, a0: 0.28, a1: 0.56, range: 80, dmg: 10, foot: true },
+    lowkick: { dur: 0.32, a0: 0.25, a1: 0.52, range: 76, dmg: 7, foot: true },
+    roundhouse: { dur: 0.52, a0: 0.34, a1: 0.62, range: 90, dmg: 15, knock: true, foot: true },
+    uppercut: { dur: 0.42, a0: 0.3, a1: 0.56, range: 58, dmg: 13, knock: true, launch: true },
+    airpunch: { dur: 0.6, a0: 0.05, a1: 0.95, range: 62, dmg: 12, knock: true },
     swing: { dur: 0.44, a0: 0.3, a1: 0.6, range: 90, dmg: 15, blade: true },
     thrust: { dur: 0.32, a0: 0.28, a1: 0.55, range: 104, dmg: 9 },
-    jumpkick: { dur: 0.6, a0: 0.05, a1: 0.95, range: 70, dmg: 14, knock: true },
+    jumpkick: { dur: 0.6, a0: 0.05, a1: 0.95, range: 72, dmg: 14, knock: true, foot: true },
     spin: { dur: 0.56, a0: 0.1, a1: 0.85, range: 96, dmg: 14, knock: true, around: true },
     shoot: { dur: 0.32, a0: 0.05, a1: 0.1, shot: true },
   };
@@ -248,6 +261,24 @@
       case 'kick':
         p.th = [lerp(-0.15, -0.3, k), lerp(0.25, 1.5, k)]; p.kn = [-0.08, lerp(-1.1, -0.04, k)];
         p.lean = -0.28 * k; p.ua = [lerp(0.25, -0.5, k), lerp(0.35, 0.9, k)]; p.ea = [1.2, 1.5];
+        break;
+      case 'uppercut':
+        // নিচু হয়ে তারপর উপরের দিকে ঘুষি
+        p.ua[1] = lerp(0.15, 2.55, k); p.ea[1] = lerp(2.3, 0.45, k); p.ua[0] = 0.2; p.ea[0] = 2.0;
+        p.lean = lerp(0.3, -0.12, k); p.head = lerp(0.1, -0.15, k);
+        p.th = [-0.35, lerp(0.7, 0.25, k)]; p.kn = [lerp(-0.7, -0.05, k), lerp(-1.1, -0.2, k)];
+        break;
+      case 'lowkick':
+        p.th = [-0.2, lerp(0.15, 0.95, k)]; p.kn = [-0.1, lerp(-0.9, -0.05, k)];
+        p.lean = 0.08 - 0.1 * k; p.ua = [0.3, 0.45]; p.ea = [1.7, 1.9];
+        break;
+      case 'roundhouse':
+        // ঘুরে গিয়ে উঁচু লাথি
+        p.th = [lerp(-0.1, -0.4, k), lerp(0.3, 1.95, k)]; p.kn = [-0.05, lerp(-1.5, -0.08, k)];
+        p.lean = -0.5 * k; p.head = 0.2 * k; p.ua = [lerp(0.3, -0.9, k), lerp(0.4, 1.3, k)]; p.ea = [0.6, 0.9];
+        break;
+      case 'airpunch':
+        p.th = [0.45, 0.9]; p.kn = [-1.4, -1.5]; p.ua = [0.4, 1.15]; p.ea = [1.6, 0.05]; p.lean = 0.35;
         break;
       case 'swing': {
         const a = t < 0.3 ? lerp(0.5, 3.0, t / 0.3) : t < 0.58 ? lerp(3.0, 0.75, (t - 0.3) / 0.28) : 0.75;
@@ -850,11 +881,11 @@
   }
 
   /* ================================================================ ইনপুট */
-  const keys = {}, press = { atk: false, jump: false, spec: false };
+  const keys = {}, press = { atk: false, kick: false, jump: false, spec: false };
   const inp = { x: 0, y: 0 };
   const touchDir = { x: 0, y: 0 }, touchHeld = {};
   const KEYMAP = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd',
-    KeyJ: 'atk', KeyZ: 'atk', KeyK: 'jump', KeyX: 'jump', Space: 'jump', KeyL: 'spec', KeyC: 'spec' };
+    KeyJ: 'atk', KeyZ: 'atk', KeyK: 'kick', KeyX: 'kick', Space: 'jump', KeyI: 'jump', KeyL: 'spec', KeyC: 'spec' };
   addEventListener('keydown', (e) => {
     audio();
     if (e.code === 'KeyP' || e.code === 'Escape') { togglePause(); e.preventDefault(); return; }
@@ -882,15 +913,27 @@
     touchDir.x = Math.abs(dx) > m * 0.3 ? Math.sign(dx) * Math.min(1, Math.abs(dx) / (m * 0.7)) : 0;
     touchDir.y = Math.abs(dy) > m * 0.3 ? Math.sign(dy) * Math.min(1, Math.abs(dy) / (m * 0.7)) : 0;
   }
-  stick.addEventListener('touchstart', (e) => { audio(); const t = e.changedTouches[0]; stickId = t.identifier; stickMove(t); e.preventDefault(); }, { passive: false });
-  stick.addEventListener('touchmove', (e) => { for (const t of e.changedTouches) if (t.identifier === stickId) stickMove(t); e.preventDefault(); }, { passive: false });
-  const stickEnd = (e) => { for (const t of e.changedTouches) if (t.identifier === stickId) { stickId = null; touchDir.x = touchDir.y = 0; knob.style.transform = ''; } };
-  stick.addEventListener('touchend', stickEnd); stick.addEventListener('touchcancel', stickEnd);
+  // pointer ইভেন্ট: আঙুল, স্টাইলাস, মাউস সব একসাথে চলে; একাধিক আঙুলও আলাদা ধরা যায়
+  stick.addEventListener('pointerdown', (e) => {
+    audio(); stickId = e.pointerId; stick.setPointerCapture(e.pointerId); stickMove(e); e.preventDefault();
+  });
+  stick.addEventListener('pointermove', (e) => { if (e.pointerId === stickId) stickMove(e); });
+  const stickEnd = (e) => { if (e.pointerId === stickId) { stickId = null; touchDir.x = touchDir.y = 0; knob.style.transform = ''; } };
+  stick.addEventListener('pointerup', stickEnd); stick.addEventListener('pointercancel', stickEnd);
   document.querySelectorAll('#touch .btns button').forEach((b) => {
     const k = b.dataset.k;
-    b.addEventListener('touchstart', (e) => { audio(); press[k] = true; b.classList.add('on'); e.preventDefault(); }, { passive: false });
-    const up = () => b.classList.remove('on');
-    b.addEventListener('touchend', up); b.addEventListener('touchcancel', up);
+    let rep = null;
+    const down = (e) => {
+      audio(); press[k] = true; b.classList.add('on'); e.preventDefault();
+      try { b.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+      // ঘুষি/লাথি চেপে ধরে রাখলে নিজে থেকেই কম্বো চলতে থাকে
+      clearInterval(rep);
+      if (k === 'atk' || k === 'kick') rep = setInterval(() => { press[k] = true; }, 230);
+    };
+    const up = () => { b.classList.remove('on'); clearInterval(rep); rep = null; };
+    b.addEventListener('pointerdown', down);
+    b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('lostpointercapture', up);
+    b.addEventListener('contextmenu', (e) => e.preventDefault());
   });
 
   /* ================================================================ গেমের অবস্থা */
@@ -953,8 +996,9 @@
     e.atkDur = dur || ATK[name].dur; e.hitSet = new Set(); e.shot = false; e.buffered = false; e.usedThis = false;
     if (name !== 'shoot') sfx('swing');
   }
-  function doAttack(p) {
-    const list = attacksFor(p);
+  function doAttack(p, type) {
+    p.atkType = type === 'kick' ? 'kick' : 'punch';
+    const list = type === 'kick' ? p.hero.kicks : attacksFor(p);
     const idx = p.comboT > 0 && p.combo < 2 ? p.combo + 1 : 0;
     p.combo = idx;
     const name = list[idx];
@@ -989,7 +1033,7 @@
     if (p.uses <= 0) { p.weapon = p.hero.staff ? 'lathi' : null; addText(p.x, p.y, 150, 'অস্ত্র শেষ', '#ffb0a0'); }
   }
 
-  function damage(t, dmg, dir, knock, kb) {
+  function damage(t, dmg, dir, knock, kb, vz) {
     if (t.state === 'dead' || t.inv > 0) return false;
     if (t.state === 'down' && t.z <= 0) return false;
     t.hp -= dmg; t.flash = 0.12;
@@ -997,7 +1041,7 @@
     const armor = t.def && t.def.armor && dmg < t.def.armor && t.hp > 0 && !knock;
     if (armor) return true; // ভারী শত্রু ছোট আঘাতে টলে না
     if (t.hp <= 0 || knock || t.state === 'down' || (t.kind === 'enemy' && t.hits >= 4)) {
-      t.state = 'down'; t.st = 0; t.anim = 'down'; t.vx = dir * (kb || 230); t.vz = 360; t.z = Math.max(t.z, 1); t.hits = 0;
+      t.state = 'down'; t.st = 0; t.anim = 'down'; t.vx = dir * (kb || 230); t.vz = vz || 360; t.z = Math.max(t.z, 1); t.hits = 0;
       t.face = -dir;
       if (t.kind === 'player') dropWeapon(t);
       if (t.hp <= 0 && t.kind === 'enemy') sfx('ko');
@@ -1007,7 +1051,7 @@
     return true;
   }
   function hitTargets(e, atk) {
-    const range = (atk.range || 60) + (e.kind === 'player' && !e.weapon ? e.hero.reach : 0);
+    const range = (atk.range || 60) + (e.kind === 'player' && (!e.weapon || atk.foot) ? e.hero.reach : 0);
     const targets = e.kind === 'player' ? S.enemies.concat(S.crates) : [S.player];
     let any = false;
     for (const t of targets) {
@@ -1018,12 +1062,13 @@
       e.hitSet.add(t);
       if (t.kind === 'crate') { breakCrate(t); any = true; continue; }
       const dir = atk.around ? Math.sign(t.x - e.x) || 1 : e.face;
-      const pw = e.kind === 'player' ? e.hero.power : 1;
-      const dmg = Math.round((e.kind === 'player' ? atk.dmg * pw : e.def.dmg) * (e.weapon === 'dao' && e.kind === 'player' ? 1.15 : 1));
+      const pw = e.kind === 'player' ? e.hero.power * (atk.foot ? e.hero.kickPow : 1) : 1;
+      const armed = e.kind === 'player' ? !atk.foot && e.weapon : e.weapon;
+      const dmg = Math.round((e.kind === 'player' ? atk.dmg * pw : e.def.dmg) * (armed === 'dao' && e.kind === 'player' ? 1.15 : 1));
       const knock = atk.knock || (e.kind === 'player' && e.combo === 2) || (e.kind === 'enemy' && (e.def.knockAtk || (e.def.boss && e.combo === 1)));
-      if (damage(t, dmg, dir, knock)) {
+      if (damage(t, dmg, dir, knock, atk.launch ? 110 : 0, atk.launch ? 560 : 0)) {
         any = true;
-        sfx(atk.blade || e.weapon === 'dao' ? 'blade' : knock ? 'heavy' : 'hit');
+        sfx(atk.blade || armed === 'dao' ? 'blade' : knock ? 'heavy' : 'hit');
         sparks(t.x, t.y, (t.z || 0) + 95 * (t.s || 1), knock ? 14 : 8);
         S.hitstop = knock ? 0.07 : 0.04; if (knock) S.shake = 6;
         if (e.kind === 'player') S.score += 10 + dmg;
@@ -1083,9 +1128,10 @@
     const h = p.hero, sp = h.speed;
     switch (p.state) {
       case 'idle': case 'walk': {
-        if (press.jump) { p.state = 'jump'; p.vz = 560; p.jk = false; p.anim = 'jump'; p.vx = inp.x * sp; break; }
+        if (press.jump) { p.state = 'jump'; p.vz = 560; p.air = null; p.anim = 'jump'; p.vx = inp.x * sp; break; }
         if (press.spec && p.hp > 10) { startAttack(p, 'spin'); p.hp = Math.max(1, p.hp - 8); p.inv = 0.5; break; }
-        if (press.atk) { if (!tryPickup(p)) doAttack(p); break; }
+        if (press.atk) { if (!tryPickup(p)) doAttack(p, 'punch'); break; }
+        if (press.kick) { doAttack(p, 'kick'); break; }
         p.x += inp.x * sp * dt; p.y += inp.y * sp * 0.62 * dt;
         if (inp.x) p.face = Math.sign(inp.x);
         const moving = inp.x || inp.y;
@@ -1096,15 +1142,17 @@
       case 'jump': {
         p.x += inp.x * sp * dt; p.y += inp.y * sp * 0.35 * dt;
         p.vz -= GRAV * dt; p.z += p.vz * dt;
-        if (press.atk && !p.jk) { p.jk = true; p.anim = 'jumpkick'; p.hitSet = new Set(); sfx('swing'); }
-        if (p.jk) hitTargets(p, ATK.jumpkick);
+        if (!p.air && (press.atk || press.kick)) {
+          p.air = press.kick ? 'jumpkick' : 'airpunch'; p.anim = p.air; p.hitSet = new Set(); sfx('swing');
+        }
+        if (p.air) hitTargets(p, ATK[p.air]);
         if (p.z <= 0) { p.z = 0; p.state = 'idle'; p.anim = 'idle'; dust(p.x, p.y, 3); }
         break;
       }
       case 'attack': {
         p.st += dt; p.at = Math.min(1, p.st / p.atkDur);
         const a = ATK[p.atkName];
-        if (press.atk) p.buffered = true;
+        if (press.atk) p.buffered = 'punch'; else if (press.kick) p.buffered = 'kick';
         if (p.atkName === 'spin') { const ff = Math.floor(p.st / 0.07) % 2 ? 1 : -1; p.face = ff; }
         if (p.at >= a.a0 && p.at <= a.a1) {
           if (a.shot && !p.shot) {
@@ -1113,13 +1161,13 @@
             S.fx.push({ k: 'muzzle', x: p.x + p.face * 70 * p.s, y: p.y, h: 100 * p.s, t: 0, life: 0.07, face: p.face });
             useWeapon(p);
           } else if (!a.shot) {
-            if (hitTargets(p, a) && !p.usedThis) { p.usedThis = true; useWeapon(p); }
+            if (hitTargets(p, a) && !p.usedThis && !a.foot) { p.usedThis = true; useWeapon(p); }
           }
         }
         if (p.st >= p.atkDur) {
           p.usedThis = false;
           if (p.atkName === 'spin') { p.combo = 0; p.state = 'idle'; p.anim = 'idle'; break; }
-          if (p.buffered && p.combo < 2) { doAttackChain(p); }
+          if (p.buffered && p.combo < 2) { doAttackChain(p, p.buffered); }
           else { p.state = 'idle'; p.anim = 'idle'; p.comboT = 0.3; }
         }
         break;
@@ -1141,8 +1189,8 @@
     p.y = clamp(p.y, GY0 + 14, GY1 - 4);
     p.x = clamp(p.x, S.camX + 30, S.camX + W - 30);
   }
-  function doAttackChain(p) {
-    p.comboT = 1; doAttack(p);
+  function doAttackChain(p, type) {
+    p.comboT = 1; doAttack(p, type);
   }
   function loseLife() {
     S.lives--;
@@ -1303,7 +1351,7 @@
     // ক্যামেরা ও শত্রুর ঢেউ
     const next = st.waves[S.waveIdx];
     const limit = S.waveActive ? S.lockX : next ? next.at : st.len - W;
-    const want = clamp(p.x - 400, S.camX, limit);
+    const want = clamp(p.x - W * 0.42, S.camX, limit);
     S.camX = Math.min(limit, S.camX + (want - S.camX) * Math.min(1, dt * 6));
     if (!S.waveActive && next && S.camX >= next.at - 1) {
       S.waveActive = true; S.lockX = next.at; S.spawnQ = next.list.slice(); S.spawnT = 0.3; S.goT = 0;
@@ -1342,10 +1390,10 @@
     D.t += dt; D.slow = Math.max(0, D.slow - dt);
     const sp = D.speed * (D.slow > 0 ? 0.6 : 1) * (1 + (D.t / D.dur) * 0.25);
     D.dist += sp * dt; S.camX = D.dist; J.wheel += sp * dt / 19;
-    J.x = clamp(J.x + inp.x * 280 * dt, 110, 640); J.y = clamp(J.y + inp.y * 210 * dt, GY0 + 32, GY1 - 6);
+    J.x = clamp(J.x + inp.x * 280 * dt, 110, Math.min(640, W - 110)); J.y = clamp(J.y + inp.y * 210 * dt, GY0 + 32, GY1 - 6);
     J.flash = Math.max(0, J.flash - dt); J.inv = Math.max(0, J.inv - dt); J.atkT = Math.max(0, J.atkT - dt);
     D.eng -= dt; if (D.eng <= 0) { sfx('engine'); D.eng = 0.28; }
-    if (press.atk && J.atkT <= 0) {
+    if ((press.atk || press.kick) && J.atkT <= 0) {
       J.atkT = 0.35; sfx('swing');
       for (const b of D.bikes) if (!b.dead && Math.abs(b.x - J.x) < 140 && Math.abs(b.y - J.y) < 44) {
         b.dead = true; b.vy = -320; b.spin = 0; sfx('crash'); sparks(b.x, b.y, 50, 12); S.score += 150; addText(b.x, b.y, 120, '+১৫০', '#ffd36b'); S.shake = 5;
@@ -1522,7 +1570,7 @@
     } else drawWeapon(it.type, -14, -6, it.type === 'lathi' ? 1.57 : it.type === 'rifle' ? 1.57 : 1.4, it.type === 'lathi' ? 0.55 : 0.8, false);
     g.restore();
     if (Math.abs(it.x - S.player.x) < 40 && Math.abs(it.y - S.player.y) < 20) {
-      g.fillStyle = '#ffd36b'; g.font = 'bold 13px sans-serif'; g.textAlign = 'center'; g.fillText('মার চাপো', sx, sy - 36);
+      g.fillStyle = '#ffd36b'; g.font = 'bold 13px sans-serif'; g.textAlign = 'center'; g.fillText('ঘুষি চাপো (J)', sx, sy - 36);
     }
   }
   function drawFx(f) {
@@ -1560,7 +1608,9 @@
     g.fillStyle = gr; g.fillRect(x, y, w * clamp(f, 0, 1), h);
     g.fillStyle = 'rgba(255,255,255,.2)'; g.fillRect(x, y, w * clamp(f, 0, 1), h / 3);
   }
+  let HW_ = W, HH_ = H;
   function drawHUD() {
+    const W = HW_, H = HH_;
     const p = S.player;
     g.textAlign = 'left'; g.textBaseline = 'alphabetic';
     g.fillStyle = 'rgba(8,14,10,.55)'; g.beginPath(); g.roundRect(10, 10, 300, 70, 12); g.fill();
@@ -1577,30 +1627,31 @@
         g.fillText(`${WEAPON_INFO[p.weapon].name}: ${bn(p.uses)}`, 22, 72);
       } else if (p.hero.staff) { g.fillStyle = '#cfc8b2'; g.font = '13px sans-serif'; g.fillText('লাঠি', 22, 72); }
     }
-    g.fillStyle = 'rgba(8,14,10,.55)'; g.beginPath(); g.roundRect(W / 2 - 90, 10, 180, 34, 12); g.fill();
-    g.fillStyle = '#fff'; g.font = 'bold 18px sans-serif'; g.textAlign = 'center'; g.fillText('স্কোর ' + bn(S.score), W / 2, 33);
+    const scx = W < 760 ? W - 90 : W / 2; // সরু পর্দায় স্কোর ডান দিকে
+    g.fillStyle = 'rgba(8,14,10,.55)'; g.beginPath(); g.roundRect(scx - 80, 10, 160, 34, 12); g.fill();
+    g.fillStyle = '#fff'; g.font = 'bold 18px sans-serif'; g.textAlign = 'center'; g.fillText('স্কোর ' + bn(S.score), scx, 33);
     const e = S.enemies.find((x) => x.def.boss && x.state !== 'dead') || (S.lastHitT > 0 ? S.lastHit : null);
     if (e && S.mode === 'fight') {
-      const bw = e.def.boss ? 300 : 200, x = W - bw - 66;
+      const bw = Math.min(e.def.boss ? 300 : 200, W - 390), x = W - bw - 66;
       g.fillStyle = 'rgba(8,14,10,.55)'; g.beginPath(); g.roundRect(x - 12, 54, bw + 24, 46, 12); g.fill();
       g.textAlign = 'left'; g.fillStyle = e.def.boss ? '#ff8a7a' : '#e8e0cc'; g.font = 'bold 14px sans-serif'; g.fillText(e.def.name, x, 72);
       bar(x, 80, bw, 10, Math.max(0, e.hp) / e.maxHp, '#ff7a5a', '#a8261a');
     }
     if (S.goT > 0 && Math.floor(S.goT * 3) % 2 === 0) {
       g.textAlign = 'right'; g.font = 'bold 40px sans-serif'; g.lineWidth = 6; g.strokeStyle = 'rgba(0,0,0,.6)';
-      g.strokeText('এগোও ▶', W - 30, 250); g.fillStyle = '#ffd36b'; g.fillText('এগোও ▶', W - 30, 250);
+      g.strokeText('এগোও ▶', W - 30, H * 0.46); g.fillStyle = '#ffd36b'; g.fillText('এগোও ▶', W - 30, H * 0.46);
     }
     if (S.banner) {
       const b = S.banner, a = b.t < 0.4 ? b.t / 0.4 : b.t > 2.4 ? Math.max(0, 1 - (b.t - 2.4) / 0.5) : 1;
       g.globalAlpha = a; g.textAlign = 'center';
-      g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(0, 190, W, 100);
-      g.font = 'bold 42px sans-serif'; g.fillStyle = b.boss ? '#ff7a5a' : '#ffd36b'; g.fillText(b.title, W / 2, 240);
-      g.font = '18px sans-serif'; g.fillStyle = '#e8e0cc'; g.fillText(b.sub, W / 2, 272);
+      g.fillStyle = 'rgba(0,0,0,.5)'; const by = H * 0.35; g.fillRect(0, by, W, 100);
+      g.font = 'bold 42px sans-serif'; g.fillStyle = b.boss ? '#ff7a5a' : '#ffd36b'; g.fillText(b.title, W / 2, by + 50, W - 20);
+      g.font = '18px sans-serif'; g.fillStyle = '#e8e0cc'; g.fillText(b.sub, W / 2, by + 82, W - 20);
       g.globalAlpha = 1;
     }
     if (S.mode === 'fight' && S.endT > 0.6) {
       g.textAlign = 'center'; g.font = 'bold 46px sans-serif'; g.lineWidth = 6; g.strokeStyle = 'rgba(0,0,0,.6)';
-      g.strokeText('সব প্রাণী মুক্ত! 🐅🦌', W / 2, 200); g.fillStyle = '#7dff9a'; g.fillText('সব প্রাণী মুক্ত! 🐅🦌', W / 2, 200);
+      g.strokeText('সব প্রাণী মুক্ত! 🐅🦌', W / 2, H * 0.37, W - 20); g.fillStyle = '#7dff9a'; g.fillText('সব প্রাণী মুক্ত! 🐅🦌', W / 2, H * 0.37, W - 20);
     }
   }
 
@@ -1628,6 +1679,8 @@
     }
     drawForeground(S.bg, S.camX);
     g.restore();
+    g.setTransform(K * HS, 0, 0, K * HS, 0, 0);
+    HW_ = W / HS; HH_ = H / HS;
     drawHUD();
   }
   function drawMenuBg() {
@@ -1652,7 +1705,7 @@
         updateFx(dt);
       }
     }
-    press.atk = press.jump = press.spec = false;
+    press.atk = press.kick = press.jump = press.spec = false;
     render();
     if (S.mode === 'menu') drawPreviews();
     requestAnimationFrame(frame);
@@ -1740,7 +1793,7 @@
         if (S.mode === 'fight') updateFight(dt); else updateDrive(dt);
         updateFx(dt);
       }
-      press.atk = press.jump = press.spec = false;
+      press.atk = press.kick = press.jump = press.spec = false;
     } };
   }
   requestAnimationFrame(frame);
