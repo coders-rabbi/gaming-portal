@@ -143,7 +143,7 @@ export function LibraryBrowser({
           .
         </EmptyState>
       ) : (
-        <GameGrid games={results} priorityCount={10} newKeys={newKeys} adAfter={10} />
+        <GameGrid games={results} priorityCount={10} newKeys={newKeys} adAfter={10} adType="banner" />
       )}
     </div>
   );

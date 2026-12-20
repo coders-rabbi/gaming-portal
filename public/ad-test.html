@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ad test (অস্থায়ী)</title>
+<style>
+  body { font-family: sans-serif; margin: 16px; }
+  section { border: 2px dashed #999; padding: 8px; margin-bottom: 5px; overflow-x: auto; }
+  h2 { font-size: 16px; margin: 0 0 8px; }
+  iframe { border: 0; }
+</style>
+</head>
+<body>
+<p><b>বিজ্ঞাপনে click করবে না।</b> ১৫ সেকেন্ড অপেক্ষা করে পুরো page-এর screenshot নাও।</p>
+
+<section>
+  <h2>১। Native — সরাসরি</h2>
+  <script async data-cfasync="false" src="https://bauval.org/21/c210f00b5e0462adec9b6b5eefbb22ef"></script>
+  <div id="container-c210f00b5e0462adec9b6b5eefbb22ef"></div>
+</section>
+
+<section>
+  <h2>২। 300×250 — সরাসরি (iframe ছাড়া)</h2>
+  <script>
+    atOptions = { 'key': '1fb418e93ac48e300b445576a834a32b', 'format': 'iframe', 'height': 250, 'width': 300, 'params': {} };
+  </script>
+  <script data-cfasync="false" src="https://bauval.org/22/1fb418e93ac48e300b445576a834a32b"></script>
+</section>
+
+<section>
+  <h2>৩। 728×90 — সরাসরি (iframe ছাড়া)</h2>
+  <script>
+    atOptions = { 'key': '0d55aa4ccfe9d3faaa40ea5aa61901c0', 'format': 'iframe', 'height': 90, 'width': 728, 'params': {} };
+  </script>
+  <script data-cfasync="false" src="https://bauval.org/22/0d55aa4ccfe9d3faaa40ea5aa61901c0"></script>
+</section>
+
+<section id="framed">
+  <h2>৪। 300×250 — iframe-এ, নতুন সেটিং</h2>
+</section>
+
+<section id="blocked">
+  <h2>৫। 300×250 — iframe-এ, আগের সেটিং</h2>
+</section>
+
+<script>
+  const key = '1fb418e93ac48e300b445576a834a32b';
+  const html = '<!DOCTYPE html><body style="margin:0">' +
+    '<script>atOptions = {"key":"' + key + '","format":"iframe","height":250,"width":300,"params":{}};<\/script>' +
+    '<script data-cfasync="false" src="https://bauval.org/22/' + key + '"><\/script></body>';
+  function add(id, sandbox) {
+    const frame = document.createElement('iframe');
+    frame.width = 300;
+    frame.height = 250;
+    frame.scrolling = 'no';
+    frame.setAttribute('sandbox', sandbox);
+    frame.srcdoc = html;
+    document.getElementById(id).appendChild(frame);
+  }
+  add('framed', 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox');
+  add('blocked', 'allow-scripts allow-popups allow-popups-to-escape-sandbox');
+</script>
+</body>
+</html>

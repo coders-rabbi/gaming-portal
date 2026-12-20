@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>সুন্দরবন রেঞ্জার্স</title>
+  <meta name="description" content="সুন্দরবনের চোরাশিকারি চক্রের বিরুদ্ধে রেঞ্জারদের লড়াই — সাইড-স্ক্রলিং অ্যাকশন গেম।">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E🐅%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="../../_shared/native-ad.js"></script>
+</head>
+<body>
+  <canvas id="c"></canvas>
+
+  <div id="topbtns" class="hidden">
+    <button id="pauseBtn" title="পজ (P)">⏸</button>
+    <button id="muteBtn" title="শব্দ (M)">🔊</button>
+  </div>
+
+  <div id="touch" class="hidden">
+    <div id="stick"><div id="knob"></div></div>
+    <div class="btns">
+      <button data-k="spec" class="sm">স্পেশাল</button>
+      <button data-k="jump">লাফ</button>
+      <button data-k="atk" class="big">মার</button>
+    </div>
+  </div>
+
+  <div id="menu" class="screen">
+    <div class="card wide">
+      <h1>🐅 সুন্দরবন রেঞ্জার্স</h1>
+      <p>সুন্দরবনে চোরাশিকারি চক্র বাঘ আর হরিণ পাচার করছে। রেঞ্জার দল নিয়ে ওদের আস্তানা ভেঙে দাও!</p>
+      <div id="heroes"></div>
+      <p class="small">← → ↑ ↓ / WASD : চলা &nbsp;|&nbsp; J : মার &nbsp;|&nbsp; K : লাফ &nbsp;|&nbsp; L : স্পেশাল &nbsp;|&nbsp; P : পজ</p>
+      <p class="small">মাটিতে পড়ে থাকা দা, বন্দুক, লাঠি, মধু বা খাবারের কাছে গিয়ে মার চাপলে তুলে নেবে।</p>
+      <p class="small">🏆 সেরা স্কোর: <b id="best">০</b></p>
+      <button id="startBtn" class="primary">▶ খেলা শুরু</button>
+    </div>
+  </div>
+
+  <div id="pause" class="screen hidden">
+    <div class="card">
+      <h2>⏸ পজ</h2>
+      <button id="resumeBtn" class="primary">চালিয়ে যাও</button>
+      <button id="quitBtn">মেনুতে ফেরো</button>
+    </div>
+  </div>
+
+  <div id="over" class="screen hidden">
+    <div class="card">
+      <h2 id="overTitle"></h2>
+      <p id="overText"></p>
+      <p class="score">স্কোর: <b id="finalScore">০</b></p>
+      <p class="small">🏆 সেরা স্কোর: <b id="finalBest">০</b></p>
+      <button id="againBtn" class="primary">আবার খেলো</button>
+      <button id="menuBtn">চরিত্র বদলাও</button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

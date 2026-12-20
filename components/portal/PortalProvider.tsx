@@ -4,6 +4,7 @@ import React, {
   createContext,
   useContext,
   useCallback,
+  useEffect,
   useSyncExternalStore,
 } from 'react';
 import { MotionConfig } from 'motion/react';
@@ -13,6 +14,9 @@ import {
   DEFAULT_USER_PROFILE,
   DEMO_WALLET,
 } from '@/data/educational';
+import { clearSession, hasLiveSession, onSessionExpired, SESSION_STORAGE_KEY } from '@/lib/auth/session';
+import { learnerLoginService } from '@/services/learner-login';
+import type { LearnerUser } from '@/types/auth';
 import type { RecentPlayRecord, UserProfile, Wallet, WalletTransaction } from '@/types/portal';
 
 interface PortalStoreState {
@@ -28,9 +32,10 @@ interface PortalContextValue extends PortalStoreState {
   toggleFavorite: (slug: string) => void;
   recordGamePreview: (slug: string) => void;
   updateProfile: (patch: Partial<UserProfile>) => void;
-  logIn: () => void;
-  logOut: () => void;
-  depositTokens: (tokens: number, label: string) => void;
+  /** Call after a successful learner login (the tokens must already be saved). */
+  logIn: (user: LearnerUser) => void;
+  logOut: () => Promise<void>;
+  earnTokens: (tokens: number, label: string) => void;
   /** Returns false when the token balance is too low. */
   buyCoins: (tokenCost: number, coins: number) => boolean;
   hydrated: boolean;
@@ -41,8 +46,6 @@ const PortalContext = createContext<PortalContextValue | null>(null);
 const FAVORITES_STORAGE_KEY = 'brightplay_favorites_v1';
 const RECENT_STORAGE_KEY = 'brightplay_recent_v1';
 const PROFILE_STORAGE_KEY = 'brightplay_profile_v1';
-
-const AUTH_STORAGE_KEY = 'brightplay_auth_v1';
 
 const WALLET_STORAGE_KEY = 'brightplay_wallet_v1';
 
@@ -79,7 +82,6 @@ function readFromStorage(): PortalStoreState {
   let favorites = DEFAULT_FAVORITE_SLUGS;
   let recentPlays = DEFAULT_RECENT_PLAYS;
   let profile = DEFAULT_USER_PROFILE;
-  let isLoggedIn = false;
   let wallet = DEFAULT_WALLET;
 
   try {
@@ -100,7 +102,6 @@ function readFromStorage(): PortalStoreState {
         profile = { ...DEFAULT_USER_PROFILE, ...parsed };
       }
     }
-    isLoggedIn = window.localStorage.getItem(AUTH_STORAGE_KEY) === 'true';
     const rawWallet = window.localStorage.getItem(WALLET_STORAGE_KEY);
     if (rawWallet) {
       const parsed = JSON.parse(rawWallet);
@@ -111,6 +112,9 @@ function readFromStorage(): PortalStoreState {
   } catch {
     // Ignore localStorage read errors
   }
+
+  // Logged in means a real session exists, not a stored flag
+  const isLoggedIn = hasLiveSession();
 
   clientSnapshotCache = { favorites, recentPlays, profile, isLoggedIn, wallet };
   return clientSnapshotCache;
@@ -125,7 +129,6 @@ function updateStore(updater: (prev: PortalStoreState) => PortalStoreState) {
     window.localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(next.favorites));
     window.localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(next.recentPlays));
     window.localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(next.profile));
-    window.localStorage.setItem(AUTH_STORAGE_KEY, String(next.isLoggedIn));
     window.localStorage.setItem(WALLET_STORAGE_KEY, JSON.stringify(next.wallet));
   } catch {
     // Ignore localStorage write errors
@@ -136,7 +139,22 @@ function updateStore(updater: (prev: PortalStoreState) => PortalStoreState) {
 
 function subscribe(listener: () => void) {
   listeners.add(listener);
-  return () => listeners.delete(listener);
+  // Another tab logged in or out: read everything again
+  const onStorage = (event: StorageEvent) => {
+    if (event.key !== SESSION_STORAGE_KEY) return;
+    clientSnapshotCache = null;
+    listener();
+  };
+  window.addEventListener('storage', onStorage);
+  return () => {
+    listeners.delete(listener);
+    window.removeEventListener('storage', onStorage);
+  };
+}
+
+function forgetLearner() {
+  clearSession();
+  updateStore((prev) => ({ ...prev, isLoggedIn: false, profile: DEFAULT_USER_PROFILE }));
 }
 
 function getClientSnapshot() {
@@ -194,15 +212,31 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
     }));
   }, []);
 
-  const logIn = useCallback(() => {
-    updateStore((prev) => ({ ...prev, isLoggedIn: true }));
+  const logIn = useCallback((user: LearnerUser) => {
+    updateStore((prev) => ({
+      ...prev,
+      isLoggedIn: true,
+      profile: {
+        ...prev.profile,
+        name: user.learnerName,
+        email: user.email,
+        username: user.email.split('@')[0],
+      },
+    }));
   }, []);
 
-  const logOut = useCallback(() => {
-    updateStore((prev) => ({ ...prev, isLoggedIn: false }));
+  const logOut = useCallback(async () => {
+    try {
+      await learnerLoginService.logout();
+    } catch {
+      // Server unreachable or session already gone: still log out here
+    }
+    forgetLearner();
   }, []);
 
-  const depositTokens = useCallback((tokens: number, label: string) => {
+  useEffect(() => onSessionExpired(forgetLearner), []);
+
+  const earnTokens = useCallback((tokens: number, label: string) => {
     updateStore((prev) => ({ ...prev, wallet: withTransaction(prev.wallet, { label, tokens, coins: 0 }) }));
   }, []);
 
@@ -230,7 +264,7 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
           logIn,
           logOut,
           wallet: state.wallet,
-          depositTokens,
+          earnTokens,
           buyCoins,
           hydrated,
         }}

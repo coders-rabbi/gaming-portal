@@ -7,18 +7,16 @@ import { CheckCircle2, Lock, Mail } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { PasswordInput } from '@/components/ui/password-input';
 import { Separator } from '@/components/ui/separator';
-import { usePortal } from '@/components/portal/PortalProvider';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
   const [submitted, setSubmitted] = useState(false);
-  const { logIn } = usePortal();
 
   const completeSignIn = () => {
-    logIn();
     setSubmitted(true);
   };
 
@@ -52,7 +50,7 @@ export default function LoginPage() {
             href="/"
             className="inline-block font-heading text-2xl font-bold text-ink"
           >
-            Bright<span className="text-link">Play</span>
+            <span className="text-kl-violet">Kidu</span><span className="text-kl-orange">Land</span>
           </Link>
           <h1 className="mt-3 font-display uppercase text-2xl font-bold text-ink">
             Welcome Back
@@ -127,9 +125,8 @@ export default function LoginPage() {
               </div>
               <div className="relative">
                 <Lock className="w-4 h-4 text-subtle absolute left-3.5 top-3.5" aria-hidden="true" />
-                <Input
+                <PasswordInput
                   id="login-password"
-                  type="password"
                   value={password}
                   onChange={(e) => {
                     setPassword(e.target.value);

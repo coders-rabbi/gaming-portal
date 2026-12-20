@@ -33,7 +33,7 @@ export default function ForgotPasswordPage() {
       >
         <div className="mb-6">
           <Link
-            href="/login"
+            href="/learner-login"
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-subtle hover:text-link transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
@@ -57,7 +57,7 @@ export default function ForgotPasswordPage() {
               If an account exists for <strong>{email}</strong>, password reset instructions would arrive shortly.
             </p>
             <Link
-              href="/login"
+              href="/learner-login"
               className="inline-flex items-center justify-center w-full h-10 rounded-xl bg-kl-violet text-white text-sm font-semibold hover:bg-[#9D74F8] transition-colors"
             >
               Return to Sign In

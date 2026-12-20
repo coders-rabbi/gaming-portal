@@ -8,7 +8,6 @@ import {
   BookOpen,
   Check,
   ChevronRight,
-  ExternalLink,
   Gamepad2,
   Heart,
   ListChecks,
@@ -16,6 +15,7 @@ import {
   Minimize2,
   Play,
   RotateCcw,
+  Share2,
   Sparkles,
   Star,
 } from "lucide-react";
@@ -61,7 +61,7 @@ function gameFeatures(game: LibraryGame): string[] {
 /**
  * Game page: the player is the hero. Artwork + a big Play Now button until the
  * visitor starts, then the game iframe (unchanged embedding) with restart,
- * fullscreen and new-tab controls. Details and related games follow below.
+ * fullscreen and share controls. Details and related games follow below.
  */
 export function LibraryGamePlayer({ game, moreGames }: LibraryGamePlayerProps) {
   const router = useRouter();
@@ -70,6 +70,7 @@ export function LibraryGamePlayer({ game, moreGames }: LibraryGamePlayerProps) {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
+  const [linkCopied, setLinkCopied] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const { isFavorite, toggleFavorite, recordGamePreview } = usePortal();
@@ -121,6 +122,38 @@ export function LibraryGamePlayer({ game, moreGames }: LibraryGamePlayerProps) {
     }
     setExpanded((prev) => !prev);
   }, [isPlaying]);
+
+  const shareGame = useCallback(async () => {
+    const url = window.location.href;
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: game.title,
+          text: `Play ${game.title} free on KiduLand!`,
+          url,
+        });
+        return;
+      } catch (err) {
+        // User closed the share sheet: nothing more to do
+        if (err instanceof DOMException && err.name === "AbortError") return;
+        // Otherwise fall back to copying the link
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      const input = document.createElement("textarea");
+      input.value = url;
+      input.style.position = "fixed";
+      input.style.opacity = "0";
+      document.body.appendChild(input);
+      input.select();
+      document.execCommand("copy");
+      document.body.removeChild(input);
+    }
+    setLinkCopied(true);
+    window.setTimeout(() => setLinkCopied(false), 2000);
+  }, [game.title]);
 
   const goBack = () => {
     if (window.history.length > 1) router.back();
@@ -335,16 +368,21 @@ export function LibraryGamePlayer({ game, moreGames }: LibraryGamePlayerProps) {
                     <span className="hidden sm:inline">Restart</span>
                   </button>
                 )}
-                <a
-                  href={game.playUrl}
-                  target="_blank"
-                  rel="noopener"
-                  title="Open in a new tab"
+                <button
+                  type="button"
+                  onClick={shareGame}
+                  title="Share this game"
                   className={BTN_GHOST}
                 >
-                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                  <span className="hidden sm:inline">New Tab</span>
-                </a>
+                  {linkCopied ? (
+                    <Check className="h-4 w-4 text-kl-lime" aria-hidden="true" />
+                  ) : (
+                    <Share2 className="h-4 w-4" aria-hidden="true" />
+                  )}
+                  <span className="hidden sm:inline">
+                    {linkCopied ? "Link copied" : "Share"}
+                  </span>
+                </button>
                 <button
                   type="button"
                   onClick={toggleFullscreen}

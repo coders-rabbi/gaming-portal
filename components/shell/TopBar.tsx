@@ -36,7 +36,7 @@ export function TopBar() {
           </Link>
 
           {/* Hidden until the saved session is read, so the wrong state never flashes */}
-          {/* <div className={`flex items-center gap-2 ${hydrated ? '' : 'invisible'}`}>
+          <div className={`flex items-center gap-2 ${hydrated ? '' : 'invisible'}`}>
             {isLoggedIn ? (
               <>
                 <WalletPill label="Coins" value={wallet.coins} tone="bg-kl-yellow text-[#422006]">
@@ -57,7 +57,7 @@ export function TopBar() {
             ) : (
               <>
                 <Link
-                  href="/login"
+                  href="/learner-login"
                   className={`hidden sm:inline-flex h-10 items-center rounded-full px-4 text-sm font-bold text-ink hover:bg-white/[0.06] transition-colors ${RING}`}
                 >
                   Log in
@@ -73,7 +73,7 @@ export function TopBar() {
                 </Link>
               </>
             )}
-          </div> */}
+          </div>
         </div>
       </div>
     </header>

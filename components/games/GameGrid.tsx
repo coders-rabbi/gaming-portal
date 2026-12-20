@@ -1,6 +1,7 @@
 import React from 'react';
 import { GameCard, type GameCardVariant } from '@/components/games/GameCard';
 import { NativeAd } from '@/components/ads/NativeAd';
+import { ResponsiveBanner } from '@/components/ads/ResponsiveBanner';
 import { gameKey, type LibraryGame } from '@/types/gameLibrary';
 
 const COLUMNS: Record<GameCardVariant, string> = {
@@ -19,6 +20,8 @@ interface GameGridProps {
   showGenre?: boolean;
   /** Insert a full-width ad strip after this many games (only when more games follow). */
   adAfter?: number;
+  /** Which ad fills that strip. */
+  adType?: 'native' | 'banner';
 }
 
 /** Responsive grid of game cards: 2 columns on phones up to 5–6 on wide desktops. */
@@ -29,6 +32,7 @@ export function GameGrid({
   newKeys = [],
   showGenre = true,
   adAfter,
+  adType = 'native',
 }: GameGridProps) {
   const newSet = new Set(newKeys);
   return (
@@ -43,7 +47,11 @@ export function GameGrid({
             showGenre={showGenre}
           />
           {adAfter !== undefined && idx + 1 === adAfter && idx + 1 < games.length && (
-            <NativeAd className="col-span-full my-1" />
+            adType === 'banner' ? (
+              <ResponsiveBanner className="col-span-full my-1" />
+            ) : (
+              <NativeAd className="col-span-full my-1" />
+            )
           )}
         </React.Fragment>
       ))}

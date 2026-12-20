@@ -73,6 +73,7 @@ export const PAGE_SEO = {
     description: 'Your favorite games, recent plays and learner profile.',
   },
   login: { title: 'Sign In', description: 'Sign in to your KiduLand account.' },
+  learnerLogin: { title: 'Learner Login', description: 'Sign in to your KiduLand learner account.' },
   signup: { title: 'Create Account', description: 'Create a KiduLand account.' },
   forgotPassword: { title: 'Reset Password', description: 'Reset your KiduLand password.' },
 };
@@ -113,6 +114,11 @@ export const GAME_SEO: Record<string, SeoOverride> = {
     title: 'শব্দ গড়ো (Word Game)',
     description:
       'শব্দ গড়ো — এলোমেলো অক্ষর সাজিয়ে সঠিক শব্দ বানাও। Free Bangla and English word puzzle with 20 levels each.',
+  },
+  'casual/sundarban-rangers': {
+    title: 'সুন্দরবন রেঞ্জার্স (Sundarban Rangers)',
+    description:
+      'সুন্দরবন রেঞ্জার্স — চোরাশিকারি চক্রের বিরুদ্ধে রেঞ্জারদের লড়াই। A free side-scrolling action game: combos, weapons, a jeep chase and a boss fight.',
   },
   'racing/bike-racing': {
     title: 'Bike Racing 3D',

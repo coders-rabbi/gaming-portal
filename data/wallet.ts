@@ -1,8 +1,12 @@
-/** Demo prices. A real shop must take these from the server, never from the browser. */
-export interface DepositPack {
+/** Demo values. A real shop must take these from the server, never from the browser. */
+export interface EarnOption {
   id: string;
+  title: string;
+  /** How many ads in a row. */
+  ads: number;
+  /** How long each ad stays before the learner can continue. */
+  seconds: number;
   tokens: number;
-  priceBdt: number;
 }
 
 export interface CoinPack {
@@ -11,11 +15,10 @@ export interface CoinPack {
   coins: number;
 }
 
-export const DEPOSIT_PACKS: DepositPack[] = [
-  { id: 'tokens-100', tokens: 100, priceBdt: 100 },
-  { id: 'tokens-500', tokens: 500, priceBdt: 480 },
-  { id: 'tokens-1000', tokens: 1000, priceBdt: 900 },
-  { id: 'tokens-2500', tokens: 2500, priceBdt: 2100 },
+export const EARN_OPTIONS: EarnOption[] = [
+  { id: 'ad-1', title: '1 ad', ads: 1, seconds: 5, tokens: 10 },
+  { id: 'video-1', title: '1 video ad', ads: 1, seconds: 15, tokens: 25 },
+  { id: 'video-3', title: '3 video ads', ads: 3, seconds: 15, tokens: 80 },
 ];
 
 export const COIN_PACKS: CoinPack[] = [
@@ -24,6 +27,3 @@ export const COIN_PACKS: CoinPack[] = [
   { id: 'coins-1200', tokenCost: 100, coins: 1200 },
   { id: 'coins-6500', tokenCost: 500, coins: 6500 },
 ];
-
-export const PAYMENT_METHODS = ['bKash', 'Nagad', 'Card'] as const;
-export type PaymentMethod = (typeof PAYMENT_METHODS)[number];

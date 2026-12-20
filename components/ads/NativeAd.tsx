@@ -20,7 +20,14 @@ const srcDoc = `<!DOCTYPE html>
 
 const subscribeNoop = () => () => {};
 
-export function NativeAd({ className = "" }: { className?: string }) {
+export function NativeAd({
+  className = "",
+  onFilled,
+}: {
+  className?: string;
+  /** Called when an ad is actually on screen. */
+  onFilled?: () => void;
+}) {
   // Only in the browser, so the frame's load event is never missed
   const mounted = useSyncExternalStore(
     subscribeNoop,
@@ -47,9 +54,13 @@ export function NativeAd({ className = "" }: { className?: string }) {
     return () => observer.disconnect();
   }, [loaded]);
 
-  if (!mounted) return null;
-
   const filled = height > 20;
+
+  useEffect(() => {
+    if (filled) onFilled?.();
+  }, [filled, onFilled]);
+
+  if (!mounted) return null;
 
   return (
     <aside

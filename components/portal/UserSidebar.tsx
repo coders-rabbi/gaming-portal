@@ -35,9 +35,9 @@ export function UserSidebar({
   const router = useRouter();
   const { isLoggedIn, logOut } = usePortal();
 
-  const handleLogOut = () => {
-    logOut();
-    router.push('/');
+  const handleLogOut = async () => {
+    await logOut();
+    router.replace('/learner-login');
   };
 
   return (

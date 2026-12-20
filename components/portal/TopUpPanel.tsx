@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { Coins, Crown, History, Info } from 'lucide-react';
+import { EarnAdDialog } from '@/components/portal/EarnAdDialog';
 import { usePortal } from '@/components/portal/PortalProvider';
 import { Button } from '@/components/ui/button';
 import {
@@ -12,27 +13,18 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import {
-  COIN_PACKS,
-  DEPOSIT_PACKS,
-  PAYMENT_METHODS,
-  type CoinPack,
-  type DepositPack,
-  type PaymentMethod,
-} from '@/data/wallet';
-
-type PendingOrder =
-  | { kind: 'deposit'; pack: DepositPack }
-  | { kind: 'coins'; pack: CoinPack };
+import { COIN_PACKS, EARN_OPTIONS, type CoinPack, type EarnOption } from '@/data/wallet';
 
 const CARD = 'bg-surface rounded-2xl border border-line p-5 sm:p-6';
 const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kl-violet';
 const format = (value: number) => value.toLocaleString('en-US');
 
 export function TopUpPanel() {
-  const { isLoggedIn, hydrated, wallet, depositTokens, buyCoins } = usePortal();
-  const [method, setMethod] = useState<PaymentMethod>('bKash');
-  const [order, setOrder] = useState<PendingOrder | null>(null);
+  const { isLoggedIn, hydrated, wallet, earnTokens, buyCoins } = usePortal();
+  const [order, setOrder] = useState<CoinPack | null>(null);
+  const [earning, setEarning] = useState<EarnOption | null>(null);
+  const [earnOpen, setEarnOpen] = useState(false);
+  const [earnRun, setEarnRun] = useState(0);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [notice, setNotice] = useState('');
 
@@ -41,10 +33,10 @@ export function TopUpPanel() {
   if (!isLoggedIn) {
     return (
       <div className={`${CARD} text-center py-12`}>
-        <h2 className="font-display text-2xl font-bold uppercase text-ink">Log in to top up</h2>
+        <h2 className="font-display text-2xl font-bold uppercase text-ink">Log in to earn tokens</h2>
         <p className="mt-2 text-sm text-subtle">Your tokens and coins are tied to your account.</p>
         <Link
-          href="/login"
+          href="/learner-login"
           className="mt-5 inline-flex items-center justify-center h-10 px-6 rounded-full bg-kl-violet text-white text-sm font-bold hover:bg-[#9D74F8] transition-colors"
         >
           Login
@@ -53,7 +45,20 @@ export function TopUpPanel() {
     );
   }
 
-  const openOrder = (next: PendingOrder) => {
+  const openEarn = (option: EarnOption) => {
+    setNotice('');
+    setEarning(option);
+    setEarnRun((run) => run + 1);
+    setEarnOpen(true);
+  };
+
+  const completeEarn = (option: EarnOption) => {
+    earnTokens(option.tokens, `Watched ${option.title}`);
+    setNotice(`${format(option.tokens)} tokens added to your wallet.`);
+    setEarnOpen(false);
+  };
+
+  const openOrder = (next: CoinPack) => {
     setNotice('');
     setOrder(next);
     setDialogOpen(true);
@@ -61,13 +66,10 @@ export function TopUpPanel() {
 
   const confirmOrder = () => {
     if (!order) return;
-    if (order.kind === 'deposit') {
-      depositTokens(order.pack.tokens, `Deposit ৳${format(order.pack.priceBdt)} via ${method} (demo)`);
-      setNotice(`${format(order.pack.tokens)} tokens added to your wallet.`);
-    } else if (buyCoins(order.pack.tokenCost, order.pack.coins)) {
-      setNotice(`${format(order.pack.coins)} coins added to your wallet.`);
+    if (buyCoins(order.tokenCost, order.coins)) {
+      setNotice(`${format(order.coins)} coins added to your wallet.`);
     } else {
-      setNotice('Not enough tokens. Deposit first.');
+      setNotice('Not enough tokens. Earn some first.');
     }
     setDialogOpen(false);
   };
@@ -76,7 +78,7 @@ export function TopUpPanel() {
     <div className="space-y-6">
       <p className="flex items-start gap-2.5 rounded-xl border border-kl-violet/40 bg-kl-violet/10 px-4 py-3 text-sm text-ink">
         <Info className="w-4 h-4 mt-0.5 shrink-0 text-highlight" aria-hidden="true" />
-        Demo mode: no real money is charged. Ask a parent or guardian before buying anything.
+        Demo mode: tokens and coins have no real money value.
       </p>
 
       <div className="grid grid-cols-2 gap-4">
@@ -88,48 +90,27 @@ export function TopUpPanel() {
         {notice}
       </p>
 
-      {/* Step 1: money -> tokens */}
-      <section aria-labelledby="deposit-heading" className={CARD}>
-        <h2 id="deposit-heading" className="font-display text-2xl font-bold uppercase text-ink">
-          Deposit &amp; get tokens
+      {/* Step 1: ads -> tokens */}
+      <section aria-labelledby="earn-heading" className={CARD}>
+        <h2 id="earn-heading" className="font-display text-2xl font-bold uppercase text-ink">
+          Earn Token
         </h2>
-        <p className="mt-1 text-sm text-subtle">Tokens can only be bought with a deposit.</p>
+        <p className="mt-1 text-sm text-subtle">Watch ads to earn free tokens.</p>
 
-        <fieldset className="mt-4">
-          <legend className="text-xs font-bold uppercase tracking-wider text-subtle mb-2">
-            Payment method
-          </legend>
-          <div className="flex flex-wrap gap-2">
-            {PAYMENT_METHODS.map((item) => (
-              <button
-                key={item}
-                type="button"
-                aria-pressed={method === item}
-                onClick={() => setMethod(item)}
-                className={`h-10 px-5 rounded-full text-sm font-semibold border transition-colors cursor-pointer ${FOCUS} ${
-                  method === item
-                    ? 'bg-kl-violet border-kl-violet text-white'
-                    : 'border-line-strong text-ink hover:bg-soft'
-                }`}
-              >
-                {item}
-              </button>
-            ))}
-          </div>
-        </fieldset>
-
-        <div className="mt-5 grid grid-cols-2 xl:grid-cols-4 gap-3">
-          {DEPOSIT_PACKS.map((pack) => (
-            <div key={pack.id} className="rounded-xl bg-soft border border-line p-4 text-center">
+        <div className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {EARN_OPTIONS.map((option) => (
+            <div key={option.id} className="flex flex-col rounded-xl bg-soft border border-line p-4 text-center">
               <Crown className="w-6 h-6 mx-auto text-[#A78BFA]" aria-hidden="true" />
-              <p className="mt-2 font-heading text-xl font-bold text-ink tabular-nums">{format(pack.tokens)}</p>
+              <p className="mt-2 font-heading text-xl font-bold text-ink tabular-nums">+{format(option.tokens)}</p>
               <p className="text-xs text-subtle">Tokens</p>
+              <p className="mt-2 mb-3 text-sm font-semibold text-ink">Watch {option.title}</p>
               <Button
                 type="button"
-                onClick={() => openOrder({ kind: 'deposit', pack })}
-                className="mt-3 w-full h-10 rounded-full bg-kl-violet text-white hover:bg-[#9D74F8] font-bold cursor-pointer"
+                onClick={() => openEarn(option)}
+                aria-label={`Earn ${option.tokens} tokens: watch ${option.title}`}
+                className="mt-auto w-full h-10 rounded-full bg-kl-violet text-white hover:bg-[#9D74F8] font-bold cursor-pointer"
               >
-                ৳{format(pack.priceBdt)}
+                Earn
               </Button>
             </div>
           ))}
@@ -154,7 +135,7 @@ export function TopUpPanel() {
                 <Button
                   type="button"
                   disabled={missing > 0}
-                  onClick={() => openOrder({ kind: 'coins', pack })}
+                  onClick={() => openOrder(pack)}
                   className="mt-3 w-full h-10 rounded-full bg-kl-violet text-white hover:bg-[#9D74F8] font-bold cursor-pointer"
                 >
                   {format(pack.tokenCost)} Tokens
@@ -200,10 +181,7 @@ export function TopUpPanel() {
           <DialogHeader>
             <DialogTitle className="font-display text-2xl font-bold uppercase">Confirm purchase</DialogTitle>
             <DialogDescription className="text-subtle">
-              {order?.kind === 'deposit' &&
-                `Deposit ৳${format(order.pack.priceBdt)} via ${method} for ${format(order.pack.tokens)} tokens. Demo mode: nothing is charged.`}
-              {order?.kind === 'coins' &&
-                `Spend ${format(order.pack.tokenCost)} tokens for ${format(order.pack.coins)} coins.`}
+              {order && `Spend ${format(order.tokenCost)} tokens for ${format(order.coins)} coins.`}
             </DialogDescription>
           </DialogHeader>
           <Button
@@ -215,6 +193,8 @@ export function TopUpPanel() {
           </Button>
         </DialogContent>
       </Dialog>
+
+      <EarnAdDialog option={earning} open={earnOpen} runId={earnRun} onOpenChange={setEarnOpen} onComplete={completeEarn} />
     </div>
   );
 }

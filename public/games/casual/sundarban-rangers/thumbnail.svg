@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="সুন্দরবন রেঞ্জার্স">
+<title>সুন্দরবন রেঞ্জার্স</title>
+<defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c3e66"/><stop offset=".6" stop-color="#e08a5a"/><stop offset="1" stop-color="#f6c98a"/></linearGradient>
+  <linearGradient id="mud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b5338"/><stop offset="1" stop-color="#3a2a1c"/></linearGradient>
+  <radialGradient id="sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff2cc"/><stop offset=".3" stop-color="#ffc88a" stop-opacity=".7"/><stop offset="1" stop-color="#ffb070" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="800" height="450" fill="url(#sky)"/>
+<circle cx="600" cy="170" r="90" fill="url(#sun)"/>
+<path d="M0 205 Q60 180 120 198 T240 190 T360 200 T480 186 T600 198 T720 184 T800 196 V260 H0Z" fill="#4a6663"/>
+<rect y="236" width="800" height="40" fill="#5e7470"/>
+<path d="M0 270 H800 V450 H0Z" fill="url(#mud)"/>
+<g fill="#2b1f15">
+  <path d="M70 270 Q90 120 110 270Z"/><circle cx="92" cy="130" r="48" fill="#2c4a26"/><circle cx="60" cy="150" r="34" fill="#33562a"/><circle cx="128" cy="148" r="36" fill="#2c4a26"/>
+  <path d="M690 272 Q712 110 734 272Z"/><circle cx="712" cy="118" r="52" fill="#2c4a26"/><circle cx="676" cy="140" r="36" fill="#33562a"/><circle cx="752" cy="142" r="38" fill="#2c4a26"/>
+</g>
+<g stroke="#2a1d12" stroke-width="3" stroke-linecap="round">
+  <path d="M40 440 v-18 M58 445 v-24 M300 440 v-14 M520 444 v-20 M540 440 v-12 M760 445 v-22"/>
+</g>
+<!-- তিন রেঞ্জার -->
+<g transform="translate(250 400)">
+  <ellipse cx="0" cy="4" rx="34" ry="7" fill="#000" opacity=".35"/>
+  <path d="M-10 0 L-6 -78 M10 0 L4 -78" stroke="#6a6047" stroke-width="15" stroke-linecap="round"/>
+  <path d="M-18 -76 L-16 -140 Q0 -150 18 -138 L16 -76Z" fill="#22385a"/>
+  <path d="M-16 -112 L18 -108" stroke="#d8862a" stroke-width="4"/>
+  <path d="M16 -132 L52 -128" stroke="#9a6644" stroke-width="11" stroke-linecap="round"/>
+  <circle cx="2" cy="-162" r="15" fill="#9a6644"/><path d="M-13 -160 Q-12 -182 6 -178 Q16 -176 16 -168 L4 -170 Q-6 -168 -8 -158Z" fill="#15110e"/>
+</g>
+<g transform="translate(400 412)">
+  <ellipse cx="0" cy="4" rx="30" ry="7" fill="#000" opacity=".35"/>
+  <path d="M-8 0 L-2 -72 M14 -6 L30 -60" stroke="#2f3a27" stroke-width="13" stroke-linecap="round"/>
+  <path d="M-15 -70 L-13 -128 Q0 -136 15 -126 L13 -70Z" fill="#4e5b30"/>
+  <path d="M12 -120 L46 -100" stroke="#4e5b30" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="2" cy="-148" r="14" fill="#b88160"/><path d="M-12 -150 Q-10 -168 6 -166 Q14 -164 14 -156 L24 -155 Q14 -152 -12 -150Z" fill="#3d4824"/>
+  <path d="M-10 -150 Q-24 -144 -20 -124" stroke="#1b1310" stroke-width="6" fill="none" stroke-linecap="round"/>
+</g>
+<g transform="translate(550 400)">
+  <ellipse cx="0" cy="4" rx="34" ry="7" fill="#000" opacity=".35"/>
+  <path d="M-8 0 L-4 -40 M10 0 L6 -40" stroke="#7c5034" stroke-width="10" stroke-linecap="round"/>
+  <path d="M-18 -80 L18 -80 L22 -36 L-22 -36Z" fill="#2d5a8a"/><path d="M-20 -60 H20 M-21 -48 H21" stroke="#8a2f2a" stroke-width="3"/>
+  <path d="M-16 -80 L-14 -136 Q0 -144 16 -134 L14 -80Z" fill="#d6cdb5"/>
+  <path d="M-14 -130 L16 -86" stroke="#b8342b" stroke-width="7"/>
+  <path d="M56 -190 L34 -10" stroke="#6b4424" stroke-width="6" stroke-linecap="round"/>
+  <path d="M14 -128 L46 -112" stroke="#7c5034" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="2" cy="-156" r="15" fill="#7c5034"/><path d="M-13 -162 Q0 -180 15 -162 Q0 -166 -13 -162Z" fill="#f2eee6"/>
+  <path d="M-4 -150 Q-6 -134 6 -132 Q15 -134 16 -146 L10 -146 Q4 -142 0 -150Z" fill="#e8e4dc"/>
+</g>
+<rect x="0" y="16" width="800" height="72" fill="#000" opacity=".35"/>
+<text x="400" y="66" text-anchor="middle" font-family="'Hind Siliguri','Noto Sans Bengali',sans-serif" font-size="46" font-weight="700" fill="#ffcf6b">সুন্দরবন রেঞ্জার্স</text>
+</svg>
