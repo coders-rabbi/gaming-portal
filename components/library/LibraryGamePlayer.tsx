@@ -45,6 +45,43 @@ const BTN =
   "inline-flex h-10 items-center justify-center gap-2 rounded-full px-3.5 text-sm font-bold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kl-sky";
 const BTN_GHOST = `${BTN} bg-white/[0.06] text-ink ring-1 ring-white/10 hover:bg-white/[0.12]`;
 
+/* Fullscreen API with the webkit names older Safari / iPad still use. iPhone has none at all. */
+type FsElement = HTMLElement & { webkitRequestFullscreen?: () => Promise<void> | void };
+type FsDocument = Document & {
+  webkitFullscreenElement?: Element | null;
+  webkitExitFullscreen?: () => Promise<void> | void;
+};
+function fullscreenElement(): Element | null {
+  const doc = document as FsDocument;
+  return doc.fullscreenElement ?? doc.webkitFullscreenElement ?? null;
+}
+async function requestFs(el: HTMLElement): Promise<boolean> {
+  const fsEl = el as FsElement;
+  const request = fsEl.requestFullscreen ?? fsEl.webkitRequestFullscreen;
+  if (!request) return false;
+  try {
+    // Some phone browsers (in-app webviews, the desktop app's pane) never settle
+    // the promise: give up after a moment and use the in-page fallback instead
+    await Promise.race([
+      Promise.resolve(request.call(fsEl)),
+      new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 1500)),
+    ]);
+    return fullscreenElement() === el;
+  } catch {
+    return fullscreenElement() === el;
+  }
+}
+async function exitFs(): Promise<void> {
+  const doc = document as FsDocument;
+  try {
+    if (doc.exitFullscreen) await doc.exitFullscreen();
+    else await doc.webkitExitFullscreen?.();
+  } catch {
+    // Already out of fullscreen
+  }
+}
+type LockableOrientation = ScreenOrientation & { lock?: (o: string) => Promise<void> };
+
 /** Facts we actually know about a game, shown as "Game Features". */
 function gameFeatures(game: LibraryGame): string[] {
   const tags = new Set(game.tags.map((t) => t.toLowerCase()));
@@ -88,11 +125,61 @@ export function LibraryGamePlayer({ game, moreGames }: LibraryGamePlayerProps) {
   }, [key, recordGamePreview]);
 
   useEffect(() => {
-    const onChange = () =>
-      setIsFullscreen(document.fullscreenElement === stageRef.current);
+    const onChange = () => {
+      const on = fullscreenElement() === stageRef.current;
+      setIsFullscreen(on);
+      // Real fullscreen arrived late: drop the in-page fallback
+      if (on) setExpanded(false);
+      if (!on) {
+        try {
+          screen.orientation?.unlock?.();
+        } catch {
+          // Not supported
+        }
+      }
+    };
     document.addEventListener("fullscreenchange", onChange);
-    return () => document.removeEventListener("fullscreenchange", onChange);
+    document.addEventListener("webkitfullscreenchange", onChange);
+    return () => {
+      document.removeEventListener("fullscreenchange", onChange);
+      document.removeEventListener("webkitfullscreenchange", onChange);
+    };
   }, []);
+
+  // Phones without the Fullscreen API (iPhone): the stage covers the whole
+  // screen instead. Lock page scroll, and let Escape or the phone's Back
+  // button leave it.
+  const pushedHistory = useRef(false);
+  useEffect(() => {
+    if (!expanded) return;
+    const root = document.documentElement;
+    const prevOverflow = root.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    root.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+    window.history.pushState({ klFullscreen: true }, "");
+    pushedHistory.current = true;
+    const onPop = () => {
+      pushedHistory.current = false;
+      setExpanded(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setExpanded(false);
+    };
+    window.addEventListener("popstate", onPop);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      root.style.overflow = prevOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+      window.removeEventListener("popstate", onPop);
+      window.removeEventListener("keydown", onKey);
+      // Left with our button: drop the history entry we added
+      if (pushedHistory.current) {
+        pushedHistory.current = false;
+        window.history.back();
+      }
+    };
+  }, [expanded]);
 
   const handleFrameLoad = useCallback(() => {
     setIsFrameLoaded(true);
@@ -107,21 +194,27 @@ export function LibraryGamePlayer({ game, moreGames }: LibraryGamePlayerProps) {
 
   const toggleFullscreen = useCallback(async () => {
     const el = stageRef.current;
-    if (el?.requestFullscreen) {
-      try {
-        if (document.fullscreenElement) await document.exitFullscreen();
-        else {
-          if (!isPlaying) setIsPlaying(true);
-          await el.requestFullscreen();
-          iframeRef.current?.focus();
-        }
-        return;
-      } catch {
-        // Fall back to the in-page expanded stage below
-      }
+    if (!el) return;
+    if (fullscreenElement()) {
+      await exitFs();
+      return;
     }
-    setExpanded((prev) => !prev);
-  }, [isPlaying]);
+    if (expanded) {
+      setExpanded(false);
+      return;
+    }
+    if (!isPlaying) setIsPlaying(true);
+    if (await requestFs(el)) {
+      // Turn a phone to the side the game is made for (Android; ignored elsewhere)
+      const orientation = screen.orientation as LockableOrientation | undefined;
+      if (game.orientation && orientation?.lock) {
+        orientation.lock(game.orientation).catch(() => {});
+      }
+    } else {
+      setExpanded(true);
+    }
+    iframeRef.current?.focus();
+  }, [expanded, isPlaying, game.orientation]);
 
   const shareGame = useCallback(async () => {
     const url = window.location.href;
@@ -163,14 +256,13 @@ export function LibraryGamePlayer({ game, moreGames }: LibraryGamePlayerProps) {
   const expandedNow = isFullscreen || expanded;
 
   const stageSize = isFullscreen
-    ? "h-full"
-    : isPlaying && game.orientation !== "landscape"
-      ? expanded
-        ? "h-[calc(100svh-5rem)] min-h-[520px]"
-        : "h-[76svh] min-h-[480px] max-h-[800px]"
-      : expanded
-        ? "aspect-[16/10] sm:aspect-[2/1]"
-        : "aspect-[4/3] sm:aspect-video";
+    ? "relative w-full h-full"
+    : expanded
+      ? // Covers the whole screen; dvh follows the phone's moving address bar
+        "fixed inset-0 z-[9999] h-[100dvh] w-screen"
+      : isPlaying && game.orientation !== "landscape"
+        ? "relative w-full h-[76svh] min-h-[480px] max-h-[800px]"
+        : "relative w-full aspect-[4/3] sm:aspect-video";
 
   return (
     <div className="px-4 sm:px-6 lg:px-8 pt-4 sm:pt-5 pb-4">
@@ -223,7 +315,7 @@ export function LibraryGamePlayer({ game, moreGames }: LibraryGamePlayerProps) {
           >
             <div
               ref={stageRef}
-              className={`relative w-full overflow-hidden bg-[#070A17] ${stageSize}`}
+              className={`overflow-hidden bg-[#070A17] ${stageSize}`}
             >
               {isPlaying ? (
                 <>
@@ -240,6 +332,18 @@ export function LibraryGamePlayer({ game, moreGames }: LibraryGamePlayerProps) {
                     sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads"
                     className="absolute inset-0 h-full w-full border-0 bg-[#0e131b]"
                   />
+                  {expandedNow && (
+                    // In fullscreen the controls bar below is hidden: this is the way out
+                    <button
+                      type="button"
+                      onClick={toggleFullscreen}
+                      aria-label="Exit fullscreen"
+                      title="Exit fullscreen"
+                      className="absolute z-20 flex h-9 w-9 items-center justify-center rounded-full bg-black/45 text-white/90 ring-1 ring-white/25 backdrop-blur-sm transition-colors hover:bg-black/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kl-sky left-[max(0.5rem,env(safe-area-inset-left))] top-[max(0.5rem,env(safe-area-inset-top))]"
+                    >
+                      <Minimize2 className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  )}
                   <GameLoadingBar
                     key={`${game.playUrl}-${reloadKey}`}
                     title={game.title}

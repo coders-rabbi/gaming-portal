@@ -1609,10 +1609,14 @@
     g.fillStyle = 'rgba(255,255,255,.2)'; g.fillRect(x, y, w * clamp(f, 0, 1), h / 3);
   }
   let HW_ = W, HH_ = H;
+  let IN_FRAME = false;
+  try { IN_FRAME = window.self !== window.top; } catch (e) { IN_FRAME = true; }
   function drawHUD() {
     const W = HW_, H = HH_;
     const p = S.player;
     g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    // সাইটের ভেতরে (iframe) খেললে উপরের বাঁ কোণে ফুল স্ক্রিন থেকে বেরোনোর বোতাম থাকে: প্যানেল একটু ডানে
+    g.save(); g.translate(IN_FRAME ? 44 : 0, 0);
     g.fillStyle = 'rgba(8,14,10,.55)'; g.beginPath(); g.roundRect(10, 10, 300, 70, 12); g.fill();
     g.fillStyle = '#ffe2a6'; g.font = 'bold 17px sans-serif'; g.fillText(p.hero.name, 22, 32);
     g.fillStyle = '#ff8a7a'; g.font = '15px sans-serif'; g.fillText('❤'.repeat(Math.max(0, S.lives)), 230, 32);
@@ -1627,15 +1631,19 @@
         g.fillText(`${WEAPON_INFO[p.weapon].name}: ${bn(p.uses)}`, 22, 72);
       } else if (p.hero.staff) { g.fillStyle = '#cfc8b2'; g.font = '13px sans-serif'; g.fillText('লাঠি', 22, 72); }
     }
+    g.restore();
     const scx = W < 760 ? W - 90 : W / 2; // সরু পর্দায় স্কোর ডান দিকে
     g.fillStyle = 'rgba(8,14,10,.55)'; g.beginPath(); g.roundRect(scx - 80, 10, 160, 34, 12); g.fill();
     g.fillStyle = '#fff'; g.font = 'bold 18px sans-serif'; g.textAlign = 'center'; g.fillText('স্কোর ' + bn(S.score), scx, 33);
     const e = S.enemies.find((x) => x.def.boss && x.state !== 'dead') || (S.lastHitT > 0 ? S.lastHit : null);
     if (e && S.mode === 'fight') {
-      const bw = Math.min(e.def.boss ? 300 : 200, W - 390), x = W - bw - 66;
-      g.fillStyle = 'rgba(8,14,10,.55)'; g.beginPath(); g.roundRect(x - 12, 54, bw + 24, 46, 12); g.fill();
-      g.textAlign = 'left'; g.fillStyle = e.def.boss ? '#ff8a7a' : '#e8e0cc'; g.font = 'bold 14px sans-serif'; g.fillText(e.def.name, x, 72);
-      bar(x, 80, bw, 10, Math.max(0, e.hp) / e.maxHp, '#ff7a5a', '#a8261a');
+      // সরু পর্দায় বাঁয়ের প্যানেলের নিচে জায়গা নেই, তাই শত্রুর বার একটু নিচে নামে
+      const narrow = W < 760;
+      const bw = narrow ? Math.min(e.def.boss ? 260 : 200, W - 60) : e.def.boss ? 300 : 200;
+      const x = narrow ? W - bw - 22 : W - bw - 66, y = narrow ? 90 : 54;
+      g.fillStyle = 'rgba(8,14,10,.55)'; g.beginPath(); g.roundRect(x - 12, y, bw + 24, 46, 12); g.fill();
+      g.textAlign = 'left'; g.fillStyle = e.def.boss ? '#ff8a7a' : '#e8e0cc'; g.font = 'bold 14px sans-serif'; g.fillText(e.def.name, x, y + 18);
+      bar(x, y + 26, bw, 10, Math.max(0, e.hp) / e.maxHp, '#ff7a5a', '#a8261a');
     }
     if (S.goT > 0 && Math.floor(S.goT * 3) % 2 === 0) {
       g.textAlign = 'right'; g.font = 'bold 40px sans-serif'; g.lineWidth = 6; g.strokeStyle = 'rgba(0,0,0,.6)';
