@@ -47,13 +47,16 @@ button { font-family: inherit; }
   background: radial-gradient(circle at 40% 35%, rgba(255, 255, 255, .55), rgba(255, 255, 255, .22));
   box-shadow: 0 4px 12px rgba(0, 0, 0, .4); }
 
-/* লড়াইয়ের বোতাম: ২×২ গ্রিড */
-#touch .btns { position: absolute; right: 16px; bottom: 16px; display: grid; grid-template-columns: auto auto;
+/* লড়াইয়ের বোতাম: উপরে তিনটা ছোট, নিচে দুটো বড় */
+#touch .btns { position: absolute; right: 16px; bottom: 16px; display: grid; grid-template-columns: repeat(6, auto);
   gap: 10px; align-items: center; justify-items: center; pointer-events: auto; }
 #touch .btns button { --sz: 64px; width: var(--sz); height: var(--sz); border-radius: 50%; display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 1px; border: 2px solid rgba(255, 255, 255, .25);
   background: rgba(255, 255, 255, .12); color: #fff; font-size: 13px; font-weight: 700; touch-action: none;
   box-shadow: 0 4px 0 rgba(0, 0, 0, .35); transition: transform .05s; }
+#touch .btns button.sm { grid-column: span 2; }
+#touch .btns button.big { grid-column: span 3; }
+#touch .btns button.guard { background: rgba(60, 190, 130, .34); border-color: rgba(150, 240, 200, .5); }
 #touch .btns button i { font-style: normal; font-size: 1.35em; line-height: 1; }
 #touch .btns button.big { --sz: 80px; font-size: 15px; }
 #touch .btns button.punch { background: rgba(240, 150, 40, .42); border-color: rgba(255, 200, 120, .6); }
@@ -68,6 +71,6 @@ body.portrait #touch { inset: var(--gameH) 0 0 0; display: flex; align-items: ce
   padding: 44px 5vw calc(18px + env(safe-area-inset-bottom)); pointer-events: auto;
   background: linear-gradient(180deg, #18261e, #0b120e); border-top: 2px solid rgba(255, 207, 107, .25); }
 body.portrait #stick { position: relative; left: auto; bottom: auto; width: min(42vw, 30vh, 200px); height: min(42vw, 30vh, 200px); }
-body.portrait #touch .btns { position: relative; right: auto; bottom: auto; gap: min(3.5vw, 16px); }
-body.portrait #touch .btns button { --sz: min(18vw, 12vh, 78px); font-size: 13px; }
-body.portrait #touch .btns button.big { --sz: min(24vw, 15vh, 100px); font-size: 16px; }
+body.portrait #touch .btns { position: relative; right: auto; bottom: auto; gap: min(2vw, 12px); }
+body.portrait #touch .btns button { --sz: min(14.5vw, 12vh, 72px); font-size: min(2.9vw, 13px); }
+body.portrait #touch .btns button.big { --sz: min(22vw, 15vh, 100px); font-size: 16px; }
