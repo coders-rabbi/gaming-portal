@@ -165,23 +165,29 @@
   const WEAPON_INFO = { dao: { name: 'দা', uses: 14 }, rifle: { name: 'বন্দুক', uses: 6 }, lathi: { name: 'লাঠি', uses: 18 } };
 
   const STAGES = [
-    { name: 'নদীর ঘাট', sub: 'চোরাশিকারিরা নৌকা থেকে নামছে', bg: 'river', len: 2900,
+    { name: 'নদীর ঘাট', sub: 'চোরাশিকারিরা নৌকা থেকে নামছে', bg: 'river', len: 5300,
       waves: [{ at: 280, list: ['thug', 'thug'] }, { at: 860, list: ['thug', 'dao', 'thug'] },
-        { at: 1440, list: ['gunner', 'thug', 'dao'] }, { at: 1940, list: ['dao', 'thug', 'gunner', 'thug'] }],
-      crates: [[640, 'honey'], [1260, 'lathi'], [1780, 'food']] },
-    { name: 'গভীর জঙ্গল', sub: 'শ্বাসমূলের ফাঁকে ফাঁকে ওরা লুকিয়ে আছে', bg: 'jungle', len: 3300,
+        { at: 1440, list: ['gunner', 'thug', 'dao'] }, { at: 1940, list: ['dao', 'thug', 'gunner', 'thug'] },
+        { at: 2560, list: ['thug', 'dao', 'thug'] }, { at: 3160, list: ['gunner', 'thug', 'dao', 'thug'] },
+        { at: 3760, list: ['dao', 'gunner', 'thug', 'dao'] }, { at: 4340, list: ['thug', 'thug', 'gunner', 'dao', 'thug'] }],
+      crates: [[640, 'honey'], [1260, 'lathi'], [1780, 'food'], [2800, 'food'], [3450, 'honey'], [4050, 'dao']] },
+    { name: 'গভীর জঙ্গল', sub: 'শ্বাসমূলের ফাঁকে ফাঁকে ওরা লুকিয়ে আছে', bg: 'jungle', len: 5900,
       waves: [{ at: 300, list: ['thug', 'dao', 'thug'] }, { at: 940, list: ['gunner', 'gunner', 'thug'] },
-        { at: 1600, list: ['brute', 'thug', 'dao'] }, { at: 2340, list: ['dao', 'dao', 'gunner', 'brute'] }],
-      crates: [[700, 'honey'], [1350, 'dao'], [2050, 'food'], [2200, 'rifle']] },
-    { name: 'ট্রলারে লড়াই', sub: 'পাচারের ট্রলার দখল করো', bg: 'boat', len: 2600,
+        { at: 1600, list: ['brute', 'thug', 'dao'] }, { at: 2340, list: ['dao', 'dao', 'gunner', 'brute'] },
+        { at: 3000, list: ['thug', 'gunner', 'dao'] }, { at: 3650, list: ['brute', 'dao', 'thug', 'gunner'] },
+        { at: 4300, list: ['dao', 'dao', 'gunner', 'thug'] }, { at: 4940, list: ['brute', 'gunner', 'dao', 'brute'] }],
+      crates: [[700, 'honey'], [1350, 'dao'], [2050, 'food'], [2200, 'rifle'], [3300, 'honey'], [3950, 'food'], [4600, 'lathi']] },
+    { name: 'ট্রলারে লড়াই', sub: 'পাচারের ট্রলার দখল করো', bg: 'boat', len: 4560,
       waves: [{ at: 260, list: ['thug', 'dao', 'gunner'] }, { at: 900, list: ['brute', 'dao', 'thug'] },
-        { at: 1640, list: ['gunner', 'gunner', 'dao', 'brute', 'thug'] }],
-      crates: [[620, 'food'], [1300, 'dao'], [1500, 'honey']] },
-    { name: 'জিপ ধাওয়া', sub: 'পালানো চোরাশিকারিদের মোটরসাইকেল থামাও', bg: 'drive', drive: true, dur: 45 },
-    { name: 'চক্রের গুদাম', sub: 'খাঁচায় আটকানো প্রাণীদের মুক্ত করো', bg: 'ware', len: 2400,
+        { at: 1640, list: ['gunner', 'gunner', 'dao', 'brute', 'thug'] }, { at: 2260, list: ['thug', 'dao', 'gunner', 'thug'] },
+        { at: 2920, list: ['brute', 'gunner', 'dao'] }, { at: 3600, list: ['gunner', 'brute', 'dao', 'thug', 'dao'] }],
+      crates: [[620, 'food'], [1300, 'dao'], [1500, 'honey'], [2100, 'food'], [2720, 'honey'], [3320, 'rifle']] },
+    { name: 'জিপ ধাওয়া', sub: 'পালানো চোরাশিকারিদের মোটরসাইকেল থামাও', bg: 'drive', drive: true, dur: 80 },
+    { name: 'চক্রের গুদাম', sub: 'খাঁচায় আটকানো প্রাণীদের মুক্ত করো', bg: 'ware', len: 4220,
       waves: [{ at: 260, list: ['thug', 'dao', 'gunner', 'thug'] }, { at: 860, list: ['brute', 'brute', 'gunner', 'dao'] },
-        { at: 1440, list: ['boss', 'thug', 'dao'] }],
-      crates: [[560, 'honey'], [1180, 'food'], [1300, 'rifle']] },
+        { at: 1460, list: ['thug', 'dao', 'gunner', 'brute'] }, { at: 2060, list: ['brute', 'gunner', 'dao', 'thug'] },
+        { at: 2660, list: ['gunner', 'gunner', 'brute', 'dao'] }, { at: 3260, list: ['boss', 'thug', 'dao'] }],
+      crates: [[560, 'honey'], [1180, 'food'], [1300, 'rifle'], [1850, 'honey'], [2450, 'food'], [3000, 'dao']] },
   ];
 
   /* ================================================================ চরিত্র আঁকা */
@@ -1570,7 +1576,7 @@
     } else drawWeapon(it.type, -14, -6, it.type === 'lathi' ? 1.57 : it.type === 'rifle' ? 1.57 : 1.4, it.type === 'lathi' ? 0.55 : 0.8, false);
     g.restore();
     if (Math.abs(it.x - S.player.x) < 40 && Math.abs(it.y - S.player.y) < 20) {
-      g.fillStyle = '#ffd36b'; g.font = 'bold 13px sans-serif'; g.textAlign = 'center'; g.fillText('ঘুষি চাপো (J)', sx, sy - 36);
+      g.fillStyle = '#ffd36b'; g.font = 'bold 13px Tiro Bangla, sans-serif'; g.textAlign = 'center'; g.fillText('ঘুষি চাপো (J)', sx, sy - 36);
     }
   }
   function drawFx(f) {
@@ -1590,7 +1596,7 @@
     } else if (f.k === 'muzzle') {
       g.fillStyle = `rgba(255,220,120,${a})`; g.beginPath(); g.moveTo(sx, sy - 6); g.lineTo(sx + f.face * 26, sy); g.lineTo(sx, sy + 6); g.fill();
     } else if (f.k === 'text') {
-      g.globalAlpha = Math.min(1, a * 2); g.font = 'bold 18px sans-serif'; g.textAlign = 'center';
+      g.globalAlpha = Math.min(1, a * 2); g.font = 'bold 18px Tiro Bangla, sans-serif'; g.textAlign = 'center';
       g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,.6)'; g.strokeText(f.text, sx, sy); g.fillStyle = f.col; g.fillText(f.text, sx, sy); g.globalAlpha = 1;
     }
   }
@@ -1618,23 +1624,23 @@
     // সাইটের ভেতরে (iframe) খেললে উপরের বাঁ কোণে ফুল স্ক্রিন থেকে বেরোনোর বোতাম থাকে: প্যানেল একটু ডানে
     g.save(); g.translate(IN_FRAME ? 44 : 0, 0);
     g.fillStyle = 'rgba(8,14,10,.55)'; g.beginPath(); g.roundRect(10, 10, 300, 70, 12); g.fill();
-    g.fillStyle = '#ffe2a6'; g.font = 'bold 17px sans-serif'; g.fillText(p.hero.name, 22, 32);
-    g.fillStyle = '#ff8a7a'; g.font = '15px sans-serif'; g.fillText('❤'.repeat(Math.max(0, S.lives)), 230, 32);
+    g.fillStyle = '#ffe2a6'; g.font = 'bold 17px Tiro Bangla, sans-serif'; g.fillText(p.hero.name, 22, 32);
+    g.fillStyle = '#ff8a7a'; g.font = '15px Tiro Bangla, sans-serif'; g.fillText('❤'.repeat(Math.max(0, S.lives)), 230, 32);
     if (S.mode === 'drive') {
       const J = S.D.jeep; bar(22, 42, 270, 12, J.hp / J.max, '#9ad06a', '#4a8a2a');
-      g.fillStyle = '#cfc8b2'; g.font = '12px sans-serif'; g.fillText('জিপ', 22, 72);
+      g.fillStyle = '#cfc8b2'; g.font = '12px Tiro Bangla, sans-serif'; g.fillText('জিপ', 22, 72);
       const f = S.D.t / S.D.dur; bar(60, 64, 232, 6, f, '#ffd36b', '#c98a1a');
     } else {
       bar(22, 42, 270, 12, p.hp / p.maxHp, '#ffd36b', '#d0661a');
       if (p.weapon && !(p.weapon === 'lathi' && p.hero.staff)) {
-        g.fillStyle = '#cfc8b2'; g.font = '13px sans-serif';
+        g.fillStyle = '#cfc8b2'; g.font = '13px Tiro Bangla, sans-serif';
         g.fillText(`${WEAPON_INFO[p.weapon].name}: ${bn(p.uses)}`, 22, 72);
-      } else if (p.hero.staff) { g.fillStyle = '#cfc8b2'; g.font = '13px sans-serif'; g.fillText('লাঠি', 22, 72); }
+      } else if (p.hero.staff) { g.fillStyle = '#cfc8b2'; g.font = '13px Tiro Bangla, sans-serif'; g.fillText('লাঠি', 22, 72); }
     }
     g.restore();
     const scx = W < 760 ? W - 90 : W / 2; // সরু পর্দায় স্কোর ডান দিকে
     g.fillStyle = 'rgba(8,14,10,.55)'; g.beginPath(); g.roundRect(scx - 80, 10, 160, 34, 12); g.fill();
-    g.fillStyle = '#fff'; g.font = 'bold 18px sans-serif'; g.textAlign = 'center'; g.fillText('স্কোর ' + bn(S.score), scx, 33);
+    g.fillStyle = '#fff'; g.font = 'bold 18px Tiro Bangla, sans-serif'; g.textAlign = 'center'; g.fillText('স্কোর ' + bn(S.score), scx, 33);
     const e = S.enemies.find((x) => x.def.boss && x.state !== 'dead') || (S.lastHitT > 0 ? S.lastHit : null);
     if (e && S.mode === 'fight') {
       // সরু পর্দায় বাঁয়ের প্যানেলের নিচে জায়গা নেই, তাই শত্রুর বার একটু নিচে নামে
@@ -1642,23 +1648,23 @@
       const bw = narrow ? Math.min(e.def.boss ? 260 : 200, W - 60) : e.def.boss ? 300 : 200;
       const x = narrow ? W - bw - 22 : W - bw - 66, y = narrow ? 90 : 54;
       g.fillStyle = 'rgba(8,14,10,.55)'; g.beginPath(); g.roundRect(x - 12, y, bw + 24, 46, 12); g.fill();
-      g.textAlign = 'left'; g.fillStyle = e.def.boss ? '#ff8a7a' : '#e8e0cc'; g.font = 'bold 14px sans-serif'; g.fillText(e.def.name, x, y + 18);
+      g.textAlign = 'left'; g.fillStyle = e.def.boss ? '#ff8a7a' : '#e8e0cc'; g.font = 'bold 14px Tiro Bangla, sans-serif'; g.fillText(e.def.name, x, y + 18);
       bar(x, y + 26, bw, 10, Math.max(0, e.hp) / e.maxHp, '#ff7a5a', '#a8261a');
     }
     if (S.goT > 0 && Math.floor(S.goT * 3) % 2 === 0) {
-      g.textAlign = 'right'; g.font = 'bold 40px sans-serif'; g.lineWidth = 6; g.strokeStyle = 'rgba(0,0,0,.6)';
+      g.textAlign = 'right'; g.font = 'bold 40px Tiro Bangla, sans-serif'; g.lineWidth = 6; g.strokeStyle = 'rgba(0,0,0,.6)';
       g.strokeText('এগোও ▶', W - 30, H * 0.46); g.fillStyle = '#ffd36b'; g.fillText('এগোও ▶', W - 30, H * 0.46);
     }
     if (S.banner) {
       const b = S.banner, a = b.t < 0.4 ? b.t / 0.4 : b.t > 2.4 ? Math.max(0, 1 - (b.t - 2.4) / 0.5) : 1;
       g.globalAlpha = a; g.textAlign = 'center';
       g.fillStyle = 'rgba(0,0,0,.5)'; const by = H * 0.35; g.fillRect(0, by, W, 100);
-      g.font = 'bold 42px sans-serif'; g.fillStyle = b.boss ? '#ff7a5a' : '#ffd36b'; g.fillText(b.title, W / 2, by + 50, W - 20);
-      g.font = '18px sans-serif'; g.fillStyle = '#e8e0cc'; g.fillText(b.sub, W / 2, by + 82, W - 20);
+      g.font = 'bold 42px Tiro Bangla, sans-serif'; g.fillStyle = b.boss ? '#ff7a5a' : '#ffd36b'; g.fillText(b.title, W / 2, by + 50, W - 20);
+      g.font = '18px Tiro Bangla, sans-serif'; g.fillStyle = '#e8e0cc'; g.fillText(b.sub, W / 2, by + 82, W - 20);
       g.globalAlpha = 1;
     }
     if (S.mode === 'fight' && S.endT > 0.6) {
-      g.textAlign = 'center'; g.font = 'bold 46px sans-serif'; g.lineWidth = 6; g.strokeStyle = 'rgba(0,0,0,.6)';
+      g.textAlign = 'center'; g.font = 'bold 46px Tiro Bangla, sans-serif'; g.lineWidth = 6; g.strokeStyle = 'rgba(0,0,0,.6)';
       g.strokeText('সব প্রাণী মুক্ত! 🐅🦌', W / 2, H * 0.37, W - 20); g.fillStyle = '#7dff9a'; g.fillText('সব প্রাণী মুক্ত! 🐅🦌', W / 2, H * 0.37, W - 20);
     }
   }

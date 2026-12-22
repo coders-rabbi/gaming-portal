@@ -264,8 +264,8 @@ async function merge() {
 }
 
 /* ---------- levels: make the target tile within the move limit ---------- */
-const LEVEL_TARGETS = [64, 64, 128, 128, 128, 256, 256, 256, 256, 512, 512, 512, 512, 1024, 1024, 1024, 1024, 2048, 2048, 2048];
-const BASE_MOVES = { 64: 11, 128: 15, 256: 19, 512: 25, 1024: 33, 2048: 44 };
+const LEVEL_TARGETS = [128, 128, 256, 256, 256, 512, 512, 512, 512, 1024, 1024, 1024, 1024, 2048, 2048, 2048, 2048, 4096, 4096, 4096];
+const BASE_MOVES = { 64: 11, 128: 15, 256: 19, 512: 25, 1024: 33, 2048: 44, 4096: 58 };
 let lvl = null;
 const levelMoves = (n) => {
   const t = LEVEL_TARGETS[n - 1];

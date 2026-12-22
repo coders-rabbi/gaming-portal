@@ -5,9 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#d9480f">
 <title>কে আগে? - Who Comes First</title>
+<link rel="stylesheet" href="../../_shared/tiro-bangla.css" />
+<script>document.fonts && document.fonts.load('16px "Tiro Bangla"', '\u0985');</script>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
-  html,body{margin:0;height:100%;overflow:hidden;font-family:"Hind Siliguri","Noto Sans Bengali","Nirmala UI",system-ui,sans-serif;color:#4a2408;background:linear-gradient(170deg,#ffe8cc,#fff6e0 55%,#dff3d8)}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:Tiro Bangla, "Hind Siliguri","Noto Sans Bengali","Nirmala UI",system-ui,sans-serif;color:#4a2408;background:linear-gradient(170deg,#ffe8cc,#fff6e0 55%,#dff3d8)}
   button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
   button:focus-visible{outline:4px solid #2563eb;outline-offset:2px}
   [hidden]{display:none!important}
@@ -126,7 +128,7 @@
     ['ফলের গাছ', ['@seed', 'বীজ'], ['@sprout', 'অঙ্কুর'], ['@plant', 'ছোট গাছ'], ['@tree', 'বড় গাছ'], ['@fruit', 'ফল ধরল']]
   ];
   /* SEQUENCES-END */
-  var ROUNDS = 2;
+  var ROUNDS = 4;
 
   /* ================================================================= game */
   var $ = function (id) { return document.getElementById(id); };
@@ -302,7 +304,7 @@
       return;
     }
     timer = setTimeout(function () {
-      var stars = mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1;
+      var stars = mistakes === 0 ? 3 : mistakes <= 4 ? 2 : 1;
       LV.win(stars, mistakes ? 'ভুল বা ইশারা: ' + bn(mistakes) + ' বার' : 'একবারেই সব ঠিক! 👏');
     }, 1500);
   }
@@ -406,7 +408,10 @@
     var size = SEQUENCES[n - 1].length;
     var review = [];
     for (var i = 0; i < n - 1; i++) if (SEQUENCES[i].length >= size - 1) review.push(i);
-    rounds = [n - 1, review.length ? review[rand(review.length)] : 1];
+    // more review stories from earlier levels; early on, borrow the next ones
+    var extra = review.slice().sort(function () { return Math.random() - 0.5; }).slice(0, ROUNDS - 1);
+    while (extra.length < ROUNDS - 1) extra.push((n + extra.length) % SEQUENCES.length);
+    rounds = [n - 1].concat(extra);
     $('heading').innerHTML = '🔢 লেভেল ' + bn(n) + '<span class="lbl"> · ' + SEQUENCES[n - 1][0] + '</span>';
     newRound();
     LV.setChip(false);

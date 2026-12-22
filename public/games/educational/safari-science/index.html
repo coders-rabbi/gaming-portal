@@ -4,9 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Safari Science — সাফারি বিজ্ঞান</title>
+<link rel="stylesheet" href="../../_shared/tiro-bangla.css" />
+<script>document.fonts && document.fonts.load('16px "Tiro Bangla"', '\u0985');</script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { width: 100%; height: 100%; overflow: hidden; background: #1f6f3b; font-family: "Nunito", "Hind Siliguri", "Segoe UI", system-ui, sans-serif; color: #1c1917; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #1f6f3b; font-family: Tiro Bangla, "Nunito", "Hind Siliguri", "Segoe UI", system-ui, sans-serif; color: #1c1917; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
   canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
   .hud { position: fixed; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; padding: 8px 10px; gap: 6px; pointer-events: none; z-index: 3; }
   .hud > div { display: flex; gap: 6px; align-items: center; pointer-events: auto; }
@@ -54,7 +56,7 @@
 <body>
 <canvas id="c"></canvas>
 <div class="hud">
-  <div><span class="pill" id="lvl">Level 1</span><span class="pill" id="prog">🐾 0/6</span></div>
+  <div><span class="pill" id="lvl">Level 1</span><span class="pill" id="prog">🐾 0/8</span></div>
   <div><button class="ib" id="albBtn" title="Animal album" aria-label="Animal album">📒</button><button class="ib" id="mapBtn" title="Level map" aria-label="Level map">🗺️</button><button class="ib" id="sndBtn" aria-label="Sound on or off">🔊</button></div>
 </div>
 <div id="qcard"><div id="qtext"></div><div id="qbn"></div><div id="opts"></div><div id="fact"></div></div>
@@ -141,6 +143,8 @@
   /* Animals that also live somewhere else get no "where does it live" question. */
   var HOME_AMBIGUOUS = ['Snake', 'Eagle', 'Panda', 'Crab', 'Seal', 'Wolf', 'Reindeer', 'Lizard'];
   var TOTAL = 24, PER = 6;
+  // animals to rescue in a level: a normal level uses one world (8 animals), the finale mixes worlds
+  function rescueCount(lv) { return lv % PER === 0 ? 12 : 8; }
   function worldOf(lv) { return Math.min(3, Math.floor((lv - 1) / PER)); }
   function isFinale(lv) { return lv % PER === 0; }
   function typesFor(lv) {
@@ -207,7 +211,7 @@
     var w = worldOf(lv), types = typesFor(lv), pool = [];
     if (isFinale(lv)) { for (var k = 0; k <= w; k++) WORLDS[k].animals.forEach(function (a) { pool.push({ a: a, w: k }); }); }
     else WORLDS[w].animals.forEach(function (a) { pool.push({ a: a, w: w }); });
-    pool = shuffle(pool).slice(0, PER);
+    pool = shuffle(pool).slice(0, rescueCount(lv));
     return pool.map(function (p, i) {
       var type = types[i % types.length], a = p.a;
       if (type === 'home' && HOME_AMBIGUOUS.indexOf(a[1]) >= 0) type = 'food';
@@ -233,7 +237,7 @@
     });
   }
 
-  function hud() { $('lvl').textContent = (isFinale(level) ? '🏆 Finale ' : 'Level ') + level; $('prog').textContent = '🐾 ' + rescued.length + '/' + PER; }
+  function hud() { $('lvl').textContent = (isFinale(level) ? '🏆 Finale ' : 'Level ') + level; $('prog').textContent = '🐾 ' + rescued.length + '/' + rescueCount(level); }
   function toast(t) { var el = $('toast'); el.innerHTML = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(function () { el.classList.remove('show'); }, 800); }
 
   function startLevel(n) {
@@ -363,7 +367,7 @@
     wave(gY - 10 * S, 8 * S, 60, 0.4, '#38bdf8');
     wave(gY + 10 * S, 10 * S, 50, 0.8, '#0ea5e9', 1);
     wave(gY + 40 * S, 8 * S, 40, 1.1, '#0284c7', 2);
-    repeatDraw(1.1, 200 * S, function (x) { ctx.font = Math.round(26 * S) + 'px system-ui'; ctx.globalAlpha = 0.5; ctx.fillStyle = '#000'; ctx.fillText('🐟', x, gY + 90 * S + Math.sin(time * 2 + x) * 6); ctx.globalAlpha = 1; });
+    repeatDraw(1.1, 200 * S, function (x) { ctx.font = Math.round(26 * S) + 'px Tiro Bangla, system-ui'; ctx.globalAlpha = 0.5; ctx.fillStyle = '#000'; ctx.fillText('🐟', x, gY + 90 * S + Math.sin(time * 2 + x) * 6); ctx.globalAlpha = 1; });
   }
   function arctic(gY) {
     ctx.fillStyle = '#cbd5e1';
@@ -397,7 +401,7 @@
     if (state === 'ask' && j === 0) {
       ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(46 * S, -96 * S, 40 * S, 22 * S, 0, 0, 7); ctx.fill();
       ctx.beginPath(); ctx.moveTo(26 * S, -80 * S); ctx.lineTo(18 * S, -64 * S); ctx.lineTo(40 * S, -78 * S); ctx.fill();
-      ctx.fillStyle = '#b91c1c'; ctx.font = '900 ' + Math.round(16 * S) + 'px Nunito, system-ui'; ctx.textBaseline = 'middle'; ctx.fillText('Help!', 46 * S, -96 * S);
+      ctx.fillStyle = '#b91c1c'; ctx.font = '900 ' + Math.round(16 * S) + 'px Tiro Bangla, Nunito, system-ui'; ctx.textBaseline = 'middle'; ctx.fillText('Help!', 46 * S, -96 * S);
     }
     ctx.restore();
   }
@@ -452,7 +456,7 @@
     names: Array.from({ length: TOTAL }, function (_, i) { var n = i + 1; return isFinale(n) ? '🏆 ' + WORLDS[worldOf(n)].name : WORLDS[worldOf(n)].name; }),
     goal: function (n) {
       var w = WORLDS[worldOf(n)], t = typesFor(n), label = { name: 'names নাম', food: 'food খাবার', home: 'homes বাসা', diet: 'diet খাদ্যাভ্যাস' };
-      return HOMES[w.id][0] + ' ' + w.name + ' • ' + w.bn + ' · Rescue 6 animals • ৬টি প্রাণী উদ্ধার করো · ' + t.map(function (k) { return label[k]; }).join(', ') + (isFinale(n) ? ' · 🏆 mixed finale!' : '');
+      return HOMES[w.id][0] + ' ' + w.name + ' • ' + w.bn + ' · Rescue ' + rescueCount(n) + ' animals • ' + (rescueCount(n) === 12 ? '১২' : '৮') + 'টি প্রাণী উদ্ধার করো · ' + t.map(function (k) { return label[k]; }).join(', ') + (isFinale(n) ? ' · 🏆 mixed finale!' : '');
     },
     onPlay: function (n) { startLevel(n); },
     onClose: function () { if (state === 'title') $('title').classList.remove('hide'); }

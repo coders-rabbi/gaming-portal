@@ -32,7 +32,7 @@
       "<b>Safety quiz</b>: choose the safest thing to do.",
       "Remember: always cross with a grown-up if you are little!",
     ],
-    levels: Array.from({ length: 18 }, (_, i) => (i % 3 === 2 ? { mode: "quiz", q: Math.min(10, 4 + Math.floor(i / 3)), name: "Safety quiz" } : { mode: "cross", n: 3 + Math.floor(i / 4), spd: 1 + i * 0.04, name: i > 11 ? "Busy road" : i > 5 ? "Town road" : "Quiet road" })),
+    levels: Array.from({ length: 18 }, (_, i) => (i % 3 === 2 ? { mode: "quiz", q: Math.min(10, 7 + Math.floor(i / 3)), name: "Safety quiz" } : { mode: "cross", n: 6 + Math.floor(i / 3), spd: 1 + i * 0.04, name: i > 11 ? "Busy road" : i > 5 ? "Town road" : "Quiet road" })),
     options: [{ id: "mode", label: "Mission", default: "cross", choices: [{ value: "cross", label: "🚶 Cross safely" }, { value: "quiz", label: "❓ Safety quiz" }] }],
     hud: [{ id: "p", label: "Progress", icon: "🏁", value: "0" }, { id: "stars", label: "Stars", icon: "⭐", value: 0 }],
     onStart(opts) {

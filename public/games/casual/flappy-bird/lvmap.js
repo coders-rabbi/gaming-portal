@@ -13,7 +13,7 @@
   };
   const ico = (n, fill) => '<svg class="lvm-i" viewBox="0 0 24 24" fill="' + (fill ? "currentColor" : "none") + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[n] + "</svg>";
   const CSS = `
-.lvm{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:radial-gradient(circle at 30% 0%,rgba(139,92,246,.45),rgba(11,16,36,.94) 70%);backdrop-filter:blur(6px);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#f8fafc;animation:lvmFade .25s ease}
+.lvm{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:radial-gradient(circle at 30% 0%,rgba(139,92,246,.45),rgba(11,16,36,.94) 70%);backdrop-filter:blur(6px);font-family:Tiro Bangla, system-ui,-apple-system,"Segoe UI",sans-serif;color:#f8fafc;animation:lvmFade .25s ease}
 .lvm[hidden]{display:none}
 .lvm-card{width:min(560px,100%);max-height:100%;overflow:auto;background:linear-gradient(160deg,#1C2540,#101426);border:1px solid rgba(255,255,255,.14);border-radius:24px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.5);animation:lvmPop .35s cubic-bezier(.2,1.4,.4,1)}
 .lvm-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}

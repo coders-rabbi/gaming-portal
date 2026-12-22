@@ -5,9 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#1d6b4f">
 <title>রিকশা রাইড - Rickshaw Ride</title>
+<link rel="stylesheet" href="../../_shared/tiro-bangla.css" />
+<script>document.fonts && document.fonts.load('16px "Tiro Bangla"', '\u0985');</script>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
-  html,body{margin:0;height:100%;overflow:hidden;background:#86d0ff;font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;color:#fff}
+  html,body{margin:0;height:100%;overflow:hidden;background:#86d0ff;font-family:Tiro Bangla, "Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;color:#fff}
   canvas{display:block;width:100%;height:100%;touch-action:none}
   #hud{position:fixed;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;gap:6px;font-weight:800;pointer-events:none}
   .pill{background:rgba(0,0,0,.45);border-radius:999px;padding:6px 12px;font-size:15px;white-space:nowrap}
@@ -148,7 +150,7 @@
     }
   }
   function update(dt){
-    S.speed = Math.min(24 + LVL * 0.4, 11 + LVL * 0.45 + S.dist / 90);
+    S.speed = Math.min(24 + LVL * 0.4, 11 + LVL * 0.45 + S.dist / 180);
     var step = S.speed * dt;
     S.dist += step; S.wheel += step;
     S.x += (S.lane - S.x) * Math.min(1, dt * 11);
@@ -219,7 +221,7 @@
   function circle(x, y, r, c){ g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill(); }
   function poly(pts, c){ g.fillStyle = c; g.beginPath(); g.moveTo(pts[0], pts[1]); for (var i = 2; i < pts.length; i += 2) g.lineTo(pts[i], pts[i + 1]); g.closePath(); g.fill(); }
   function line(x1, y1, x2, y2, c, w){ g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); }
-  function emoji(ch, x, y, size){ g.font = size + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = '#000'; g.fillText(ch, x, y); }
+  function emoji(ch, x, y, size){ g.font = size + 'px Tiro Bangla, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = '#000'; g.fillText(ch, x, y); }
 
   function background(){
     var sky = g.createLinearGradient(0, 0, 0, HOR); sky.addColorStop(0, '#59b8ff'); sky.addColorStop(1, '#ffe7c2');
@@ -255,7 +257,7 @@
       rect(x - w * 0.36, y - h * 0.4, w * 0.72, h * 0.4, '#3b2a22');
       poly([x - w * 0.55, y - h * 0.4, x + w * 0.55, y - h * 0.4, x + w * 0.45, y - h * 0.52, x - w * 0.45, y - h * 0.52], '#d62828');
       rect(x - w * 0.36, y - h * 0.8, w * 0.72, h * 0.2, '#fff8e1', u * 0.02);
-      if (u > 30) { g.fillStyle = '#7a1f1f'; g.font = '800 ' + (h * 0.14) + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s.sign, x, y - h * 0.7); }
+      if (u > 30) { g.fillStyle = '#7a1f1f'; g.font = '800 ' + (h * 0.14) + 'px Tiro Bangla, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s.sign, x, y - h * 0.7); }
     }
   }
 
@@ -328,7 +330,7 @@
     for (var k = -3; k <= 3; k++) circle(k * u * 0.09, -u * 0.215, u * 0.03, k % 2 ? '#ffd23f' : '#fff');
     // number plate
     rect(-u * 0.12, -u * 0.18, u * 0.24, u * 0.09, '#fff', u * 0.015);
-    g.fillStyle = '#111'; g.font = '800 ' + (u * 0.06) + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('ঢাকা ৭', 0, -u * 0.133);
+    g.fillStyle = '#111'; g.font = '800 ' + (u * 0.06) + 'px Tiro Bangla, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('ঢাকা ৭', 0, -u * 0.133);
     g.restore();
   }
 
@@ -355,7 +357,7 @@
   var AREAS = ['মিরপুর','ধানমন্ডি','মোহাম্মদপুর','ফার্মগেট','শাহবাগ','নিউ মার্কেট','লালবাগ','পুরান ঢাকা','সদরঘাট','মতিঝিল',
     'গুলিস্তান','কমলাপুর','রামপুরা','বাড্ডা','গুলশান','বনানী','মহাখালী','উত্তরা','টঙ্গী','সাভার'];
   var LVL = 1, GOAL = 60;
-  function goalFor(n){ return 40 + n * 20; }
+  function goalFor(n){ return 80 + n * 40; }
   var LV = GameLevels.create({
     id: 'rickshaw-ride', total: AREAS.length, theme: 'city', layout: 'vertical',
     title: '🛺 ঢাকা শহরের ম্যাপ', names: AREAS, avatar: '🛺', chip: 'bl',

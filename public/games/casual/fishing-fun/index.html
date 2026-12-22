@@ -5,9 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#1478b8">
 <title>মাছ শিকার - Fishing Fun</title>
+<link rel="stylesheet" href="../../_shared/tiro-bangla.css" />
+<script>document.fonts && document.fonts.load('16px "Tiro Bangla"', '\u0985');</script>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
-  html,body{margin:0;height:100%;overflow:hidden;background:#0d4f86;font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;color:#fff}
+  html,body{margin:0;height:100%;overflow:hidden;background:#0d4f86;font-family:Tiro Bangla, "Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;color:#fff}
   canvas{display:block;width:100%;height:100%;touch-action:none;cursor:pointer}
   #hud{position:fixed;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;gap:6px;font-weight:900;pointer-events:none}
   .pill{background:rgba(0,0,0,.42);border:0;border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;color:#fff;white-space:nowrap;pointer-events:auto}
@@ -95,7 +97,7 @@
   function isHard(n){ return n % 5 === 0; }
   function config(n){
     var h = isHard(n), k = Math.min(n, 20);
-    return { goal: h ? 120 + k * 8 : 60 + k * 10, time: h ? 55 : 60, speed: h ? 1.45 : 1 + k * 0.02,
+    return { goal: h ? 220 + k * 14 : 110 + k * 18, time: h ? 100 : 110, speed: h ? 1.45 : 1 + k * 0.02,
       sharks: h ? 2 : n < 3 ? 0 : 1, jelly: h ? 3 : n < 2 ? 0 : 1 };
   }
 
@@ -280,7 +282,7 @@
   function drawCreature(f, x, y, angle){
     var k = f.k, r = f.r;
     g.save(); g.translate(x, y); g.rotate(angle || 0);
-    if (k.junk) { g.font = (r * 2) + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.fillText('👢', 0, 0); g.restore(); return; }
+    if (k.junk) { g.font = (r * 2) + 'px Tiro Bangla, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.fillText('👢', 0, 0); g.restore(); return; }
     if (k.sting) {
       for (var i = -2; i <= 2; i++) { g.strokeStyle = 'rgba(235,170,255,.85)'; g.lineWidth = 3; g.beginPath(); g.moveTo(i * r * 0.3, 0); g.quadraticCurveTo(i * r * 0.3 + Math.sin(clock * 4 + i) * 7, r * 0.7, i * r * 0.3, r * 1.4); g.stroke(); }
       g.fillStyle = 'rgba(220,130,255,.85)'; g.beginPath(); g.arc(0, 0, r, Math.PI, 0); g.fill();
@@ -364,7 +366,7 @@
 
     popups.forEach(function(p){
       g.globalAlpha = Math.min(1, p.t * 2);
-      g.font = '900 ' + (22 * U) + 'px "Hind Siliguri","Noto Sans Bengali",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.font = '900 ' + (22 * U) + 'px Tiro Bangla, "Hind Siliguri","Noto Sans Bengali",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
       g.lineWidth = 5; g.lineJoin = 'round'; g.strokeStyle = 'rgba(0,0,0,.5)'; g.strokeText(p.text, p.x, p.y); g.fillStyle = p.color; g.fillText(p.text, p.x, p.y);
     });
     g.globalAlpha = 1;

@@ -107,11 +107,11 @@
   function buildBricks() {
     bricks = [];
     const bw = (W - SIDE * 2 - BRICK_GAP * (COLS - 1)) / COLS;
-    const rows = Math.min(ROWS, 3 + Math.floor(level / 3)), shape = SHAPES[level % SHAPES.length];
+    const rows = Math.min(ROWS, 4 + Math.floor(level / 3)), tough = level >= 1 ? Math.ceil(rows / 2) : 0, shape = SHAPES[level % SHAPES.length];
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < COLS; c++) {
         if (!shape(r, c)) continue;
-        bricks.push({ x: SIDE + c * (bw + BRICK_GAP), y: BRICK_TOP + r * (BRICK_H + BRICK_GAP), w: bw, h: BRICK_H, row: r, alive: true, hit: 0 });
+        bricks.push({ x: SIDE + c * (bw + BRICK_GAP), y: BRICK_TOP + r * (BRICK_H + BRICK_GAP), w: bw, h: BRICK_H, row: r, alive: true, hit: 0, hp: r < tough ? 2 : 1 });
       }
     }
   }
@@ -271,6 +271,8 @@
         ball.vy = ball.y < b.y + b.h / 2 ? -Math.abs(ball.vy) : Math.abs(ball.vy);
       }
 
+      // Tough bricks crack first and break on the second hit.
+      if (b.hp > 1) { b.hp--; b.hit = 1; score += 5; sound.brick(b.row); break; }
       b.alive = false;
       score += ROW_STYLE[b.row].points;
       sound.brick(b.row);
@@ -340,6 +342,7 @@
       ctx.fillStyle = "rgba(255,255,255,0.28)";
       roundRect(b.x + 3, b.y + 3, b.w - 6, 5, 3);
       ctx.fill();
+      if (b.hp > 1) { ctx.strokeStyle = "rgba(255,255,255,0.9)"; ctx.lineWidth = 2.5; roundRect(b.x + 1.5, b.y + 1.5, b.w - 3, b.h - 3, 5); ctx.stroke(); }
     }
 
     // Particles

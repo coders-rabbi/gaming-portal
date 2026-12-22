@@ -34,7 +34,7 @@
       "Tap a letter in the word to take it back.",
       "Stuck? Press 💡 Hint to get the next letter.",
     ],
-    levels: Array.from({ length: 20 }, (_, i) => { const level = i < 7 ? "easy" : i < 14 ? "medium" : "hard"; const extra = i % 7 >= 4 ? "extra" : "exact"; return { level, extra, round: 4 + Math.floor((i % 7) / 1.4), name: { easy: "Short", medium: "Medium", hard: "Long" }[level] + " words" + (extra === "extra" ? " +" : "") }; }),
+    levels: Array.from({ length: 20 }, (_, i) => { const level = i < 7 ? "easy" : i < 14 ? "medium" : "hard"; const extra = i % 7 >= 4 ? "extra" : "exact"; return { level, extra, round: 8 + Math.floor((i % 7) / 1.4) * 2, name: { easy: "Short", medium: "Medium", hard: "Long" }[level] + " words" + (extra === "extra" ? " +" : "") }; }),
     options: [
       { id: "level", label: "Word size", default: "easy", choices: [{ value: "easy", label: "3 letters" }, { value: "medium", label: "4 letters" }, { value: "hard", label: "5–6 letters" }] },
       { id: "extra", label: "Tiles", default: "exact", choices: [{ value: "exact", label: "Just the letters" }, { value: "extra", label: "+ Extra letters" }] },

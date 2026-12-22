@@ -48,7 +48,7 @@
       "Some pairs are different but go together, like 3 and ●●●.",
       "Use 👀 Peek once if you get stuck.",
     ],
-    levels: Array.from({ length: 20 }, (_, i) => { const k = Object.keys(THEMES)[i % 5]; const p = Math.min(10, 3 + Math.floor(i / 2)); return { theme: k, size: "small", pairs: p, name: p + " pairs" }; }),
+    levels: Array.from({ length: 20 }, (_, i) => { const k = Object.keys(THEMES)[i % 5]; const p = Math.min(10, 5 + Math.floor(i / 2)); return { theme: k, size: "small", pairs: p, name: p + " pairs" }; }),
     options: [
       { id: "theme", label: "Cards", default: "numbers", choices: Object.entries(THEMES).map(([k, v]) => ({ value: k, label: v.label })) },
       { id: "size", label: "Pairs", default: "small", choices: [{ value: "small", label: "6 pairs" }, { value: "medium", label: "8 pairs" }, { value: "large", label: "10 pairs" }] },

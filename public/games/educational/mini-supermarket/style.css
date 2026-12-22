@@ -34,7 +34,7 @@
 .belt .it { background: #fff; border-radius: 12px; padding: 2px 8px; display: flex; flex-direction: column; align-items: center; font-size: 26px; transition: opacity .3s, transform .3s; }
 .belt .it small { font-size: 12px; font-weight: 900; }
 .belt .it.scan { opacity: .5; transform: scale(.9); outline: 3px solid #22c55e; }
-.till { background: #0f172a; color: #4ade80; border-radius: 14px; padding: 6px 14px; text-align: center; font-family: ui-monospace, Menlo, monospace; }
+.till { background: #0f172a; color: #4ade80; border-radius: 14px; padding: 6px 14px; text-align: center; font-family: Tiro Bangla, ui-monospace, Menlo, monospace; }
 .till span { display: block; font-size: 12px; color: #94a3b8; }
 .till b { font-size: 30px; }
 .pay { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; align-items: center; overflow: auto; }

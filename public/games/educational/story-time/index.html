@@ -5,9 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#7c5cd6">
 <title>ছবি দেখে গল্প বলি - Story Time</title>
+<link rel="stylesheet" href="../../_shared/tiro-bangla.css" />
+<script>document.fonts && document.fonts.load('16px "Tiro Bangla"', '\u0985');</script>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;height:100%;overflow:hidden;font-family:"Hind Siliguri","Noto Sans Bengali","Nirmala UI",system-ui,sans-serif;color:#2f2450;background:linear-gradient(160deg,#fff1d6,#e8e2ff 55%,#d9f2ff)}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:Tiro Bangla, "Hind Siliguri","Noto Sans Bengali","Nirmala UI",system-ui,sans-serif;color:#2f2450;background:linear-gradient(160deg,#fff1d6,#e8e2ff 55%,#d9f2ff)}
   button{font-family:inherit;cursor:pointer;-webkit-user-select:none;user-select:none}
   button:focus-visible,textarea:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
   #app{height:100%;height:100dvh;max-width:1000px;margin:0 auto;display:flex;flex-direction:column;gap:8px;padding:8px}
@@ -46,7 +48,7 @@
   #chips{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}
   #chips button{border:0;border-radius:999px;padding:4px 10px;font-size:13.5px;font-weight:700;background:#eee9fb;color:#3d2d70}
   #chips button.word{background:#ffe9a8;color:#5c3d00}
-  #text{width:100%;flex:1 0 76px;min-height:76px;resize:none;border:3px solid #e4defa;border-radius:14px;padding:8px 10px;font:600 16px/1.6 "Hind Siliguri","Noto Sans Bengali","Nirmala UI",system-ui,sans-serif;color:#2f2450}
+  #text{width:100%;flex:1 0 76px;min-height:76px;resize:none;border:3px solid #e4defa;border-radius:14px;padding:8px 10px;font:600 16px/1.6 Tiro Bangla, "Hind Siliguri","Noto Sans Bengali","Nirmala UI",system-ui,sans-serif;color:#2f2450}
   #count{font-weight:700;font-size:13px;text-align:center}
 
   .done{border:0;border-radius:14px;padding:9px 22px;font-weight:800;font-size:16px;color:#fff;background:#22a06b;box-shadow:0 4px 0 #157049}
@@ -184,8 +186,8 @@
   }
 
   // longer stories on later levels; every 5th level is a hard one
-  function needSentences(n) { return Math.round(2 + 3 * (n - 1) / 19) + (n % 5 === 0 ? 1 : 0); }
-  function needSeconds(n) { return Math.round(10 + 25 * (n - 1) / 19) + (n % 5 === 0 ? 10 : 0); }
+  function needSentences(n) { return Math.round(4 + 5 * (n - 1) / 19) + (n % 5 === 0 ? 1 : 0); }
+  function needSeconds(n) { return Math.round(20 + 45 * (n - 1) / 19) + (n % 5 === 0 ? 10 : 0); }
 
   var level = 0;            // 0 = free play
   var cards = [];

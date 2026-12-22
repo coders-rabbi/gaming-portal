@@ -29,7 +29,7 @@ const Ads = {
     frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox');
     frame.srcdoc =
       '<!DOCTYPE html><html><head><meta charset="utf-8"><base target="_blank">' +
-      '<style>body{margin:0;overflow:hidden;font-family:sans-serif}' +
+      '<style>body{margin:0;overflow:hidden;font-family:Tiro Bangla, sans-serif}' +
       '.wait{position:absolute;inset:0;z-index:-1;padding-top:40px;text-align:center;color:#666}</style></head><body>' +
       '<div class="wait">বিজ্ঞাপন লোড হচ্ছে...</div>' +
       `<script async data-cfasync="false" src="${ADS.src}${ADS.key}"><\/script>` +

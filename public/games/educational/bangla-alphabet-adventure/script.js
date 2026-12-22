@@ -85,7 +85,7 @@
       '<b>Play</b>: find the missing letter, the matching picture, or what comes next.',
       '<span class="bn">স্বরবর্ণ</span> = vowels · <span class="bn">ব্যঞ্জনবর্ণ</span> = consonants',
     ],
-    levels: Array.from({ length: 18 }, (_, i) => { const set = i < 6 ? "vowels" : i < 12 ? "consonants" : "all"; const mode = i % 6 === 0 ? "learn" : "play"; return { mode, set, round: 5 + (i % 6) + (i >= 12 ? 2 : 0), name: (mode === "learn" ? "Learn " : "Play ") + { vowels: "vowels", consonants: "consonants", all: "all letters" }[set] }; }),
+    levels: Array.from({ length: 18 }, (_, i) => { const set = i < 6 ? "vowels" : i < 12 ? "consonants" : "all"; const mode = i % 6 === 0 ? "learn" : "play"; return { mode, set, round: Math.min(18, 10 + (i % 6) * 2 + (i >= 12 ? 2 : 0)), name: (mode === "learn" ? "Learn " : "Play ") + { vowels: "vowels", consonants: "consonants", all: "all letters" }[set] }; }),
     options: [
       { id: "mode", label: "Mode", default: "play", choices: [{ value: "learn", label: "📖 Learn" }, { value: "play", label: "🎯 Play" }] },
       { id: "set", label: "Letters", default: "vowels", choices: [{ value: "vowels", label: '<span class="bn">স্বরবর্ণ</span>' }, { value: "consonants", label: '<span class="bn">ব্যঞ্জনবর্ণ</span>' }, { value: "all", label: '<span class="bn">সব</span> All' }] },

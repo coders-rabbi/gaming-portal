@@ -14,7 +14,7 @@
   --green: #48c78e;
   --navy: #172554;
 
-  --kit-font: "Plus Jakarta Sans", "Outfit", "Segoe UI", system-ui, sans-serif;
+  --kit-font: "Tiro Bangla", "Plus Jakarta Sans", "Outfit", "Segoe UI", system-ui, sans-serif;
   --kit-accent: var(--yellow);
   --kit-accent-2: var(--link);
   --kit-ink: var(--ink);
@@ -42,7 +42,7 @@
 /* ── Shell ── */
 .kit-bar { background: var(--surface); border-bottom: 1px solid var(--line); }
 .kit-title, .kit-stat { background: var(--soft); border: 1px solid var(--line); box-shadow: none; }
-.kit-title-text, .kit-card h1, .kit-card h2, .kit-map-title { font-family: "Outfit", "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif; }
+.kit-title-text, .kit-card h1, .kit-card h2, .kit-map-title { font-family: Tiro Bangla, "Outfit", "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif; }
 .kit-stat[data-id="_lv"] { background: var(--yellow); border-color: var(--yellow); color: var(--navy); }
 .kit-stat[data-id="_lv"] .kit-stat-label, .kit-stat[data-id="_lv"] .kit-stat-ico { color: var(--navy); }
 .kit-stat-ico { color: var(--yellow); }
@@ -89,7 +89,7 @@
 
 /* ── Play area ── */
 .eco { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 8px; padding: 8px 12px 10px; }
-.q { margin: 0; text-align: center; font-family: "Outfit", "Segoe UI", system-ui, sans-serif; font-weight: 800; font-size: clamp(17px, 3.4vw, 24px); color: var(--ink); }
+.q { margin: 0; text-align: center; font-family: Tiro Bangla, "Outfit", "Segoe UI", system-ui, sans-serif; font-weight: 800; font-size: clamp(17px, 3.4vw, 24px); color: var(--ink); }
 .play { flex: 1; min-height: 0; position: relative; }
 .note { margin: 0; text-align: center; font-size: 13px; font-weight: 600; color: var(--subtle); }
 

@@ -2,7 +2,7 @@
   --kit-accent: #7c3aed;
   --kit-accent-2: #06b6d4;
   --kit-bg: linear-gradient(160deg, #ede9fe, #cffafe);
-  --kit-bn: "Noto Sans Bengali", "Hind Siliguri", "Nirmala UI", "Vrinda", "Kohinoor Bangla", sans-serif;
+  --kit-bn: "Tiro Bangla", "Noto Sans Bengali", "Hind Siliguri", "Nirmala UI", "Vrinda", "Kohinoor Bangla", sans-serif;
 }
 
 .mg { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 4px 12px 12px; }

@@ -29,7 +29,7 @@
       "<b>ABC order</b>: tap the letters in alphabet order.",
       "Press 🔈 to hear the question again.",
     ],
-    levels: Array.from({ length: 18 }, (_, i) => { const mode = ["letters", "sounds", "order"][i % 3]; const range = i < 6 ? "a-m" : i < 12 ? "n-z" : "all"; return { mode, range, round: 6 + Math.floor(i / 3), name: { letters: "Letters", sounds: "Sounds", order: "ABC order" }[mode] + " " + range.toUpperCase() }; }),
+    levels: Array.from({ length: 18 }, (_, i) => { const mode = ["letters", "sounds", "order"][i % 3]; const range = i < 6 ? "a-m" : i < 12 ? "n-z" : "all"; return { mode, range, round: Math.min(20, 12 + Math.floor(i / 3) * 2), name: { letters: "Letters", sounds: "Sounds", order: "ABC order" }[mode] + " " + range.toUpperCase() }; }),
     options: [
       { id: "mode", label: "Safari", default: "letters", choices: [{ value: "letters", label: "🔠 Letters" }, { value: "sounds", label: "🗣️ Sounds" }, { value: "order", label: "🔢 ABC order" }] },
       { id: "range", label: "Letters", default: "all", choices: [{ value: "a-m", label: "A–M" }, { value: "n-z", label: "N–Z" }, { value: "all", label: "A–Z" }] },

@@ -4,10 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>বিজ্ঞান ল্যাব — এক্সপেরিমেন্ট গেম</title>
+<link rel="stylesheet" href="../../_shared/tiro-bangla.css" />
+<script>document.fonts && document.fonts.load('16px "Tiro Bangla"', '\u0985');</script>
 <style>
   :root { --bg:#101830; --card:#1b2547; --line:#2f3d6e; --text:#eef2ff; --muted:#a9b4da; --accent:#ffd166; --good:#5ee0a0; --bad:#ff7b7b; }
   * { box-sizing:border-box; margin:0; padding:0; }
-  body { font-family:"Hind Siliguri","Noto Sans Bengali","Nirmala UI",system-ui,sans-serif; background:radial-gradient(circle at top,#26356b,var(--bg) 70%); color:var(--text); min-height:100vh; padding:16px; line-height:1.5; }
+  body { font-family:Tiro Bangla, "Hind Siliguri","Noto Sans Bengali","Nirmala UI",system-ui,sans-serif; background:radial-gradient(circle at top,#26356b,var(--bg) 70%); color:var(--text); min-height:100vh; padding:16px; line-height:1.5; }
   header { max-width:1100px; margin:0 auto 14px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
   h1 { font-size:1.5rem; }
   .stats { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
@@ -35,7 +37,7 @@
   @keyframes pop { from { transform:scale(.94); opacity:0; } }
   #result h3 { color:var(--good); }
   #result.warn h3 { color:var(--bad); }
-  .eq { margin:6px 0; padding:6px 10px; background:#0d1430; border-radius:8px; font-family:Consolas,monospace,"Nirmala UI"; font-size:.9rem; overflow-wrap:anywhere; }
+  .eq { margin:6px 0; padding:6px 10px; background:#0d1430; border-radius:8px; font-family:Tiro Bangla, Consolas,monospace,"Nirmala UI"; font-size:.9rem; overflow-wrap:anywhere; }
   #quiz { margin-top:10px; border-top:1px dashed var(--line); padding-top:10px; }
   #quiz p { font-weight:600; margin-bottom:6px; }
   #quiz button { display:block; width:100%; text-align:left; margin-bottom:6px; }
@@ -545,7 +547,7 @@ function draw(dt, now) {
 
   // label for the substance that was made
   const made = [madeCO2(beaker) && "CO₂", madeH2O(beaker) && "H₂O", madeH2SO4(beaker) && "H₂SO₄"].filter(Boolean);
-  if (made.length) { ctx.fillStyle = "#ffd166"; ctx.font = "bold 24px sans-serif"; ctx.textAlign = "center"; ctx.fillText("✨ " + made.join(" + ") + " ✨", 260, 40); }
+  if (made.length) { ctx.fillStyle = "#ffd166"; ctx.font = "bold 24px Tiro Bangla, sans-serif"; ctx.textAlign = "center"; ctx.fillText("✨ " + made.join(" + ") + " ✨", 260, 40); }
 
   // glass
   ctx.strokeStyle = "#cfe0ff"; ctx.lineWidth = 4;

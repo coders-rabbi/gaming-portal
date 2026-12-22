@@ -5,9 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f766e">
 <title>কী বদলাল? - What Changed</title>
+<link rel="stylesheet" href="../../_shared/tiro-bangla.css" />
+<script>document.fonts && document.fonts.load('16px "Tiro Bangla"', '\u0985');</script>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
-  html,body{margin:0;height:100%;overflow:hidden;font-family:"Hind Siliguri","Noto Sans Bengali","Nirmala UI",system-ui,sans-serif;color:#0f3d39;background:linear-gradient(170deg,#c9f4ec,#e8fbf7 60%,#fff4d6)}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:Tiro Bangla, "Hind Siliguri","Noto Sans Bengali","Nirmala UI",system-ui,sans-serif;color:#0f3d39;background:linear-gradient(170deg,#c9f4ec,#e8fbf7 60%,#fff4d6)}
   button{font-family:inherit;cursor:pointer;touch-action:manipulation}
   button:focus-visible{outline:4px solid #2563eb;outline-offset:-4px}
   [hidden]{display:none!important}
@@ -196,7 +198,7 @@
   /* ================================================================ game */
   var $ = function (id) { return document.getElementById(id); };
   var bn = GameLevels.bn;
-  var ROUNDS = 3, SHOW_MS = 5000, PEEK_MS = 2000;
+  var ROUNDS = 6, SHOW_MS = 5000, PEEK_MS = 2000;
 
   var level = 1, round = 1, hearts = 3, mistakes = 0, puzzle = null, cols = 4;
   var found = [], phase = 'ready', timers = [], ticker = 0, peeked = false;
@@ -390,7 +392,7 @@
       return;
     }
     later(function () {
-      var stars = mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1;
+      var stars = mistakes === 0 ? 3 : mistakes <= 4 ? 2 : 1;
       LV.win(stars, mistakes ? 'ভুল বা আবার দেখা: ' + bn(mistakes) + ' বার' : 'দারুণ স্মৃতিশক্তি! 👏');
     }, 900);
   }

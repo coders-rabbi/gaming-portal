@@ -4,9 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Pizza Fraction Chef — পিৎজা শেফ</title>
+<link rel="stylesheet" href="../../_shared/tiro-bangla.css" />
+<script>document.fonts && document.fonts.load('16px "Tiro Bangla"', '\u0985');</script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { width: 100%; height: 100%; overflow: hidden; background: #7c2d12; font-family: "Nunito", "Hind Siliguri", "Segoe UI", system-ui, sans-serif; color: #3b1d0f; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #7c2d12; font-family: Tiro Bangla, "Nunito", "Hind Siliguri", "Segoe UI", system-ui, sans-serif; color: #3b1d0f; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
   #app { position: fixed; inset: 0; display: flex; flex-direction: column; }
   #stage { position: relative; flex: 1 1 auto; min-height: 0; }
   canvas { display: block; width: 100%; height: 100%; }
@@ -89,7 +91,7 @@
   function cfg(lv) {
     var c = {
       cuts: lv <= 5 ? [2, 4] : lv <= 10 ? [2, 3, 4, 6] : [2, 3, 4, 6, 8],
-      customers: isRush(lv) ? 5 : 3 + Math.floor(lv / 8),
+      customers: isRush(lv) ? 10 : 6 + Math.floor(lv / 8) * 2,
       patience: (isRush(lv) ? 34 : 48) - lv * 0.6,
       tops: lv <= 10 ? 1 : lv <= 20 ? 2 : 3
     };
@@ -317,7 +319,7 @@
     ctx.fillStyle = 'rgba(234,88,12,.08)'; for (var y = 0; y < H * 0.42; y += 28) for (var x = (y / 28) % 2 ? 14 : 0; x < W; x += 28) ctx.fillRect(x, y, 14, 14);
     // menu boards + lamps
     
-    ctx.fillStyle = '#fff'; ctx.font = '900 13px Nunito, system-ui'; ctx.textAlign = 'center';
+    ctx.fillStyle = '#fff'; ctx.font = '900 13px Tiro Bangla, Nunito, system-ui'; ctx.textAlign = 'center';
     
     // customer
     if (cust) {
@@ -363,11 +365,11 @@
       ctx.strokeStyle = '#fef3c7'; ctx.lineWidth = 4; ctx.lineCap = 'round';
       for (i = 0; i < slices; i++) { var a = -Math.PI / 2 + i * step; ctx.beginPath(); ctx.moveTo(g.x, g.y); ctx.lineTo(g.x + Math.cos(a) * g.r * cl, g.y + Math.sin(a) * g.r * cl); ctx.stroke(); }
       // slice counters around the board
-      ctx.font = '900 ' + Math.round(Math.max(11, g.r * 0.11)) + 'px Nunito, system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '900 ' + Math.round(Math.max(11, g.r * 0.11)) + 'px Tiro Bangla, Nunito, system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       for (i = 0; i < slices; i++) { var am = -Math.PI / 2 + (i + 0.5) * step; ctx.fillStyle = 'rgba(120,53,15,.85)'; ctx.fillText(i + 1, g.x + Math.cos(am) * g.r * 1.08, g.y + Math.sin(am) * g.r * 1.08); }
     } else {
-      ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.font = '900 ' + Math.round(g.r * 0.14) + 'px Nunito, system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText('✂️ Cut me first!', g.x, g.y - g.r * 0.08); ctx.font = '800 ' + Math.round(g.r * 0.11) + 'px "Hind Siliguri", system-ui'; ctx.fillText('আগে কাটো', g.x, g.y + g.r * 0.12);
+      ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.font = '900 ' + Math.round(g.r * 0.14) + 'px Tiro Bangla, Nunito, system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('✂️ Cut me first!', g.x, g.y - g.r * 0.08); ctx.font = '800 ' + Math.round(g.r * 0.11) + 'px Tiro Bangla, "Hind Siliguri", system-ui'; ctx.fillText('আগে কাটো', g.x, g.y + g.r * 0.12);
     }
   }
   function topping(t, g, a0, a1, seed) {

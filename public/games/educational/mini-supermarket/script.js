@@ -190,7 +190,7 @@
       "At the checkout, drag money onto the tray and press <b>Pay</b>.",
       "On Medium and Hard, work out your <b>change</b> too!",
     ],
-    levels: Array.from({ length: 18 }, (_, i) => { const lvl = ["easy", "medium", "hard"][Math.floor(i / 6)], k = i % 6, base = LEVELS_BASE[lvl]; return { level: lvl, tune: { items: base.items - 1 + Math.floor(k / 2), trips: k < 3 ? 2 : 3 }, name: ["Corner shop", "Market", "Superstore"][Math.floor(i / 6)] + " " + (k + 1) }; }),
+    levels: Array.from({ length: 18 }, (_, i) => { const lvl = ["easy", "medium", "hard"][Math.floor(i / 6)], k = i % 6, base = LEVELS_BASE[lvl]; return { level: lvl, tune: { items: base.items - 1 + Math.floor(k / 2), trips: k < 3 ? 4 : 5 }, name: ["Corner shop", "Market", "Superstore"][Math.floor(i / 6)] + " " + (k + 1) }; }),
     options: [{ id: "level", label: "Level", default: "easy", choices: [{ value: "easy", label: "🐣 Easy" }, { value: "medium", label: "🛍️ Medium" }, { value: "hard", label: "💰 Hard" }] }],
     hud: [{ id: "trip", label: "Trip", icon: "🛒", value: "-" }, { id: "stars", label: "Perfect", icon: "⭐", value: 0 }],
     onStart(opts) {

@@ -129,8 +129,8 @@
       if (it.stuck) continue;
       const wob = it.wob > 0 ? Math.sin(it.wob * 40) * 4 : 0;
       ctx.fillStyle = "rgba(0,0,0,.18)"; ctx.beginPath(); ctx.ellipse(it.x, it.y + 28, 30, 8, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#000"; ctx.font = "50px serif"; ctx.fillText(it.o.e, it.x + wob, it.y);
-      ctx.font = "800 14px sans-serif"; ctx.fillStyle = "#fff7ed"; ctx.fillText(it.o.name, it.x, it.y + 44);
+      ctx.fillStyle = "#000"; ctx.font = "50px Tiro Bangla, serif"; ctx.fillText(it.o.e, it.x + wob, it.y);
+      ctx.font = "800 14px Tiro Bangla, sans-serif"; ctx.fillStyle = "#fff7ed"; ctx.fillText(it.o.name, it.x, it.y + 44);
     }
     // Magnet (horseshoe)
     ctx.save(); ctx.translate(mag.x, mag.y);
@@ -140,11 +140,11 @@
     ctx.strokeStyle = "#dc2626"; ctx.beginPath(); ctx.moveTo(-30, 0); ctx.lineTo(-30, 24); ctx.stroke();
     ctx.strokeStyle = "#2563eb"; ctx.beginPath(); ctx.moveTo(30, 0); ctx.lineTo(30, 24); ctx.stroke();
     ctx.fillStyle = "#e5e7eb"; ctx.fillRect(-43, 24, 26, 12); ctx.fillRect(17, 24, 26, 12);
-    ctx.fillStyle = "#fff"; ctx.font = "900 14px sans-serif"; ctx.fillText("N", -30, 12); ctx.fillText("S", 30, 12);
+    ctx.fillStyle = "#fff"; ctx.font = "900 14px Tiro Bangla, sans-serif"; ctx.fillText("N", -30, 12); ctx.fillText("S", 30, 12);
     ctx.restore();
     ctx.fillStyle = "#000";
-    for (const it of items) if (it.stuck) { ctx.font = "34px serif"; ctx.fillText(it.o.e, it.x, it.y); }
-    if (sweepOn && !dragging && game.time < 3) { ctx.fillStyle = "#fff"; ctx.font = "800 18px sans-serif"; ctx.fillText("👆 Drag me!", mag.x, mag.y - 56); }
+    for (const it of items) if (it.stuck) { ctx.font = "34px Tiro Bangla, serif"; ctx.fillText(it.o.e, it.x, it.y); }
+    if (sweepOn && !dragging && game.time < 3) { ctx.fillStyle = "#fff"; ctx.font = "800 18px Tiro Bangla, sans-serif"; ctx.fillText("👆 Drag me!", mag.x, mag.y - 56); }
   }
 
   // ─────────── Sort ───────────
@@ -262,7 +262,7 @@
       "<b>Sort</b>: put each object in the right box.",
       "<b>Poles</b>: guess if two magnets will pull together or push apart.",
     ],
-    levels: [["sweep"],["sort"],["poles"],["sweep","sort"],["sort","poles"],["poles","sweep"],["sweep","sort","poles"],["sort","poles","sweep"],["poles","sort","sweep"],["sweep","sort","poles","sweep"],["sort","poles","sort","poles"],["sweep","poles","sort","poles"],["sweep","sort","poles","sweep","sort"],["poles","sweep","sort","poles","sort"],["sweep","sort","poles","sweep","sort","poles"],["poles","sort","sweep","poles","sort","sweep"]].map((list) => ({ list, len: "explorer", name: list.length + (list.length > 1 ? " missions" : " mission") })),
+    levels: [["sweep"],["sort"],["poles"],["sweep","sort"],["sort","poles"],["poles","sweep"],["sweep","sort","poles"],["sort","poles","sweep"],["poles","sort","sweep"],["sweep","sort","poles","sweep"],["sort","poles","sort","poles"],["sweep","poles","sort","poles"],["sweep","sort","poles","sweep","sort"],["poles","sweep","sort","poles","sort"],["sweep","sort","poles","sweep","sort","poles"],["poles","sort","sweep","poles","sort","sweep"]].map((l) => l.concat(l.slice(1), l.slice(0, 1)).slice(0, 8)).map((list) => ({ list, len: "explorer", name: list.length + (list.length > 1 ? " missions" : " mission") })),
     options: [{ id: "len", label: "Missions", default: "junior", choices: [{ value: "junior", label: "🌱 Junior (4)" }, { value: "explorer", label: "🚀 Explorer (6)" }] }],
     hud: [{ id: "mission", label: "Mission", icon: "🎯", value: "-" }, { id: "left", label: "To do", icon: "🧲", value: 0 }, { id: "stars", label: "Stars", icon: "⭐", value: 0 }],
     onStart(opts) {

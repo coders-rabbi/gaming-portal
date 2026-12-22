@@ -6,11 +6,13 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#0e131b">
   <title>হেলিকপ্টার গেইম</title>
+  <link rel="stylesheet" href="../../_shared/tiro-bangla.css" />
+  <script>document.fonts && document.fonts.load('16px "Tiro Bangla"', '\u0985');</script>
   <style>
 :root{--bg:#eef1f5;--fg:#16202e;--muted:#5a6678;--accent:#ffb43a}
 @media (prefers-color-scheme:dark){:root{--bg:#0e131b;--fg:#e8edf4;--muted:#8d9bb0}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--fg);font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;min-height:100vh;display:flex;justify-content:center;padding:16px}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Tiro Bangla, "Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;min-height:100vh;display:flex;justify-content:center;padding:16px}
 .stage{width:100%;max-width:800px;display:flex;flex-direction:column;gap:10px}
 h1{margin:0;font-size:1.4rem}
 .hud{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -102,7 +104,7 @@ const SEG = 10;           // টানেলের প্রতিটি অং�
 const HX = 120;           // হেলিকপ্টারের স্থির X অবস্থান
 let TARGET = 999;         // এই স্কোরে লেভেল শেষ (লেভেল অনুযায়ী বদলায়)
 const LEVELS = 20;
-const targetFor = (n) => 400 + n * 30;
+const targetFor = (n) => 800 + n * 60;
 
 const COLORS = {
   sky: "#1b2a41", wall: "#3b5878", block: "#d9503f",
@@ -561,7 +563,7 @@ class Game {
     this.frame++;
     this.heli.update(keys, this.frame);
     setEngine(keys.boost, this.heli.vy);
-    const speed = (cfg.speed + this.score / 400) * (keys.boost ? 1.8 : 1);
+    const speed = (cfg.speed + this.score / 800) * (keys.boost ? 1.8 : 1);
     this.travel += speed;
     this.tunnel.advance(speed, Math.max(cfg.minGap, 300 - this.score / 5));
     this.blocks.update(speed, this.tunnel, cfg.blockSpacing);

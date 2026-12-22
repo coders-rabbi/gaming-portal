@@ -40,7 +40,7 @@
   };
 
   var CSS = '' +
-    '.gl-ov{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;font-family:"Hind Siliguri","Noto Sans Bengali","Segoe UI",system-ui,sans-serif;color:#fff;-webkit-user-select:none;user-select:none;touch-action:manipulation}' +
+    '.gl-ov{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;font-family:"Tiro Bangla","Hind Siliguri","Noto Sans Bengali","Segoe UI",system-ui,sans-serif;color:#fff;-webkit-user-select:none;user-select:none;touch-action:manipulation}' +
     '.gl-ov *{box-sizing:border-box}' +
     '.gl-top{flex:0 0 auto;display:flex;align-items:center;gap:clamp(5px,2vw,10px);padding:clamp(5px,2vmin,10px) clamp(8px,3vw,14px);background:rgba(10,15,40,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:3}' +
     '.gl-top h2{margin:0;font-size:clamp(14px,4.4vmin,22px);font-weight:800;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
@@ -69,7 +69,7 @@
     '.gl-tile{position:relative;aspect-ratio:1;border-radius:18px;border:0;cursor:pointer;color:#fff;font-weight:900;font-size:clamp(18px,6.5vmin,30px);font-family:inherit;box-shadow:0 6px 0 rgba(0,0,0,.22);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:transform .15s}' +
     '.gl-tile:hover{transform:translateY(-3px)}.gl-tile.lock{background:#9aa3b2!important;cursor:not-allowed}' +
     '.gl-tile small{font-size:clamp(10px,3vmin,13px);letter-spacing:-1px}.gl-tile.cur{outline:4px solid #fff;outline-offset:2px}' +
-    '.gl-modal{position:fixed;inset:0;z-index:2147483001;display:flex;overflow:auto;background:rgba(5,10,30,.6);padding:clamp(8px,3vmin,16px);font-family:"Hind Siliguri","Noto Sans Bengali","Segoe UI",system-ui,sans-serif}' +
+    '.gl-modal{position:fixed;inset:0;z-index:2147483001;display:flex;overflow:auto;background:rgba(5,10,30,.6);padding:clamp(8px,3vmin,16px);font-family:"Tiro Bangla","Hind Siliguri","Noto Sans Bengali","Segoe UI",system-ui,sans-serif}' +
     '.gl-card{margin:auto;flex:0 0 auto;background:#fff;color:#1f2547;border-radius:24px;padding:22px 20px 18px;width:min(360px,100%);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35);animation:gl-pop .35s cubic-bezier(.2,1.4,.4,1)}' +
     '@keyframes gl-pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}' +
     '.gl-card h3{margin:0 0 4px;font-size:24px;font-weight:900}.gl-card p{margin:6px 0;font-size:15px;color:#4b5375}' +

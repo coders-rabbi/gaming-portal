@@ -92,10 +92,11 @@
 
   // Difficulty ramps with score.
   let level = 0, tries = 0;
-  const goal = () => 3 + level * 2;
-  const speed = () => Math.min(250, 125 + level * 6 + score * 2.5);
-  const gap = () => Math.max(106, 172 - level * 3.5 - score * 1.2);
-  const LV = window.LvMap({ id: "flappy-bird", title: "Flappy levels", levels: Array.from({ length: 16 }, (_, i) => "Fly " + (3 + i * 2) + " pipes"), onPlay: (i) => { if (i !== level) tries = 0; level = i; tries++; restart(); } });
+  const goal = () => 6 + level * 4;
+  // score counts twice as much per level as before, so it ramps at half the rate
+  const speed = () => Math.min(250, 125 + level * 6 + score * 1.25);
+  const gap = () => Math.max(106, 172 - level * 3.5 - score * 0.6);
+  const LV = window.LvMap({ id: "flappy-bird", title: "Flappy levels", levels: Array.from({ length: 16 }, (_, i) => "Fly " + (6 + i * 4) + " pipes"), onPlay: (i) => { if (i !== level) tries = 0; level = i; tries++; restart(); } });
 
   function spawnPipe(x) {
     const g = gap();
@@ -275,7 +276,7 @@
 
     // Score
     if (state === "playing" || state === "dying" || state === "paused") {
-      ctx.font = "900 44px ui-rounded, system-ui, sans-serif";
+      ctx.font = "900 44px Tiro Bangla, ui-rounded, system-ui, sans-serif";
       ctx.textAlign = "center";
       ctx.lineWidth = 6;
       ctx.strokeStyle = "#2E1065";

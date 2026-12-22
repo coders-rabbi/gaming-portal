@@ -4,9 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Math Rocket Rescue — অঙ্ক রকেট</title>
+<link rel="stylesheet" href="../../_shared/tiro-bangla.css" />
+<script>document.fonts && document.fonts.load('16px "Tiro Bangla"', '\u0985');</script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { width: 100%; height: 100%; overflow: hidden; background: #050816; font-family: "Nunito", "Hind Siliguri", "Segoe UI", system-ui, sans-serif; color: #fff; -webkit-user-select: none; user-select: none; touch-action: none; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #050816; font-family: Tiro Bangla, "Nunito", "Hind Siliguri", "Segoe UI", system-ui, sans-serif; color: #fff; -webkit-user-select: none; user-select: none; touch-action: none; }
   canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
   .hud { position: fixed; top: 0; left: 0; right: 0; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 10px 12px; pointer-events: none; }
   .hud > * { pointer-events: auto; }
@@ -125,7 +127,7 @@
   function world(lv) { return WORLDS[Math.min(2, Math.floor((lv - 1) / 10))]; }
   function isBoss(lv) { return lv % 5 === 0; }
   function cfg(lv) {
-    var c = { opts: lv <= 4 ? 3 : 4, goal: isBoss(lv) ? 10 : 7 + Math.floor(lv / 4), speed: 46 + lv * 2.4 };
+    var c = { opts: lv <= 4 ? 3 : 4, goal: isBoss(lv) ? 20 : 14 + Math.floor(lv / 4) * 2, speed: 46 + lv * 2.4 };
     if (lv <= 5) { c.ops = ['+']; c.max = lv <= 2 ? 10 : 18; c.title = 'Addition • যোগ'; }
     else if (lv <= 10) { c.ops = lv === 10 ? ['+', '-'] : ['-']; c.max = 20; c.title = lv === 10 ? 'Add & Subtract • যোগ-বিয়োগ' : 'Subtraction • বিয়োগ'; }
     else if (lv <= 15) { c.ops = ['+', '-']; c.max = lv <= 12 ? 30 : 50; c.title = 'Bigger numbers • বড় সংখ্যা'; }
@@ -415,7 +417,7 @@
     ctx.globalAlpha = 1;
     floaters.forEach(function (f) {
       ctx.globalAlpha = Math.max(0, f.life);
-      ctx.font = '900 ' + Math.round(26 * S) + 'px Nunito, system-ui, sans-serif'; ctx.textAlign = 'center';
+      ctx.font = '900 ' + Math.round(26 * S) + 'px Tiro Bangla, Nunito, system-ui, sans-serif'; ctx.textAlign = 'center';
       ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.strokeText(f.t, f.x, f.y); ctx.fillStyle = f.c; ctx.fillText(f.t, f.x, f.y);
     });
     ctx.globalAlpha = 1;
@@ -473,7 +475,7 @@
     ctx.restore();
     // number badge (never rotates)
     var fs = Math.round(r.r * (String(r.v).length > 2 ? 0.62 : 0.78));
-    ctx.font = '900 ' + fs + 'px Nunito, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '900 ' + fs + 'px Tiro Bangla, Nunito, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.lineWidth = 6 * S; ctx.strokeStyle = 'rgba(15,10,40,0.85)'; ctx.strokeText(r.v, 0, 2);
     ctx.fillStyle = '#fff'; ctx.fillText(r.v, 0, 2);
     ctx.restore();
@@ -485,7 +487,7 @@
     ctx.shadowColor = '#67e8f9'; ctx.shadowBlur = 25;
     ctx.fillStyle = 'rgba(103,232,249,0.25)'; ctx.beginPath(); ctx.arc(0, 0, 26 * S, 0, 7); ctx.fill();
     ctx.strokeStyle = '#67e8f9'; ctx.lineWidth = 3; ctx.stroke(); ctx.shadowBlur = 0;
-    ctx.font = Math.round(26 * S) + 'px system-ui, "Segoe UI Emoji", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#000';
+    ctx.font = Math.round(26 * S) + 'px Tiro Bangla, system-ui, "Segoe UI Emoji", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#000';
     ctx.fillText(p.type === 'shield' ? '❤️' : p.type === 'slow' ? '🐢' : '💥', 0, 2);
     ctx.restore();
   }

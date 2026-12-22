@@ -289,7 +289,7 @@
       "Make a complete loop from the battery, through the bulb, and back.",
       "This is a pretend circuit. Never play with real plugs or sockets!",
     ],
-    levels: Array.from({ length: 15 }, (_, i) => (i < 8 ? { start: i, count: 1, name: "Circuit " + (i + 1) } : { start: i - 8, count: 2, name: "Circuits " + (i - 7) + "+" + (i - 6) })),
+    levels: Array.from({ length: 15 }, (_, i) => { const lv = i < 7 ? { start: i, count: 2 } : i < 13 ? { start: i - 7, count: 3 } : { start: (i - 13) * 4, count: 4 }; lv.name = "Circuits " + (lv.start + 1) + "–" + (lv.start + lv.count); return lv; }),
     options: [{ id: "start", label: "Start at", default: 0, choices: [{ value: 0, label: "🌱 Level 1" }, { value: 3, label: "🌿 Level 4" }, { value: 6, label: "🌳 Level 7" }] }],
     hud: [{ id: "level", label: "Level", icon: "⚡", value: "-" }, { id: "stars", label: "Lit", icon: "💡", value: 0 }],
     onStart(opts) {

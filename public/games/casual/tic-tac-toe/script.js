@@ -3,7 +3,7 @@
 
   const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
   const PIECES = { cat: ["🐱", "🐶"], fruit: ["🍓", "🍋"], space: ["🚀", "🌟"] };
-  const ROUNDS = 3; // first to win 2, or best of 3 rounds
+  const ROUNDS = 5; // first to win 3, or best of 5 rounds
 
   const $ = (id) => document.getElementById(id);
   const boardEl = $("board"), turnEl = $("turn"), tallyEl = $("tally");
@@ -158,7 +158,7 @@
     drawTally();
     round++;
     starter = 1 - starter;
-    const decided = score[0] >= 2 || score[1] >= 2;
+    const decided = score[0] >= 3 || score[1] >= 3;
     game.after(1800, () => (round >= ROUNDS || decided ? finish() : newRound()));
   }
 

@@ -930,7 +930,7 @@ function update(dt) {
   let shake = 0;
 
   if (S.mode === 'play') {
-    S.cfg = levelConfig(1 + S.dist / 1200);   // যত দূরে যাবে, তত দ্রুত ও কঠিন
+    S.cfg = levelConfig(1 + S.dist / 2400);   // যত দূরে যাবে, তত দ্রুত ও কঠিন
     const c = S.cfg;
     const target = keys.brake ? c.traffic + 45 : keys.gas ? c.max : c.cruise;
     const rate = keys.brake ? 130 : keys.gas ? 60 : 45;

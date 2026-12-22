@@ -5,9 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b1033">
 <title>Magic Sort</title>
+<link rel="stylesheet" href="../../_shared/tiro-bangla.css" />
+<script>document.fonts && document.fonts.load('16px "Tiro Bangla"', '\u0985');</script>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
-  html,body{margin:0;height:100%;overflow:hidden;font-family:"Trebuchet MS",system-ui,sans-serif;color:#fff;
+  html,body{margin:0;height:100%;overflow:hidden;font-family:Tiro Bangla, "Trebuchet MS",system-ui,sans-serif;color:#fff;
     background:radial-gradient(120% 90% at 50% 0%,#24307a 0%,#0b1033 60%,#060824 100%)}
   #app{height:100%;display:flex;flex-direction:column;align-items:center;max-width:560px;margin:0 auto;padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
   header{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:6px}
@@ -102,7 +104,7 @@
   /* ---------- level design: every 5th level is HARD ---------- */
   function isHard(l){ return l % 5 === 0; }
   function config(l){
-    var base = Math.min(3 + Math.floor((l - 1) / 3), 7);       // normal: 3..7 colours
+    var base = Math.min(4 + Math.floor((l - 1) / 3), 9);       // normal: 4..9 colours
     if (isHard(l)) {
       var c = Math.min(base + 3, 12);                          // hard: +3 colours
       return { colors: c, empties: 2, hidden: true, extra: 1 };// mystery layers, only 1 spare bottle

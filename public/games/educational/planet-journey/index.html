@@ -5,9 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0a0a2a">
 <title>গ্রহ ভ্রমণ - Planet Journey</title>
+<link rel="stylesheet" href="../../_shared/tiro-bangla.css" />
+<script>document.fonts && document.fonts.load('16px "Tiro Bangla"', '\u0985');</script>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
-  html,body{margin:0;height:100%;overflow:hidden;background:#07071f;font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;color:#fff}
+  html,body{margin:0;height:100%;overflow:hidden;background:#07071f;font-family:Tiro Bangla, "Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;color:#fff}
   canvas{display:block;width:100%;height:100%;touch-action:none}
   #mute{position:fixed;right:10px;bottom:10px;width:42px;height:42px;border:0;border-radius:50%;font-size:20px;background:rgba(255,255,255,.15);cursor:pointer;z-index:5}
   .screen{position:fixed;inset:0;background:rgba(4,4,22,.76);display:flex;align-items:center;justify-content:center;padding:14px;z-index:10}
@@ -145,7 +147,7 @@
   function newStage(n){
     var i = (n - 1) % PLANETS.length, p = PLANETS[i], d = n - 1, hard = !!p.hard || n % 5 === 0;
     S = { n: n, i: i, d: d, p: p, hard: hard, x: W / 2, y: H * 0.78, shield: 3, fuel: 100, score: 0, quizMiss: false,
-      time: 0, length: (hard ? 26 : 16) + d * 1.1, items: [], nextRock: 1, nextStar: 0.6, nextFuel: 4, inv: 0, shake: 0 };
+      time: 0, length: (hard ? 50 : 32) + d * 2, items: [], nextRock: 1, nextStar: 0.6, nextFuel: 4, inv: 0, shake: 0 };
   }
   function launch(){ mode = 'fly'; $('screen').classList.add('hide'); goalX = goalY = null; sfx.launch(); }
 
@@ -264,7 +266,7 @@
 
   /* ---------- draw ---------- */
   function label(t, x, y, size, align, color){
-    g.font = '800 ' + size + 'px "Hind Siliguri","Noto Sans Bengali",sans-serif'; g.textAlign = align; g.textBaseline = 'middle'; g.fillStyle = color || '#fff'; g.fillText(t, x, y);
+    g.font = '800 ' + size + 'px Tiro Bangla, "Hind Siliguri","Noto Sans Bengali",sans-serif'; g.textAlign = align; g.textBaseline = 'middle'; g.fillStyle = color || '#fff'; g.fillText(t, x, y);
   }
   function rocket(x, y){
     g.save(); g.translate(x, y);

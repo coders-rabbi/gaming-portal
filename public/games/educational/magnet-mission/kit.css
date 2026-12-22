@@ -6,8 +6,8 @@
 *, *::before, *::after { box-sizing: border-box; }
 
 :root {
-  --kit-font: "Baloo 2", "Nunito", "Varela Round", ui-rounded, "SF Pro Rounded", "Segoe UI Rounded", "Arial Rounded MT Bold", "Segoe UI", system-ui, sans-serif;
-  --kit-bn: "Noto Sans Bengali", "Hind Siliguri", "Nirmala UI", "Vrinda", "Kohinoor Bangla", "Bangla Sangam MN", "Shonar Bangla", sans-serif;
+  --kit-font: "Tiro Bangla", "Baloo 2", "Nunito", "Varela Round", ui-rounded, "SF Pro Rounded", "Segoe UI Rounded", "Arial Rounded MT Bold", "Segoe UI", system-ui, sans-serif;
+  --kit-bn: "Tiro Bangla", "Noto Sans Bengali", "Hind Siliguri", "Nirmala UI", "Vrinda", "Kohinoor Bangla", "Bangla Sangam MN", "Shonar Bangla", sans-serif;
   --kit-accent: #7c4dff;
   --kit-accent-2: #ff6ec7;
   --kit-ink: #2b2250;

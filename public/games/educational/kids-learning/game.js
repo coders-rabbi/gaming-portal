@@ -418,7 +418,7 @@ function renderHome() {
 let LVL = 0;
 const levelCfg = (n) => {
   const round = Math.floor((n - 1) / MODES.length);
-  return { mode: MODES[(n - 1) % MODES.length], round, total: 5 + round, offset: round * 2 };
+  return { mode: MODES[(n - 1) % MODES.length], round, total: 10 + round * 2, offset: round * 2 };
 };
 const LV = GameLevels.create({
   id: 'kids-learning', total: 20, theme: 'school', layout: 'horizontal',

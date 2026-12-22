@@ -49,7 +49,7 @@
       { icon: "🌳", x: 62, y: 42, msg: "Trees clean the air. Nothing to fix!" },
     ] },
   ];
-  const SORT_GOAL = 12;
+  const SORT_GOAL = 24;
   const SPEED = { easy: 34, medium: 52, hard: 74 };
 
   const $ = (id) => document.getElementById(id);
@@ -106,7 +106,7 @@
       binsEl.appendChild(el);
     });
     // Every item type at least once before repeats.
-    queue = Kit.shuffle(ITEMS).concat(Kit.shuffle(ITEMS));
+    queue = Kit.shuffle(ITEMS).concat(Kit.shuffle(ITEMS), Kit.shuffle(ITEMS));
     nextItem();
     game.loop(moveItem);
   }

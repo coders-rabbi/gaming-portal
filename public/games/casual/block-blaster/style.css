@@ -12,7 +12,7 @@ html, body {
   overscroll-behavior: none;
 }
 body {
-  font-family: 'Fredoka', system-ui, sans-serif;
+  font-family: Tiro Bangla, 'Fredoka', system-ui, sans-serif;
   background: radial-gradient(circle at 50% 20%, #4b3560 0%, #382745 45%, #251833 100%) fixed;
   -webkit-tap-highlight-color: transparent;
 }

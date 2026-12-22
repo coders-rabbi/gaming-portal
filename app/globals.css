@@ -31,9 +31,9 @@
   --color-kl-pink: #F472B6;
   --color-kl-yellow: #FACC15;
 
-  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-tiro-bangla), var(--font-baloo-da), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-tiro-bangla), var(--font-baloo-da), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-tiro-bangla), var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-space-grotesk), ui-monospace, SFMono-Regular, monospace;
 
   --color-sidebar-ring: var(--sidebar-ring);

@@ -4,10 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>শব্দ গড়ো - Word Game</title>
+<link rel="stylesheet" href="../../_shared/tiro-bangla.css" />
+<script>document.fonts && document.fonts.load('16px "Tiro Bangla"', '\u0985');</script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    font-family: "Hind Siliguri", "Nirmala UI", "Vrinda", system-ui, sans-serif;
+    font-family: Tiro Bangla, "Hind Siliguri", "Nirmala UI", "Vrinda", system-ui, sans-serif;
     background: linear-gradient(160deg, #1e1b4b, #4c1d95);
     min-height: 100vh; color: #fff;
     display: flex; align-items: center; justify-content: center; padding: 16px;
@@ -155,7 +157,7 @@ function show(id) {
 
 /* ---------- levels: short words first, longer words and less time later ---------- */
 let LVW = null;
-const levelCfg = (n) => ({ rounds: 3 + Math.floor(n / 4), seconds: 46 - n });
+const levelCfg = (n) => ({ rounds: Math.min(14, 6 + Math.floor(n / 4) * 2), seconds: 46 - n });
 function levelWords(l, n) {
   const sorted = [...WORDS[l]].sort((a, b) => split(a[0]).length - split(b[0]).length);
   const r = levelCfg(n).rounds, span = Math.min(sorted.length, r + 4);

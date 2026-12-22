@@ -11,8 +11,8 @@
   --kit-accent: #15803d;
   --kit-accent-2: #dc2626;
   --kit-bg: linear-gradient(180deg, #dcfce7, #fef9c3);
-  --kit-bn: "Noto Sans Bengali Local", "Noto Sans Bengali", "Hind Siliguri", "Nirmala UI", "Vrinda", "Kohinoor Bangla", sans-serif;
-  --kit-font: "Noto Sans Bengali Local", "Baloo 2", "Nunito", ui-rounded, "Segoe UI", system-ui, sans-serif;
+  --kit-bn: "Tiro Bangla", "Noto Sans Bengali Local", "Noto Sans Bengali", "Hind Siliguri", "Nirmala UI", "Vrinda", "Kohinoor Bangla", sans-serif;
+  --kit-font: "Tiro Bangla", "Noto Sans Bengali Local", "Baloo 2", "Nunito", ui-rounded, "Segoe UI", system-ui, sans-serif;
 }
 
 .bn { font-family: var(--kit-bn); }

@@ -86,7 +86,7 @@ const saveGame = () => store.set('save:' + state.mode, state.over || state.mode 
 
 /* ---------- Level mode: 20 levels with a target score and stone blocks ---------- */
 const LEVELS = 20;
-const levelTarget = (n) => 120 + n * 55;
+const levelTarget = (n) => 240 + n * 110;
 const levelStones = (n) => (n < 3 ? 0 : Math.min(18, Math.round((n - 2) * 1.1)));
 const levelModeIndex = (n) => (n <= 6 ? 0 : n <= 13 ? 1 : 2);
 const levelPar = (n) => Math.ceil(levelTarget(n) / 11);

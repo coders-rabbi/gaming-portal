@@ -19,7 +19,7 @@
 
   const STYLE = `
     :host { all: initial; }
-    * { box-sizing: border-box; font-family: system-ui, sans-serif; }
+    * { box-sizing: border-box; font-family: "Tiro Bangla", system-ui, sans-serif; }
     .back { position: fixed; inset: 0; z-index: 2147483647; display: flex; align-items: center;
       justify-content: center; padding: 10px; background: rgba(8, 10, 25, .9); }
     .card { display: flex; flex-direction: column; gap: 8px; width: min(440px, 100%); max-height: 100%;

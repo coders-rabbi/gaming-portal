@@ -1,7 +1,7 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { width: 100%; min-height: 100%; }
 body {
-  font-family: "Hind Siliguri", "Noto Sans Bengali", "Nirmala UI", system-ui, sans-serif;
+  font-family: Tiro Bangla, "Hind Siliguri", "Noto Sans Bengali", "Nirmala UI", system-ui, sans-serif;
   color: #1e293b;
   background: linear-gradient(180deg, #bfe9ff 0%, #e0f7ff 45%, #fff7d6 100%);
   min-height: 100vh;
