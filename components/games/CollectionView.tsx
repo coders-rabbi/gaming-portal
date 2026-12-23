@@ -88,7 +88,7 @@ export function CollectionView({
         </div>
       </div>
 
-      <GameGrid games={shown} priorityCount={10} newKeys={newKeys} adAfter={10} showGenre={showGenre} />
+      <GameGrid games={shown} priorityCount={10} newKeys={newKeys} adAfter={10} adType="banner" showGenre={showGenre} />
     </div>
   );
 }

@@ -145,7 +145,9 @@ function findThumbnail(
   }
 
   for (const sub of THUMBNAIL_DIRS) {
-    const entries = sub ? listEntries(path.join(gameDir, sub)) : listEntries(gameDir);
+    // turbopackIgnore: gameDir is always inside public/games, but the tracer cannot
+    // see that through this parameter and would otherwise pull the whole project in.
+    const entries = sub ? listEntries(path.join(/*turbopackIgnore: true*/ gameDir, sub)) : listEntries(gameDir);
     for (const base of THUMBNAIL_NAMES) {
       const match = entries.find((e) => {
         if (!e.isFile()) return false;
