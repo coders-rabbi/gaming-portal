@@ -8,14 +8,17 @@ import { usePortal } from '@/components/portal/PortalProvider';
 
 const RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kl-sky';
 
-/** Compact sticky header: search first, account on the right. */
-export function TopBar() {
+/**
+ * Compact sticky header: search first, account on the right.
+ * showLogo: also show the logo on wide screens (for pages without the sidebar, which holds it there).
+ */
+export function TopBar({ showLogo = false }: { showLogo?: boolean }) {
   const { isLoggedIn, hydrated, wallet, profile } = usePortal();
 
   return (
     <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-page/85 backdrop-blur-xl supports-[backdrop-filter]:bg-page/70">
       <div className="flex h-16 items-center gap-3 px-4 sm:px-6 lg:px-8">
-        <span className="md:hidden shrink-0">
+        <span className={`${showLogo ? '' : 'md:hidden '}shrink-0`}>
           <Logo />
         </span>
 

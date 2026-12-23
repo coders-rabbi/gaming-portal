@@ -15,6 +15,23 @@ export function SiteChrome({ children, footer }: { children: React.ReactNode; fo
   const pathname = usePathname();
   if (pathname === '/admin-login' || pathname === '/admin' || pathname.startsWith('/admin/')) return children;
 
+  // The learner portal has its own menu (Overview, Favorites, ...), so the site's
+  // sidebar and phone tab bar are left out there; the top bar shows the logo instead.
+  if (pathname === '/learner-dashboard' || pathname.startsWith('/learner-dashboard/')) {
+    return (
+      <>
+        <div className="flex min-h-screen flex-col">
+          <TopBar showLogo />
+          <main id="main" className="flex-1 min-w-0">
+            {children}
+          </main>
+          {footer}
+        </div>
+        <PresencePing />
+      </>
+    );
+  }
+
   return (
     <>
       <Sidebar />
