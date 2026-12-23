@@ -480,8 +480,14 @@
     robot.classList.add('win');
     tone([523, 659, 784, 1047]);
     message('🎉 শাবাশ! রোবট পৌঁছে গেছে।');
+    if (!part) {
+      message('🎉 শাবাশ! এবার অংশ ২…');
+      timer = setTimeout(function () { part = 1; mistakesBefore = mistakes; begin(level); }, 1500);
+      return;
+    }
+    mistakes += mistakesBefore;
     timer = setTimeout(function () {
-      var stars = mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1;
+      var stars = mistakes === 0 ? 3 : mistakes <= 3 ? 2 : 1;
       LV.win(stars, mistakes ? 'আবার চেষ্টা বা ইশারা: ' + bn(mistakes) + ' বার' : 'একবারেই ঠিক পথ! 👏');
     }, 1300);
   }
@@ -509,10 +515,19 @@
     return LEVELS[n - 1].loop ? 'ঘর কম! 🔁 দিয়ে ছোট করে লেখো।' : 'রোবটকে 🚩 পতাকায় পৌঁছে দাও।';
   }
 
+  // part 2 of a level: the same map turned round (180°), so every arrow changes
+  var part = 0, mistakesBefore = 0;
+  function turned(l) {
+    return { name: l.name, loop: l.loop, slots: l.slots, map: l.map.slice().reverse().map(function (r) { return r.split('').reverse().join(''); }) };
+  }
   function start(n) {
+    part = 0; mistakesBefore = 0;
+    begin(n);
+  }
+  function begin(n) {
     clearTimeout(timer);
     level = n;
-    var data = LEVELS[n - 1];
+    var data = part ? turned(LEVELS[n - 1]) : LEVELS[n - 1];
     info = parse(data);
     solution = solve(data, data.loop ? MAX_REPEAT : 1);
     slots = slotsFor(data, solution);
@@ -523,12 +538,12 @@
     mistakes = 0;
     active = true;
     $('loop').hidden = !data.loop;
-    $('heading').innerHTML = '🤖 লেভেল ' + bn(n) + '<span class="lbl"> · ' + data.name + '</span>';
+    $('heading').innerHTML = '🤖 লেভেল ' + bn(n) + ' · ' + bn(part + 1) + '/২<span class="lbl"> · ' + data.name + '</span>';
     buildBoard();
     reset();
     renderProgram();
     fit();                 // the panel height may have changed the room for the board
-    message(intro(n));
+    message(part ? '🔄 অংশ ২: একই ম্যাপ উল্টো করে ঘোরানো! নতুন করে পথ খোঁজো।' : intro(n));
     LV.setChip(false);
   }
 
@@ -542,7 +557,7 @@
     delay: 300,
     goal: function (n) {
       var data = LEVELS[n - 1];
-      return data.loop ? '🔁 লুপ ব্যবহার করে রোবটকে পতাকায় পৌঁছাও' : 'তীর সাজিয়ে রোবটকে পতাকায় পৌঁছাও';
+      return (data.loop ? '🔁 লুপ ব্যবহার করে রোবটকে পতাকায় পৌঁছাও' : 'তীর সাজিয়ে রোবটকে পতাকায় পৌঁছাও') + ' · ২টা ম্যাপ (সোজা + 🔄 উল্টো)';
     },
     onPlay: start,
     onClose: function () {}

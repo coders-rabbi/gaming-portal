@@ -171,8 +171,15 @@
   var bot = null, running = false, steps = [], stepI = 0, stepT = 0, runs = 0, hintsUsed = 0;
   var parts = [], time = 0, totalGems = 0, gotGems = 0, done = false;
 
+  // the same puzzle seen in a mirror: the map flips left-right, so every ↺ becomes ↻
+  function mirror(l) {
+    var sw = function (s) { return s && s.replace(/[LR]/g, function (c) { return c === 'L' ? 'R' : 'L'; }); };
+    var m = l.m.map(function (r) { return r.split('').reverse().map(function (c) { return c === '>' ? '<' : c === '<' ? '>' : c; }).join(''); });
+    return { m: m, max: l.max, rep: l.rep, f1: l.f1, sol: sw(l.sol), fsol: sw(l.fsol) };
+  }
+  var part = 0, runsBefore = 0, hintsBefore = 0;
   function parseLevel(n) {
-    L = LEVELS[n - 1]; grid = []; gh = L.m.length; gw = L.m[0].length; totalGems = 0;
+    L = part ? mirror(LEVELS[n - 1]) : LEVELS[n - 1]; grid = []; gh = L.m.length; gw = L.m[0].length; totalGems = 0;
     for (var y = 0; y < gh; y++) {
       grid.push([]);
       for (var x = 0; x < gw; x++) {
@@ -191,7 +198,12 @@
     hud(); renderProg();
   }
 
+  var partTok = 0;
   function startLevel(n) {
+    part = 0; runsBefore = 0; hintsBefore = 0; partTok++;
+    beginPart(n);
+  }
+  function beginPart(n) {
     level = n; parseLevel(n);
     prog = { main: [], f1: [] }; activeRow = 'main'; runs = 0; hintsUsed = 0;
     $('title').classList.add('hide');
@@ -205,12 +217,13 @@
       n === 21 ? 'New! Get the 🔑 key to open the 🚪 door • চাবি নিয়ে দরজা খোলো' :
       n === 9 ? 'New! 🌀 Teleporters zap you across • টেলিপোর্টার তোমাকে অন্য পাশে নেয়' :
       'Use at most ' + L.max + ' blocks in MAIN • সর্বোচ্চ ' + L.max + 'টি ব্লক';
+    if (part) intro = '🪞 Part 2: the mirror puzzle! ↺ and ↻ swap • অংশ ২: আয়নার উল্টো ধাঁধা!';
     say(intro);
   }
 
   function say(t) { $('msg').textContent = t; }
   function hud() {
-    $('lvl').textContent = 'Level ' + level + '/' + TOTAL;
+    $('lvl').textContent = 'Level ' + level + '/' + TOTAL + ' · ' + (part + 1) + '/2';
     $('gems').textContent = '💎 ' + gotGems + '/' + totalGems + (bot && bot.keys ? '  🔑' + bot.keys : '');
   }
 
@@ -318,7 +331,15 @@
 
   function win() {
     done = true; sfx.win(); confetti();
-    var stars = runs <= 1 ? 3 : runs <= 3 ? 2 : 1;
+    if (!part) {
+      part = 1; runsBefore = runs; hintsBefore = hintsUsed;
+      say('Great! Now the mirror puzzle… • দারুণ! এবার আয়নার উল্টো ধাঁধা…');
+      var lv = level, tok = ++partTok;
+      setTimeout(function () { if (tok === partTok) beginPart(lv); }, 1500);
+      return;
+    }
+    runs += runsBefore; hintsUsed += hintsBefore;
+    var stars = runs <= 2 ? 3 : runs <= 5 ? 2 : 1;
     if (hintsUsed) stars = Math.min(stars, 2);
     var used = prog.main.length + prog.f1.length;
     say('All gems collected! • সব হীরা পাওয়া গেছে! 🎉');
@@ -519,7 +540,7 @@
     goal: function (n) {
       var l = LEVELS[n - 1];
       var what = n <= 10 ? 'Steps & turns • ধাপ আর মোড়' : n <= 15 ? '🔁 Loops • লুপ' : n <= 20 ? '⭐ Functions • ফাংশন' : n <= 25 ? '🔑 Keys & doors • চাবি আর দরজা' : '🏆 Master coder • মাস্টার';
-      return what + ' · max ' + l.max + ' blocks • সর্বোচ্চ ' + l.max + ' ব্লক';
+      return what + ' · 2 puzzles (normal + 🪞 mirror) • ২টা ধাঁধা (সাধারণ + 🪞 আয়না) · max ' + l.max + ' blocks';
     },
     onPlay: function (n) { startLevel(n); },
     onClose: function () { if (!bot) $('title').classList.remove('hide'); }

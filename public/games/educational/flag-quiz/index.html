@@ -341,20 +341,23 @@
   const farEnough = (a, b) => Math.max(a, b) / Math.min(a, b) >= 1.3;
 
   function buildQuestions(lvl) {
-    const qs = [];
+    const qs = [], review = [];
     lvl.countries.forEach((c, i) => {
-      // 1. Flag
-      if (i % 2 === 0) {
+      // 1. Flag (both ways: one now, the other in the review round at the end)
+      const pickFlag = () => {
         const opts = shuffle([c, ...distractors(c, (o) => o.code)]);
-        qs.push({ c, type: '🚩 পতাকা', text: `${poss(c.bn)} পতাকা কোনটি?`, flagOpts: true,
+        return { c, type: '🚩 পতাকা', text: `${poss(c.bn)} পতাকা কোনটি?`, flagOpts: true,
           opts: opts.map((o) => ({ flag: o.code, label: o.bn, right: o === c })),
-          fact: `${poss(c.bn)} পতাকা এটাই!` });
-      } else {
+          fact: `${poss(c.bn)} পতাকা এটাই!` };
+      };
+      const nameFlag = () => {
         const opts = shuffle([c, ...distractors(c, (o) => o.bn)]);
-        qs.push({ c, type: '🚩 পতাকা', text: 'এটি কোন দেশের পতাকা?', showFlag: c.code,
+        return { c, type: '🚩 পতাকা', text: 'এটি কোন দেশের পতাকা?', showFlag: c.code,
           opts: opts.map((o) => ({ label: o.bn, right: o === c })),
-          fact: `এটি ${c.bn} (${c.en})-এর পতাকা।` });
-      }
+          fact: `এটি ${c.bn} (${c.en})-এর পতাকা।` };
+      };
+      qs.push(i % 2 === 0 ? pickFlag() : nameFlag());
+      review.push(Object.assign(i % 2 === 0 ? nameFlag() : pickFlag(), { type: '🔁 মনে আছে? পতাকা' }));
       // 2. Capital
       if (c.capBn) {
         const opts = shuffle([c, ...distractors(c, (o) => o.capBn)]);
@@ -385,7 +388,7 @@
         opts: curOpts.map((o) => ({ label: o.cur, right: o === c })),
         fact: `${poss(c.bn)} মুদ্রা ${c.cur}।` });
     });
-    return qs;
+    return qs.concat(shuffle(review));
   }
 
   /* ---------- quiz ---------- */

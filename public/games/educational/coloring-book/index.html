@@ -228,9 +228,13 @@
   var LVL = null, peekTimer = null;
   var bn = GameLevels.bn;
   function rng(seed){ return function(){ seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }; }
-  function levelCfg(n){ return { pic: (n - 1) % PICTURES.length, memory: n >= 15, peeks: n >= 18 ? 2 : 3, palette: n <= 8 ? 5 : n <= 14 ? 8 : 11 }; }
-  function targetColors(n, count){
-    var r = rng(n * 104729 + 7), pal = COLORS.filter(function(c){ return c[0] !== '#ffffff'; }).map(function(c){ return c[0]; });
+  function levelCfg(n){
+    var p = (n - 1) % PICTURES.length, pics = [];
+    for (var i = 0; i < (n % 10 === 0 ? 3 : 2); i++) pics.push((p + i * 3) % PICTURES.length);
+    return { pic: p, pics: pics, memory: n >= 15, peeks: n >= 18 ? 2 : 3, palette: n <= 8 ? 5 : n <= 14 ? 8 : 11 };
+  }
+  function targetColors(n, count, idx){
+    var r = rng(n * 104729 + 7 + (idx || 0) * 7919), pal = COLORS.filter(function(c){ return c[0] !== '#ffffff'; }).map(function(c){ return c[0]; });
     pal = pal.sort(function(){ return r() - 0.5; }).slice(0, levelCfg(n).palette);
     var out = [];
     for (var i = 0; i < count; i++) {
@@ -249,17 +253,24 @@
   function startLevel(n){
     var c = levelCfg(n);
     exitLevel();
-    load(c.pic);
+    LVL = { n: n, pics: c.pics, idx: 0, miss: 0, memory: c.memory };
+    showPic();
+  }
+  // one picture of the level; a level has 2 or 3 pictures in a row
+  function showPic(){
+    var c = levelCfg(LVL.n), p = LVL.pics[LVL.idx], step = ' · ছবি ' + bn(LVL.idx + 1) + '/' + bn(LVL.pics.length);
+    clearTimeout(peekTimer);
+    load(p);
     regions.forEach(function(el){ el.removeAttribute('fill'); });
     history = [];
-    LVL = { n: n, target: targetColors(n, regions.length), miss: 0, peeks: c.peeks, memory: c.memory };
-    $('ref').innerHTML = markup(c.pic) + '<span>নমুনা</span>';
+    LVL.target = targetColors(LVL.n, regions.length, LVL.idx); LVL.peeks = c.peeks; LVL.busy = false;
+    $('ref').innerHTML = markup(p) + '<span>নমুনা</span>';
     Array.prototype.forEach.call($('ref').querySelectorAll('.r'), function(el, k){ el.setAttribute('fill', LVL.target[k]); });
     $('ref').className = 'on';
-    $('name').textContent = '🎯 নমুনার মতো হুবহু রং করো';
+    $('name').textContent = '🎯 নমুনার মতো হুবহু রং করো' + step;
     if (c.memory) {
-      $('name').textContent = '🧠 ৬ সেকেন্ড দেখে মনে রাখো!';
-      peekTimer = setTimeout(function(){ if (LVL) { showRef(true); $('name').textContent = '🧠 মনে করে রং করো · 👀 দিয়ে আবার দেখো'; } }, 6000);
+      $('name').textContent = '🧠 ৬ সেকেন্ড দেখে মনে রাখো!' + step;
+      peekTimer = setTimeout(function(){ if (LVL) { showRef(true); $('name').textContent = '🧠 মনে করে রং করো · 👀 দিয়ে আবার দেখো' + step; } }, 6000);
       $('peek').style.display = ''; $('peek').textContent = '👀 দেখো (' + bn(c.peeks) + ')';
     }
   }
@@ -270,6 +281,7 @@
     peekTimer = setTimeout(function(){ if (LVL) showRef(true); }, 2500);
   };
   function levelCheck(el, fill){
+    if (LVL.busy) return;
     var k = regions.indexOf(el);
     if (fill && fill !== LVL.target[k]) { LVL.miss++; tone(260, 180, 0.05, 0.2); }
     var done = regions.every(function(r, i){ return r.getAttribute('fill') === LVL.target[i]; });
@@ -277,14 +289,21 @@
     var miss = LVL.miss;
     $('cheer').classList.add('show');
     setTimeout(function(){ $('cheer').classList.remove('show'); }, 1500);
-    showRef(false);
-    LVL = null; $('peek').style.display = 'none';
-    LV.win(miss <= 1 ? 3 : miss <= 4 ? 2 : 1, 'ভুল রং: ' + bn(miss) + ' বার' + (miss > 1 ? '<br><small>১টার বেশি ভুল না হলে ৩ স্টার</small>' : ''));
+    showRef(false); $('peek').style.display = 'none'; clearTimeout(peekTimer);
+    var per = LVL.pics.length;
+    if (LVL.idx < per - 1) {
+      var cur = LVL; cur.idx++; cur.busy = true;
+      $('name').textContent = '🎉 দারুণ! এবার পরের ছবি…';
+      setTimeout(function(){ if (LVL === cur) showPic(); }, 1600);
+      return;
+    }
+    LVL = null;
+    LV.win(miss <= per ? 3 : miss <= per * 4 ? 2 : 1, bn(per) + 'টা ছবি · ভুল রং: ' + bn(miss) + ' বার' + (miss > per ? '<br><small>' + bn(per) + 'টার বেশি ভুল না হলে ৩ স্টার</small>' : ''));
   }
   var LV = GameLevels.create({
     id: 'coloring-book', total: 20, theme: 'candy', layout: 'grid',
     title: '🎨 রং মেলানোর লেভেল', chip: 'tl',
-    goal: function(n){ var c = levelCfg(n); return PICTURES[c.pic].name + ' — নমুনার মতো রং করো · ' + bn(c.palette) + ' রকম রং' + (c.memory ? ' · 🧠 মনে রেখে (নমুনা লুকিয়ে যাবে)' : ''); },
+    goal: function(n){ var c = levelCfg(n); return c.pics.map(function(p){ return PICTURES[p].name; }).join(', ') + ' — ' + bn(c.pics.length) + 'টা ছবি নমুনার মতো রং করো · ' + bn(c.palette) + ' রকম রং' + (c.memory ? ' · 🧠 মনে রেখে (নমুনা লুকিয়ে যাবে)' : ''); },
     onPlay: startLevel,
     onClose: function(){}
   });

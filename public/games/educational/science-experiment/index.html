@@ -331,7 +331,7 @@ function render() {
   $("score").textContent = bn(game.score);
   if (LVM) {
     const m = EXPERIMENTS.find(e => e.id === LVM.target);
-    $("mNum").textContent = "লেভেল " + bn(LVM.n) + (LVM.expert ? " · 🔥 এক্সপার্ট" : "") + " · উপকরণ দিয়েছো " + bn(LVM.adds) + (LVM.expert ? " · ⏱ " + bn(Math.max(0, Math.ceil(LVM.left))) : "");
+    $("mNum").textContent = "লেভেল " + bn(LVM.n) + " · পরীক্ষা " + bn(LVM.step + 1) + "/" + bn(LVM.targets.length) + (LVM.expert ? " · 🔥 এক্সপার্ট" : "") + " · উপকরণ দিয়েছো " + bn(LVM.adds) + (LVM.expert ? " · ⏱ " + bn(Math.max(0, Math.ceil(LVM.left))) : "");
     $("mText").textContent = m.mission;
     $("hint").textContent = LVM.hint ? "💡 " + m.hint : "";
     $("hintBtn").disabled = LVM.expert || LVM.hint;
@@ -381,12 +381,15 @@ $("hintBtn").onclick = () => { if (LVM) LVM.hint = true; else hintUsed = true; r
 
 /* ---------- levels: 10 experiments, then the same 10 again in expert mode ---------- */
 let LVM = null, lvTimer = null;
-function levelCfg(n) { return { exp: EXPERIMENTS[(n - 1) % EXPERIMENTS.length], expert: n > EXPERIMENTS.length, time: 70 - Math.max(0, n - 11) * 3 }; }
+function levelCfg(n) {
+  const N = EXPERIMENTS.length, i = (n - 1) % N, j = (i + (n > N ? 7 : 3)) % N;
+  return { exp: EXPERIMENTS[i], exps: [EXPERIMENTS[i], EXPERIMENTS[j]], expert: n > N, time: 2 * (70 - Math.max(0, n - 11) * 3) };
+}
 function startLevel(n) {
   const c = levelCfg(n);
   clearInterval(lvTimer);
   emptyBeaker(); $("result").className = "card";
-  LVM = { n, target: c.exp.id, expert: c.expert, adds: 0, hint: false, left: c.time };
+  LVM = { n, targets: c.exps.map((e) => e.id), step: 0, target: c.exp.id, expert: c.expert, adds: 0, hint: false, left: c.time };
   if (c.expert) lvTimer = setInterval(() => {
     if (!LVM || document.hidden) return;
     LVM.left -= 0.5;
@@ -397,11 +400,18 @@ function startLevel(n) {
 }
 function stopLevel() { clearInterval(lvTimer); LVM = null; }
 function levelWin(e) {
-  const adds = LVM.adds, hint = LVM.hint;
+  if (LVM.step < LVM.targets.length - 1) {
+    // first experiment done: clean the beaker and give the next one
+    LVM.step++; LVM.target = LVM.targets[LVM.step]; LVM.busy = true;
+    const cur = LVM;
+    setTimeout(() => { if (LVM === cur) { cur.busy = false; emptyBeaker(); render(); } }, 2200);
+    return;
+  }
+  const adds = LVM.adds, hint = LVM.hint, n = LVM.n;
   stopLevel();
-  let stars = adds <= 3 ? 3 : adds <= 5 ? 2 : 1;
+  let stars = adds <= 6 ? 3 : adds <= 10 ? 2 : 1;
   if (hint) stars = Math.max(1, stars - 1);
-  LV.win(stars, "🧪 " + e.title + " · উপকরণ " + bn(adds) + "টা" + (hint ? " · 💡 ইঙ্গিত নিয়েছো" : "") + (stars < 3 ? "<br><small>ইঙ্গিত ছাড়া ৩টা বা কম উপকরণে = ৩ স্টার</small>" : ""));
+  LV.win(stars, "🧪 " + levelCfg(n).exps.map((x) => x.title).join(" + ") + " · উপকরণ " + bn(adds) + "টা" + (hint ? " · 💡 ইঙ্গিত নিয়েছো" : "") + (stars < 3 ? "<br><small>ইঙ্গিত ছাড়া ৬টা বা কম উপকরণে = ৩ স্টার</small>" : ""));
 }
 function levelFail(why) {
   stopLevel();
@@ -412,7 +422,7 @@ const LV = GameLevels.create({
   id: "science-experiment", total: EXPERIMENTS.length * 2, theme: "lab", layout: "vertical",
   title: "🧪 বিজ্ঞান ল্যাবের ম্যাপ", avatar: "🧑‍🔬", chip: false, delay: 1600,
   names: Array.from({ length: EXPERIMENTS.length * 2 }, (_, i) => (i >= EXPERIMENTS.length ? "🔥 " : "") + EXPERIMENTS[i % EXPERIMENTS.length].title),
-  goal: (n) => { const c = levelCfg(n); return c.exp.mission + (c.expert ? " · 🔥 এক্সপার্ট: ইঙ্গিত নেই, ⏱ " + bn(c.time) + " সেকেন্ড" : " · 💡 ইঙ্গিত নেওয়া যাবে"); },
+  goal: (n) => { const c = levelCfg(n); return "২টা পরীক্ষা: " + c.exps.map((e) => e.title).join(" + ") + (c.expert ? " · 🔥 এক্সপার্ট: ইঙ্গিত নেই, ⏱ " + bn(c.time) + " সেকেন্ড" : " · 💡 ইঙ্গিত নেওয়া যাবে"); },
   onPlay: startLevel,
   onClose: () => { stopLevel(); render(); },
 });
