@@ -51,7 +51,7 @@ domain বদলালে আবার `npm run build` দিতে হবে।
 | `components/seo/JsonLd.tsx` | structured data (JSON-LD) page-এ বসায় |
 | `app/sitemap.ts` | `/sitemap.xml` — সব public page; নতুন game নিজে থেকেই যোগ হয় |
 | `app/robots.ts` | `/robots.txt` |
-| `app/dashboard/layout.tsx` | Dashboard-এর title; search engine-এ লুকানো (noindex) |
+| `app/learner-dashboard/layout.tsx` | Dashboard-এর title; search engine-এ লুকানো (noindex) |
 | `app/login/layout.tsx` | Login — একই, noindex |
 | `app/signup/layout.tsx` | Signup — একই, noindex |
 | `app/forgot-password/layout.tsx` | Forgot password — একই, noindex |

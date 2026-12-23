@@ -33,7 +33,7 @@ function Dashboard() {
   const requested = useSearchParams().get('tab');
   const activeTab = TABS.find((tab) => tab === requested) ?? 'overview';
   const setActiveTab = (tab: DashboardTab) =>
-    router.replace(tab === 'overview' ? '/dashboard' : `/dashboard?tab=${tab}`, { scroll: false });
+    router.replace(tab === 'overview' ? '/learner-dashboard' : `/learner-dashboard?tab=${tab}`, { scroll: false });
   const [savedNotice, setSavedNotice] = useState(false);
 
   const [formName, setFormName] = useState(profile.name);

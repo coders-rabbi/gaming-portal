@@ -5,9 +5,7 @@ import './globals.css';
 import { PortalProvider } from '@/components/portal/PortalProvider';
 import { Footer } from '@/components/portal/Footer';
 import { LibraryProvider } from '@/components/library/LibraryProvider';
-import { Sidebar } from '@/components/shell/Sidebar';
-import { TopBar } from '@/components/shell/TopBar';
-import { MobileTabBar } from '@/components/shell/MobileTabBar';
+import { SiteChrome } from '@/components/shell/SiteChrome';
 import { getCatalog } from '@/lib/catalog';
 import { SITE_CONFIG, SITE_URL, pageMetadata } from '@/lib/seo';
 import { GoogleAnalytics } from "@next/third-parties/google";
@@ -96,15 +94,7 @@ export default function RootLayout({
         </a>
         <LibraryProvider categories={getCatalog()}>
           <PortalProvider>
-            <Sidebar />
-            <div className="flex min-h-screen flex-col md:pl-[76px] lg:pl-[232px]">
-              <TopBar />
-              <main id="main" className="flex-1 min-w-0">
-                {children}
-              </main>
-              <Footer />
-            </div>
-            <MobileTabBar />
+            <SiteChrome footer={<Footer />}>{children}</SiteChrome>
           </PortalProvider>
         </LibraryProvider>
         {gaId && <GoogleAnalytics gaId={gaId} />}

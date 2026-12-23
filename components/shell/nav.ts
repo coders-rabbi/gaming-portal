@@ -20,7 +20,7 @@ export const PRIMARY_NAV: NavItem[] = [
 ];
 
 export const ACCOUNT_NAV: NavItem = {
-  href: '/dashboard',
+  href: '/learner-dashboard',
   label: 'My Games',
   short: 'Me',
   icon: UserRound,

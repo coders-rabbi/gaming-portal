@@ -28,7 +28,7 @@ export function PersonalShelves({ className = '' }: { className?: string }) {
           title="Recently"
           accent="Played"
           tone="sky"
-          href="/dashboard?tab=recent"
+          href="/learner-dashboard?tab=recent"
           games={recent}
           variant="compact"
         />
@@ -40,7 +40,7 @@ export function PersonalShelves({ className = '' }: { className?: string }) {
           title="Your"
           accent="Favorites"
           tone="orange"
-          href="/dashboard?tab=favorites"
+          href="/learner-dashboard?tab=favorites"
           games={favs}
           variant="compact"
         />

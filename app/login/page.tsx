@@ -71,7 +71,7 @@ export default function LoginPage() {
             </p>
             <div className="pt-2 flex flex-col gap-2">
               <Link
-                href="/dashboard"
+                href="/learner-dashboard"
                 className="inline-flex items-center justify-center h-10 rounded-xl bg-kl-violet text-white text-sm font-semibold hover:bg-[#9D74F8] transition-colors"
               >
                 Open Learner Dashboard
@@ -101,7 +101,6 @@ export default function LoginPage() {
                     setEmail(e.target.value);
                     if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
                   }}
-                  placeholder="explorer@brightplay.edu"
                   aria-invalid={Boolean(errors.email)}
                   className="h-11 pl-10 rounded-xl bg-page/60 border-line-strong"
                 />
@@ -132,7 +131,6 @@ export default function LoginPage() {
                     setPassword(e.target.value);
                     if (errors.password) setErrors((prev) => ({ ...prev, password: undefined }));
                   }}
-                  placeholder="Enter your password"
                   aria-invalid={Boolean(errors.password)}
                   className="h-11 pl-10 rounded-xl bg-page/60 border-line-strong"
                 />

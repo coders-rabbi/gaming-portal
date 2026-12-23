@@ -27,7 +27,7 @@ export default function LearnerLoginPage() {
 
   // Covers both "already logged in" and "just logged in"
   useEffect(() => {
-    if (hydrated && isLoggedIn) router.replace("/dashboard");
+    if (hydrated && isLoggedIn) router.replace("/learner-dashboard");
   }, [hydrated, isLoggedIn, router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -104,13 +104,13 @@ export default function LearnerLoginPage() {
               <Input
                 id="learner-login-email"
                 type="email"
+                placeholder="parent@example.com"
                 value={email}
                 onChange={(e) => {
                   setEmail(e.target.value);
                   if (errors.email)
                     setErrors((prev) => ({ ...prev, email: undefined }));
                 }}
-                placeholder="parent@example.com"
                 aria-invalid={Boolean(errors.email)}
                 className="h-11 pl-10 rounded-xl bg-page/60 border-line-strong"
               />
@@ -142,13 +142,13 @@ export default function LearnerLoginPage() {
               />
               <PasswordInput
                 id="learner-login-password"
+                placeholder="Enter your password"
                 value={password}
                 onChange={(e) => {
                   setPassword(e.target.value);
                   if (errors.password)
                     setErrors((prev) => ({ ...prev, password: undefined }));
                 }}
-                placeholder="Enter your password"
                 aria-invalid={Boolean(errors.password)}
                 className="h-11 pl-10 rounded-xl bg-page/60 border-line-strong"
               />

@@ -46,7 +46,7 @@ export function TopBar() {
                   <Crown className="h-3.5 w-3.5" aria-hidden="true" />
                 </WalletPill>
                 <Link
-                  href="/dashboard"
+                  href="/learner-dashboard"
                   aria-label={`My games (${profile.name})`}
                   title="My Games"
                   className={`flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-kl-violet to-kl-sky font-heading text-sm font-bold text-white shadow-[0_6px_16px_-4px_rgba(139,92,246,0.7)] ${RING}`}
@@ -94,7 +94,7 @@ function WalletPill({
   const compact = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(value);
   return (
     <Link
-      href="/dashboard?tab=topup"
+      href="/learner-dashboard?tab=topup"
       title={`${label}: ${value.toLocaleString('en-US')} — top up`}
       className={`hidden sm:inline-flex h-10 items-center gap-2 rounded-full bg-white/[0.06] pl-1.5 pr-3.5 ring-1 ring-white/10 transition-colors hover:bg-white/[0.1] ${RING}`}
     >
