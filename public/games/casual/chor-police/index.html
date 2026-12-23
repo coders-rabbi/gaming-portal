@@ -18,6 +18,11 @@
   #controls{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:12px}
   #controls button{width:68px;height:56px;border:0;border-radius:18px;font-size:24px;font-weight:900;color:#fff;background:rgba(0,0,0,.4);touch-action:none;cursor:pointer}
   #controls button:active{background:rgba(0,0,0,.72)}
+  @media (hover:none) and (pointer:coarse){#controls{display:none}}
+  #hint{position:fixed;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));text-align:center;font-size:17px;font-weight:900;text-shadow:0 2px 6px rgba(0,0,0,.7);pointer-events:none;opacity:0;transition:opacity .4s}
+  #hint.show{opacity:1}
+  .big{font-size:40px;font-weight:900;color:#ffd23f;margin:4px 0}
+  .icons{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;text-align:left;font-size:14px;margin:8px 0;background:rgba(0,0,0,.18);border-radius:12px;padding:8px 10px}
   .screen{position:fixed;inset:0;background:rgba(10,26,52,.74);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
   .card{width:100%;max-width:360px;max-height:100%;overflow:auto;text-align:center;background:linear-gradient(#2f6fb8,#1a3f6e);border:4px solid #ffd23f;border-radius:24px;padding:20px}
   .card h1{margin:0 0 6px;font-size:31px}
@@ -34,6 +39,7 @@
   <button class="pill" id="pause" aria-label="Pause">⏸</button><button class="pill" id="mute" aria-label="Sound">🔊</button>
 </div>
 <div id="toast"></div>
+<div id="hint">👆 আঙুল সোয়াইপ করো: ← → লেন · ↑ লাফ · ↓ নিচু</div>
 <div id="controls">
   <button id="left" aria-label="বামে">◀</button>
   <button id="down" aria-label="নিচু হও">▼</button>
@@ -44,7 +50,6 @@
   <h1 id="title"></h1><div id="text"></div><button id="go"></button>
 </div></div>
 
-<script src="../../_shared/levels.js"></script>
 <script>
 (function(){
   'use strict';
@@ -53,7 +58,7 @@
   var STORE = 'chorPolice.v1';
   var F = 8, FAR = 110, BIOME_LEN = 350;
   var W, H, HOR, GY, RH, U;
-  var save = { best: 0, coins: 0 };
+  var save = { best: 0, coins: 0, bestScore: 0 };
   try { save = Object.assign(save, JSON.parse(localStorage.getItem(STORE) || '{}')); } catch(e){}
 
   function resize(){
@@ -101,8 +106,9 @@
   /* ---------- state ---------- */
   var S;
   function reset(){
-    S = { state:'menu', lane:0, x:0, prevLane:0, air:0, vy:0, slide:0, dist:0, speed:12, coins:0, chase:1, danger:0, magnet:0, inv:0, shake:0,
-      objs:[], scenery:[], nextRow:34, run:0, biome:0 };
+    S = { state:'menu', lane:0, x:0, prevLane:0, air:0, vy:0, slide:0, dist:0, speed:12, coins:0, points:0, chase:1, danger:0, magnet:0, inv:0, shake:0,
+      shield:0, x2:0, boost:0, objs:[], scenery:[], clouds:[], nextRow:34, run:0, biome:0 };
+    for (var c = 0; c < 4; c++) S.clouds.push({ x:rand(0, 1), y:rand(0.15, 0.7), s:rand(0.7, 1.3), e: pick(['☁️','☁️','🐦','🦅']) });
     for (var z = 5; z < FAR; z += 7) { addScenery(z, -1); addScenery(z + 3, 1); }
   }
   function biomeAt(d){ return Math.floor(d / BIOME_LEN) % BIOMES.length; }
@@ -115,9 +121,12 @@
   var toastTimer = null;
   function toast(t){ var el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 1500); }
   function hud(){
-    $('coins').textContent = '🪙 ' + bn(S.coins) + (S.magnet > 0 ? '  🧲 ' + bn(Math.ceil(S.magnet)) : '');
-    $('dist').textContent = '🏃 ' + bn(Math.floor(S.dist)) + '/' + bn(GOAL) + ' মি';
+    var pw = (S.magnet > 0 ? '  🧲' + bn(Math.ceil(S.magnet)) : '') + (S.x2 > 0 ? '  ⭐' + bn(Math.ceil(S.x2)) : '') +
+      (S.boost > 0 ? '  👟' + bn(Math.ceil(S.boost)) : '') + (S.shield ? '  🛡️' : '');
+    $('coins').textContent = '🪙 ' + bn(S.coins) + pw;
+    $('dist').textContent = '🏆 ' + bn(score());
   }
+  function score(){ return Math.floor(S.dist) + S.points; }
   function card(title, html, btn, fn){
     $('title').textContent = title; $('text').innerHTML = html; $('go').textContent = btn; $('go').onclick = fn;
     $('screen').classList.remove('hide');
@@ -153,11 +162,18 @@
   cv.addEventListener('pointermove', function(e){
     if (!swipe || e.pointerId !== swipe.id) return;
     var dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
-    if (Math.max(Math.abs(dx), Math.abs(dy)) < 28) return;
-    swipe = null;
-    if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 1 : -1); else if (dy < 0) jump(); else duck();
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 26) return;
+    swipe = null; doSwipe(dx, dy);
   });
-  window.addEventListener('pointerup', function(){ swipe = null; });
+  function doSwipe(dx, dy){ if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 1 : -1); else if (dy < 0) jump(); else duck(); }
+  window.addEventListener('pointerup', function(e){
+    if (swipe && e.pointerId === swipe.id) {
+      var dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) >= 16) doSwipe(dx, dy);
+    }
+    swipe = null;
+  });
+  window.addEventListener('pointercancel', function(){ swipe = null; });
   function pause(){
     if (!playing()) return;
     S.state = 'pause';
@@ -170,47 +186,72 @@
   /* ---------- spawning: kind = low (jump), high (slide), big (change lane) ---------- */
   function spawnRow(){
     var lanes = [-1, 0, 1].sort(function(){ return Math.random() - 0.5; });
-    var count = S.dist < 120 - LVL * 5 ? 1 : Math.random() < 0.3 + LVL * 0.025 ? 2 : 1;
+    var count = S.dist < 100 ? 1 : Math.random() < Math.min(0.55, 0.28 + S.dist / 6000) ? 2 : 1;
     var bigs = 0, id = BIOMES[biomeAt(S.dist + FAR)].id;
     for (var i = 0; i < count; i++) {
       var kind = pick(['low', 'high', 'big', 'low']);
       if (kind === 'big' && ++bigs > 1) kind = 'low';
-      S.objs.push({ kind:kind, id:id, lane:lanes[i], z:FAR, len: kind === 'big' ? (id === 'rail' ? 9 : 2) : 0.4, color: pick(['#d62828','#1d4ed8','#f77f00','#0f766e']) });
+      var o = { kind:kind, id:id, lane:lanes[i], z:FAR, len: kind === 'big' ? (id === 'rail' ? 9 : 2) : 0.4, color: pick(['#d62828','#1d4ed8','#f77f00','#0f766e']) };
+      // animals: jump over the small ones, go round the cow and the buffalo
+      if (kind === 'low' && Math.random() < 0.4) o.emoji = pick(id === 'hill' ? ['🐐','🐑','🐓'] : ['🐕','🐓','🐈','🦆']);
+      if (kind === 'big' && id !== 'rail' && Math.random() < 0.4) { o.emoji = pick(['🐄','🐃']); o.len = 1.4; }
+      S.objs.push(o);
     }
     // coins always go in a lane without an obstacle in this row
     var free = lanes[2];
-    if (Math.random() < 0.8) for (var k = 0; k < 6; k++) S.objs.push({ kind:'coin', lane:free, x:free, z:FAR + k * 2, len:0 });
-    else if (Math.random() < 0.3) S.objs.push({ kind:'magnet', lane:free, x:free, z:FAR + 3, len:0 });
+    var r = Math.random();
+    if (r < 0.8) {
+      for (var k = 0; k < 6; k++) S.objs.push({ kind:'coin', lane:free, x:free, z:FAR + k * 2, len:0 });
+      if (Math.random() < 0.12) S.objs.push({ kind:'gem', lane:free, x:free, z:FAR + 13, len:0 });
+    } else {
+      var items = ['magnet', 'x2', 'boost', 'gem', 'gem'];
+      if (!S.shield) items.push('shield', 'shield');
+      S.objs.push({ kind:pick(items), lane:free, x:free, z:FAR + 3, len:0 });
+    }
   }
 
   function stumble(){
     if (S.inv > 0 || !playing()) return;
-    S.inv = 1.1; S.shake = 0.35; sfx.bump(); S.stumbles = (S.stumbles || 0) + 1;
+    if (useShield()) return;
+    S.inv = 1.1; S.shake = 0.35; sfx.bump();
     if (S.danger > 0) return caught('দুবার হোঁচট! পুলিশ ধরে ফেলল।');
     S.danger = 7; S.chase = 1; sfx.whistle(); toast('👮 সাবধান! পুলিশ কাছে!');
   }
   function caught(why){
     S.state = 'over'; S.chase = 1.15; S.shake = 0.4; sfx.caught();
-    var d = Math.floor(S.dist), isBest = d > save.best;
-    save.best = Math.max(save.best, d); save.coins += S.coins;
+    var d = Math.floor(S.dist), sc = score(), isBest = sc > (save.bestScore || 0);
+    save.best = Math.max(save.best, d); save.bestScore = Math.max(save.bestScore || 0, sc); save.coins += S.coins;
     try { localStorage.setItem(STORE, JSON.stringify(save)); } catch(e){}
     var run = S;
     setTimeout(function(){
       if (S !== run) return;
-      LV.lose('👮 ' + why + '<br>দৌড়েছো ' + bn(d) + ' / ' + bn(GOAL) + ' মিটার · 🪙 ' + bn(run.coins));
+      card(isBest ? '🎉 নতুন রেকর্ড!' : '👮 ধরা পড়েছো!',
+        '<p>' + why + '</p><p>তোমার স্কোর</p><div class="big">🏆 ' + bn(sc) + '</div>' +
+        '<p>🏃 ' + bn(d) + ' মিটার · 🪙 ' + bn(run.coins) + ' কয়েন</p>' +
+        '<p style="opacity:.85">সেরা স্কোর: ' + bn(save.bestScore) + '</p>', '🔁 আবার দৌড়াও', start);
     }, 900);
   }
-  function escaped(){
-    S.state = 'over'; S.chase = 0; sfx.power();
-    save.best = Math.max(save.best, Math.floor(S.dist)); save.coins += S.coins;
-    try { localStorage.setItem(STORE, JSON.stringify(save)); } catch(e){}
-    var stars = S.coins >= COIN_GOAL ? 3 : S.stumbles ? 1 : 2;
-    LV.win(stars, '🏁 ' + PLACES[LVL - 1] + ' পর্যন্ত পালিয়ে গেছো! 🪙 ' + bn(S.coins) + (stars < 3 ? '<br><small>৩ স্টার: ' + bn(COIN_GOAL) + 'টা কয়েন তোলো</small>' : ''));
+  function useShield(){
+    if (!S.shield) return false;
+    S.shield = 0; S.inv = 1.3; S.shake = 0.2; sfx.bump(); toast('🛡️ ঢাল বাঁচিয়ে দিল!');
+    return true;
+  }
+  var ITEMS = { magnet:'🧲', shield:'🛡️', x2:'⭐', boost:'👟', gem:'💎' };
+  function collect(kind){
+    var m = S.x2 > 0 ? 2 : 1;
+    if (kind === 'coin') { S.coins++; S.points += 10 * m; sfx.coin(); return; }
+    sfx.power();
+    if (kind === 'gem') { S.coins += 5; S.points += 50 * m; toast('💎 হীরা! +' + bn(50 * m)); }
+    else if (kind === 'magnet') { S.magnet = 8; toast('🧲 চুম্বক!'); }
+    else if (kind === 'shield') { S.shield = 1; toast('🛡️ ঢাল পেয়েছো!'); }
+    else if (kind === 'x2') { S.x2 = 10; toast('⭐ ডাবল পয়েন্ট!'); }
+    else if (kind === 'boost') { S.boost = 5; S.danger = 0; toast('👟 জাদুর জুতা! কিছুই আটকাতে পারবে না'); }
   }
 
   function update(dt){
-    S.speed = Math.min(20 + LVL * 0.3, 10.5 + LVL * 0.4 + S.dist / 220);
-    if (S.dist >= GOAL) return escaped();
+    S.speed = Math.min(22, 11 + S.dist / 200) + (S.boost > 0 ? 7 : 0);
+    S.x2 = Math.max(0, S.x2 - dt); S.boost = Math.max(0, S.boost - dt);
+    for (var ci = 0; ci < S.clouds.length; ci++) { var cl = S.clouds[ci]; cl.x -= dt * 0.012 * cl.s; if (cl.x < -0.1) { cl.x = 1.1; cl.y = rand(0.15, 0.7); } }
     var step = S.speed * dt;
     S.dist += step; S.run += dt * (6 + S.speed * 0.45);
     S.x += (S.lane - S.x) * Math.min(1, dt * 13);
@@ -228,17 +269,20 @@
     for (var i = S.objs.length - 1; i >= 0; i--) {
       var o = S.objs[i], before = o.z;
       o.z -= step;
-      if (o.kind === 'coin' || o.kind === 'magnet') {
+      if (o.kind === 'coin' || ITEMS[o.kind]) {
         if (o.kind === 'coin' && S.magnet > 0 && o.z < 14 && o.z > -1) o.x += (S.x - o.x) * Math.min(1, dt * 9);
         if (before > 0 && o.z <= 0.6 && Math.abs(o.x - S.x) < 0.5 && S.air < 1.2) {
-          if (o.kind === 'coin') { S.coins++; sfx.coin(); } else { S.magnet = 8; sfx.power(); toast('🧲 চুম্বক!'); }
+          collect(o.kind);
           S.objs.splice(i, 1); continue;
         }
       } else if (!o.hit && o.z <= 0.5 && o.z + o.len >= -0.3 && Math.abs(o.lane - S.x) < 0.45) {
-        var safe = (o.kind === 'low' && S.air > 0.45) || (o.kind === 'high' && S.slide > 0 && S.air < 0.3);
+        var safe = S.boost > 0 || (o.kind === 'low' && S.air > 0.45) || (o.kind === 'high' && S.slide > 0 && S.air < 0.3);
         if (!safe) {
           o.hit = true;
-          if (o.kind === 'big') { sfx.bump(); caught(o.id === 'rail' ? 'ট্রেনে ধাক্কা!' : o.id === 'road' ? 'গাড়িতে ধাক্কা!' : 'বড় পাথরে ধাক্কা!'); break; }
+          if (o.kind === 'big') {
+            if (useShield()) continue;
+            sfx.bump(); caught(o.emoji ? 'গরু-মহিষের সাথে ধাক্কা!' : o.id === 'rail' ? 'ট্রেনে ধাক্কা!' : o.id === 'road' ? 'গাড়িতে ধাক্কা!' : 'বড় পাথরে ধাক্কা!'); break;
+          }
           stumble();
           if (!playing()) break;
         }
@@ -268,6 +312,8 @@
     var sky = g.createLinearGradient(0, 0, 0, HOR); sky.addColorStop(0, B.sky[0]); sky.addColorStop(1, B.sky[1]);
     g.fillStyle = sky; g.fillRect(-20, -20, W + 40, HOR + 20);
     circle(W * 0.82, HOR * 0.45, 24, '#fff1a6');
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    S.clouds.forEach(function(c){ g.font = (c.e === '☁️' ? 34 : 18) * c.s + 'px sans-serif'; g.fillText(c.e, c.x * W, c.y * HOR); });
     var i, w;
     if (B.id === 'hill') {
       for (i = 0; i < 5; i++) { w = W / 3.2; var x = i * W / 4, h = HOR * (0.45 + (i * 3 % 4) * 0.12);
@@ -309,13 +355,22 @@
   }
 
   function drawObj(o){
-    var p = proj(o.z), u = RH * p.s, x = laneX(o.kind === 'coin' || o.kind === 'magnet' ? o.x : o.lane, p.s), y = p.y;
+    var p = proj(o.z), u = RH * p.s, x = laneX(o.kind === 'coin' || ITEMS[o.kind] ? o.x : o.lane, p.s), y = p.y;
     if (o.kind === 'coin') {
       var w = Math.abs(Math.cos(S.run * 0.6 + o.z * 0.3)) * 0.8 + 0.2;
       ellipse(x, y - u*0.2, u*0.1*w, u*0.1, '#e8a400'); ellipse(x, y - u*0.2, u*0.07*w, u*0.07, '#ffd83b'); return;
     }
-    if (o.kind === 'magnet') { g.font = (u*0.26) + 'px Tiro Bangla, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = '#000'; g.fillText('🧲', x, y - u*0.1); return; }
+    if (ITEMS[o.kind]) {
+      var bob = Math.sin(S.run * 0.5 + o.z) * u * 0.03, cy = y - u*0.24 + bob;
+      circle(x, cy, u*0.17, 'rgba(255,255,255,.35)'); circle(x, cy, u*0.13, 'rgba(255,230,120,.45)');
+      g.font = (u*0.22) + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.fillText(ITEMS[o.kind], x, cy); return;
+    }
     ellipse(x, y, u*0.28, u*0.05, 'rgba(0,0,0,.25)');
+    if (o.emoji) {
+      var big = o.kind === 'big';
+      g.font = (u * (big ? 0.62 : 0.3)) + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = '#000';
+      g.fillText(o.emoji, x, y - u * 0.02); return;
+    }
     if (o.kind === 'low') {
       if (o.id === 'hill') { rect(x - u*0.27, y - u*0.2, u*0.54, u*0.2, '#8a5a34', u*0.09); circle(x - u*0.19, y - u*0.1, u*0.08, '#d9a86c'); circle(x - u*0.19, y - u*0.1, u*0.035, '#8a5a34'); }
       else { rect(x - u*0.24, y - u*0.12, u*0.045, u*0.12, '#555'); rect(x + u*0.2, y - u*0.12, u*0.045, u*0.12, '#555'); rect(x - u*0.28, y - u*0.25, u*0.56, u*0.14, '#fff', u*0.02);
@@ -370,6 +425,8 @@
     var x = laneX(S.x, 1), lift = S.air * U * 0.34;
     ellipse(x, GY, U*0.22 * (1 - Math.min(0.5, S.air * 0.3)), U*0.05, 'rgba(0,0,0,.3)');
     if (S.magnet > 0) circle(x, GY - lift - U*0.45, U*0.5, 'rgba(120,200,255,.2)');
+    if (S.boost > 0) { circle(x, GY - lift - U*0.45, U*0.55, 'rgba(255,150,40,.28)'); line(x - U*0.3, GY - lift - U*0.2, x - U*0.3, GY - lift + U*0.25, 'rgba(255,255,255,.6)', 4); line(x + U*0.3, GY - lift - U*0.2, x + U*0.3, GY - lift + U*0.25, 'rgba(255,255,255,.6)', 4); }
+    if (S.shield) { g.strokeStyle = 'rgba(255,215,60,.85)'; g.lineWidth = 4; g.beginPath(); g.arc(x, GY - lift - U*0.48, U*0.52, 0, 6.2832); g.stroke(); }
     if (S.inv > 0 && S.state === 'run' && Math.floor(S.inv * 10) % 2) return;
     person(x, GY - lift, U, S.run, { shirt:'#e63946', pants:'#1d3f8f', hair:'#241610', bag:true, air:S.air > 0, slide:S.slide > 0 && S.air === 0 });
   }
@@ -412,22 +469,17 @@
     reset(); S.state = 'run';
     $('screen').classList.add('hide');
     hud(); sfx.whistle(); toast(BIOMES[0].name);
+    if (window.matchMedia && matchMedia('(hover:none) and (pointer:coarse)').matches) {
+      $('hint').classList.add('show'); setTimeout(function(){ $('hint').classList.remove('show'); }, 3500);
+    }
   }
 
-  var PLACES = ['বাজারের গলি','রেল স্টেশন','পুরনো ব্রিজ','নদীর ঘাট','বাস টার্মিনাল','কাঁচাবাজার','স্কুল মাঠ','চা বাগান','পাহাড়ি পথ','ঝর্ণা',
-    'বনের ধার','মেলার মাঠ','লঞ্চঘাট','কারখানা','হাইওয়ে','সীমান্ত গ্রাম','পাহাড় চূড়া','গুহা','দ্বীপ','গোপন আস্তানা'];
-  var LVL = 1, GOAL = 400, COIN_GOAL = 20;
-  function goalFor(n){ return 600 + n * 160; }
-  function coinGoalFor(n){ return Math.round(goalFor(n) / 100 * 6); }
-  var LV = GameLevels.create({
-    id: 'chor-police', total: PLACES.length, theme: 'night', layout: 'vertical',
-    title: '🏃 পালানোর ম্যাপ', names: PLACES, avatar: '🏃', chip: 'bl',
-    goal: function(n){ return bn(goalFor(n)) + ' মিটার দৌড়ে ' + PLACES[n - 1] + ' পৌঁছাও · ' + bn(coinGoalFor(n)) + ' কয়েন = ৩ স্টার'; },
-    onPlay: function(n){ LVL = n; GOAL = goalFor(n); COIN_GOAL = coinGoalFor(n); start(); },
-    onClose: intro
-  });
   function intro(){
-    card('🏃 চোর পুলিশ 👮', '<p>পেছনে পুলিশ! দৌড়াও আর কয়েন কুড়াও।</p><p style="font-size:14px;opacity:.9">◀ ▶ লেন বদলাও · ▲ লাফ দাও · ▼ নিচু হও<br>অথবা আঙুল দিয়ে সোয়াইপ করো।<br>ট্রেন, গাড়ি, বড় পাথর থেকে সরে যাও।</p><p>২০টা লেভেল · প্রতি লেভেলে নির্দিষ্ট দূরত্ব পালাতে হবে</p>' + (save.coins ? '<p>জমা কয়েন: ' + bn(save.coins) + '</p>' : ''), '🗺️ লেভেল ম্যাপ', function(){ $('screen').classList.add('hide'); LV.open(); });
+    card('🏃 চোর পুলিশ 👮', '<p>পেছনে পুলিশ! যত দূর পারো দৌড়াও, কয়েন কুড়াও আর স্কোর বাড়াও।</p>' +
+      '<p style="font-size:14px;opacity:.9">মোবাইলে আঙুল সোয়াইপ করো: ← → লেন বদল · ↑ লাফ · ↓ নিচু<br>কম্পিউটারে অ্যারো কী বা ◀ ▲ ▼ ▶ বোতাম।</p>' +
+      '<div class="icons"><span>🪙 কয়েন +১০</span><span>💎 হীরা +৫০</span><span>🧲 কয়েন টেনে আনে</span><span>⭐ ডাবল পয়েন্ট</span>' +
+      '<span>🛡️ একবার বাঁচায়</span><span>👟 সব পার হয়ে যাও</span><span>🐕🐓 লাফিয়ে পার হও</span><span>🐄🚆 পাশ কাটাও</span></div>' +
+      (save.bestScore ? '<p>সেরা স্কোর: 🏆 ' + bn(save.bestScore) + '</p>' : ''), '▶ দৌড় শুরু', start);
   }
   reset(); hud();
   intro();
