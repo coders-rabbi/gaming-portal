@@ -1,0 +1,99 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #05080a; touch-action: none;
+  font-family: Tiro Bangla, "Hind Siliguri", "Noto Sans Bengali", system-ui, sans-serif; color: #f3efe4;
+  -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+body { display: flex; align-items: center; justify-content: center; }
+canvas { display: block; background: #0b1410; }
+.hidden { display: none !important; }
+
+#topbtns { position: fixed; bottom: 8px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; z-index: 5; }
+#topbtns button { width: 40px; height: 40px; border: 0; border-radius: 12px; font-size: 18px;
+  background: rgba(10, 18, 14, .6); color: #fff; cursor: pointer; backdrop-filter: blur(4px); }
+
+.screen { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center;
+  padding: 12px; background: radial-gradient(ellipse at center, rgba(40, 12, 8, .72), rgba(6, 2, 2, .94)); }
+.card { width: min(420px, 100%); max-height: 100%; overflow: auto; padding: 22px 20px; border-radius: 22px;
+  text-align: center; background: rgba(34, 18, 14, .93); border: 1px solid rgba(255, 190, 110, .22);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .5); }
+.card.wide { width: min(760px, 100%); }
+h1 { font-size: clamp(24px, 4.4vw, 38px); color: #ffcf6b; margin-bottom: 8px; letter-spacing: .5px; }
+h2 { font-size: 28px; color: #ffcf6b; margin-bottom: 10px; }
+p { line-height: 1.6; margin: 6px 0; }
+.small { font-size: 13px; color: #c9c2ad; }
+.score { font-size: 22px; }
+button { font-family: inherit; }
+.card button { display: block; width: 100%; margin-top: 10px; padding: 13px; border: 0; border-radius: 14px;
+  font-size: 18px; font-weight: 700; color: #f3efe4; background: #4a2e26; cursor: pointer; }
+.card button.primary { background: linear-gradient(180deg, #ff7a3a, #c8321a); color: #fff6e8; }
+.card button:active { transform: scale(.98); }
+
+#heroes { display: flex; gap: 10px; justify-content: center; margin: 12px 0 6px; flex-wrap: wrap; }
+.hero { flex: 1 1 0; min-width: 150px; max-width: 220px; padding: 8px 8px 10px; border-radius: 16px; cursor: pointer;
+  background: rgba(0, 0, 0, .28); border: 2px solid transparent; transition: border-color .15s, background .15s; }
+.hero.sel { border-color: #ffb43c; background: rgba(255, 180, 60, .1); }
+.hero canvas { width: 140px; height: 170px; background: transparent; margin: 0 auto; }
+.hero .nm { font-size: 18px; font-weight: 700; color: #ffe2a6; }
+.hero .rl { font-size: 12px; color: #b9b29d; margin-bottom: 4px; }
+.stat { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #cfc8b2; margin-top: 3px; }
+.stat span { width: 44px; text-align: left; }
+.stat i { flex: 1; height: 6px; border-radius: 4px; background: rgba(255, 255, 255, .1); overflow: hidden; }
+.stat i b { display: block; height: 100%; background: linear-gradient(90deg, #f0a030, #ffd27a); }
+
+#touch { position: fixed; inset: 0; z-index: 4; pointer-events: none; }
+#stick { position: absolute; left: 22px; bottom: 22px; width: 130px; height: 130px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, .04), rgba(255, 255, 255, .12));
+  border: 2px solid rgba(255, 255, 255, .2); pointer-events: auto; touch-action: none; }
+#knob { position: absolute; left: 31%; top: 31%; width: 38%; height: 38%; border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, rgba(255, 255, 255, .55), rgba(255, 255, 255, .22));
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .4); }
+
+/* লড়াইয়ের বোতাম: উপরে তিনটা ছোট, নিচে দুটো বড় */
+#touch .btns { position: absolute; right: 16px; bottom: 16px; display: grid; grid-template-columns: repeat(6, auto);
+  gap: 10px; align-items: center; justify-items: center; pointer-events: auto; }
+#touch .btns button { --sz: 64px; width: var(--sz); height: var(--sz); border-radius: 50%; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 1px; border: 2px solid rgba(255, 255, 255, .25);
+  background: rgba(255, 255, 255, .12); color: #fff; font-size: 13px; font-weight: 700; touch-action: none;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, .35); transition: transform .05s; }
+#touch .btns button.sm { grid-column: span 2; }
+#touch .btns button.big { grid-column: span 3; }
+#touch .btns button.guard { background: rgba(60, 190, 130, .34); border-color: rgba(150, 240, 200, .5); }
+#touch .btns button i { font-style: normal; font-size: 1.35em; line-height: 1; }
+#touch .btns button.big { --sz: 80px; font-size: 15px; }
+#touch .btns button.punch { background: rgba(240, 150, 40, .42); border-color: rgba(255, 200, 120, .6); }
+#touch .btns button.kick { background: rgba(70, 150, 255, .38); border-color: rgba(150, 200, 255, .6); }
+#touch .btns button.spec { background: rgba(190, 90, 230, .32); }
+#touch .btns button.spec.full { background: rgba(90, 200, 255, .55); border-color: #c8f0ff; animation: specPulse .5s ease-in-out infinite alternate; }
+@keyframes specPulse { to { box-shadow: 0 0 20px rgba(140, 220, 255, .95); } }
+#touch .btns button.on { transform: translateY(3px) scale(.95); box-shadow: 0 1px 0 rgba(0, 0, 0, .35); filter: brightness(1.35); }
+
+/* ফোন খাড়া: দৃশ্য উপরে, কন্ট্রোল প্যানেল নিচে */
+body.portrait { flex-direction: column; justify-content: flex-start; }
+body.portrait #topbtns { top: calc(var(--gameH) + 8px); bottom: auto; left: auto; right: 8px; transform: none; }
+body.portrait #touch { inset: var(--gameH) 0 0 0; display: flex; align-items: center; justify-content: space-between;
+  padding: 44px 5vw calc(18px + env(safe-area-inset-bottom)); pointer-events: auto;
+  background: linear-gradient(180deg, #18261e, #0b120e); border-top: 2px solid rgba(255, 207, 107, .25); }
+body.portrait #stick { position: relative; left: auto; bottom: auto; width: min(42vw, 30vh, 200px); height: min(42vw, 30vh, 200px); }
+body.portrait #touch .btns { position: relative; right: auto; bottom: auto; gap: min(2vw, 12px); }
+body.portrait #touch .btns button { --sz: min(14.5vw, 12vh, 72px); font-size: min(2.9vw, 13px); }
+body.portrait #touch .btns button.big { --sz: min(22vw, 15vh, 100px); font-size: 16px; }
+
+/* Combo Kings */
+#moves { z-index: 12; }
+.row { display: flex; gap: 10px; }
+.row button { flex: 1; }
+.hero { position: relative; }
+.hero .lock { margin-top: 6px; font-size: 11px; color: #ffb0a0; }
+.hero.locked canvas { filter: brightness(0) drop-shadow(0 0 6px rgba(255, 80, 90, .6)); }
+.hero.locked .stat { opacity: .35; }
+.hero.shake { animation: shake .35s; }
+@keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+.mtable { display: grid; grid-template-columns: auto auto auto 1fr; gap: 6px 12px; text-align: left; font-size: 13px; margin: 10px 0; align-items: center; }
+.mtable div { padding: 3px 0; border-bottom: 1px solid rgba(255, 255, 255, .06); }
+.mtable .mh { color: #ffcf6b; font-weight: 700; font-size: 12px; }
+.mtable div:nth-child(4n+1) { color: #ffe2a6; font-weight: 700; }
+@media (max-width: 560px) {
+  .mtable { grid-template-columns: auto 1fr; }
+  .mtable div:nth-child(4n+2) { display: none; }
+  .mtable div:nth-child(4n+3) { color: #c9c2ad; }
+  .mtable div:nth-child(4n) { grid-column: 1 / -1; color: #c9c2ad; font-size: 12px; }
+}

@@ -1,0 +1,24 @@
+{
+  "title": "Combo Kings",
+  "description": "A one-on-one kung fu tournament! Pick a fighter, chain punches and kicks into big combos, launch your rival into the air and win with your own super special.",
+  "orientation": "portrait",
+  "howToPlay": [
+    "Pick one of five fighters and win five matches to become champion. Each match is best of three rounds, 60 seconds each.",
+    "Move with the arrow keys or WASD; ↑ or Space jumps. On mobile, hold the phone upright: joystick at bottom left, buttons on the right.",
+    "J or Punch, K or Kick. Press them in a row for combos: J J J J is a four-hit combo, K K K K a kick combo, and the last hit knocks the rival down.",
+    "J J K is the Rising Launcher: it pops your rival into the air, so keep hitting them before they land. K K J is the Hammer Blow that sends them flying.",
+    "↓ + J is an uppercut, ↓ + K is a leg sweep. Jump and press J or K to attack from above.",
+    "Double-tap → (or hold Block and push →) to dash in, then press J or K for a dash strike. Shift or Block + ← dodges back.",
+    "Hold U or Block to stop hits. Block just before a hit lands to PARRY: your rival staggers and your next hit is stronger.",
+    "Landing hits fills your power bar. At 50% press C, L or Special for your fighter's own special move; at 100% it becomes a SUPER that ends in a power blast.",
+    "Try Training mode to practise combos against a dummy, and check the Move List any time from the pause menu. Win the tournament to unlock Master Toofan!"
+  ],
+  "tags": [
+    "action",
+    "fighting",
+    "kung fu",
+    "combo",
+    "martial arts",
+    "tournament"
+  ]
+}

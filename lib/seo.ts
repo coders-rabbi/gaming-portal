@@ -115,6 +115,10 @@ export const GAME_SEO: Record<string, SeoOverride> = {
     description:
       'শব্দ গড়ো — এলোমেলো অক্ষর সাজিয়ে সঠিক শব্দ বানাও। Free Bangla and English word puzzle with 20 levels each.',
   },
+  'casual/combo-kings': {
+    title: 'Combo Kings',
+    description: 'Combo Kings — a one-on-one kung fu tournament for kids. A free fighting game: chain punches and kicks into combos, juggle your rival in the air and finish with a super special.',
+  },
   'casual/sundarban-rangers': {
     title: 'Sundarban Rangers',
     description:

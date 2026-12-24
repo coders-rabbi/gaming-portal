@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="Combo Kings">
+<title>Combo Kings</title>
+<defs>
+  <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c0f08"/><stop offset=".6" stop-color="#3c2213"/><stop offset="1" stop-color="#24140c"/></linearGradient>
+  <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4f2a"/><stop offset="1" stop-color="#2a170b"/></linearGradient>
+  <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e6c0"/><stop offset="1" stop-color="#d6ae74"/></linearGradient>
+  <linearGradient id="pillar" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a0a06"/><stop offset=".4" stop-color="#b02c1c"/><stop offset="1" stop-color="#4a0e08"/></linearGradient>
+  <radialGradient id="lamp" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffb070" stop-opacity=".55"/><stop offset="1" stop-color="#ff7a3a" stop-opacity="0"/></radialGradient>
+  <radialGradient id="boomO" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#ffd0a0"/><stop offset="1" stop-color="#ff8c32" stop-opacity="0"/></radialGradient>
+  <radialGradient id="boomB" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#b0f0ff"/><stop offset="1" stop-color="#46dcff" stop-opacity="0"/></radialGradient>
+  <linearGradient id="title" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2b0"/><stop offset=".55" stop-color="#ffb032"/><stop offset="1" stop-color="#e0601a"/></linearGradient>
+</defs>
+<rect width="800" height="450" fill="url(#wall)"/>
+<g fill="#120904"><rect x="70" y="60" width="220" height="150"/><rect x="510" y="60" width="220" height="150"/></g>
+<g fill="url(#paper)"><rect x="80" y="70" width="200" height="130"/><rect x="520" y="70" width="200" height="130"/></g>
+<g fill="#2a1608"><rect x="118" y="70" width="3" height="130"/><rect x="158" y="70" width="3" height="130"/><rect x="198" y="70" width="3" height="130"/><rect x="238" y="70" width="3" height="130"/><rect x="80" y="113" width="200" height="3"/><rect x="80" y="156" width="200" height="3"/>
+<rect x="558" y="70" width="3" height="130"/><rect x="598" y="70" width="3" height="130"/><rect x="638" y="70" width="3" height="130"/><rect x="678" y="70" width="3" height="130"/><rect x="520" y="113" width="200" height="3"/><rect x="520" y="156" width="200" height="3"/></g>
+<rect x="20" y="0" width="34" height="300" fill="url(#pillar)"/><rect x="746" y="0" width="34" height="300" fill="url(#pillar)"/>
+<path d="M370 40 h60 v130 l-30 -14 l-30 14z" fill="#a42018"/><circle cx="400" cy="92" r="16" fill="none" stroke="#e8c060" stroke-width="3"/><path d="M400 80 l7 12 l-7 12 l-7 -12z" fill="#e8c060"/>
+<circle cx="190" cy="40" r="90" fill="url(#lamp)"/><circle cx="610" cy="40" r="90" fill="url(#lamp)"/>
+<g><ellipse cx="190" cy="40" rx="17" ry="21" fill="#e85a2a"/><ellipse cx="610" cy="40" rx="17" ry="21" fill="#e85a2a"/></g>
+<path d="M0 300 H800 V450 H0Z" fill="url(#floor)"/>
+<g stroke="#2a170b" stroke-opacity=".5" stroke-width="2"><path d="M0 330 H800"/><path d="M0 370 H800"/><path d="M0 415 H800"/></g>
+<ellipse cx="270" cy="392" rx="80" ry="14" fill="#000" opacity=".35"/><ellipse cx="540" cy="392" rx="80" ry="14" fill="#000" opacity=".35"/>
+<!-- left fighter: punching -->
+<g stroke-linecap="round" stroke-linejoin="round">
+  <path d="M250 300 L222 388" stroke="#1c1c22" stroke-width="26"/><path d="M276 300 L310 386" stroke="#1c1c22" stroke-width="26"/>
+  <path d="M244 230 Q262 220 284 232 L282 302 L246 302Z" fill="#c22a20"/>
+  <path d="M276 240 L330 236 L378 232" stroke="#a8714c" stroke-width="18" fill="none"/>
+  <path d="M250 244 L232 276 L262 270" stroke="#a8714c" stroke-width="16" fill="none"/>
+  <circle cx="264" cy="206" r="22" fill="#a8714c"/><path d="M243 198 Q264 182 285 198" stroke="#f2eee6" stroke-width="8" fill="none"/>
+  <path d="M242 302 h44" stroke="#111" stroke-width="8"/>
+</g>
+<!-- right fighter: kicking -->
+<g stroke-linecap="round" stroke-linejoin="round">
+  <path d="M556 300 L566 388" stroke="#ece6d8" stroke-width="22"/><path d="M536 296 L486 268 L436 246" stroke="#ece6d8" stroke-width="22" fill="none"/>
+  <path d="M532 226 Q552 214 572 226 L568 298 L536 298Z" fill="#2f8fc0"/>
+  <path d="M540 240 L520 266 L540 278" stroke="#c08a66" stroke-width="14" fill="none"/><path d="M566 240 L590 260 L578 282" stroke="#c08a66" stroke-width="14" fill="none"/>
+  <circle cx="552" cy="200" r="20" fill="#c08a66"/><path d="M568 192 Q590 196 594 222" stroke="#1b1310" stroke-width="9" fill="none"/><path d="M534 196 Q552 176 570 194" fill="#1b1310"/>
+</g>
+<circle cx="390" cy="232" r="64" fill="url(#boomO)"/><circle cx="428" cy="246" r="52" fill="url(#boomB)"/>
+<g stroke="#fff" stroke-width="3" opacity=".85"><path d="M390 170 v-26"/><path d="M340 200 l-20 -16"/><path d="M446 196 l22 -18"/><path d="M342 272 l-22 14"/><path d="M462 280 l22 14"/></g>
+<g font-family="Arial Black, Arial, sans-serif" font-weight="900" text-anchor="middle">
+  <text x="400" y="128" font-size="74" fill="#000" opacity=".55" transform="translate(4 5)">COMBO KINGS</text>
+  <text x="400" y="128" font-size="74" fill="url(#title)" stroke="#5a1408" stroke-width="3">COMBO KINGS</text>
+  <text x="122" y="438" font-size="34" fill="#fff" stroke="#000" stroke-width="2" font-style="italic">12 HITS!</text>
+</g>
+</svg>

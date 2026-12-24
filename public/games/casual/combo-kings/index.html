@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Combo Kings</title>
+  <meta name="description" content="Combo Kings — a one-on-one kung fu tournament. Chain punches and kicks into combos, launch your rival into the air and finish with a super special.">
+  <link rel="stylesheet" href="../../_shared/tiro-bangla.css" />
+  <script>document.fonts && document.fonts.load('16px "Tiro Bangla"', '\u0985');</script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E🥋%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="../../_shared/native-ad.js"></script>
+</head>
+<body>
+  <canvas id="c"></canvas>
+
+  <div id="topbtns" class="hidden">
+    <button id="pauseBtn" title="Pause (P)">⏸</button>
+    <button id="muteBtn" title="Sound (M)">🔊</button>
+  </div>
+
+  <div id="touch" class="hidden">
+    <div id="stick"><div id="knob"></div></div>
+    <div class="btns">
+      <button data-k="guard" class="sm guard"><i>🛡️</i>Block</button>
+      <button data-k="spec" class="sm spec"><i>🌀</i>Special</button>
+      <button data-k="jump" class="sm jump"><i>⤴</i>Jump</button>
+      <button data-k="kick" class="big kick"><i>🦵</i>Kick</button>
+      <button data-k="atk" class="big punch"><i>👊</i>Punch</button>
+    </div>
+  </div>
+
+  <div id="menu" class="screen">
+    <div class="card wide">
+      <h1>🥋 Combo Kings</h1>
+      <p>Win the kung fu tournament! Chain punches and kicks into big combos, launch your rival into the air and finish them with a super special.</p>
+      <div id="heroes"></div>
+      <button id="startBtn" class="primary">🏆 Tournament</button>
+      <div class="row">
+        <button id="trainBtn">🥋 Training</button>
+        <button class="movesBtn">📜 Move List</button>
+      </div>
+      <p class="small">← → move &nbsp;|&nbsp; ↑ / Space : jump &nbsp;|&nbsp; J : punch 👊 &nbsp;|&nbsp; K : kick 🦵 &nbsp;|&nbsp; U : block 🛡 &nbsp;|&nbsp; C / L : special &nbsp;|&nbsp; Shift : dodge &nbsp;|&nbsp; P : pause</p>
+      <p class="small">🏆 Best score: <b id="best">0</b></p>
+    </div>
+  </div>
+
+  <div id="moves" class="screen hidden">
+    <div class="card wide">
+      <h2>📜 Move List</h2>
+      <div class="mtable">
+        <div class="mh">Move</div><div class="mh">Keyboard</div><div class="mh">Touch</div><div class="mh">What it does</div>
+        <div>4-Hit Combo</div><div>J J J J</div><div>👊 👊 👊 👊</div><div>The last hit knocks the rival down</div>
+        <div>Kick Combo</div><div>K K K K</div><div>🦵 🦵 🦵 🦵</div><div>Ends with a spinning kick</div>
+        <div>Rising Launcher</div><div>J J K</div><div>👊 👊 🦵</div><div>Pops the rival into the air — keep hitting them before they land!</div>
+        <div>Hammer Blow</div><div>K K J</div><div>🦵 🦵 👊</div><div>Sends the rival flying</div>
+        <div>Uppercut</div><div>↓ + J</div><div>↓ + 👊</div><div>Launches the rival into the air</div>
+        <div>Leg Sweep</div><div>↓ + K</div><div>↓ + 🦵</div><div>Trips the rival</div>
+        <div>Dash Strike</div><div>→ → then J</div><div>🛡 + → then 👊</div><div>Rush in with a shove</div>
+        <div>Flying Kick</div><div>→ → then K</div><div>🛡 + → then 🦵</div><div>Rush in with a big kick</div>
+        <div>Air Attack</div><div>Jump, then J or K</div><div>⤴ then 👊 / 🦵</div><div>Hit from above</div>
+        <div>Dodge</div><div>Shift, or ← ←</div><div>🛡 + ←</div><div>Nothing can hit you while you dodge</div>
+        <div>Parry</div><div>U just before a hit</div><div>🛡 just in time</div><div>The rival staggers and your next hit is stronger</div>
+        <div>Special</div><div>C or L</div><div>🌀</div><div>Needs 50% power. Your fighter's own combo — it breaks through blocks</div>
+        <div>Super</div><div>C or L at 100%</div><div>🌀 (glowing)</div><div>A stronger special that ends in a power blast</div>
+      </div>
+      <p class="small">Specials: Rafi — Tiger Fury · Mitu — Crane Storm · Babul — Bear Quake · Shapla — Staff Storm · Joy — Thunder Rush · Master Toofan — Shadow Storm</p>
+      <p class="small">Land hits to fill your power bar. The longer your combo, the more points you score!</p>
+      <button id="movesClose" class="primary">Got it!</button>
+    </div>
+  </div>
+
+  <div id="pause" class="screen hidden">
+    <div class="card">
+      <h2>⏸ Paused</h2>
+      <button id="resumeBtn" class="primary">Resume</button>
+      <button class="movesBtn">📜 Move List</button>
+      <button id="quitBtn">Back to Menu</button>
+    </div>
+  </div>
+
+  <div id="over" class="screen hidden">
+    <div class="card">
+      <h2 id="overTitle"></h2>
+      <p id="overText"></p>
+      <p class="score">Score: <b id="finalScore">0</b></p>
+      <p class="small">🏆 Best score: <b id="finalBest">0</b></p>
+      <button id="againBtn" class="primary">Play Again</button>
+      <button id="menuBtn">Change Fighter</button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
