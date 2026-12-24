@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Logo } from '@/components/shell/Logo';
+import { SocialLinks } from '@/components/shell/SocialLinks';
 import { FOOTER_LINKS, PRIMARY_NAV, isActive, type NavItem } from '@/components/shell/nav';
 import { useLibrary } from '@/components/library/LibraryProvider';
 
@@ -82,6 +83,7 @@ export function Sidebar() {
             </li>
           ))}
         </ul>
+        <SocialLinks className="mt-3" />
       </div>
     </aside>
   );

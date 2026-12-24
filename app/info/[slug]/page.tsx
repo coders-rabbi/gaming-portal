@@ -23,20 +23,7 @@ const INFO_PAGES: Record<
       },
     ],
   },
-  contact: {
-    title: 'Contact Us',
-    subtitle: 'Questions from parents, teachers, or future educational game creators.',
-    sections: [
-      {
-        heading: 'Family & Educator Support',
-        body: 'Reach our support team at hello@brightplay.edu for feedback on game categories, classroom suggestions, or accessibility improvements.',
-      },
-      {
-        heading: 'Future Creator Partnerships',
-        body: 'We are preparing a dedicated Developer Portal for educators and indie studios who craft safe, browser-based learning games.',
-      },
-    ],
-  },
+  // contact has its own page: app/info/contact/page.tsx
   privacy: {
     title: 'Privacy Policy',
     subtitle: 'Protecting young learners comes first in every part of our design.',

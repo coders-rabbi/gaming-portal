@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { FOOTER_LINKS } from '@/components/shell/nav';
+import { SocialLinks } from '@/components/shell/SocialLinks';
 
 export function Footer() {
   return (
@@ -9,16 +10,19 @@ export function Footer() {
           © {new Date().getFullYear()} <span className="font-bold text-ink">KiduLand</span> — free browser games for
           ages 5–17.
         </p>
-        {/* The desktop sidebar carries these links itself */}
-        <ul className="flex lg:hidden flex-wrap items-center justify-center gap-x-4 gap-y-1">
-          {FOOTER_LINKS.map((link) => (
-            <li key={link.href}>
-              <Link href={link.href} className="font-semibold hover:text-white">
-                {link.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
+        {/* The desktop sidebar carries these links and social icons itself */}
+        <div className="flex lg:hidden flex-wrap items-center justify-center gap-x-4 gap-y-2">
+          <ul className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+            {FOOTER_LINKS.map((link) => (
+              <li key={link.href}>
+                <Link href={link.href} className="font-semibold hover:text-white">
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <SocialLinks />
+        </div>
         <p>
           Powered by{' '}
           <a
