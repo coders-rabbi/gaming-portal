@@ -1,16 +1,18 @@
 {
-  "title": "সুন্দরবন রেঞ্জার্স",
-  "description": "সুন্দরবনের চোরাশিকারি চক্রের বিরুদ্ধে রেঞ্জারদের লড়াই! তিন চরিত্রের একজনকে বেছে নাও, শত্রুর অস্ত্র কেড়ে নাও, জিপ ধাওয়া করো আর সর্দার বাঘাকে হারাও।",
+  "title": "Sundarban Rangers",
+  "description": "Rangers take on a poaching gang in the Sundarbans! Pick one of three heroes, grab the enemies' weapons, chase them down in a jeep and defeat Boss Bagha.",
   "orientation": "portrait",
   "howToPlay": [
-    "← → ↑ ↓ বা WASD দিয়ে চলো। মোবাইলে ফোন খাড়া করে খেলো: নিচে বাঁ দিকে জয়স্টিক, ডান দিকে ঘুষি-লাথি-ব্লক-লাফ-স্পেশাল বোতাম।",
-    "J বা ঘুষি বোতাম: টানা চারবার চাপলে কুংফু কম্বো। তিন চরিত্রের তিন ধরন: রাশেদ বাঘ, নাদিয়া সারস, কাদের চাচা লাঠি।",
-    "K বা লাথি বোতাম: নিচু লাথি, পাশ-লাথি, অর্ধচন্দ্র লাথি, শেষে শূন্যে ঘুরে লাথি। ঘুষি-লাথি মিশিয়েও কম্বো চলে; চতুর্থ মারে শত্রু ছিটকে পড়ে। ↓ + লাথি: পা ঝাড়া।",
-    "U বা ব্লক বোতাম চেপে ধরো: সামনের মার ঠেকায় (গুলি ঠেকায় না)। আঘাত আসার ঠিক আগে চাপলে শত্রু টলে যায়, তখন পাল্টা মার জোরে লাগে।",
-    "Space বা লাফ বোতামে লাফাও; শূন্যে ঘুষি দিলে ঝাঁপানো ঘুষি, লাথি দিলে উড়ন্ত লাথি।",
-    "L বা স্পেশাল: চারপাশে ঘুরে সবাইকে ফেলে দাও (একটু লাইফ খরচ হয়)।",
-    "দা, বন্দুক, লাঠি, মধু বা খাবারের কাছে গিয়ে ঘুষি চাপলে তুলে নেবে। অস্ত্র হাতে থাকলেও লাথি দেওয়া যায়।",
-    "জিপ পর্বে গাছের গুঁড়ি আর পাথর এড়াও, ঘুষি বা লাথি চেপে মোটরসাইকেল থামাও।"
+    "Move with the arrow keys or WASD. On mobile, hold the phone upright: joystick at bottom left, punch, kick, block, jump and special buttons on the right.",
+    "J or the Punch button: press four times in a row for a kung fu combo. Each hero fights differently: Rashed uses tiger style, Nadia crane style, Uncle Kader a stick.",
+    "K or the Kick button: low kick, side kick, crescent kick, then a spinning flying kick. Mix punches and kicks in one combo; the fourth hit knocks the enemy down. ↓ + kick: leg sweep.",
+    "Hold U or the Block button to stop hits from the front (it does not stop bullets). Block just before a hit lands and the enemy staggers, so your counter hits harder.",
+    "Space or the Jump button to jump; punch in the air for a diving punch, kick for a flying kick.",
+    "C, L or the Special button: your hero's signature move. Rashed's Tiger Fury is a storm of punches ending in an uppercut; Nadia's Crane Storm is a chain of kicks ending in a spinning kick; Uncle Kader's Staff Storm jabs, lifts, spins and sweeps everyone around him. Nothing can stop you mid-special, but it costs a little health. When the power meter is full it becomes a super special: no health cost, more damage and a blue blast at the end.",
+    "Dodge: hold block and push left or right (Shift on a keyboard). Nothing can hit you while dodging. A red ❗ over an enemy means an attack is coming; dodge right then and your next hit is stronger.",
+    "Punch right after a dodge for a rushing shove, or kick for a flying kick. Enemies knocked flying knock down anyone they land on. Keep hitting to build a hit combo for bonus points.",
+    "Walk up to a machete, gun, stick, honey or food and press punch to pick it up. You can still kick while holding a weapon.",
+    "In the jeep stage, steer around logs and rocks, and press punch or kick to stop the motorbikes."
   ],
   "tags": [
     "action",

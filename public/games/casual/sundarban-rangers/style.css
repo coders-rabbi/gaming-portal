@@ -62,6 +62,8 @@ button { font-family: inherit; }
 #touch .btns button.punch { background: rgba(240, 150, 40, .42); border-color: rgba(255, 200, 120, .6); }
 #touch .btns button.kick { background: rgba(70, 150, 255, .38); border-color: rgba(150, 200, 255, .6); }
 #touch .btns button.spec { background: rgba(190, 90, 230, .32); }
+#touch .btns button.spec.full { background: rgba(90, 200, 255, .55); border-color: #c8f0ff; animation: specPulse .5s ease-in-out infinite alternate; }
+@keyframes specPulse { to { box-shadow: 0 0 20px rgba(140, 220, 255, .95); } }
 #touch .btns button.on { transform: translateY(3px) scale(.95); box-shadow: 0 1px 0 rgba(0, 0, 0, .35); filter: brightness(1.35); }
 
 /* ফোন খাড়া: দৃশ্য উপরে, কন্ট্রোল প্যানেল নিচে */

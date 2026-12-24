@@ -116,9 +116,9 @@ export const GAME_SEO: Record<string, SeoOverride> = {
       'শব্দ গড়ো — এলোমেলো অক্ষর সাজিয়ে সঠিক শব্দ বানাও। Free Bangla and English word puzzle with 20 levels each.',
   },
   'casual/sundarban-rangers': {
-    title: 'সুন্দরবন রেঞ্জার্স (Sundarban Rangers)',
+    title: 'Sundarban Rangers',
     description:
-      'সুন্দরবন রেঞ্জার্স — চোরাশিকারি চক্রের বিরুদ্ধে রেঞ্জারদের লড়াই। A free side-scrolling action game: combos, weapons, a jeep chase and a boss fight.',
+      'Sundarban Rangers — rangers take on a poaching gang in the Sundarbans. A free side-scrolling action game: combos, weapons, a jeep chase and a boss fight.',
   },
   'racing/bike-racing': {
     title: 'Bike Racing 3D',

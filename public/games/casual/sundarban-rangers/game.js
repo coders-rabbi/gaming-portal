@@ -33,8 +33,7 @@
   const lerp = (a, b, t) => a + (b - a) * t;
   const rnd = (a, b) => a + Math.random() * (b - a);
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
-  const BN = '০১২৩৪৫৬৭৮৯';
-  const bn = (n) => String(Math.max(0, Math.floor(n))).replace(/\d/g, (d) => BN[d]);
+  const bn = (n) => String(Math.max(0, Math.floor(n)));
   function mulberry(a) {
     return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a);
       t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -60,7 +59,9 @@
     if (!AC) {
       try {
         AC = new (window.AudioContext || window.webkitAudioContext)();
-        master = AC.createGain(); master.gain.value = 0.5; master.connect(AC.destination);
+        master = AC.createGain(); master.gain.value = 0.5;
+        const comp = AC.createDynamicsCompressor(); comp.threshold.value = -16; comp.knee.value = 8; comp.ratio.value = 4; comp.attack.value = 0.003; comp.release.value = 0.16;
+        master.connect(comp); comp.connect(AC.destination);
       } catch (e) { AC = null; }
     }
     if (AC && AC.state === 'suspended') AC.resume();
@@ -93,6 +94,44 @@
     if (f1 !== f0) f.frequency.exponentialRampToValueAtTime(f1, t + dur);
     n.connect(f); env(f, t, peak, dur); n.start(t); n.stop(t + dur + 0.02);
   }
+  /* ঘুষির শব্দ: কয়েকটা স্তর একসাথে — চামড়ায় চটাস, মাংসে চাপড়, বুকে গমগমে ধাক্কা, ভারী মারে গুম, আর নীল শক্তির ফাটল।
+     প্রতিবার সুর একটু আলাদা, কম্বোর প্রতিটা মারে একটু চড়া; সাথে ছোট একটা ঘরের প্রতিধ্বনি */
+  let shaper = null, room = null;
+  function punchBus() {
+    if (shaper) return;
+    shaper = AC.createWaveShaper(); const n = 1024, c = new Float32Array(n);
+    for (let i = 0; i < n; i++) c[i] = Math.tanh((i / (n - 1) * 2 - 1) * 3.2);
+    shaper.curve = c; const sg = AC.createGain(); sg.gain.value = 0.55; shaper.connect(sg); sg.connect(master);
+    room = AC.createConvolver(); const len = (AC.sampleRate * 0.42) | 0, b = AC.createBuffer(2, len, AC.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
+    room.buffer = b; const rg = AC.createGain(); rg.gain.value = 0.3; room.connect(rg); rg.connect(master);
+  }
+  function layer(src, t, peak, dur, dest, wet, attack = 0.002) {
+    const gn = AC.createGain(); gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(peak, t + attack); gn.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(gn); gn.connect(dest);
+    if (wet) { const w = AC.createGain(); w.gain.value = wet; gn.connect(w); w.connect(room); }
+  }
+  function noiseAt(t, dur) { const n = noise(); n.start(t, Math.random() * 2.5); n.stop(t + dur); return n; }
+  function hitSfx(o) {
+    if (!AC || muted) return;
+    punchBus();
+    const t = AC.currentTime + 0.002, v = 1 + (Math.random() - 0.5) * 0.16, hv = o.heavy ? 1 : 0, up = 1 + Math.min(3, o.combo || 0) * 0.06;
+    { const f = AC.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2600 * v * up; f.Q.value = 0.9; noiseAt(t, 0.06).connect(f); layer(f, t, 0.5 + hv * 0.2, 0.035, master, 0.12); }
+    { const f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(1900 * v, t); f.frequency.exponentialRampToValueAtTime(300, t + 0.09); noiseAt(t, 0.2).connect(f); layer(f, t, 0.7, 0.1 + hv * 0.05, shaper, 0.2); }
+    { const os = AC.createOscillator(); os.type = 'sine'; os.frequency.setValueAtTime((hv ? 150 : 190) * v * up, t); os.frequency.exponentialRampToValueAtTime(hv ? 38 : 55, t + 0.16 + hv * 0.12);
+      layer(os, t, 0.85 + hv * 0.25, 0.2 + hv * 0.18, shaper, hv ? 0.35 : 0.15); os.start(t); os.stop(t + 0.45); }
+    if (hv) {
+      const os = AC.createOscillator(); os.type = 'triangle'; os.frequency.setValueAtTime(72, t); os.frequency.exponentialRampToValueAtTime(28, t + 0.42); layer(os, t + 0.01, 0.6, 0.45, master, 0.4); os.start(t); os.stop(t + 0.5);
+      const f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 520; noiseAt(t, 0.38).connect(f); layer(f, t + 0.012, 0.35, 0.3, master, 0.5, 0.01);
+    }
+    if (o.blue) {
+      const sw = AC.createOscillator(), f = AC.createBiquadFilter(); sw.type = 'sawtooth'; sw.frequency.setValueAtTime(230 * v * up, t); sw.frequency.exponentialRampToValueAtTime(70, t + 0.22);
+      f.type = 'bandpass'; f.Q.value = 6; f.frequency.setValueAtTime(3800, t); f.frequency.exponentialRampToValueAtTime(600, t + 0.22); sw.connect(f);
+      layer(f, t, 0.3 + hv * 0.12, 0.24 + hv * 0.1, master, 0.4); sw.start(t); sw.stop(t + 0.42);
+      for (let i = 0; i < 3; i++) { const s2 = AC.createOscillator(), t2 = t + i * 0.025, f0 = (1800 + i * 700) * v * up; s2.type = 'sine'; s2.frequency.setValueAtTime(f0, t2); s2.frequency.exponentialRampToValueAtTime(f0 * 1.6, t2 + 0.12); layer(s2, t2, 0.06, 0.13, master, 0.5); s2.start(t2); s2.stop(t2 + 0.16); }
+      const hp = AC.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 5000; noiseAt(t, 0.2).connect(hp); layer(hp, t, 0.16, 0.08 + hv * 0.08, master, 0.3);
+    }
+  }
   function sfx(type) {
     if (!AC || muted) return;
     const t = AC.currentTime;
@@ -100,7 +139,8 @@
       case 'step': burst(t, 0.07, 0.09, 'lowpass', 700, 200); break;
       case 'stepMud': burst(t, 0.11, 0.12, 'bandpass', 420, 900, 1.4); break;
       case 'stepWood': tone('sine', 120, 70, t, 0.07, 0.14); burst(t, 0.04, 0.07, 'lowpass', 1400, 500); break;
-      case 'swing': burst(t, 0.14, 0.3, 'bandpass', 500, 2600, 1.3); break;
+      case 'swing': { const v = rnd(0.85, 1.2); burst(t, 0.16, 0.28, 'bandpass', 420 * v, 2500 * v, 1.6); burst(t + 0.02, 0.1, 0.1, 'highpass', 3000 * v, 6500 * v, 0.7); break; }
+      case 'charge': tone('sine', 320, 980, t, 0.12, 0.035); break;
       case 'hit': tone('sine', 150, 45, t, 0.13, 0.8); burst(t, 0.035, 0.6, 'bandpass', 1900, 900, 0.7); burst(t + 0.01, 0.1, 0.4, 'lowpass', 700, 200); break;
       case 'block': tone('triangle', 260, 120, t, 0.06, 0.4); burst(t, 0.03, 0.55, 'bandpass', 1300, 800, 1); burst(t + 0.012, 0.06, 0.3, 'lowpass', 900, 300); break;
       case 'heavy': tone('sine', 105, 34, t, 0.26, 1); burst(t, 0.04, 0.7, 'bandpass', 1500, 600, 0.7); burst(t + 0.01, 0.18, 0.6, 'lowpass', 600, 140); break;
@@ -115,6 +155,7 @@
       case 'win': [523, 659, 784, 1046].forEach((f, i) => tone('triangle', f, f, t + i * 0.14, 0.22, 0.25)); break;
       case 'break': burst(t, 0.25, 0.6, 'bandpass', 900, 300, 0.8); break;
       case 'engine': tone('sawtooth', 70, 90, t, 0.3, 0.05); break;
+      case 'zap': tone('sine', 1500, 260, t, 0.14, 0.1); tone('triangle', 2900, 1100, t, 0.07, 0.05); break;
     }
   }
 
@@ -143,19 +184,19 @@
   /* ================================================================ চরিত্র */
   const HEROES = {
     rashed: {
-      name: 'রাশেদ', role: 'সাবেক কোস্টগার্ড — শক্তিশালী', scale: 1.06, speed: 150, power: 1.3, reach: 0,
+      name: 'Rashed', role: 'Ex-Coast Guard — Strong', scale: 1.06, speed: 150, power: 1.3, reach: 0,
       atkSpeed: 0.92, maxHp: 125, style: 'tiger', combo: ['palm', 'rev', 'elbow', 'dpalm'], kicks: ['lowkick', 'sidekick', 'crescent', 'tornado'], kickPow: 1, stats: [0.95, 0.55, 0.6],
       look: { build: 1.08, skin: '#9a6644', shirt: '#2a4468', pants: '#6a6047', boots: '#2a231d', sleeve: 'short',
         hair: '#15110e', hairStyle: 'short', mustache: '#1a1410', stripe: '#d8862a', belt: '#1d1712' },
     },
     nadia: {
-      name: 'নাদিয়া', role: 'বন কর্মকর্তা — দ্রুত', scale: 0.95, speed: 188, power: 1.0, reach: 8,
+      name: 'Nadia', role: 'Forest Officer — Fast', scale: 0.95, speed: 188, power: 1.0, reach: 8,
       atkSpeed: 1.25, maxHp: 98, style: 'crane', combo: ['chain', 'palm', 'spinfist', 'dragon'], kicks: ['lowkick', 'crescent', 'sidekick', 'tornado'], kickPow: 1.25, stats: [0.65, 1, 0.7],
       look: { build: 0.86, skin: '#b88160', shirt: '#4e5b30', pants: '#2f3a27', boots: '#1d1a16', sleeve: 'long',
         hair: '#1b1310', hairStyle: 'ponytail', cap: '#3d4824', belt: '#2a2116', patch: '#c9a84a' },
     },
     kader: {
-      name: 'কাদের চাচা', role: 'মৌয়াল লাঠিয়াল — লম্বা পাল্লা', scale: 1.0, speed: 140, power: 1.1, reach: 0,
+      name: 'Uncle Kader', role: 'Honey Hunter, Stick Fighter — Long Reach', scale: 1.0, speed: 140, power: 1.1, reach: 0,
       atkSpeed: 0.9, maxHp: 108, staff: true, style: 'staff', combo: ['thrust', 'lift', 'whirl', 'swing'], kicks: ['lowkick', 'sidekick', 'crescent', 'tornado'], kickPow: 0.9, stats: [0.75, 0.5, 1],
       look: { build: 0.94, skin: '#7c5034', shirt: '#d6cdb5', pants: '#2d5a8a', lungi: '#2d5a8a', lungi2: '#8a2f2a',
         sandal: '#4a3020', sleeve: 'half', hair: '#d0cbc2', hairStyle: 'bald', beard: '#e8e4dc',
@@ -163,15 +204,15 @@
     },
   };
   const ENEMIES = {
-    thug: { name: 'চোরাশিকারি', hp: 42, speed: 95, range: 58, dmg: 7, atk: 'rev', moves: ['rev', 'palm', 'lowkick', 'sidekick'], follow: 0.35, block: 0.2, wind: 0.32, dur: 0.34, cd: [0.9, 1.6], score: 100, s: 1,
+    thug: { name: 'Poacher', hp: 42, speed: 95, range: 58, dmg: 7, atk: 'rev', moves: ['rev', 'palm', 'lowkick', 'sidekick'], follow: 0.35, block: 0.2, wind: 0.32, dur: 0.34, cd: [0.9, 1.6], score: 100, s: 1,
       look: { stubble: true, skin: '#8e6043', shirt: '#7a2626', pants: '#3a3a3f', boots: '#211d1a', sleeve: 'short', hair: '#141010', hairStyle: 'short', bandana: '#1f1f1f', belt: '#1a1512' } },
-    dao: { name: 'দা-ওয়ালা', hp: 48, speed: 100, range: 80, dmg: 13, atk: 'swing', moves: ['swing', 'slash'], follow: 0.2, block: 0.15, wind: 0.42, dur: 0.44, cd: [1.1, 1.9], score: 150, s: 1.02, weapon: 'dao',
+    dao: { name: 'Machete Man', hp: 48, speed: 100, range: 80, dmg: 13, atk: 'swing', moves: ['swing', 'slash'], follow: 0.2, block: 0.15, wind: 0.42, dur: 0.44, cd: [1.1, 1.9], score: 150, s: 1.02, weapon: 'dao',
       look: { skin: '#7f5538', shirt: '#4b4c2c', pants: '#2a2a2a', boots: '#1c1815', sleeve: 'none', hair: '#120e0c', hairStyle: 'short', bandana: '#9b2a20', mustache: '#140f0c', belt: '#1a1512' } },
-    gunner: { name: 'বন্দুকবাজ', hp: 36, speed: 85, range: 0, dmg: 12, atk: 'shoot', wind: 0.75, dur: 0.32, cd: [1.6, 2.6], score: 150, s: 1, weapon: 'rifle',
+    gunner: { name: 'Gunman', hp: 36, speed: 85, range: 0, dmg: 12, atk: 'shoot', wind: 0.75, dur: 0.32, cd: [1.6, 2.6], score: 150, s: 1, weapon: 'rifle',
       look: { skin: '#94664a', shirt: '#3b3428', pants: '#28281f', boots: '#1a1714', sleeve: 'long', hair: '#151110', hairStyle: 'short', cap: '#22221d', mustache: '#151110', belt: '#14110e' } },
-    brute: { name: 'পালোয়ান', hp: 95, speed: 70, range: 66, dmg: 15, atk: 'dpalm', moves: ['dpalm', 'elbow', 'rev'], block: 0.12, wind: 0.5, dur: 0.46, cd: [1.3, 2.1], score: 300, s: 1.2, armor: 8, knockAtk: true,
+    brute: { name: 'Strongman', hp: 95, speed: 70, range: 66, dmg: 15, atk: 'dpalm', moves: ['dpalm', 'elbow', 'rev'], block: 0.12, wind: 0.5, dur: 0.46, cd: [1.3, 2.1], score: 300, s: 1.2, armor: 8, knockAtk: true,
       look: { build: 1.24, belly: 3, skin: '#835a3c', shirt: '#5a5a58', pants: '#2e2925', boots: '#1d1916', sleeve: 'none', hair: '#111', hairStyle: 'bald', beard: '#1b1612', belt: '#15110e' } },
-    boss: { name: 'সর্দার বাঘা', hp: 360, speed: 105, range: 88, dmg: 18, atk: 'swing', moves: ['swing', 'slash', 'sidekick'], block: 0.28, wind: 0.45, dur: 0.44, cd: [0.8, 1.4], score: 2000, s: 1.26, armor: 12, weapon: 'dao', boss: true,
+    boss: { name: 'Boss Bagha', hp: 360, speed: 105, range: 88, dmg: 18, atk: 'swing', moves: ['swing', 'slash', 'sidekick'], block: 0.28, wind: 0.45, dur: 0.44, cd: [0.8, 1.4], score: 2000, s: 1.26, armor: 12, weapon: 'dao', boss: true,
       look: { build: 1.14, belly: 3, skin: '#7a4f33', shirt: '#2a2624', pants: '#24221f', boots: '#120f0d', sleeve: 'long', longShirt: true, hair: '#0e0c0b', hairStyle: 'short', beard: '#0f0d0c', mustache: '#0f0d0c', gamchha: '#a3241c', belt: '#5a1a14' } },
   };
   // a0–a1: কখন আঘাত লাগে, step: আঘাতের সাথে কতটা এগোয়, h: শরীরের কোথায় লাগে, back: পেছনের হাত
@@ -198,29 +239,54 @@
     whirl: { dur: 0.46, a0: 0.25, a1: 0.75, range: 90, dmg: 10, h: 124 },
     spin: { dur: 0.72, a0: 0.12, a1: 0.86, range: 98, dmg: 14, h: 130, knock: true, around: true, foot: true },
     shoot: { dur: 0.32, a0: 0.05, a1: 0.1, shot: true },
+    // ঝটকা সরে যাওয়ার পর ছুটে এসে মার। anim: কোন ভঙ্গি দেখাবে (সময়ের হিসাব সেই ভঙ্গির মতোই)
+    dash: { dur: 0.5, a0: 0.4, a1: 0.62, range: 78, dmg: 15, step: 110, h: 114, knock: true, kb: 440, vz: 280, anim: 'dpalm' },
+    dashstaff: { dur: 0.42, a0: 0.34, a1: 0.56, range: 122, dmg: 15, step: 100, h: 114, knock: true, kb: 420, vz: 260, anim: 'thrust' },
+    dashkick: { dur: 0.58, a0: 0.5, a1: 0.74, range: 98, dmg: 17, step: 120, h: 146, knock: true, kb: 380, vz: 340, foot: true, anim: 'tornado' },
+    superspin: { dur: 0.8, a0: 0.12, a1: 0.86, range: 155, dmg: 26, h: 130, knock: true, kb: 420, vz: 420, around: true, foot: true, anim: 'spin' },
+    // স্পেশাল (C / L): প্রতিটা চরিত্রের নিজের ধারার টানা মার। sp: স্পেশালের অংশ, মুঠি-পায়ে নীল আলো
+    sp_jab: { dur: 0.22, a0: 0.34, a1: 0.56, range: 74, dmg: 7, step: 26, h: 118, anim: 'palm', sp: 1 },
+    sp_jab2: { dur: 0.22, a0: 0.34, a1: 0.56, range: 76, dmg: 7, step: 26, h: 112, back: true, anim: 'rev', sp: 1 },
+    sp_upper: { dur: 0.5, a0: 0.38, a1: 0.62, range: 74, dmg: 18, step: 34, h: 148, knock: true, kb: 150, vz: 640, anim: 'dragon', sp: 1 },
+    sp_crescent: { dur: 0.36, a0: 0.34, a1: 0.58, range: 88, dmg: 9, step: 22, h: 150, foot: true, anim: 'crescent', sp: 1 },
+    sp_side: { dur: 0.36, a0: 0.38, a1: 0.6, range: 94, dmg: 10, step: 30, h: 104, foot: true, anim: 'sidekick', sp: 1 },
+    sp_tornado: { dur: 0.5, a0: 0.5, a1: 0.74, range: 98, dmg: 12, step: 40, h: 146, foot: true, anim: 'tornado', sp: 1 },
+    sp_whirlkick: { dur: 0.62, a0: 0.12, a1: 0.86, range: 122, dmg: 16, h: 130, knock: true, kb: 360, vz: 460, around: true, foot: true, anim: 'spin', sp: 1 },
+    sp_thrust: { dur: 0.28, a0: 0.34, a1: 0.56, range: 122, dmg: 9, step: 24, h: 114, anim: 'thrust', sp: 1 },
+    sp_lift: { dur: 0.32, a0: 0.32, a1: 0.58, range: 106, dmg: 10, step: 20, h: 120, anim: 'lift', sp: 1 },
+    sp_whirl: { dur: 0.42, a0: 0.25, a1: 0.75, range: 114, dmg: 10, h: 124, around: true, anim: 'whirl', sp: 1 },
+    sp_staffsweep: { dur: 0.5, a0: 0.34, a1: 0.6, range: 126, dmg: 17, step: 24, h: 136, knock: true, kb: 380, vz: 360, around: true, anim: 'swing', sp: 1 },
+    sp_blast: { range: 210, dmg: 16, h: 110, knock: true, kb: 440, vz: 440, around: true, sp: 1 },
   };
-  const WEAPON_INFO = { dao: { name: 'দা', uses: 14 }, rifle: { name: 'বন্দুক', uses: 6 }, lathi: { name: 'লাঠি', uses: 18 } };
+  const SPECIALS = {
+    tiger: { name: 'TIGER FURY!', seq: ['sp_jab', 'sp_jab2', 'sp_jab', 'sp_jab2', 'sp_upper'] }, // রাশেদ: ঝড়ের মতো ঘুষি, শেষে উড়িয়ে দেওয়া আপারকাট
+    crane: { name: 'CRANE STORM!', seq: ['sp_crescent', 'sp_side', 'sp_tornado', 'sp_whirlkick'] }, // নাদিয়া: টানা লাথি, শেষে ঘুরন্ত লাথি
+    staff: { name: 'STAFF STORM!', seq: ['sp_thrust', 'sp_lift', 'sp_whirl', 'sp_staffsweep'] }, // কাদের চাচা: খোঁচা, তোলা, ঘোরানো, শেষে চারপাশে ঝাড়ু
+  };
+  const FINISHERS = { spin: 1, sweep: 1, dash: 1, dashstaff: 1, dashkick: 1, superspin: 1 };
+  Object.keys(ATK).forEach((k) => { if (ATK[k].sp) FINISHERS[k] = 1; });
+  const WEAPON_INFO = { dao: { name: 'Machete', uses: 14 }, rifle: { name: 'Gun', uses: 6 }, lathi: { name: 'Stick', uses: 18 } };
 
   const STAGES = [
-    { name: 'নদীর ঘাট', sub: 'চোরাশিকারিরা নৌকা থেকে নামছে', bg: 'river', len: 5300,
+    { name: 'River Landing', sub: 'Poachers are coming ashore from their boats', bg: 'river', len: 5300,
       waves: [{ at: 280, list: ['thug', 'thug'] }, { at: 860, list: ['thug', 'dao', 'thug'] },
         { at: 1440, list: ['gunner', 'thug', 'dao'] }, { at: 1940, list: ['dao', 'thug', 'gunner', 'thug'] },
         { at: 2560, list: ['thug', 'dao', 'thug'] }, { at: 3160, list: ['gunner', 'thug', 'dao', 'thug'] },
         { at: 3760, list: ['dao', 'gunner', 'thug', 'dao'] }, { at: 4340, list: ['thug', 'thug', 'gunner', 'dao', 'thug'] }],
       crates: [[640, 'honey'], [1260, 'lathi'], [1780, 'food'], [2800, 'food'], [3450, 'honey'], [4050, 'dao']] },
-    { name: 'গভীর জঙ্গল', sub: 'শ্বাসমূলের ফাঁকে ফাঁকে ওরা লুকিয়ে আছে', bg: 'jungle', len: 5900,
+    { name: 'Deep Jungle', sub: 'They are hiding among the mangrove roots', bg: 'jungle', len: 5900,
       waves: [{ at: 300, list: ['thug', 'dao', 'thug'] }, { at: 940, list: ['gunner', 'gunner', 'thug'] },
         { at: 1600, list: ['brute', 'thug', 'dao'] }, { at: 2340, list: ['dao', 'dao', 'gunner', 'brute'] },
         { at: 3000, list: ['thug', 'gunner', 'dao'] }, { at: 3650, list: ['brute', 'dao', 'thug', 'gunner'] },
         { at: 4300, list: ['dao', 'dao', 'gunner', 'thug'] }, { at: 4940, list: ['brute', 'gunner', 'dao', 'brute'] }],
       crates: [[700, 'honey'], [1350, 'dao'], [2050, 'food'], [2200, 'rifle'], [3300, 'honey'], [3950, 'food'], [4600, 'lathi']] },
-    { name: 'ট্রলারে লড়াই', sub: 'পাচারের ট্রলার দখল করো', bg: 'boat', len: 4560,
+    { name: 'Trawler Fight', sub: "Take over the smugglers' trawler", bg: 'boat', len: 4560,
       waves: [{ at: 260, list: ['thug', 'dao', 'gunner'] }, { at: 900, list: ['brute', 'dao', 'thug'] },
         { at: 1640, list: ['gunner', 'gunner', 'dao', 'brute', 'thug'] }, { at: 2260, list: ['thug', 'dao', 'gunner', 'thug'] },
         { at: 2920, list: ['brute', 'gunner', 'dao'] }, { at: 3600, list: ['gunner', 'brute', 'dao', 'thug', 'dao'] }],
       crates: [[620, 'food'], [1300, 'dao'], [1500, 'honey'], [2100, 'food'], [2720, 'honey'], [3320, 'rifle']] },
-    { name: 'জিপ ধাওয়া', sub: 'পালানো চোরাশিকারিদের মোটরসাইকেল থামাও', bg: 'drive', drive: true, dur: 80 },
-    { name: 'চক্রের গুদাম', sub: 'খাঁচায় আটকানো প্রাণীদের মুক্ত করো', bg: 'ware', len: 4220,
+    { name: 'Jeep Chase', sub: "Stop the escaping poachers' motorbikes", bg: 'drive', drive: true, dur: 80 },
+    { name: 'Gang Warehouse', sub: 'Free the caged animals', bg: 'ware', len: 4220,
       waves: [{ at: 260, list: ['thug', 'dao', 'gunner', 'thug'] }, { at: 860, list: ['brute', 'brute', 'gunner', 'dao'] },
         { at: 1460, list: ['thug', 'dao', 'gunner', 'brute'] }, { at: 2060, list: ['brute', 'gunner', 'dao', 'thug'] },
         { at: 2660, list: ['gunner', 'gunner', 'brute', 'dao'] }, { at: 3260, list: ['boss', 'thug', 'dao'] }],
@@ -516,6 +582,7 @@
         const b = Math.sin(e.ph * 2.2) * 0.035;
         p.lean += b * 0.4; p.ua[1] += b; p.ua[0] -= b; p.kn[0] -= Math.abs(b); p.kn[1] -= Math.abs(b);
         if (ready && !w) { const r = Math.sin(e.ph * 1.1); p.ua[1] += r * 0.07; p.ea[1] -= r * 0.09; p.ea[0] += r * 0.06; p.lean += r * 0.015; }
+        if (ready && w !== 'rifle') { const bb = Math.abs(Math.sin(e.ph * 2.7 + (e.idx || 0))); p.hop = (1 - bb) * 2.4; p.kn = [p.kn[0] - bb * 0.16, p.kn[1] - bb * 0.16]; p.th = [p.th[0] + bb * 0.08, p.th[1] + bb * 0.08]; }
         if (w === 'lathi') { p.ua = [0.3, 0.5]; p.ea = [1.2, 0.95]; p.wa = 0.18; }
         else if (w === 'rifle') { p.ua = [0.55, 0.25]; p.ea = [1.3, 1.5]; p.wa = 2.35; }
         else if (w === 'dao') { p.ua[1] = 0.35; p.ea[1] = 1.2; }
@@ -573,6 +640,12 @@
         if (e.hurtAt === 'low') { p.lean = 0.3; p.head = 0.15; p.ua = [0.2, 0.75]; p.ea = [0.9, 0.7]; p.th = [-0.15, 0.55]; p.kn = [-0.35, -1.45]; }
         else if (e.hurtAt === 'mid') { p.lean = 0.42; p.head = 0.3; p.ua = [0.55, 0.45]; p.ea = [1.3, 1.5]; p.th = [0.05, 0.45]; p.kn = [-0.55, -0.75]; }
         else { p.lean = -0.36; p.head = -0.5; p.ua = [-0.6, 0.7]; p.ea = [0.7, 0.5]; p.th = [-0.1, 0.25]; p.kn = [-0.3, -0.4]; }
+        { // প্রতিটা আঘাতে মাথা-হাত একটু আলাদা দিকে ঝাঁকি খায়; জোরে লাগলে হাঁটু ভেঙে আসে, তারপর ধীরে সামলে নেয়
+          const v = e.hurtV || 0, rec = clamp((e.st - 0.08) / Math.max(0.1, (e.hurtDur || 0.3) - 0.08), 0, 1), f = 1 - rec * 0.55;
+          p.head = (p.head + v * 0.16) * f; p.lean = (p.lean + v * 0.05) * f;
+          if (v > 0.3) p.ua = [p.ua[1], p.ua[0]];
+          if (e.heavyHurt) { p.kn = [p.kn[0] - 0.35, p.kn[1] - 0.3]; p.th = [p.th[0] + 0.2, p.th[1] + 0.15]; p.hop = -6 * f; }
+        }
         break;
       case 'down':
         if (e.z > 2) { p.lean = 0.35; p.head = 0.3; p.ua = [1.5, 1.2]; p.ea = [0.4, 0.5]; p.th = [0.7, 0.35]; p.kn = [-0.4, -0.7]; } // শূন্যে ছিটকে যাওয়া
@@ -1928,11 +2001,11 @@ float sk=0.,sp=.05,cl=0.,h=0.,ao=1.;
   }
 
   /* ================================================================ ইনপুট */
-  const keys = {}, press = { atk: false, kick: false, jump: false, spec: false };
+  const keys = {}, press = { atk: false, kick: false, jump: false, spec: false, dodge: false };
   const inp = { x: 0, y: 0 };
   const touchDir = { x: 0, y: 0 }, touchHeld = {};
   const KEYMAP = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd',
-    KeyJ: 'atk', KeyZ: 'atk', KeyK: 'kick', KeyX: 'kick', Space: 'jump', KeyI: 'jump', KeyL: 'spec', KeyC: 'spec', KeyU: 'guard', KeyV: 'guard' };
+    KeyJ: 'atk', KeyZ: 'atk', KeyK: 'kick', KeyX: 'kick', Space: 'jump', KeyI: 'jump', KeyL: 'spec', KeyC: 'spec', KeyU: 'guard', KeyV: 'guard', ShiftLeft: 'dodge', ShiftRight: 'dodge' };
   addEventListener('keydown', (e) => {
     audio();
     if (e.code === 'KeyP' || e.code === 'Escape') { togglePause(); e.preventDefault(); return; }
@@ -1991,14 +2064,15 @@ float sk=0.,sp=.05,cl=0.,h=0.,ao=1.;
     mode: 'menu', paused: false, heroId: 'rashed', stageIdx: 0, st: null, bg: null, camX: 0, time: 0,
     player: null, enemies: [], crates: [], items: [], bullets: [], fx: [], score: 0, lives: 3,
     waveIdx: 0, waveActive: false, lockX: 0, spawnQ: [], spawnT: 0, banner: null, goT: 0, shake: 0, hitstop: 0, slow: 0,
-    lastHit: null, lastHitT: 0, endT: 0, bossSummoned: false, D: null,
+    lastHit: null, lastHitT: 0, endT: 0, bossSummoned: false, D: null, chain: 0, chainT: 0, chainBest: 0, blueT: 0,
   };
 
   function makePlayer(id) {
     const h = HEROES[id];
     return { kind: 'player', id, hero: h, look: h.look, s: h.scale, x: 140, y: 440, z: 0, vz: 0, vx: 0, face: 1,
       hp: h.maxHp, maxHp: h.maxHp, state: 'idle', st: 0, anim: 'idle', at: 0, ph: 0, inv: 1.5, combo: 0, comboT: 0,
-      weapon: h.staff ? 'lathi' : null, uses: 0, hitSet: null, buffered: false, flash: 0, rot: 0, atkName: null, shot: false };
+      weapon: h.staff ? 'lathi' : null, uses: 0, hitSet: null, buffered: false, flash: 0, rot: 0, atkName: null, shot: false,
+      power: 0, evade: 0, dashT: 0, dodgeLock: false };
   }
   let enemyCount = 0;
   const VARY = { thug: ['#7a2626', '#3d5a6c', '#6b5a2e', '#4a4a50', '#5a3a5e'], dao: ['#5c5d38', '#8a8474', '#39505a'], gunner: ['#4c4334', '#37453a', '#54483e'], brute: ['#6a6a66', '#5a4a3a', '#7a7466'] };
@@ -2020,8 +2094,8 @@ float sk=0.,sp=.05,cl=0.,h=0.,ao=1.;
   function loadStage(i) {
     S.stageIdx = i; S.st = STAGES[i]; S.bg = buildLayers(S.st.bg);
     S.enemies = []; S.crates = []; S.items = []; S.bullets = []; S.fx = [];
-    S.camX = 0; S.waveIdx = 0; S.waveActive = false; S.spawnQ = []; S.goT = 0; S.endT = 0; S.lastHit = null; S.bossSummoned = false;
-    S.banner = { title: `পর্ব ${bn(i + 1)} — ${S.st.name}`, sub: S.st.sub, t: 0 };
+    S.camX = 0; S.waveIdx = 0; S.waveActive = false; S.spawnQ = []; S.goT = 0; S.endT = 0; S.lastHit = null; S.bossSummoned = false; S.chain = 0; S.chainT = 0;
+    S.banner = { title: `Stage ${bn(i + 1)} — ${S.st.name}`, sub: S.st.sub, t: 0 };
     if (S.st.drive) { S.mode = 'drive'; initDrive(); return; }
     S.mode = 'fight';
     const p = S.player;
@@ -2050,7 +2124,9 @@ float sk=0.,sp=.05,cl=0.,h=0.,ao=1.;
   function startAttack(e, name, dur) {
     e.state = 'attack'; e.st = 0; e.at = 0; e.atkName = name; e.anim = name; e.multi = 0; e.trail = null;
     e.atkDur = dur || ATK[name].dur; e.hitSet = new Set(); e.shot = false; e.buffered = false; e.usedThis = false;
+    if (ATK[name].anim) e.anim = ATK[name].anim;
     if (name !== 'shoot') sfx('swing');
+    if (e.kind === 'player' && !ATK[name].foot && !ATK[name].shot) sfx('charge');
   }
   // সামনে কেউ না থাকলে পেছনের শত্রুর দিকে ঘুরে দাঁড়ায়
   function faceFoe(p, reach) {
@@ -2079,6 +2155,55 @@ float sk=0.,sp=.05,cl=0.,h=0.,ao=1.;
     const name = list[idx];
     startAttack(p, name, ATK[name].dur / p.hero.atkSpeed);
   }
+  // ঝটকা সরে যাওয়া: অল্প সময় কোনো আঘাত লাগে না
+  function startDodge(p, dir) {
+    p.state = 'dodge'; p.st = 0; p.anim = 'run'; p.dodgeDir = dir; p.face = dir; p.evade = 0.3; p.dodged = false;
+    p.buffered = false; p.dodgeLock = true; p.mx = p.my = 0; p.combo = 0; p.comboT = 0; sfx('swing'); dust(p.x, p.y, 4);
+  }
+  function dashAttack(p, type) {
+    faceFoe(p, 300);
+    const name = type === 'kick' ? 'dashkick' : p.weapon === 'lathi' ? 'dashstaff' : 'dash';
+    p.atkType = type === 'kick' ? 'kick' : 'punch'; p.combo = 0; p.comboT = 0; p.dashT = 0;
+    startAttack(p, name, ATK[name].dur / Math.sqrt(p.hero.atkSpeed));
+  }
+  function special(p) {
+    const sup = p.power >= 100;
+    if (!sup && p.hp <= 10) return false;
+    const sp = SPECIALS[p.hero.style] || SPECIALS.tiger;
+    if (sup) { p.power = 0; S.slow = 0.35; S.shake = 10; sfx('heavy'); S.fx.push({ k: 'flash', x: p.x, y: p.y, h: 110 * p.s, t: 0, life: 0.25 }); dust(p.x, p.y, 14); }
+    else p.hp = Math.max(1, p.hp - 8);
+    p.special = true; p.specSuper = sup; p.specSeq = sp.seq.slice(); p.combo = 0; p.comboT = 0;
+    faceFoe(p, 320);
+    addText(p.x, p.y, 196, sup ? 'SUPER ' + sp.name : sp.name, sup ? '#9fe8ff' : '#ffe39a');
+    nextSpecial(p);
+    return true;
+  }
+  // স্পেশালের পরের মার; সব শেষ হলে false। সুপার হলে শেষে চারপাশে নীল শক্তির বিস্ফোরণ
+  function nextSpecial(p) {
+    const name = p.specSeq && p.specSeq.shift();
+    if (!name) {
+      if (p.specSuper) {
+        p.specSuper = false; p.hitSet = new Set(); S.shake = 12; S.blueT = 0.18;
+        S.fx.push({ k: 'blue', x: p.x, y: p.y, h: 90 * p.s, t: 0, life: 0.5, big: true, r0: 0 }); dust(p.x, p.y, 16);
+        hitTargets(p, ATK.sp_blast);
+      }
+      return false;
+    }
+    faceFoe(p, 240);
+    startAttack(p, name, ATK[name].dur / Math.sqrt(p.hero.atkSpeed));
+    p.evade = Math.max(p.evade, p.atkDur + 0.08); // স্পেশালের মাঝে কেউ থামাতে পারে না
+    return true;
+  }
+  // খেলোয়াড়ের প্রতিটা সফল মার: কম্বো গোনা আর শক্তি মিটার ভরা
+  function playerLanded(knock) {
+    const p = S.player;
+    S.chain++; S.chainT = 1.8; S.chainBest = Math.max(S.chainBest, S.chain);
+    if (S.chain >= 3) S.score += S.chain * 2;
+    const was = p.power; p.power = Math.min(100, p.power + (p.special ? 1 : knock ? 7 : 4)); // স্পেশালের মারে মিটার প্রায় ভরে না
+    if (was < 100 && p.power >= 100) { sfx('pickup'); addText(p.x, p.y, 200, 'Power full! Press Special', '#9fe8ff'); }
+  }
+  // শত্রুর মার আসছে: মাথার ওপর সংকেত
+  function warn(e, life) { if (e.x > S.camX - 20 && e.x < S.camX + W + 20) S.fx.push({ k: 'warn', e, x: e.x, y: e.y, h: 0, t: 0, life }); }
   function tryPickup(p) {
     for (const it of S.items) {
       if (Math.abs(it.x - p.x) < 40 && Math.abs(it.y - p.y) < 20) {
@@ -2105,11 +2230,19 @@ float sk=0.,sp=.05,cl=0.,h=0.,ao=1.;
   function useWeapon(p) {
     if (!p.weapon || (p.weapon === 'lathi' && p.hero.staff)) return;
     p.uses--;
-    if (p.uses <= 0) { p.weapon = p.hero.staff ? 'lathi' : null; addText(p.x, p.y, 150, 'অস্ত্র শেষ', '#ffb0a0'); }
+    if (p.uses <= 0) { p.weapon = p.hero.staff ? 'lathi' : null; addText(p.x, p.y, 150, 'Weapon used up', '#ffb0a0'); }
   }
 
   function damage(t, dmg, dir, knock, kb, vz) {
     if (t.state === 'dead' || t.inv > 0) return false;
+    if (t.kind === 'player' && t.evade > 0) {
+      if (!t.dodged && t.state === 'dodge') { // একদম শেষ মুহূর্তে সরে গেছে
+        t.dodged = true; t.counter = 1; S.slow = Math.max(S.slow, 0.25); S.score += 30; t.power = Math.min(100, t.power + 10);
+        addText(t.x, t.y, 176, 'Great dodge! Strike back', '#9fe8ff');
+      }
+      return false;
+    }
+    if (t.kind === 'player' && dmg > 0) S.chain = 0;
     if (t.state === 'down' && t.z <= 0) return false;
     t.hp -= dmg; t.flash = 0.12;
     if (t.kind === 'enemy') { S.lastHit = t; S.lastHitT = 3; if (dmg > 5) t.hits++; t.hitT = 1.2; }
@@ -2124,7 +2257,8 @@ float sk=0.,sp=.05,cl=0.,h=0.,ao=1.;
         if (!S.spawnQ.length && !S.enemies.some((o) => o !== t && o.hp > 0)) S.slow = 0.4;
       }
     } else {
-      t.state = 'hurt'; t.st = 0; t.anim = 'hurt'; t.push = dir * 130; t.face = -dir;
+      t.state = 'hurt'; t.st = 0; t.anim = 'hurt'; t.push = dir * (95 + Math.min(dmg, 16) * 6); t.face = -dir;
+      t.hurtV = rnd(-1, 1); t.hurtDur = dmg >= 11 ? 0.44 : 0.3; t.heavyHurt = dmg >= 11;
     }
     return true;
   }
@@ -2140,7 +2274,7 @@ float sk=0.,sp=.05,cl=0.,h=0.,ao=1.;
       if (t.st < 0.22) { // নিখুঁত সময়
         clash(false); t.push = 0; t.parry = 0.25; t.counter = 1; S.slow = 0.16; S.score += 40;
         if (e.state !== 'charge') { e.state = 'hurt'; e.anim = 'hurt'; e.hurtAt = 'mid'; e.st = -0.4; e.push = -dir * 90; }
-        addText(t.x, t.y, 176, 'পাল্টা মারো!', '#ffe39a');
+        addText(t.x, t.y, 176, 'Strike back!', '#ffe39a');
         return true;
       }
       clash(knock); t.hp = Math.max(1, t.hp - Math.max(1, Math.round(dmg * (knock ? 0.3 : 0.12))));
@@ -2168,16 +2302,18 @@ float sk=0.,sp=.05,cl=0.,h=0.,ao=1.;
       const dir = atk.around ? Math.sign(t.x - e.x) || 1 : e.face;
       const pw = e.kind === 'player' ? e.hero.power * (atk.foot ? e.hero.kickPow : 1) : 1;
       const armed = e.kind === 'player' ? !atk.foot && e.weapon : e.weapon;
-      const dmg = Math.round((e.kind === 'player' ? atk.dmg * pw * (e.counter > 0 ? 1.7 : 1) : e.def.dmg) * (armed === 'dao' && e.kind === 'player' ? 1.15 : 1));
+      const dmg = Math.round((e.kind === 'player' ? atk.dmg * pw * (e.counter > 0 ? 1.7 : 1) * (atk.sp && e.specSuper ? 1.6 : 1) : e.def.dmg) * (armed === 'dao' && e.kind === 'player' ? 1.15 : 1));
       const knock = atk.knock || (e.kind === 'player' && e.state === 'attack' && e.combo === 3) || (e.kind === 'enemy' && (e.def.knockAtk || (e.def.boss && e.combo === 1)));
       if (tryBlock(e, t, atk, dir, dmg, knock)) { any = true; if (e.state === 'hurt') return true; continue; }
       t.hurtAt = atk.h > 126 ? 'hi' : atk.h < 70 ? 'low' : 'mid';
       if (damage(t, dmg, dir, knock, atk.kb || 0, atk.vz || 0)) {
         any = true;
-        sfx(atk.blade || armed === 'dao' ? 'blade' : knock ? 'heavy' : 'hit');
-        { const bx = t.x - dir * 12, bh = (t.z || 0) + (atk.h || 122) * (t.s || 1); if (atk.blade || armed === 'dao') sparks(bx, t.y, bh, 7); else thud(bx, t.y, bh, dir, knock); }
+        if (atk.blade || armed === 'dao') sfx('blade'); else hitSfx({ heavy: knock, blue: e.kind === 'player' && (!atk.foot || atk.sp), combo: e.kind === 'player' ? e.combo : 0 });
+        { const bx = t.x - dir * 12, bh = (t.z || 0) + (atk.h || 122) * (t.s || 1); if (atk.blade || armed === 'dao') sparks(bx, t.y, bh, 7); else thud(bx, t.y, bh, dir, knock);
+          if (e.kind === 'player' && (!atk.foot || atk.sp)) blueHit(bx, t.y, bh, knock || e.counter > 0 || (atk.sp && e.specSuper)); }
+        if (e.kind === 'player' && !atk.around) e.push = (e.push || 0) - dir * (knock ? 60 : 30); // মার লাগার ধাক্কা নিজের গায়েও ফেরে
         S.hitstop = Math.max(S.hitstop, atk.multi ? 0.02 : knock ? 0.09 : 0.05); if (knock) S.shake = 6;
-        if (e.kind === 'player') S.score += 10 + dmg;
+        if (e.kind === 'player') { S.score += 10 + dmg; playerLanded(knock); }
         else { sfx('hurt'); S.shake = Math.max(S.shake, 4); }
       }
     }
@@ -2201,6 +2337,12 @@ float sk=0.,sp=.05,cl=0.,h=0.,ao=1.;
     for (let i = 0; i < (big ? 12 : 6); i++) S.fx.push({ k: 'sweat', x, y, h: h + rnd(-6, 10), vx: dir * rnd(40, 260), vh: rnd(-20, 220), t: 0, life: rnd(0.18, 0.34), r: rnd(0.7, 1.7) });
     S.fx.push({ k: 'flash', x, y, h, t: 0, life: big ? 0.09 : 0.06 });
   }
+  // খেলোয়াড়ের ঘুষি লাগলে নীল শক্তির ঝলক
+  function blueHit(x, y, h, big) {
+    S.fx.push({ k: 'blue', x, y, h, t: 0, life: big ? 0.36 : 0.24, big, r0: Math.random() * 6 });
+    for (let i = 0; i < (big ? 14 : 8); i++) S.fx.push({ k: 'spark', blue: true, x, y, h, vx: rnd(-360, 360), vh: rnd(-260, 340), t: 0, life: rnd(0.15, 0.34) });
+    if (big) S.blueT = 0.14;
+  }
   function sparks(x, y, h, n) {
     for (let i = 0; i < n; i++) S.fx.push({ k: 'spark', x, y, h, vx: rnd(-260, 260), vh: rnd(-200, 260), t: 0, life: rnd(0.15, 0.3) });
     S.fx.push({ k: 'flash', x, y, h, t: 0, life: 0.12 });
@@ -2214,7 +2356,7 @@ float sk=0.,sp=.05,cl=0.,h=0.,ao=1.;
     const e = makeEnemy(type, x, rnd(GY0 + 20, GY1 - 10));
     e.face = fromLeft ? 1 : -1;
     S.enemies.push(e);
-    if (type === 'boss') { S.banner = { title: 'সর্দার বাঘা!', sub: 'চোরাশিকারি চক্রের নেতা', t: 0, boss: true }; S.shake = 8; }
+    if (type === 'boss') { S.banner = { title: 'Boss Bagha!', sub: 'Leader of the poaching gang', t: 0, boss: true }; S.shake = 8; }
   }
 
   function physicsDown(e, dt) {
@@ -2254,14 +2396,19 @@ float sk=0.,sp=.05,cl=0.,h=0.,ao=1.;
   function updatePlayer(p, dt) {
     updateCommon(p, dt);
     p.comboT -= dt; p.counter = Math.max(0, (p.counter || 0) - dt); p.parry = Math.max(0, (p.parry || 0) - dt);
+    p.evade = Math.max(0, p.evade - dt); p.dashT = Math.max(0, p.dashT - dt); if (!inp.x) p.dodgeLock = false;
+    if (p.special && p.state !== 'attack') { p.special = false; p.specSeq = null; p.specSuper = false; }
     const h = p.hero, sp = h.speed;
     switch (p.state) {
       case 'idle': case 'walk': {
         if (press.jump) { p.mx = p.my = 0; p.state = 'jump'; p.vz = 560; p.air = null; p.anim = 'jump'; p.vx = inp.x * sp; break; }
-        if (press.spec && p.hp > 10) { startAttack(p, 'spin'); p.hp = Math.max(1, p.hp - 8); p.inv = 0.5; break; }
+        if (press.spec && special(p)) break;
+        if (press.dodge) { startDodge(p, inp.x ? Math.sign(inp.x) : -p.face); break; }
+        if (press.atk && p.dashT > 0) { dashAttack(p, 'punch'); break; }
+        if (press.kick && p.dashT > 0) { dashAttack(p, 'kick'); break; }
         if (press.atk) { if (!tryPickup(p)) doAttack(p, 'punch'); break; }
         if (press.kick) { doAttack(p, 'kick'); break; }
-        if (keys.guard) { faceFoe(p, 260); p.mx = p.my = 0; p.state = 'guard'; p.st = 0; p.anim = 'guard'; break; }
+        if (keys.guard) { faceFoe(p, 260); p.mx = p.my = 0; p.state = 'guard'; p.st = 0; p.anim = 'guard'; p.dodgeLock = !!inp.x; break; }
         // শরীরের ওজন: চলা শুরু আর থামা একটু সময় নেয়, আর পা যতটা এগোয় শরীরও ততটাই
         p.mx = lerp(p.mx || 0, inp.x, Math.min(1, dt * 14)); p.my = lerp(p.my || 0, inp.y, Math.min(1, dt * 14));
         p.x += p.mx * sp * dt; p.y += p.my * sp * 0.62 * dt;
@@ -2275,10 +2422,23 @@ float sk=0.,sp=.05,cl=0.,h=0.,ao=1.;
       case 'guard':
         p.st += dt; p.ph += dt * 2;
         if (press.jump) { p.state = 'jump'; p.vz = 560; p.air = null; p.anim = 'jump'; break; }
+        if (press.dodge || (Math.abs(inp.x) > 0.5 && !p.dodgeLock)) { startDodge(p, inp.x ? Math.sign(inp.x) : -p.face); break; } // ব্লক + ডানে/বাঁয়ে
         if (press.atk) { doAttack(p, 'punch'); break; }
         if (press.kick) { doAttack(p, 'kick'); break; }
         if (!keys.guard && p.parry <= 0) { p.state = 'idle'; p.anim = 'idle'; }
         break;
+      case 'dodge': {
+        p.st += dt; const k = Math.max(0, 1 - p.st / 0.3);
+        p.x += p.dodgeDir * 650 * k * dt; p.y += inp.y * 140 * dt; p.ph += dt * 20;
+        if (p.st > 0.05 && p.st < 0.25 && Math.random() < 0.5) dust(p.x - p.dodgeDir * 20, p.y, 1);
+        if (press.atk) p.buffered = 'punch'; else if (press.kick) p.buffered = 'kick';
+        if (p.st >= 0.3) {
+          p.dashT = 0.35;
+          if (p.buffered) dashAttack(p, p.buffered);
+          else { p.state = 'idle'; p.anim = 'idle'; faceFoe(p, 260); }
+        }
+        break;
+      }
       case 'jump': {
         p.x += inp.x * sp * dt; p.y += inp.y * sp * 0.35 * dt;
         p.vz -= GRAV * dt; p.z += p.vz * dt;
@@ -2305,11 +2465,13 @@ float sk=0.,sp=.05,cl=0.,h=0.,ao=1.;
             if (hitTargets(p, a) && !p.usedThis && !a.foot) { p.usedThis = true; useWeapon(p); }
           }
         }
-        const chain = p.buffered && p.combo < 3 && p.atkName !== 'spin' && p.atkName !== 'sweep';
+        if (p.special && p.at > Math.min(0.9, a.a1 + 0.14)) { p.usedThis = false; if (nextSpecial(p)) break; p.special = false; }
+        const chain = p.buffered && p.combo < 3 && !FINISHERS[p.atkName];
         if (chain && p.at > a.a1 + 0.16) { p.usedThis = false; doAttackChain(p, p.buffered); break; } // এক মার থেকে সোজা পরের মারে
+        if (press.dodge && p.at > a.a1) { p.usedThis = false; startDodge(p, inp.x ? Math.sign(inp.x) : -p.face); break; } // মার শেষ হতেই সরে যাওয়া
         if (p.st >= p.atkDur) {
           p.usedThis = false; p.state = 'idle'; p.anim = 'idle'; p.comboT = 0.3;
-          if (p.atkName === 'spin' || p.atkName === 'sweep') { p.combo = 0; p.comboT = 0; }
+          if (FINISHERS[p.atkName]) { p.combo = 0; p.comboT = 0; }
         }
         break;
       }
@@ -2338,7 +2500,7 @@ float sk=0.,sp=.05,cl=0.,h=0.,ao=1.;
     const p = S.player;
     if (S.lives <= 0) { gameOver(false); return; }
     p.hp = p.maxHp; p.state = 'getup'; p.st = 0; p.anim = 'getup'; p.inv = 2.6;
-    addText(p.x, p.y, 170, 'আবার উঠে দাঁড়াও!', '#ffd36b');
+    addText(p.x, p.y, 170, 'Get back up!', '#ffd36b');
     S.enemies.forEach((e) => { if (Math.abs(e.x - p.x) < 220 && e.state !== 'dead' && e.state !== 'down') damage(e, 0, Math.sign(e.x - p.x) || 1, true, 260); });
   }
 
@@ -2347,6 +2509,11 @@ float sk=0.,sp=.05,cl=0.,h=0.,ao=1.;
     updateCommon(e, dt);
     const p = S.player, d = e.def;
     e.cd -= dt; e.hitT -= dt; if (e.hitT <= 0) e.hits = 0;
+    if (p.state !== 'attack') e.dodgeTry = false;
+    else if (!e.dodgeTry && (e.state === 'idle' || e.state === 'walk') && !d.boss && p.at < 0.35 && Math.abs(p.x - e.x) < 120 && Math.abs(p.y - e.y) < 20 && (e.x - p.x) * p.face > 0) {
+      e.dodgeTry = true; // মার আসতে দেখে পিছিয়ে যাওয়া
+      if (Math.random() < (d.block || 0) * 0.7) { e.push = Math.sign(e.x - p.x) * 300; e.cd = Math.min(e.cd, 0.35); dust(e.x, e.y, 3); }
+    }
     switch (e.state) {
       case 'idle': case 'walk': {
         const dx = p.x - e.x, dy = p.y - e.y;
@@ -2358,20 +2525,26 @@ float sk=0.,sp=.05,cl=0.,h=0.,ao=1.;
         if (e.type === 'gunner') {
           tx = p.x + side * 290; ty = p.y;
           if (Math.abs(dy) < 12 && Math.abs(dx) < 560 && e.cd <= 0 && onScreen && !pDown) {
-            e.state = 'aim'; e.st = 0; e.anim = 'aim'; break;
+            e.state = 'aim'; e.st = 0; e.anim = 'aim'; warn(e, d.wind); break;
           }
         } else {
           const close = Math.abs(dx) < d.range + 30;
-          if (!pDown && (attackersCount() < 2 || close)) { tx = p.x + side * (d.range - 12); ty = p.y; }
-          else { tx = p.x + side * (180 + (e.idx % 3) * 40); ty = p.y + (e.idx % 2 ? 46 : -46); }
+          if (!pDown && (attackersCount() < 2 || close)) {
+            tx = p.x + side * (d.range - 12); ty = p.y;
+            if (e.cd > 0.15) { tx += side * (16 + 24 * Math.sin(S.time * 2.6 + e.idx * 1.9)); ty += Math.sin(S.time * 1.7 + e.idx) * 7; }
+          }
+          else { // অপেক্ষা: দল বড় হলে কেউ কেউ উল্টো দিকে গিয়ে ঘিরে ধরে
+            const crowd = S.enemies.filter((o) => o.state !== 'dead' && o.type !== 'gunner').length >= 3, fs = crowd && e.idx % 3 === 2 ? -side : side;
+            tx = p.x + fs * (180 + (e.idx % 3) * 40); ty = p.y + (e.idx % 2 ? 46 : -46);
+          }
           if (d.boss) {
-            if (!S.bossSummoned && e.hp < e.maxHp * 0.5) { S.bossSummoned = true; S.spawnQ.push('thug', 'dao', 'gunner'); addText(e.x, e.y, 200, 'ধর ওকে!', '#ff8a7a'); }
+            if (!S.bossSummoned && e.hp < e.maxHp * 0.5) { S.bossSummoned = true; S.spawnQ.push('thug', 'dao', 'gunner'); addText(e.x, e.y, 200, 'Get him!', '#ff8a7a'); }
             if (e.cd <= 0 && Math.abs(dy) < 16 && Math.abs(dx) > 200 && Math.abs(dx) < 460 && onScreen && Math.random() < dt * 1.5) {
-              e.state = 'windup'; e.st = 0; e.anim = 'windup'; e.charging = true; e.wind = 0.6; break;
+              e.state = 'windup'; e.st = 0; e.anim = 'windup'; e.charging = true; e.wind = 0.6; warn(e, 0.6); break;
             }
           }
           if (Math.abs(dx) <= d.range * e.s && Math.abs(dy) < 16 && e.cd <= 0 && attackersCount() < 2 && !pDown && onScreen) {
-            e.state = 'windup'; e.st = 0; e.anim = 'windup'; e.wind = d.wind; e.charging = false; e.combo = 0; e.next = pick(d.moves || [d.atk]); break;
+            e.state = 'windup'; e.st = 0; e.anim = 'windup'; e.wind = d.wind; e.charging = false; e.combo = 0; e.next = pick(d.moves || [d.atk]); warn(e, d.wind + 0.12); break;
           }
         }
         // পর্দার বাইরে দাঁড়িয়ে থাকলে ঢেউ শেষ হয় না: গন্তব্য পর্দার ভেতরে রাখি
@@ -2415,7 +2588,7 @@ float sk=0.,sp=.05,cl=0.,h=0.,ao=1.;
       case 'charge':
         e.st += dt; e.x += e.face * 430 * dt; e.ph += dt * 16;
         if (!e.hitSet.has(p) && Math.abs(p.x - e.x) < 50 && Math.abs(p.y - e.y) < 20 && p.z < 60) {
-          e.hitSet.add(p); if (!tryBlock(e, p, ATK.dpalm, e.face, 20, true) && damage(p, 20, e.face, true, 320)) { sfx('heavy'); sparks(p.x, p.y, 90, 14); S.shake = 9; }
+          e.hitSet.add(p); if (!tryBlock(e, p, ATK.dpalm, e.face, 20, true) && damage(p, 20, e.face, true, 320)) { hitSfx({ heavy: true }); sparks(p.x, p.y, 90, 14); S.shake = 9; }
         }
         if (e.st > 0.75 || e.x < S.camX - 40 || e.x > S.camX + W + 40) { e.state = 'idle'; e.anim = 'idle'; e.cd = rnd(1, 1.6); e.x = clamp(e.x, S.camX + 30, S.camX + W - 30); }
         break;
@@ -2430,10 +2603,20 @@ float sk=0.,sp=.05,cl=0.,h=0.,ao=1.;
         }
         break;
       case 'hurt':
-        e.st += dt; if (e.st > 0.3) { e.state = 'idle'; e.anim = 'idle'; e.cd = Math.max(e.cd, 0.25); }
+        e.st += dt; if (e.st > (e.hurtDur || 0.3)) { e.state = 'idle'; e.anim = 'idle'; e.cd = Math.max(e.cd, 0.25); }
         break;
       case 'down':
         physicsDown(e, dt);
+        if (e.z > 8 && Math.abs(e.vx) > 160) for (const o of S.enemies) { // উড়ে গিয়ে অন্য শত্রুর গায়ে পড়া
+          if (o === e || o.state === 'dead' || o.state === 'down' || o.state === 'getup' || o.inv > 0) continue;
+          if (Math.abs(o.x - e.x) < 46 && Math.abs(o.y - e.y) < 24) {
+            const dir = Math.sign(e.vx) || 1;
+            if (damage(o, 10, dir, !o.def.boss, Math.abs(e.vx) * 0.7, 300)) {
+              hitSfx({ heavy: true }); thud(o.x - dir * 10, o.y, 110, dir, true); S.shake = Math.max(S.shake, 6); S.hitstop = Math.max(S.hitstop, 0.06);
+              S.score += 60; addText(o.x, o.y, 170, 'Smash! +60', '#ffd36b'); playerLanded(true); e.vx *= 0.7;
+            }
+          }
+        }
         if (e.st > 0.7) {
           if (e.hp <= 0) {
             e.state = 'dead'; e.st = 0; S.score += d.score; addText(e.x, e.y, 120, '+' + bn(d.score), '#ffd36b');
@@ -2464,7 +2647,7 @@ float sk=0.,sp=.05,cl=0.,h=0.,ao=1.;
         for (const e of S.enemies) {
           if (e.state === 'dead' || (e.state === 'down' && e.z <= 0)) continue;
           if (Math.abs(b.y - e.y) < 18 && Math.abs(b.x - e.x) < 22) {
-            if (damage(e, b.dmg, Math.sign(b.vx), true, 260)) { b.life = 0; sfx('heavy'); sparks(e.x, e.y, 100, 10); S.score += 30; break; }
+            if (damage(e, b.dmg, Math.sign(b.vx), true, 260)) { b.life = 0; sfx('heavy'); sparks(e.x, e.y, 100, 10); S.score += 30; playerLanded(true); break; }
           }
         }
         for (const c of S.crates) if (c.state !== 'dead' && Math.abs(b.y - c.y) < 20 && Math.abs(b.x - c.x) < 26) { breakCrate(c); b.life = 0; }
@@ -2482,6 +2665,7 @@ float sk=0.,sp=.05,cl=0.,h=0.,ao=1.;
       } else if (f.k === 'text') f.h += 40 * dt;
     }
     S.fx = S.fx.filter((f) => f.t < f.life);
+    S.blueT = Math.max(0, S.blueT - dt);
   }
 
   function updateFight(dt) {
@@ -2519,6 +2703,7 @@ float sk=0.,sp=.05,cl=0.,h=0.,ao=1.;
     }
     S.goT = Math.max(0, S.goT - dt);
     S.lastHitT -= dt;
+    S.chainT -= dt; if (S.chainT <= 0) S.chain = 0;
   }
   function nextStage() {
     if (S.pending != null) return;
@@ -2541,7 +2726,7 @@ float sk=0.,sp=.05,cl=0.,h=0.,ao=1.;
     if ((press.atk || press.kick) && J.atkT <= 0) {
       J.atkT = 0.35; sfx('swing');
       for (const b of D.bikes) if (!b.dead && Math.abs(b.x - J.x) < 140 && Math.abs(b.y - J.y) < 44) {
-        b.dead = true; b.vy = -320; b.spin = 0; sfx('crash'); sparks(b.x, b.y, 50, 12); S.score += 150; addText(b.x, b.y, 120, '+১৫০', '#ffd36b'); S.shake = 5;
+        b.dead = true; b.vy = -320; b.spin = 0; sfx('crash'); sparks(b.x, b.y, 50, 12); S.score += 150; addText(b.x, b.y, 120, '+150', '#ffd36b'); S.shake = 5;
       }
     }
     D.dustT = (D.dustT || 0) - dt;
@@ -2585,7 +2770,7 @@ float sk=0.,sp=.05,cl=0.,h=0.,ao=1.;
     if (J.hp <= 0) {
       S.lives--;
       if (S.lives <= 0) { gameOver(false); return; }
-      J.hp = J.max; J.inv = 2.5; D.bikes = []; addText(J.x, J.y, 140, 'জিপ মেরামত!', '#ffd36b');
+      J.hp = J.max; J.inv = 2.5; D.bikes = []; addText(J.x, J.y, 140, 'Jeep repaired!', '#ffd36b');
     }
     if (D.t >= D.dur && S.pending == null) { S.score += 800; S.pending = S.stageIdx + 1; S.pendN = 0; }
   }
@@ -2635,7 +2820,7 @@ float sk=0.,sp=.05,cl=0.,h=0.,ao=1.;
       g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = 1.2; [[-38, -64, -36, -26], [18, -64, 18, -26], [32, -65, 32, -40]].forEach((l) => { g.beginPath(); g.moveTo(l[0], l[1]); g.lineTo(l[2], l[3]); g.stroke(); });
       g.fillStyle = 'rgba(255,255,230,.16)'; g.fillRect(-92, -45.4, 186, 1.2); g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(-92, -44, 186, 1.6);
       for (let k = 0; k < 4; k++) { g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(40 + k * 7, -56, 4, 9); }
-      g.fillStyle = 'rgba(238,232,200,.85)'; g.font = 'bold 9px Tiro Bangla, sans-serif'; g.textAlign = 'center'; g.fillText('বন বিভাগ', -66, -50);
+      g.fillStyle = 'rgba(238,232,200,.85)'; g.font = 'bold 9px Tiro Bangla, sans-serif'; g.textAlign = 'center'; g.fillText('FOREST DEPT', -66, -50, 52);
       // কাচ, রোলবার, বাম্পার, বাতি, বাড়তি চাকা
       g.fillStyle = 'rgba(190,220,228,.2)'; g.beginPath(); g.moveTo(28, -66); g.lineTo(38, -104); g.lineTo(46, -103); g.lineTo(38, -65); g.fill();
       limb(27, -65, 38, -106, 4.6, 4, '#3e4822', 0);
@@ -2696,7 +2881,7 @@ float sk=0.,sp=.05,cl=0.,h=0.,ao=1.;
     const t = poseFor(e), p = e.pose, dt = S.time - (e.poseT || 0);
     e.poseT = S.time;
     if (!p || dt > 0.3 || dt < 0) return (e.pose = t);
-    const fast = e.state === 'attack' || e.state === 'hurt' || e.state === 'guard' || e.state === 'block' || e.anim === 'jumpkick' || e.anim === 'airpunch';
+    const fast = e.state === 'attack' || e.state === 'hurt' || e.state === 'guard' || e.state === 'block' || e.state === 'dodge' || e.anim === 'jumpkick' || e.anim === 'airpunch';
     const a = 1 - Math.exp(-dt * (e.state === 'attack' ? 75 : fast ? 42 : e.state === 'walk' ? 26 : 11));
     p.lean = lerp(p.lean, t.lean, a); p.head = lerp(p.head, t.head, a);
     ['ua', 'ea', 'th', 'kn'].forEach((k) => { p[k][0] = lerp(p[k][0], t[k][0], a); p[k][1] = lerp(p[k][1], t[k][1], a); });
@@ -2733,6 +2918,27 @@ float sk=0.,sp=.05,cl=0.,h=0.,ao=1.;
           g.beginPath(); g.moveTo(tr[i - 1][0] - S.camX, tr[i - 1][1]); g.lineTo(tr[i][0] - S.camX, tr[i][1]); g.stroke();
         }
       } else if (e.trail) e.trail = null;
+      const GA = e.kind === 'player' && e.tips ? (e.state === 'attack' ? ATK[e.atkName] : e.state === 'jump' && e.air === 'airpunch' ? ATK.airpunch : null) : null;
+      if (GA && (!GA.foot || GA.sp) && !GA.shot) {
+        const at = e.state === 'jump' ? 0.5 : e.at, q = GA.foot ? e.tips.foot : GA.back ? e.tips.h0 : e.tips.h1, hx = sx + q[0], hy = sy + q[1];
+        const on = at >= GA.a0 - 0.1 && at <= GA.a1 + 0.12, grow = clamp(at / Math.max(0.05, GA.a0), 0, 1), big = GA.knock || e.counter > 0 || (GA.sp && e.specSuper) ? 1.45 : 1;
+        const r = (on ? 34 + Math.sin(S.time * 60) * 4 : 9 + grow * 15) * big * e.s;
+        g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
+        const tr = e.trail;
+        if (on && tr && tr.length > 1) for (let i = 1; i < tr.length; i++) {
+          const x0 = tr[i - 1][0] - S.camX, y0 = tr[i - 1][1], x1 = tr[i][0] - S.camX, y1 = tr[i][1];
+          g.strokeStyle = `rgba(40,130,255,${0.12 * i})`; g.lineWidth = 9 * i * e.s * big; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+          g.strokeStyle = `rgba(190,235,255,${0.1 * i})`; g.lineWidth = 2 * i * e.s; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+        }
+        const gr = g.createRadialGradient(hx, hy, 0, hx, hy, r);
+        gr.addColorStop(0, 'rgba(240,250,255,.95)'); gr.addColorStop(0.22, 'rgba(120,200,255,.8)'); gr.addColorStop(0.6, 'rgba(40,120,255,.3)'); gr.addColorStop(1, 'rgba(20,60,255,0)');
+        g.fillStyle = gr; g.beginPath(); g.arc(hx, hy, r, 0, 7); g.fill();
+        if (!on) for (let i = 0; i < 4; i++) { // শক্তি জমা হচ্ছে: চারদিক থেকে আলোর কণা মুঠিতে ঢোকে
+          const a = S.time * 9 + i * 1.571, d = (1 - grow) * 26 * e.s + 6;
+          g.fillStyle = 'rgba(150,215,255,.8)'; g.beginPath(); g.arc(hx + Math.cos(a) * d, hy + Math.sin(a) * d, 1.8, 0, 7); g.fill();
+        }
+        g.restore();
+      }
       if (e.state === 'windup' && e.kind === 'enemy') {
         g.fillStyle = 'rgba(255,80,60,' + (0.4 + 0.4 * Math.sin(S.time * 40)) + ')';
         g.beginPath(); g.arc(sx, sy - 182 * e.s, 5, 0, 7); g.fill();
@@ -2781,13 +2987,13 @@ float sk=0.,sp=.05,cl=0.,h=0.,ao=1.;
     } else drawWeapon(it.type, -14, -6, it.type === 'lathi' ? 1.57 : it.type === 'rifle' ? 1.57 : 1.4, it.type === 'lathi' ? 0.55 : 0.8, false);
     g.restore();
     if (Math.abs(it.x - S.player.x) < 40 && Math.abs(it.y - S.player.y) < 20) {
-      g.fillStyle = '#ffd36b'; g.font = 'bold 13px Tiro Bangla, sans-serif'; g.textAlign = 'center'; g.fillText('ঘুষি চাপো (J)', sx, sy - 36);
+      g.fillStyle = '#ffd36b'; g.font = 'bold 13px Tiro Bangla, sans-serif'; g.textAlign = 'center'; g.fillText('Press Punch (J)', sx, sy - 36);
     }
   }
   function drawFx(f) {
     const sx = f.x - S.camX, sy = f.y - f.h, a = 1 - f.t / f.life;
     if (f.k === 'spark') {
-      g.strokeStyle = `rgba(255,${200 + Math.random() * 55 | 0},120,${a})`; g.lineWidth = 1.2; g.lineCap = 'round';
+      g.strokeStyle = f.blue ? `rgba(${120 + Math.random() * 80 | 0},210,255,${a})` : `rgba(255,${200 + Math.random() * 55 | 0},120,${a})`; g.lineWidth = f.blue ? 1.8 : 1.2; g.lineCap = 'round';
       g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx - f.vx * 0.022, sy + f.vh * 0.022); g.stroke();
     } else if (f.k === 'flash') {
       const r = 8 + f.t * 170;
@@ -2804,6 +3010,22 @@ float sk=0.,sp=.05,cl=0.,h=0.,ao=1.;
       g.save(); g.globalCompositeOperation = 'lighter';
       const m = g.createRadialGradient(sx, sy, 1, sx, sy, 60); m.addColorStop(0, `rgba(255,226,150,${a * 0.8})`); m.addColorStop(1, 'rgba(255,170,80,0)'); g.fillStyle = m; g.fillRect(sx - 60, sy - 60, 120, 120);
       g.fillStyle = `rgba(255,236,170,${a})`; g.beginPath(); g.moveTo(sx - f.face * 4, sy); g.lineTo(sx + f.face * 8, sy - 6); g.lineTo(sx + f.face * 32, sy); g.lineTo(sx + f.face * 8, sy + 6); g.fill(); g.restore();
+    } else if (f.k === 'blue') {
+      const u = f.t / f.life, R = (f.big ? 100 : 62) * (0.35 + u * 0.9);
+      g.save(); g.globalCompositeOperation = 'lighter';
+      const gr = g.createRadialGradient(sx, sy, 0, sx, sy, R);
+      gr.addColorStop(0, `rgba(240,250,255,${a})`); gr.addColorStop(0.25, `rgba(100,190,255,${a * 0.85})`); gr.addColorStop(1, 'rgba(20,80,255,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(sx, sy, R, 0, 7); g.fill();
+      g.strokeStyle = `rgba(130,210,255,${a})`; g.lineWidth = 1 + 3.5 * a; g.beginPath(); g.ellipse(sx, sy, R * 1.25, R * 0.55, 0, 0, 7); g.stroke();
+      g.strokeStyle = `rgba(210,240,255,${a})`; g.lineWidth = 1.6;
+      for (let i = 0; i < (f.big ? 8 : 5); i++) { const an = f.r0 + i * 6.283 / (f.big ? 8 : 5), r1 = R * 0.45, r2 = R * (1.1 + (i % 2) * 0.35); g.beginPath(); g.moveTo(sx + Math.cos(an) * r1, sy + Math.sin(an) * r1); g.lineTo(sx + Math.cos(an) * r2, sy + Math.sin(an) * r2); g.stroke(); }
+      g.restore();
+    } else if (f.k === 'warn') {
+      const e = f.e; if (e.state !== 'windup' && e.state !== 'aim') { f.t = f.life; return; }
+      const x = e.x - S.camX, y = e.y - 200 * (e.s || 1) - (e.z || 0), u = f.t / f.life, late = u > 0.62, r = 11 + Math.sin(f.t * 30) * 1.5;
+      g.fillStyle = late ? 'rgba(255,240,140,.95)' : 'rgba(230,50,40,.9)'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+      g.lineWidth = 2; g.strokeStyle = 'rgba(0,0,0,.55)'; g.stroke();
+      g.fillStyle = late ? '#5a2a00' : '#fff'; g.font = 'bold 17px Tiro Bangla, sans-serif'; g.textAlign = 'center'; g.fillText('!', x, y + 6);
     } else if (f.k === 'text') {
       g.globalAlpha = Math.min(1, a * 2); g.font = 'bold 18px Tiro Bangla, sans-serif'; g.textAlign = 'center';
       g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,.6)'; g.strokeText(f.text, sx, sy); g.fillStyle = f.col; g.fillText(f.text, sx, sy); g.globalAlpha = 1;
@@ -2826,43 +3048,61 @@ float sk=0.,sp=.05,cl=0.,h=0.,ao=1.;
   let HW_ = W, HH_ = H;
   let IN_FRAME = false;
   try { IN_FRAME = window.self !== window.top; } catch (e) { IN_FRAME = true; }
+  const specBtn = document.querySelector('#touch .btns button.spec'); let specFull = false;
   function drawHUD() {
     const W = HW_, H = HH_;
     const p = S.player;
+    if (S.blueT > 0) { g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = `rgba(60,140,255,${S.blueT * 1.3})`; g.fillRect(0, 0, W, H); g.restore(); }
     g.textAlign = 'left'; g.textBaseline = 'alphabetic';
     // সাইটের ভেতরে (iframe) খেললে উপরের বাঁ কোণে ফুল স্ক্রিন থেকে বেরোনোর বোতাম থাকে: প্যানেল একটু ডানে
     g.save(); g.translate(IN_FRAME ? 44 : 0, 0);
-    g.fillStyle = 'rgba(8,14,10,.55)'; g.beginPath(); g.roundRect(10, 10, 300, 70, 12); g.fill();
-    g.fillStyle = '#ffe2a6'; g.font = 'bold 17px Tiro Bangla, sans-serif'; g.fillText(p.hero.name, 22, 32);
-    g.fillStyle = '#ff8a7a'; g.font = '15px Tiro Bangla, sans-serif'; g.fillText('❤'.repeat(Math.max(0, S.lives)), 230, 32);
+    // বাঁ দিকের প্যানেল: ওপর থেকে নিচে নাম, জীবন, শক্তি, অস্ত্র — প্রতিটার নাম লেখা, নিচে বার
+    const PW = 210, BX = 22, BW = PW - 24;
+    const label = (txt, y, col, right) => {
+      g.font = 'bold 11px Tiro Bangla, sans-serif'; g.fillStyle = col; g.textAlign = 'left'; g.fillText(txt, BX, y);
+      if (right) { g.fillStyle = '#e8e0cc'; g.font = '11px Tiro Bangla, sans-serif'; g.textAlign = 'right'; g.fillText(right, BX + BW, y); g.textAlign = 'left'; }
+    };
+    const armed = S.mode !== 'drive' && (p.weapon && !(p.weapon === 'lathi' && p.hero.staff) ? `${WEAPON_INFO[p.weapon].name}: ${bn(p.uses)}` : p.hero.staff ? 'Stick' : '');
+    const PH = armed ? 144 : 122;
+    g.fillStyle = 'rgba(8,14,10,.55)'; g.beginPath(); g.roundRect(10, 10, PW, PH, 12); g.fill();
+    g.fillStyle = '#ffe2a6'; g.font = 'bold 17px Tiro Bangla, sans-serif'; g.fillText(p.hero.name, BX, 31);
+    g.fillStyle = '#ff8a7a'; g.font = '14px Tiro Bangla, sans-serif'; g.textAlign = 'right'; g.fillText('❤'.repeat(Math.max(0, S.lives)), BX + BW, 31); g.textAlign = 'left';
     if (S.mode === 'drive') {
-      const J = S.D.jeep; bar(22, 42, 270, 12, J.hp / J.max, '#9ad06a', '#4a8a2a');
-      g.fillStyle = '#cfc8b2'; g.font = '12px Tiro Bangla, sans-serif'; g.fillText('জিপ', 22, 72);
-      const f = S.D.t / S.D.dur; bar(60, 64, 232, 6, f, '#ffd36b', '#c98a1a');
-    } else {
-      bar(22, 42, 270, 12, p.hp / p.maxHp, '#ffd36b', '#d0661a');
-      if (p.weapon && !(p.weapon === 'lathi' && p.hero.staff)) {
-        g.fillStyle = '#cfc8b2'; g.font = '13px Tiro Bangla, sans-serif';
-        g.fillText(`${WEAPON_INFO[p.weapon].name}: ${bn(p.uses)}`, 22, 72);
-      } else if (p.hero.staff) { g.fillStyle = '#cfc8b2'; g.font = '13px Tiro Bangla, sans-serif'; g.fillText('লাঠি', 22, 72); }
+      const J = S.D.jeep, f = S.D.t / S.D.dur;
+      label('JEEP', 52, '#b8e08a', bn(Math.max(0, J.hp)) + ' / ' + bn(J.max)); bar(BX, 57, BW, 10, J.hp / J.max, '#9ad06a', '#4a8a2a');
+      label('DISTANCE', 84, '#ffd36b', bn(f * 100) + '%'); bar(BX, 89, BW, 8, f, '#ffd36b', '#c98a1a');
+    }
+    { // স্কোর
+      g.font = 'bold 11px Tiro Bangla, sans-serif'; g.fillStyle = '#ffffff'; g.textAlign = 'left'; g.fillText('SCORE', BX, 118);
+      g.font = 'bold 16px Tiro Bangla, sans-serif'; g.fillStyle = '#ffe2a6'; g.textAlign = 'right'; g.fillText(bn(S.score), BX + BW, 119); g.textAlign = 'left';
+    }
+    if (S.mode !== 'drive') {
+      label('HEALTH', 52, '#ffd36b', bn(Math.max(0, p.hp)) + ' / ' + bn(p.maxHp)); bar(BX, 57, BW, 10, p.hp / p.maxHp, '#ffd36b', '#d0661a');
+      const full = p.power >= 100, blink = full && Math.floor(S.time * 4) % 2 === 0;
+      label(full ? 'POWER — SUPER!' : 'POWER', 84, full ? '#9fe8ff' : '#9ab8c8', bn(p.power) + '%'); bar(BX, 89, BW, 8, p.power / 100, blink ? '#ffffff' : '#9fe8ff', full ? '#3aa0ff' : '#2a6ab0');
+      if (armed) { label('WEAPON', 140, '#cfc8b2', armed); }
+    }
+    const comboY = 10 + PH + 40;
+    if (S.mode === 'fight' && S.chain >= 2 && S.chainT > 0) { // টানা মার
+      const pop = 1 + Math.max(0, S.chainT - 1.55) * 1.6;
+      g.save(); g.translate(26, comboY); g.scale(pop, pop); g.font = 'bold 26px Tiro Bangla, sans-serif'; g.lineWidth = 5; g.strokeStyle = 'rgba(0,0,0,.6)';
+      const txt = bn(S.chain) + ' HITS!'; g.strokeText(txt, 0, 0); g.fillStyle = S.chain >= 10 ? '#ff9a5a' : S.chain >= 5 ? '#ffd36b' : '#fff'; g.fillText(txt, 0, 0); g.restore();
     }
     g.restore();
-    const scx = W < 760 ? W - 90 : W / 2; // সরু পর্দায় স্কোর ডান দিকে
-    g.fillStyle = 'rgba(8,14,10,.55)'; g.beginPath(); g.roundRect(scx - 80, 10, 160, 34, 12); g.fill();
-    g.fillStyle = '#fff'; g.font = 'bold 18px Tiro Bangla, sans-serif'; g.textAlign = 'center'; g.fillText('স্কোর ' + bn(S.score), scx, 33);
+    if (specBtn) { const f = S.mode === 'fight' && p.power >= 100; if (f !== specFull) { specFull = f; specBtn.classList.toggle('full', f); } }
     const e = S.enemies.find((x) => x.def.boss && x.state !== 'dead') || (S.lastHitT > 0 ? S.lastHit : null);
     if (e && S.mode === 'fight') {
       // সরু পর্দায় বাঁয়ের প্যানেলের নিচে জায়গা নেই, তাই শত্রুর বার একটু নিচে নামে
       const narrow = W < 760;
       const bw = narrow ? Math.min(e.def.boss ? 260 : 200, W - 60) : e.def.boss ? 300 : 200;
-      const x = narrow ? W - bw - 22 : W - bw - 66, y = narrow ? 90 : 54;
+      const x = narrow ? W - bw - 22 : W - bw - 66, y = narrow ? (x - 12 < (IN_FRAME ? 44 : 0) + 10 + 210 + 8 ? 10 + PH + 8 : 10) : 54;
       g.fillStyle = 'rgba(8,14,10,.55)'; g.beginPath(); g.roundRect(x - 12, y, bw + 24, 46, 12); g.fill();
       g.textAlign = 'left'; g.fillStyle = e.def.boss ? '#ff8a7a' : '#e8e0cc'; g.font = 'bold 14px Tiro Bangla, sans-serif'; g.fillText(e.def.name, x, y + 18);
       bar(x, y + 26, bw, 10, Math.max(0, e.hp) / e.maxHp, '#ff7a5a', '#a8261a');
     }
     if (S.goT > 0 && Math.floor(S.goT * 3) % 2 === 0) {
       g.textAlign = 'right'; g.font = 'bold 40px Tiro Bangla, sans-serif'; g.lineWidth = 6; g.strokeStyle = 'rgba(0,0,0,.6)';
-      g.strokeText('এগোও ▶', W - 30, H * 0.46); g.fillStyle = '#ffd36b'; g.fillText('এগোও ▶', W - 30, H * 0.46);
+      g.strokeText('GO ▶', W - 30, H * 0.46); g.fillStyle = '#ffd36b'; g.fillText('GO ▶', W - 30, H * 0.46);
     }
     if (S.banner) {
       const b = S.banner, a = b.t < 0.4 ? b.t / 0.4 : b.t > 2.4 ? Math.max(0, 1 - (b.t - 2.4) / 0.5) : 1;
@@ -2874,7 +3114,7 @@ float sk=0.,sp=.05,cl=0.,h=0.,ao=1.;
     }
     if (S.mode === 'fight' && S.endT > 0.6) {
       g.textAlign = 'center'; g.font = 'bold 46px Tiro Bangla, sans-serif'; g.lineWidth = 6; g.strokeStyle = 'rgba(0,0,0,.6)';
-      g.strokeText('সব প্রাণী মুক্ত! 🐅🦌', W / 2, H * 0.37, W - 20); g.fillStyle = '#7dff9a'; g.fillText('সব প্রাণী মুক্ত! 🐅🦌', W / 2, H * 0.37, W - 20);
+      g.strokeText('All animals freed! 🐅🦌', W / 2, H * 0.37, W - 20); g.fillStyle = '#7dff9a'; g.fillText('All animals freed! 🐅🦌', W / 2, H * 0.37, W - 20);
     }
   }
 
@@ -2910,7 +3150,7 @@ float sk=0.,sp=.05,cl=0.,h=0.,ao=1.;
     drawHUD();
     if (S.pending != null) {
       g.fillStyle = 'rgba(4,8,6,.82)'; g.fillRect(0, 0, HW_, HH_); g.textAlign = 'center'; g.fillStyle = '#ffd36b';
-      g.font = 'bold 26px Tiro Bangla, sans-serif'; g.fillText(STAGES[S.pending].name, HW_ / 2, HH_ * 0.46); g.font = '15px Tiro Bangla, sans-serif'; g.fillStyle = '#e8e0cc'; g.fillText('প্রস্তুত হচ্ছে…', HW_ / 2, HH_ * 0.46 + 30);
+      g.font = 'bold 26px Tiro Bangla, sans-serif'; g.fillText(STAGES[S.pending].name, HW_ / 2, HH_ * 0.46); g.font = '15px Tiro Bangla, sans-serif'; g.fillStyle = '#e8e0cc'; g.fillText('Getting ready…', HW_ / 2, HH_ * 0.46 + 30);
     }
   }
   function drawMenuBg() {
@@ -2944,7 +3184,7 @@ float sk=0.,sp=.05,cl=0.,h=0.,ao=1.;
         updateFx(dt);
       }
     }
-    press.atk = press.kick = press.jump = press.spec = false;
+    press.atk = press.kick = press.jump = press.spec = press.dodge = false;
     render();
     if (S.mode === 'menu') drawPreviews();
     requestAnimationFrame(frame);
@@ -2963,10 +3203,10 @@ float sk=0.,sp=.05,cl=0.,h=0.,ao=1.;
     S.mode = 'over';
     if (win) sfx('win');
     if (S.score > best) { best = S.score; try { localStorage.setItem(BEST_KEY, String(best)); } catch (e) { /* ignore */ } }
-    document.getElementById('overTitle').textContent = win ? '🏆 জয়!' : '💥 খেলা শেষ';
+    document.getElementById('overTitle').textContent = win ? '🏆 Victory!' : '💥 Game Over';
     document.getElementById('overText').textContent = win
-      ? 'সর্দার বাঘা ধরা পড়েছে, খাঁচার সব প্রাণী মুক্ত। সুন্দরবন আবার নিরাপদ!'
-      : `পর্ব ${bn(S.stageIdx + 1)} — ${S.st.name} পর্যন্ত পৌঁছেছ। আবার চেষ্টা করো!`;
+      ? 'Boss Bagha is caught and every caged animal is free. The Sundarbans are safe again!'
+      : `You reached Stage ${bn(S.stageIdx + 1)} — ${S.st.name}. Try again!`;
     document.getElementById('finalScore').textContent = bn(S.score);
     document.getElementById('finalBest').textContent = bn(best);
     document.getElementById('topbtns').classList.add('hidden');
@@ -2987,7 +3227,7 @@ float sk=0.,sp=.05,cl=0.,h=0.,ao=1.;
     const card = document.createElement('div');
     card.className = 'hero' + (id === S.heroId ? ' sel' : '');
     const pc = document.createElement('canvas'); pc.width = 280; pc.height = 340;
-    const names = ['শক্তি', 'গতি', 'পাল্লা'];
+    const names = ['Power', 'Speed', 'Reach'];
     card.innerHTML = '';
     card.appendChild(pc);
     card.insertAdjacentHTML('beforeend', `<div class="nm">${h.name}</div><div class="rl">${h.role}</div>` +
@@ -3031,14 +3271,14 @@ float sk=0.,sp=.05,cl=0.,h=0.,ao=1.;
       const H = HEROES[k] || ENEMIES[k], pg = g, ps = SC; g = ctx; SC = LIGHT.menu; g.save(); g.translate(x, y); g.scale(z, z);
       e = Object.assign({ ph: 0, st: 0, at: 0, state: 'idle', anim: 'idle', weapon: H.weapon || (H.staff ? 'lathi' : null) }, e);
       try { if (e.warm) return warmHumans(e.warm); drawPerson(0, 0, H.look, poseFor(e), 1, 1, Object.assign({ weapon: e.weapon, ph: e.ph, yaw }, o)); } finally { g.restore(); g = pg; SC = ps; }
-    }, S, loadStage, keys, press, spawnEnemy, setLevel, level: () => level, render, step(dt) {
+    }, S, loadStage, keys, press, spawnEnemy, hitSfx, ac: () => AC, setLevel, level: () => level, render, step(dt) {
       S.time += dt; readInput();
       if (S.mode === 'fight' || S.mode === 'drive') {
         if (S.banner) { S.banner.t += dt; if (S.banner.t > 3) S.banner = null; }
         if (S.mode === 'fight') updateFight(dt); else updateDrive(dt);
         updateFx(dt);
       }
-      press.atk = press.kick = press.jump = press.spec = false;
+      press.atk = press.kick = press.jump = press.spec = press.dodge = false;
     } };
   }
   requestAnimationFrame(frame);
