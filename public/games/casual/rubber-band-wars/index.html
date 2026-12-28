@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Rubber Band Wars — রাবার ব্যান্ড যুদ্ধ</title>
+  <meta name="description" content="টিফিনের ফাঁকের সেই খেলা: টোকা দিয়ে নিজের রাবার বন্ধুর রাবারের উপর ফেলো, রাবারটা তোমার!">
+  <link rel="stylesheet" href="../../_shared/tiro-bangla.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cellipse cx=%2250%22 cy=%2250%22 rx=%2238%22 ry=%2230%22 fill=%22none%22 stroke=%22%23ff3f7f%22 stroke-width=%2212%22/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="../../_shared/native-ad.js"></script>
+</head>
+<body>
+  <canvas id="c"></canvas>
+
+  <header id="bar" hidden>
+    <div id="chips"></div>
+    <span id="coinBox" class="pill" aria-label="coins">🪙 <b id="coins">0</b></span>
+    <button id="menuBtn" class="round" type="button">☰</button>
+  </header>
+  <div id="tools" hidden></div>
+  <div id="meter" hidden><i></i></div>
+  <p id="hint" aria-live="polite" hidden></p>
+  <p id="toast" aria-live="polite"></p>
+  <div id="ach" aria-live="polite"></div>
+
+  <main id="screen"></main>
+
+  <script src="../../_shared/kiduland-score.js"></script>
+  <script src="physics.js"></script>
+  <script src="data.js"></script>
+  <script src="audio.js"></script>
+  <script src="draw.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500"><defs>
+<linearGradient id="w" x2="0" y2="1"><stop offset="0" stop-color="#d79a5b"/><stop offset="1" stop-color="#b37238"/></linearGradient>
+<linearGradient id="sky" x2="0" y2="1"><stop offset="0" stop-color="#2e2360"/><stop offset="1" stop-color="#1b1530"/></linearGradient>
+<linearGradient id="rb" x1="0" x2="1"><stop offset="0" stop-color="#ff004d"/><stop offset=".25" stop-color="#ffa300"/><stop offset=".5" stop-color="#ffec27"/><stop offset=".75" stop-color="#00e436"/><stop offset="1" stop-color="#29adff"/></linearGradient>
+</defs>
+<rect width="800" height="500" fill="url(#sky)"/>
+<g opacity=".08" fill="#fff"><rect y="0" width="800" height="2"/><rect y="8" width="800" height="2"/><rect y="16" width="800" height="2"/><rect y="24" width="800" height="2"/><rect y="32" width="800" height="2"/><rect y="40" width="800" height="2"/><rect y="48" width="800" height="2"/><rect y="56" width="800" height="2"/></g>
+<rect x="60" y="150" width="680" height="290" fill="url(#w)"/>
+<rect x="60" y="440" width="680" height="30" fill="#6b3c19"/>
+<g stroke="#8a4f20" stroke-opacity=".35" stroke-width="3" fill="none"><path d="M60 200 Q 300 188 740 206"/><path d="M60 270 Q 400 282 740 262"/><path d="M60 350 Q 380 338 740 356"/><path d="M60 410 Q 300 418 740 404"/></g>
+<rect x="110" y="162" width="580" height="14" rx="7" fill="#5a2d0f" opacity=".5"/>
+<text x="610" y="400" font-family="system-ui" font-size="34" fill="#5a2d0f" opacity=".45" transform="rotate(-8 610 400)">A+B ♥</text>
+<g transform="translate(170 330)"><rect x="-55" y="-30" width="110" height="40" fill="#d9687f"/><rect x="-55" y="-46" width="110" height="18" fill="#f7a1b5"/><rect x="5" y="-46" width="50" height="18" fill="#6fa8ff"/></g>
+<ellipse cx="330" cy="318" rx="66" ry="50" fill="#000" opacity=".25"/>
+<ellipse cx="324" cy="310" rx="64" ry="48" fill="none" stroke="#1b1530" stroke-width="20"/>
+<ellipse cx="324" cy="310" rx="64" ry="48" fill="none" stroke="#2f7de1" stroke-width="13"/>
+<ellipse cx="364" cy="296" rx="64" ry="48" fill="none" stroke="#1b1530" stroke-width="20"/>
+<ellipse cx="364" cy="296" rx="64" ry="48" fill="none" stroke="#ff3f7f" stroke-width="13" stroke-dasharray="18 12"/>
+<ellipse cx="364" cy="296" rx="64" ry="48" fill="none" stroke="#fff" stroke-width="13" stroke-dasharray="12 18" stroke-dashoffset="-18"/>
+<ellipse cx="560" cy="250" rx="62" ry="46" fill="none" stroke="#1b1530" stroke-width="20"/>
+<ellipse cx="560" cy="250" rx="62" ry="46" fill="none" stroke="url(#rb)" stroke-width="13"/>
+<g fill="#fff" opacity=".85"><rect x="470" y="262" width="10" height="10"/><rect x="448" y="272" width="10" height="10"/><rect x="426" y="280" width="8" height="8"/></g>
+<g transform="translate(395 230) rotate(-10)"><polygon points="0,-62 15,-24 58,-30 26,0 50,36 8,18 -10,58 -18,16 -60,24 -28,-6 -52,-40 -10,-26" fill="#1b1530" transform="translate(4 4)"/><polygon points="0,-62 15,-24 58,-30 26,0 50,36 8,18 -10,58 -18,16 -60,24 -28,-6 -52,-40 -10,-26" fill="#ffe14d"/><text y="10" text-anchor="middle" font-family="system-ui" font-weight="900" font-size="26" fill="#1b1530">POP!</text></g>
+<text x="400" y="78" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="900" font-size="66" fill="#1b1530">RUBBER BAND WARS</text>
+<text x="396" y="72" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="900" font-size="66" fill="#ff3f7f">RUBBER BAND WARS</text>
+<text x="392" y="68" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="900" font-size="66" fill="#ffd54f">RUBBER BAND WARS</text>
+<text x="400" y="118" text-anchor="middle" font-family="system-ui, sans-serif" font-size="24" letter-spacing="6" fill="#3ff0ff">FLICK · LAND · WIN</text>
+</svg>

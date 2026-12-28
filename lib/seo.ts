@@ -119,6 +119,16 @@ export const GAME_SEO: Record<string, SeoOverride> = {
     title: 'Combo Kings',
     description: 'Combo Kings — a one-on-one kung fu tournament for kids. A free fighting game: chain punches and kicks into combos, juggle your rival in the air and finish with a super special.',
   },
+  'casual/paper-football': {
+    title: 'কাগজের ফুটবল (Paper Football)',
+    description:
+      'কাগজের ফুটবল — কাগজের ত্রিভুজ বলে আঙুলের টোকা দিয়ে বন্ধুর আঙুলের গোলপোস্টে গোল দাও! Free desk football game: play the computer, 2 players on one phone, or an 8-team school tournament.',
+  },
+  'casual/rubber-band-wars': {
+    title: 'রাবার ব্যান্ড যুদ্ধ (Rubber Band Wars)',
+    description:
+      'রাবার ব্যান্ড যুদ্ধ — টোকা দিয়ে নিজের রাবার বন্ধুর রাবারের উপর ফেলো! Free rubber band flicking game: 15 levels on a school desk, classroom floor and courtyard, or 2–4 players on one phone.',
+  },
   'casual/sundarban-rangers': {
     title: 'Sundarban Rangers',
     description:
@@ -128,6 +138,11 @@ export const GAME_SEO: Record<string, SeoOverride> = {
     title: 'Bike Racing 3D',
     description:
       'বাইক রেসিং 3D — গাড়ি এড়িয়ে, কয়েন তুলে সর্বোচ্চ স্কোর করো! A free endless 3D bike racing game in your browser.',
+  },
+  'racing/bandarban-express': {
+    title: 'বান্দরবান এক্সপ্রেস (Bandarban Express)',
+    description:
+      'বান্দরবান এক্সপ্রেস — চান্দের গাড়ি চালিয়ে আসল বান্দরবান–থানচি পাহাড়ি রাস্তায় যাত্রী পৌঁছে দাও! Free 3D hill-road driving game: the real road and hills via Chimbuk and Nilgiri to Thanchi.',
   },
   'racing/car-racing': {
     title: 'Bangladesh Highway — 3D Car Racing',

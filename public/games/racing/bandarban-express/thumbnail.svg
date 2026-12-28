@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b9bd8"/><stop offset="1" stop-color="#e3eef0"/></linearGradient>
+    <linearGradient id="h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ea8a0"/><stop offset="1" stop-color="#a9c4bb"/></linearGradient>
+    <linearGradient id="h2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f8a46"/><stop offset="1" stop-color="#3a6d33"/></linearGradient>
+    <linearGradient id="h3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d7a2f"/><stop offset="1" stop-color="#2a5a24"/></linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#sky)"/>
+  <circle cx="320" cy="62" r="22" fill="#fff6d8"/>
+  <path d="M0 150 L50 110 L95 135 L150 90 L210 128 L260 98 L320 130 L370 105 L400 120 V300 H0Z" fill="url(#h1)"/>
+  <g fill="#fff" opacity=".85"><ellipse cx="110" cy="150" rx="70" ry="13"/><ellipse cx="300" cy="146" rx="80" ry="12"/><ellipse cx="210" cy="160" rx="60" ry="9"/></g>
+  <path d="M0 190 L60 150 L120 178 L190 140 L250 172 L320 145 L400 170 V300 H0Z" fill="url(#h2)"/>
+  <path d="M0 240 L70 200 L140 230 L230 190 L300 222 L400 200 V300 H0Z" fill="url(#h3)"/>
+  <path d="M120 300 C150 262 230 262 250 232 C268 206 220 196 238 182" fill="none" stroke="#8b5e3c" stroke-width="40" stroke-linecap="round"/>
+  <path d="M120 300 C150 262 230 262 250 232 C268 206 220 196 238 182" fill="none" stroke="#56575a" stroke-width="30" stroke-linecap="round"/>
+  <path d="M120 300 C150 262 230 262 250 232 C268 206 220 196 238 182" fill="none" stroke="#eee" stroke-width="2" stroke-dasharray="8 10"/>
+  <g transform="translate(118 196)">
+    <rect x="6" y="56" width="132" height="10" fill="#1d1f22"/>
+    <rect x="4" y="26" width="96" height="36" fill="#2f7d4a"/>
+    <rect x="98" y="34" width="46" height="28" fill="#2f7d4a"/>
+    <rect x="4" y="40" width="140" height="4" fill="#f2d24b"/>
+    <rect x="4" y="2" width="96" height="6" fill="#24323a"/>
+    <rect x="8" y="8" width="4" height="20" fill="#2f7d4a"/><rect x="50" y="8" width="4" height="20" fill="#2f7d4a"/><rect x="94" y="8" width="4" height="26" fill="#2f7d4a"/>
+    <rect x="4" y="-6" width="96" height="3" fill="#8a9096"/>
+    <rect x="102" y="12" width="4" height="22" fill="#2f7d4a"/><path d="M98 10 H106 L104 34 H98Z" fill="#a8d0e6" opacity=".8"/>
+    <rect x="22" y="12" width="40" height="7" fill="#ffe14f"/>
+    <circle cx="20" cy="17" r="6" fill="#a86e48"/><circle cx="36" cy="17" r="6" fill="#7a4a2f"/><circle cx="52" cy="17" r="6" fill="#b98260"/><circle cx="68" cy="17" r="6" fill="#8d5a3b"/>
+    <rect x="14" y="22" width="12" height="8" fill="#d94848"/><rect x="30" y="22" width="12" height="8" fill="#2f6fb5"/><rect x="46" y="22" width="12" height="8" fill="#e9b434"/><rect x="62" y="22" width="12" height="8" fill="#f1f1ea"/>
+    <circle cx="140" cy="44" r="5" fill="#fff6cf"/>
+    <circle cx="28" cy="66" r="15" fill="#111"/><circle cx="28" cy="66" r="7" fill="#c9ccd0"/>
+    <circle cx="116" cy="66" r="15" fill="#111"/><circle cx="116" cy="66" r="7" fill="#c9ccd0"/>
+    <path d="M-4 30 A10 10 0 0 1 4 26 V60 H-4Z" fill="#111"/>
+  </g>
+  <rect x="20" y="16" width="230" height="58" rx="10" fill="#10221a" opacity=".82"/>
+  <text x="135" y="52" font-family="Tiro Bangla, sans-serif" font-size="30" font-weight="700" fill="#ffd23f" text-anchor="middle">বান্দরবান এক্সপ্রেস</text>
+  <text x="135" y="68" font-family="sans-serif" font-size="11" letter-spacing="2" fill="#bfe8c8" text-anchor="middle">BANDARBAN EXPRESS</text>
+</svg>

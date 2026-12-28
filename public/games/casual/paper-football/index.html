@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Paper Football — কাগজের ফুটবল</title>
+  <meta name="description" content="কাগজ ভাঁজ করে বানানো ত্রিভুজ বল, বেঞ্চের উপর আঙুলের টোকায় ফুটবল! বন্ধুর আঙুলের গোলপোস্টে গোল দাও।">
+  <link rel="stylesheet" href="../../_shared/tiro-bangla.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cpolygon points=%2290,10 90,90 10,50%22 fill=%22%23fbfbf2%22 stroke=%22%231b1530%22 stroke-width=%228%22/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="../../_shared/native-ad.js"></script>
+</head>
+<body>
+  <div id="game"></div>
+
+  <header id="hud" hidden>
+    <div id="board"></div>
+    <button id="menuBtn" class="round" type="button">☰</button>
+  </header>
+  <div id="meter" hidden><span></span><i><b></b></i></div>
+  <p id="hint" aria-live="polite" hidden></p>
+  <p id="toast" aria-live="polite"></p>
+  <div id="goal" aria-live="assertive"></div>
+
+  <main id="screen"></main>
+
+  <script src="../../_shared/vendor/phaser-3.90.0.min.js"></script>
+  <script src="../../_shared/kiduland-score.js"></script>
+  <script src="data.js"></script>
+  <script src="audio.js"></script>
+  <script src="art.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

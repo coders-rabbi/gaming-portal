@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500"><defs>
+<linearGradient id="w" x2="0" y2="1"><stop offset="0" stop-color="#dba266"/><stop offset="1" stop-color="#bf8146"/></linearGradient>
+<linearGradient id="bg" x2="0" y2="1"><stop offset="0" stop-color="#1c462d"/><stop offset="1" stop-color="#10221a"/></linearGradient>
+<pattern id="lines" width="10" height="9" patternUnits="userSpaceOnUse"><rect width="10" height="9" fill="#fbfbf2"/><rect y="7" width="10" height="1.4" fill="#6f95dd"/></pattern>
+</defs>
+<rect width="800" height="500" fill="url(#bg)"/>
+<g fill="#ffd54f" opacity=".9"><circle cx="40" cy="30" r="5"/><circle cx="70" cy="22" r="5" fill="#ff5a5f"/><circle cx="100" cy="30" r="5" fill="#3fa7ff"/><circle cx="700" cy="30" r="5"/><circle cx="730" cy="22" r="5" fill="#47d16b"/><circle cx="760" cy="30" r="5" fill="#ff5a5f"/></g>
+<rect x="70" y="140" width="660" height="320" rx="14" fill="#6b3c19"/>
+<rect x="84" y="154" width="632" height="292" fill="url(#w)"/>
+<g stroke="#2d283c" stroke-opacity=".5" stroke-width="3" fill="none"><rect x="96" y="166" width="608" height="268"/><line x1="400" y1="166" x2="400" y2="434"/><circle cx="400" cy="300" r="48"/><rect x="96" y="230" width="80" height="140"/><rect x="624" y="230" width="80" height="140"/></g>
+<g><rect x="716" y="255" width="40" height="90" fill="#fff" opacity=".18"/><g stroke="#fff" stroke-opacity=".6" stroke-width="2"><line x1="726" y1="255" x2="726" y2="345"/><line x1="738" y1="255" x2="738" y2="345"/><line x1="750" y1="255" x2="750" y2="345"/><line x1="716" y1="275" x2="756" y2="275"/><line x1="716" y1="300" x2="756" y2="300"/><line x1="716" y1="325" x2="756" y2="325"/></g>
+<rect x="740" y="212" width="80" height="44" rx="20" fill="#3fa7ff" stroke="#1b1530" stroke-width="3"/><circle cx="744" cy="234" r="24" fill="#f1c27d" stroke="#1b1530" stroke-width="3"/><path d="M716 255 L 744 234" stroke="#1b1530" stroke-width="26" stroke-linecap="round"/><path d="M716 255 L 744 234" stroke="#f1c27d" stroke-width="20" stroke-linecap="round"/>
+<rect x="740" y="344" width="80" height="44" rx="20" fill="#3fa7ff" stroke="#1b1530" stroke-width="3"/><circle cx="744" cy="366" r="24" fill="#f1c27d" stroke="#1b1530" stroke-width="3"/><path d="M716 345 L 744 366" stroke="#1b1530" stroke-width="26" stroke-linecap="round"/><path d="M716 345 L 744 366" stroke="#f1c27d" stroke-width="20" stroke-linecap="round"/></g>
+<g stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"><line x1="470" y1="310" x2="520" y2="306"/><line x1="480" y1="330" x2="530" y2="320"/><line x1="476" y1="290" x2="516" y2="292"/></g>
+<polygon points="640,262 640,338 574,300" fill="#000" opacity=".25" transform="translate(6 8)"/>
+<polygon points="640,262 640,338 574,300" fill="url(#lines)" stroke="#1b1530" stroke-width="4" stroke-linejoin="round"/>
+<g stroke="#1b1530" stroke-opacity=".3" stroke-width="2"><line x1="618" y1="300" x2="640" y2="262"/><line x1="618" y1="300" x2="640" y2="338"/><line x1="618" y1="300" x2="574" y2="300"/></g>
+<g transform="translate(250 310) rotate(-15)"><rect x="-120" y="-16" width="120" height="32" rx="16" fill="#1b1530"/><rect x="-118" y="-13" width="116" height="26" rx="13" fill="#f1c27d"/><circle cx="0" cy="0" r="16" fill="#f1c27d" stroke="#1b1530" stroke-width="3"/><rect x="-6" y="-8" width="14" height="16" rx="4" fill="#ffe4e1"/></g>
+<text x="400" y="76" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="900" font-size="68" fill="#10221a">PAPER FOOTBALL</text>
+<text x="396" y="72" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="900" font-size="68" fill="#ff5a5f">PAPER FOOTBALL</text>
+<text x="392" y="68" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="900" font-size="68" fill="#fffbea">PAPER FOOTBALL</text>
+<g transform="translate(400 112)"><rect x="-70" y="-22" width="140" height="40" fill="#0b0f0c" stroke="#3a4a40" stroke-width="3"/><text y="10" text-anchor="middle" font-family="Courier New, monospace" font-weight="700" font-size="30" fill="#ffb627">2 : 1</text></g>
+</svg>

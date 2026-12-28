@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Bandarban Express — বান্দরবান এক্সপ্রেস</title>
+  <meta name="description" content="চান্দের গাড়ি চালিয়ে আসল বান্দরবান–থানচি পাহাড়ি রাস্তায় যাত্রী পৌঁছে দাও। চিম্বুক, নীলগিরি, মেঘের রাজ্য আর সাঙ্গু নদী।">
+  <link rel="stylesheet" href="../../_shared/tiro-bangla.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cpath d=%22M0 80 L30 30 L50 55 L70 20 L100 80Z%22 fill=%22%232f7d4a%22/%3E%3Crect x=%2225%22 y=%2260%22 width=%2250%22 height=%2222%22 rx=%224%22 fill=%22%23f2d24b%22/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="../../_shared/native-ad.js"></script>
+</head>
+<body>
+  <div id="game"></div>
+
+  <header id="hud" hidden>
+    <div class="top">
+      <div class="route">
+        <b id="stage"></b>
+        <div id="prog"></div>
+        <small id="next"></small>
+      </div>
+      <canvas id="mini" width="132" height="132"></canvas>
+      <button id="menuBtn" class="round" type="button" aria-label="Pause">☰</button>
+    </div>
+    <div class="info">
+      <div class="chip"><span id="comfE">😊</span><i class="bar"><b id="comf"></b></i></div>
+      <div class="chip">👥 <span id="pax"></span></div>
+      <div class="chip">💰 <span id="money"></span></div>
+      <div class="chip">⏱ <span id="time"></span></div>
+    </div>
+    <div class="dash">
+      <div class="speedo"><b id="spd">0</b><small>কিমি/ঘ</small></div>
+      <div class="gauges">
+        <span class="g">⚙ <b id="gear">১</b></span>
+        <span class="g">⛰ <b id="alt"></b></span>
+        <span class="g"><b id="grade"></b></span>
+        <span class="g brk" id="brkW">🛑 <i class="bar"><b id="brk"></b></i></span>
+      </div>
+    </div>
+  </header>
+
+  <div id="ctl" hidden>
+    <div class="steer"><button data-k="left" aria-label="Left">◀</button><button data-k="right" aria-label="Right">▶</button></div>
+    <div class="ped">
+      <div class="extra"><button id="hornBtn" aria-label="Horn">📯</button><button id="viewBtn" aria-label="View">🎥</button></div>
+      <button data-k="brake" class="brake" aria-label="Brake">ব্রেক</button><button data-k="gas" class="gas" aria-label="Gas">গ্যাস</button>
+    </div>
+  </div>
+
+  <p id="hint" aria-live="polite" hidden></p>
+  <p id="toast" aria-live="polite"></p>
+  <div id="bubble" aria-live="polite"></div>
+  <div id="fade"></div>
+  <main id="screen"></main>
+
+  <script src="../../_shared/kiduland-score.js"></script>
+  <script src="route.js"></script>
+  <script src="data.js"></script>
+  <script src="audio.js"></script>
+  <script type="module" src="main.js"></script>
+</body>
+</html>
