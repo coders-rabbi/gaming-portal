@@ -3312,6 +3312,7 @@ float sk=0.,sp=.05,cl=0.,h=0.,ao=1.;
     let fresh = false;
     if (win) { sfx('win'); if (!unlocked) { unlocked = fresh = true; try { localStorage.setItem(UNLOCK_KEY, '1'); } catch (e) { /* ignore */ } refreshLock(); } }
     if (S.score > best) { best = S.score; try { localStorage.setItem(BEST_KEY, String(best)); } catch (e) { /* ignore */ } }
+    if (window.KiduLand) KiduLand.reportScore(S.score, { level: win ? S.order.length : S.matchIdx });
     const opp = HEROES[S.order[S.matchIdx]];
     document.getElementById('overTitle').textContent = win ? '🏆 Champion!' : '💥 Match Lost';
     document.getElementById('overText').textContent = win

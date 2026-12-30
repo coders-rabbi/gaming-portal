@@ -2,6 +2,7 @@
  * গাছ, বাঁশঝাড়, কলাগাছ, যাত্রী ছাউনি, মাচাং ঘর, সাইনবোর্ড।
  * সব কোডে বানানো (কোনো বাইরের মডেল ফাইল নেই)। মডেল +z দিকে মুখ করে থাকে। */
 import * as THREE from '../../_shared/vendor/three-0.170.0.module.min.js';
+import { GRIP, handGeometry, skinMaterial, nails, forearm, sleeveGeometry, watch } from './hands.js';
 
 const lam = (color, extra) => new THREE.MeshLambertMaterial(Object.assign({ color }, extra || {}));
 const box = (w, h, d, mat, x, y, z, parent) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); if (parent) parent.add(m); return m; };
@@ -83,12 +84,19 @@ export function roundedBox(w, h, d, r, m) {
 
 const std = (color, metal, rough, extra) => new THREE.MeshStandardMaterial(Object.assign({ color, metalness: metal || 0, roughness: rough === undefined ? 0.5 : rough }, extra || {}));
 
-function nameBoard(text) {
+function nameBoard(text, bg, fg, edge) {
   return canvasTex(512, 96, (c, w, h) => {
-    c.fillStyle = '#ffe14f'; c.fillRect(0, 0, w, h);
-    c.strokeStyle = '#b8211b'; c.lineWidth = 8; c.strokeRect(4, 4, w - 8, h - 8);
-    c.fillStyle = '#b8211b'; c.font = 'bold 54px "Tiro Bangla", "Noto Sans Bengali", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillText(text, w / 2, h / 2 + 4);
+    c.fillStyle = bg || '#ffe14f'; c.fillRect(0, 0, w, h);
+    c.strokeStyle = edge || '#b8211b'; c.lineWidth = 8; c.strokeRect(4, 4, w - 8, h - 8);
+    c.lineWidth = 2; c.strokeRect(14, 14, w - 28, h - 28);
+    c.fillStyle = fg || '#b8211b'; c.font = 'bold 50px "Tiro Bangla", "Noto Sans Bengali", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText(text, w / 2, h / 2 + 4, w - 130);
+    // দুই পাশে ফুল
+    for (const x of [42, w - 42]) {
+      c.fillStyle = '#ff5b8a';
+      for (let k = 0; k < 6; k++) { const a = (k * Math.PI) / 3; c.beginPath(); c.ellipse(x + Math.cos(a) * 11, h / 2 + Math.sin(a) * 11, 9, 6, a, 0, Math.PI * 2); c.fill(); }
+      c.fillStyle = '#ffd23f'; c.beginPath(); c.arc(x, h / 2, 6, 0, Math.PI * 2); c.fill();
+    }
   });
 }
 function plateTex(text) {
@@ -116,11 +124,16 @@ function artTex(paint) {
 
 // হর্ন বোতামের ছাপ আর মিটারের মুখ
 let hornT = null;
-const hornTex = () => hornT || (hornT = canvasTex(128, 128, (c, w) => {
-  c.fillStyle = '#141416'; c.fillRect(0, 0, w, w);
-  c.fillStyle = '#c8202a'; c.beginPath(); c.arc(64, 64, 34, 0, 7); c.fill();
-  c.strokeStyle = '#e8c45a'; c.lineWidth = 4; c.beginPath(); c.arc(64, 64, 34, 0, 7); c.stroke();
-  c.fillStyle = '#f5e6b8'; c.font = 'bold 30px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('📯', 64, 66);
+const hornTex = () => hornT || (hornT = canvasTex(256, 256, (c, w) => {
+  c.fillStyle = '#17171a'; c.fillRect(0, 0, w, w);
+  c.fillStyle = '#b81d26'; c.beginPath(); c.arc(128, 128, 112, 0, 7); c.fill();
+  c.strokeStyle = '#f0cc62'; c.lineWidth = 8; c.beginPath(); c.arc(128, 128, 110, 0, 7); c.stroke();
+  c.lineWidth = 3; c.beginPath(); c.arc(128, 128, 96, 0, 7); c.stroke();
+  // পাহাড় আর সূর্য
+  c.fillStyle = '#ffd23f'; c.beginPath(); c.arc(160, 78, 14, 0, 7); c.fill();
+  c.fillStyle = '#f5e6b8'; c.beginPath(); c.moveTo(56, 130); c.lineTo(100, 70); c.lineTo(124, 102); c.lineTo(150, 86); c.lineTo(200, 130); c.fill();
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.font = 'bold 52px "Tiro Bangla", "Noto Sans Bengali", sans-serif'; c.fillText('হর্ন', 128, 172);
 }));
 const gaugeT = {};
 const gaugeTex = (kind) => gaugeT[kind] || (gaugeT[kind] = canvasTex(128, 128, (c, w) => {
@@ -293,7 +306,12 @@ export function jeep(paint, opts) {
     const gl = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.5), GLASS); ws.add(gl);
     const nb = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.24), new THREE.MeshStandardMaterial({ map: nameBoard(o.name || 'বান্দরবান এক্সপ্রেস'), roughness: 0.6 }));
     nb.position.set(0, 0.47, 0.03); ws.add(nb);
-    const nbBack = new THREE.Mesh(new THREE.PlaneGeometry(1.42, 0.26), DARK); nbBack.position.set(0, 0.47, 0.01); nbBack.rotation.y = Math.PI; ws.add(nbBack);
+    const nbBack = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.24), new THREE.MeshStandardMaterial({ map: nameBoard(o.motto || 'নিরাপদে চলুন', '#12603c', '#fff3c4', '#f0cc62'), roughness: 0.6, emissive: 0x0a2a1a }));
+    nbBack.position.set(0, 0.47, 0.01); nbBack.rotation.y = Math.PI; ws.add(nbBack);
+    var backBoard = nbBack; // চালকের আসন থেকে এটা আধখানা দেখায়, তাই তখন লুকানো থাকে
+    // তার বদলে ফ্রেমের গায়ে ছোট স্টিকার
+    const sticker = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.068), new THREE.MeshBasicMaterial({ map: nameBoard(o.motto || 'নিরাপদে চলুন', '#12603c', '#fff3c4', '#f0cc62'), color: 0xd8d8d8 }));
+    sticker.position.set(-0.42, 0.292, -0.047); sticker.rotation.y = Math.PI; ws.add(sticker);
     for (const sx of [-0.6, 0.6]) { const st = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.16, 6), DARK); st.position.set(sx, 0.38, 0); ws.add(st); }
   }
   // ড্যাশবোর্ড
@@ -318,62 +336,128 @@ export function jeep(paint, opts) {
     bbox([s * 0.58, -1.02, 1.3], [0.36, 1.62, 0.13], SEAT);
     bbox([s * 0.73, -1.02, 1.55], [0.05, 1.62, 0.36], SEAT, 0.02); // হেলান
   }
-  // স্টিয়ারিং (ডান দিকে, RHD): চামড়ার রিম, তিন স্পোক, হর্ন বোতাম, কলামের খোল
+  // স্টিয়ারিং (ডান দিকে, RHD): চামড়ার রিম (সেলাই, কাঠের অংশ), ফাঁকা স্টিলের স্পোক, হর্ন, ঘোরানোর বল, লিভার
   {
-    const LEATHER = std(0x1b1512, 0, 0.62), STEEL = std(0x9aa0a6, 0.85, 0.32), HUB = std(0x121214, 0.2, 0.4);
-    const colm = tube([0.42, 0.5, 1.6], 0.03, 0.46, 'z', STEEL, 10); colm.rotation.x = -1.05;
-    const shroud = tube([0.42, 0.45, 1.63], 0.055, 0.2, 'z', HUB, 14); shroud.rotation.x = -1.05;
-    const mount = new THREE.Group(); mount.position.set(...P(0.42, 0.33, 1.72)); mount.rotation.x = 0.52; body.add(mount);
+    const LEATHER = std(0x2a1c15, 0, 0.55), STEEL = std(0xd3d7dc, 0.55, 0.28), HUB = std(0x17171a, 0.2, 0.4);
+    const WOOD = std(0x9a5a24, 0.05, 0.3), THREAD = std(0xe8c98a, 0, 0.7), RED = std(0xd8261e, 0.1, 0.4);
+    const colm = tube([0.42, 0.5, 1.62], 0.03, 0.46, 'z', STEEL, 10); colm.rotation.x = -1.05;
+    const shroud = tube([0.42, 0.45, 1.66], 0.055, 0.2, 'z', HUB, 14); shroud.rotation.x = -1.05;
+    const mount = new THREE.Group(); mount.position.set(...P(0.42, 0.33, 1.785)); mount.rotation.x = 0.52; body.add(mount);
+    // ইন্ডিকেটর আর ওয়াইপারের লিভার (চাকার সাথে ঘোরে না)
+    for (const s of [-1, 1]) {
+      const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.011, 0.17, 8), HUB);
+      stalk.position.set(s * 0.12, -0.012, 0.06); stalk.rotation.z = Math.PI / 2 - s * 0.14; mount.add(stalk);
+      const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.04, 10), s > 0 ? STEEL : RED);
+      tip.position.set(s * 0.215, 0.001, 0.06); tip.rotation.copy(stalk.rotation); mount.add(tip);
+    }
     var sw = new THREE.Group(); mount.add(sw);
+    const add = (geo, mat, x, y, z, rz) => { const m = new THREE.Mesh(geo, mat); m.position.set(x || 0, y || 0, z || 0); m.rotation.z = rz || 0; sw.add(m); return m; };
     // রিমে হাতের খাঁজ: একটু ঢেউ খেলানো টরাস
-    const rim = new THREE.TorusGeometry(0.19, 0.026, 12, 64), rp = rim.attributes.position;
+    const rim = new THREE.TorusGeometry(0.19, 0.025, 14, 96), rp = rim.attributes.position;
     for (let i = 0; i < rp.count; i++) {
-      const x = rp.getX(i), y = rp.getY(i), a = Math.atan2(y, x), r = Math.hypot(x, y), bump = 1 + 0.12 * Math.max(0, Math.cos(a * 16)) * (r < 0.19 ? 1 : 0.3);
+      const x = rp.getX(i), y = rp.getY(i), a = Math.atan2(y, x), r = Math.hypot(x, y), bump = 1 + 0.14 * Math.max(0, Math.cos(a * 18)) * (r < 0.19 ? 1 : 0.2);
       const k = 0.19 + (r - 0.19) * bump; rp.setXY(i, Math.cos(a) * k, Math.sin(a) * k); rp.setZ(i, rp.getZ(i) * bump);
     }
-    rim.computeVertexNormals(); sw.add(new THREE.Mesh(rim, LEATHER));
-    // ৯টা আর ৩টার জায়গায় মোটা ধরার জায়গা
-    for (const a of [0, Math.PI]) { const g = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.032, 10, 12, 0.5), LEATHER); g.rotation.z = a - 0.25; sw.add(g); }
-    // তিনটা স্পোক (দুই পাশে আর নিচে), গোড়ায় চওড়া
-    for (const a of [Math.PI * 0.08, Math.PI * 0.92, -Math.PI / 2]) {
-      const sp = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.03, 0.012), STEEL);
-      sp.position.set(Math.cos(a) * 0.105, Math.sin(a) * 0.105, 0.012); sp.rotation.z = a; sw.add(sp);
+    rim.computeVertexNormals(); add(rim, LEATHER);
+    // উপরে আর নিচে পালিশ করা কাঠ, দুই মাথায় স্টিলের আংটা; ঠিক ১২টায় লাল দাগ
+    for (const [mid, len] of [[Math.PI / 2, 0.95], [-Math.PI / 2, 0.7]]) {
+      add(new THREE.TorusGeometry(0.19, 0.0305, 14, 32, len), WOOD, 0, 0, 0, mid - len / 2);
+      for (const e of [-1, 1]) add(new THREE.TorusGeometry(0.19, 0.0325, 14, 4, 0.04), STEEL, 0, 0, 0, mid + (e * len) / 2 - 0.02);
     }
-    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.06, 0.045, 24), HUB); hub.rotation.x = Math.PI / 2; hub.position.z = -0.005; sw.add(hub);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.046, 0.006, 6, 24), STEEL); ring.position.z = -0.028; sw.add(ring);
-    const horn = new THREE.Mesh(new THREE.CircleGeometry(0.04, 24), new THREE.MeshStandardMaterial({ map: hornTex(), roughness: 0.4 }));
-    horn.position.z = -0.0285; horn.rotation.y = Math.PI; sw.add(horn);
-    // চালকের হাত: স্টিয়ারিং ধরে থাকে, বেশি ঘোরালে হাত সর্বোচ্চ ৮০° পর্যন্ত ঘোরে (শুধু চালকের আসনের দৃশ্যে)
-    const hands = new THREE.Group(); mount.add(hands);
-    const SKIN = std(0x9a6040, 0, 0.75), SLEEVE = std(0xe9e6dc, 0, 0.9), arms = new THREE.Group(); body.add(arms); arms.visible = false;
+    add(new THREE.TorusGeometry(0.19, 0.032, 14, 6, 0.11), RED, 0, 0, 0, Math.PI / 2 - 0.055);
+    // ৯টা আর ৩টার জায়গায় মোটা ধরার জায়গা
+    for (const a of [GRIP, Math.PI - GRIP]) add(new THREE.TorusGeometry(0.19, 0.031, 12, 16, 0.5), LEATHER, 0, 0, 0, a - 0.25);
+    // চালকের দিকে ভেতরের কিনারে চামড়ার সেলাই
+    const STITCH = 84, stitches = new THREE.InstancedMesh(new THREE.BoxGeometry(0.0035, 0.011, 0.003), THREAD, STITCH), dm = new THREE.Object3D();
+    for (let i = 0; i < STITCH; i++) {
+      const a = (i / STITCH) * Math.PI * 2;
+      dm.position.set(Math.cos(a) * 0.176, Math.sin(a) * 0.176, -0.0285); dm.rotation.z = a - Math.PI / 2 + (i % 2 ? 0.6 : -0.6); dm.updateMatrix();
+      stitches.setMatrixAt(i, dm.matrix);
+    }
+    sw.add(stitches);
+    // তিনটা স্পোক (দুই পাশে আর নিচে): রিমের দিকে চওড়া, মাঝে লম্বা ফাঁক, গোড়ায় স্ক্রু
+    const shape = new THREE.Shape();
+    shape.moveTo(0.035, -0.032); shape.quadraticCurveTo(0.1, -0.018, 0.175, -0.034); shape.lineTo(0.175, 0.034); shape.quadraticCurveTo(0.1, 0.018, 0.035, 0.032);
+    const hole = new THREE.Path(); hole.absellipse(0.12, 0, 0.032, 0.009, 0, Math.PI * 2, true); shape.holes.push(hole);
+    const spokeG = new THREE.ExtrudeGeometry(shape, { depth: 0.008, bevelEnabled: true, bevelThickness: 0.003, bevelSize: 0.003, bevelSegments: 2, curveSegments: 16 });
+    const screwG = new THREE.SphereGeometry(0.0065, 10, 8);
+    for (const a of [Math.PI * 0.06, Math.PI * 0.94, -Math.PI / 2]) {
+      add(spokeG, STEEL, 0, 0, 0.004, a);
+      add(screwG, HUB, Math.cos(a) * 0.078, Math.sin(a) * 0.078, -0.001);
+    }
+    // হাব: কালো প্যাড, স্টিলের দুই আংটা, মাঝে হর্ন বোতাম
+    const hub = add(new THREE.CylinderGeometry(0.064, 0.072, 0.046, 32), HUB, 0, 0, -0.004); hub.rotation.x = Math.PI / 2;
+    add(new THREE.TorusGeometry(0.063, 0.0055, 8, 40), STEEL, 0, 0, -0.027);
+    add(new THREE.TorusGeometry(0.048, 0.0035, 8, 40), STEEL, 0, 0, -0.03);
+    const horn = add(new THREE.CircleGeometry(0.047, 32), new THREE.MeshStandardMaterial({ map: hornTex(), roughness: 0.35, emissive: 0x220a0a }), 0, 0, -0.0285);
+    horn.rotation.y = Math.PI;
+    // ঘোরানোর বল (পাহাড়ি বাঁকে এক হাতে ঘোরানোর জন্য)
+    const ka = Math.PI * 0.36, kx = Math.cos(ka) * 0.19, ky = Math.sin(ka) * 0.19;
+    add(new THREE.TorusGeometry(0.031, 0.007, 8, 20), STEEL, kx, ky, 0, ka).rotation.set(Math.PI / 2, ka - Math.PI / 2, 0, 'ZXY');
+    const stem = add(new THREE.CylinderGeometry(0.009, 0.009, 0.035, 8), STEEL, kx, ky, -0.038); stem.rotation.x = Math.PI / 2;
+    add(new THREE.SphereGeometry(0.025, 16, 12), RED, kx, ky, -0.064);
+    add(new THREE.TorusGeometry(0.0245, 0.003, 6, 24), THREAD, kx, ky, -0.064);
+    // চালকের হাত (hands.js): চাকার সাথে ঘোরে, বেশি ঘুরলে নতুন করে ধরে (শুধু চালকের আসনের দৃশ্যে)
+    const SKIN = skinMaterial(), SLEEVE = std(0x4f7596, 0, 0.92, { side: THREE.DoubleSide }), arms = new THREE.Group(); body.add(arms); arms.visible = false;
     const list = [];
     for (const s of [-1, 1]) {
-      const hand = new THREE.Group(); hand.position.set(s * 0.165, 0.095, -0.012); hands.add(hand);
-      const palm = new THREE.Mesh(new THREE.SphereGeometry(0.042, 10, 8), SKIN); palm.scale.set(1, 1.25, 0.85); hand.add(palm);
-      const thumb = new THREE.Mesh(new THREE.CapsuleGeometry(0.013, 0.03, 4, 6), SKIN); thumb.position.set(-s * 0.03, 0.02, -0.025); thumb.rotation.z = s * 0.9; hand.add(thumb);
-      hands.remove(hand); arms.add(hand); // হাত দেহের সাথে, অবস্থান প্রতি ফ্রেমে
-      const fore = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.048, 1, 10), SKIN); arms.add(fore);
-      const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.058, 1, 10), SLEEVE); arms.add(cuff);
-      const pin = new THREE.Object3D(); pin.position.copy(hand.position); hands.add(pin);
-      list.push({ hand, fore, cuff, pin, elbow: new THREE.Vector3(-0.42 + s * -0.26, 1.6, -0.05) });
+      const grip = new THREE.Vector3(s * Math.cos(GRIP) * 0.19, Math.sin(GRIP) * 0.19, 0);
+      const hand = new THREE.Group(); hand.add(new THREE.Mesh(handGeometry(s), SKIN), nails(s)); arms.add(hand);
+      const fore = forearm(s, SKIN); arms.add(fore.mesh);
+      const cuff = new THREE.Mesh(sleeveGeometry(), SLEEVE); arms.add(cuff);
+      const band = s > 0 ? watch() : null; if (band) arms.add(band); // বাঁ হাতে ঘড়ি
+      list.push({ hand, fore, cuff, band, home: s > 0 ? GRIP : Math.PI - GRIP, turn: 0, move: null, elbow: new THREE.Vector3(-0.42 + s * 0.31, 1.45, -0.04) });
     }
-    const up = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(), d = new THREE.Vector3(), qt = new THREE.Quaternion();
-    var poseArms = (steer) => {
-      hands.rotation.z = Math.max(-1.4, Math.min(1.4, steer));
+    const up = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(), d = new THREE.Vector3(), out = new THREE.Vector3(), side = new THREE.Vector3(), qt = new THREE.Quaternion(), mx = new THREE.Matrix4();
+    /* হাত চাকার সাথে ঘোরে; বেশি ঘুরে গেলে একটা হাত রিম থেকে তুলে পেছনে এনে আবার ধরে
+     * (একবারে একটাই হাত, তাই অন্যটা চাকা ধরে থাকে) — আসল চালকের মতো */
+    const REACH = 0.85, zAxis = new THREE.Vector3(0, 0, 1), qz = new THREE.Quaternion();
+    let last = 0;
+    const regrip = (a, to) => { a.move = { t: 0, from: a.turn, to }; };
+    var poseArms = (wheel, dt) => {
+      const delta = wheel - last; last = wheel;
+      let busy = false;
+      for (const a of list) {
+        if (a.move) {
+          const mv = a.move; mv.t = Math.min(1, mv.t + dt / 0.3);
+          a.turn = mv.from + (mv.to - mv.from) * mv.t * mv.t * (3 - 2 * mv.t);
+          a.lift = Math.sin(Math.PI * mv.t); busy = true;
+          if (mv.t === 1) a.move = null;
+        } else { a.turn = Math.max(-1.15, Math.min(1.15, a.turn + delta)); a.lift = 0; }
+      }
+      if (!busy) {
+        const far = list[0].turn * delta >= list[1].turn * delta ? list : [list[1], list[0]];
+        const over = far.find((a) => Math.abs(a.turn) > REACH);
+        if (over) regrip(over, -Math.sign(over.turn) * 0.3);
+        else if (Math.abs(delta) < 0.004 && Math.abs(wheel) < 0.1) { // চাকা সোজা হলে ৯টা-৩টায় ফেরে
+          const off = list.find((a) => Math.abs(a.turn) > 0.1);
+          if (off) regrip(off, 0);
+        }
+      }
       body.updateMatrixWorld(true);
       for (const a of list) {
-        a.pin.getWorldPosition(v); body.worldToLocal(v);
-        a.hand.position.copy(v); a.hand.quaternion.copy(mount.quaternion); a.hand.rotateZ(hands.rotation.z);
-        d.copy(v).sub(a.elbow); const len = d.length(); d.normalize(); qt.setFromUnitVectors(up, d);
-        a.fore.position.copy(a.elbow).addScaledVector(d, len * 0.5); a.fore.quaternion.copy(qt); a.fore.scale.set(1, len - 0.03, 1);
-        a.cuff.position.copy(a.elbow).addScaledVector(d, len * 0.18); a.cuff.quaternion.copy(qt); a.cuff.scale.set(1, len * 0.36, 1);
+        const ang = a.home + a.turn, lift = a.lift || 0, r = 0.19 + 0.025 * lift;
+        v.set(Math.cos(ang) * r, Math.sin(ang) * r, -0.065 * lift).applyQuaternion(mount.quaternion).add(mount.position);
+        a.hand.position.copy(v);
+        a.hand.quaternion.copy(mount.quaternion).multiply(qz.setFromAxisAngle(zAxis, a.turn * 0.72)); // কব্জি কনুইয়ের দিকে খানিকটা থেকে যায়
+        const wrist = a.fore.update(a.hand.position, a.hand.quaternion, a.elbow), elbow = wrist.elbow;
+        d.copy(wrist.point).sub(elbow); const len = d.length(); d.normalize(); qt.setFromUnitVectors(up, d);
+        a.cuff.position.copy(elbow).addScaledVector(d, len * 0.5); a.cuff.quaternion.copy(qt); a.cuff.scale.set(1, len, 1);
+        if (a.band) { // ডায়ালটা হাতের পিঠের দিকে (চালকের চোখের দিকে)
+          out.copy(wrist.thin); if (out.y - out.z * 0.6 < 0) out.negate(); side.copy(wrist.along).cross(out);
+          a.band.position.copy(wrist.point); a.band.quaternion.setFromRotationMatrix(mx.makeBasis(side, wrist.along, out));
+          const [strap, dial] = a.band.children; // বেল্ট কব্জির মাপে, ডায়াল তার গায়ে; চোখের দিকে একটু ঘোরানো
+          strap.scale.set((wrist.rx + 0.0012) / 0.0285, 1, (wrist.ry + 0.0012) / 0.0285);
+          const turn = Math.max(-0.55, Math.min(0.55, Math.atan2(side.y - side.z * 0.6, out.y - out.z * 0.6)));
+          dial.rotation.y = turn; dial.position.set(Math.sin(turn) * (wrist.ry - 0.0255), 0, Math.cos(turn) * (wrist.ry - 0.0255));
+        }
       }
     };
     var armsGroup = arms;
   }
   // মিটার: স্পিডোমিটার (কাঁটা ঘোরে) আর তাপমাত্রা
   {
-    const panel = new THREE.Group(); panel.position.set(...P(0.42, 0.385, 1.775)); panel.rotation.set(0.35, Math.PI, 0); body.add(panel);
+    const panel = new THREE.Group(); panel.position.set(...P(0.42, 0.385, 1.84)); panel.rotation.set(0.35, Math.PI, 0); body.add(panel);
     const bez = new THREE.Mesh(roundedBox(0.3, 0.13, 0.02, 0.01), std(0x151517, 0.2, 0.5)); panel.add(bez);
     var needles = [];
     for (const [x, r, kind] of [[-0.065, 0.052, 'speed'], [0.085, 0.036, 'temp']]) {
@@ -423,7 +507,7 @@ export function jeep(paint, opts) {
   }
 
   root.traverse((m) => { if (m.isMesh) m.castShadow = true; });
-  root.userData = { body, wheels, pax, driver, sw, arms: armsGroup, poseArms, needles, len: JEEP.LEN, wid: JEEP.WID };
+  root.userData = { body, wheels, pax, driver, sw, arms: armsGroup, poseArms, needles, backBoard, len: JEEP.LEN, wid: JEEP.WID };
   return root;
 }
 
@@ -548,7 +632,7 @@ export function signTex(kind, text) {
     } else if (kind === 'welcome') {
       c.fillStyle = '#1f6f45'; c.fillRect(0, 0, w, h); c.strokeStyle = '#fff'; c.lineWidth = 10; c.strokeRect(10, 10, w - 20, h - 20);
       c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = 'bold 38px "Tiro Bangla", sans-serif';
-      String(text).split('|').forEach((ln, i) => c.fillText(ln, 128, 96 + i * 56));
+      String(text).split('|').forEach((ln, i) => c.fillText(ln, 128, 96 + i * 56, 224));
     }
   });
 }

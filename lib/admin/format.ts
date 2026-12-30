@@ -30,3 +30,13 @@ export function slugify(text: string): string {
     .replace(/^-+|-+$/g, '')
     .slice(0, 60);
 }
+
+/** 754 -> "12:34", 3725 -> "1:02:05". */
+export function formatDuration(seconds?: number): string {
+  if (!seconds || !Number.isFinite(seconds)) return '—';
+  const total = Math.round(seconds);
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = String(total % 60).padStart(2, '0');
+  return h ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
+}

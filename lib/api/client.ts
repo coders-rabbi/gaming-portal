@@ -113,11 +113,11 @@ function errorMessage(data: unknown, fallback: string): string {
 
 const NETWORK_ERROR = "Network error. Please check your connection.";
 
-/** FormData upload through XHR so progress can be reported. */
+/** Upload through XHR so progress can be reported. */
 function sendWithProgress(
   method: string,
   url: string,
-  body: FormData,
+  body: FormData | Blob,
   headers: Record<string, string>,
   onProgress: (fraction: number) => void,
   signal?: AbortSignal | null,
@@ -145,6 +145,19 @@ function sendWithProgress(
     }
     xhr.send(body);
   });
+}
+
+/**
+ * Sends one file straight to the storage bucket, using an upload address the
+ * API handed out. No token goes along: the address itself carries the permission.
+ */
+export async function putFile(
+  uploadUrl: string,
+  file: File,
+  onProgress: (fraction: number) => void = () => {},
+): Promise<void> {
+  const res = await sendWithProgress("PUT", uploadUrl, file, { "Content-Type": file.type }, onProgress);
+  if (!res.ok) throw new ApiError("The storage refused the file. Please try again.", res.status);
 }
 
 async function send(

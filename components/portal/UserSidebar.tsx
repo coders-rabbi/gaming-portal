@@ -2,10 +2,10 @@
 
 import React from 'react';
 import { useRouter } from 'next/navigation';
-import { Clock, Heart, LayoutDashboard, LogOut, User, Wallet } from 'lucide-react';
+import { Clock, Heart, LayoutDashboard, LogOut, Trophy, User, Wallet } from 'lucide-react';
 import { usePortal } from '@/components/portal/PortalProvider';
 
-export type DashboardTab = 'overview' | 'favorites' | 'recent' | 'topup' | 'profile';
+export type DashboardTab = 'overview' | 'scores' | 'favorites' | 'recent' | 'topup' | 'profile';
 
 interface UserSidebarProps {
   activeTab: DashboardTab;
@@ -20,6 +20,7 @@ const SIDEBAR_ITEMS: {
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+  { id: 'scores', label: 'My Scores', icon: Trophy },
   { id: 'favorites', label: 'My Favorites', icon: Heart },
   { id: 'recent', label: 'Recently Played', icon: Clock },
   { id: 'topup', label: 'Top Up', icon: Wallet },

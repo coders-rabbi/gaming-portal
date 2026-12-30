@@ -19,9 +19,18 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const STAGES = [
   { id: 'town', a: 0.6, b: 3.6, play: [0.6, 2.6] },
   { id: 'falls', a: 5.6, b: 8.6, play: [5.8, 7.8] },
+  { id: 'murolong', a: 11.5, b: 13.5, play: [11.5, 13.5] },
+  { id: 'k16', a: 16.5, b: 18.5, play: [16.5, 18.5] },
   { id: 'chimbuk', a: 21.5, b: 24.5, play: [21.5, 23.5] },
+  { id: 'k26', a: 26.5, b: 28.5, play: [26.5, 28.5] },
+  { id: 'teastall', a: 32, b: 34, play: [32, 34] },
+  { id: 'k36', a: 36.5, b: 38.5, play: [36.5, 38.5] },
   { id: 'nilgiri', a: 41.4, b: 44.4, play: [42.1, 44.1] },
+  { id: 'k46', a: 46, b: 48, play: [46, 48] },
   { id: 'descent', a: 50.0, b: 53.0, play: [50.1, 52.1] },
+  { id: 'k55', a: 55, b: 57, play: [55, 57] },
+  { id: 'k60', a: 60.5, b: 62.5, play: [60.5, 62.5] },
+  { id: 'k65', a: 65.5, b: 67.5, play: [65.5, 67.5] },
   { id: 'thanchi', a: 69.5, b: 72.5, play: [70.4, 72.4] },
 ];
 const MARGIN = 700, GRID = 75, STEP = 5;
@@ -102,7 +111,7 @@ async function fetchAll() {
   const xy = path.map((p) => pr.fwd(p[0], p[1])), S = cumulative(xy);
   for (const st of STAGES) {
     const file = f('dem-' + st.id + '.json');
-    if (fs.existsSync(file)) continue;
+    if (fs.existsSync(file) || (process.argv[4] || '').split(',').includes(st.id)) continue;
     let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
     for (let s = st.a * 1000; s <= st.b * 1000; s += 20) { const q = sampleAt(xy, S, s); x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); }
     x0 -= MARGIN; z0 -= MARGIN; x1 += MARGIN; z1 += MARGIN;
@@ -123,7 +132,15 @@ function build() {
   const pr = projector(path[0][0], path[0][1]);
   const xy = path.map((p) => pr.fwd(p[0], p[1])), S = cumulative(xy);
   const out = [];
+  // যে ধাপের উচ্চতার ক্যাশ নেই, আগের route.js থেকে সেটাই রাখা হয়
+  const old = {};
+  if (fs.existsSync(f('route.js'))) for (const r of JSON.parse(fs.readFileSync(f('route.js'), 'utf8').match(/window\.ROUTE = (.*);/s)[1]).stages) old[r.id] = r;
   for (const st of STAGES) {
+    if (!fs.existsSync(f('dem-' + st.id + '.json'))) {
+      if (!old[st.id]) throw new Error('উচ্চতার তথ্য নেই: ' + st.id);
+      out.push(old[st.id]);
+      continue;
+    }
     const dem = JSON.parse(fs.readFileSync(f('dem-' + st.id + '.json')));
     const [pa, pb] = st.play || [st.a, st.b], off = ((pa - st.a) * 1000) / 25;
     let pts = [];

@@ -1,37 +1,69 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 225">
+  <!-- ১৬:৯ — সাইটের গেম কার্ডের মাপে, যাতে উপরে-নিচে কিছু কাটা না পড়ে -->
   <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b9bd8"/><stop offset="1" stop-color="#e3eef0"/></linearGradient>
-    <linearGradient id="h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ea8a0"/><stop offset="1" stop-color="#a9c4bb"/></linearGradient>
-    <linearGradient id="h2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f8a46"/><stop offset="1" stop-color="#3a6d33"/></linearGradient>
-    <linearGradient id="h3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d7a2f"/><stop offset="1" stop-color="#2a5a24"/></linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a8fd4"/><stop offset="1" stop-color="#e8f1ee"/></linearGradient>
+    <linearGradient id="h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#76a29b"/><stop offset="1" stop-color="#aec9bf"/></linearGradient>
+    <linearGradient id="h2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#529048"/><stop offset="1" stop-color="#386a31"/></linearGradient>
+    <linearGradient id="h3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b7a2e"/><stop offset="1" stop-color="#245020"/></linearGradient>
   </defs>
-  <rect width="400" height="300" fill="url(#sky)"/>
-  <circle cx="320" cy="62" r="22" fill="#fff6d8"/>
-  <path d="M0 150 L50 110 L95 135 L150 90 L210 128 L260 98 L320 130 L370 105 L400 120 V300 H0Z" fill="url(#h1)"/>
-  <g fill="#fff" opacity=".85"><ellipse cx="110" cy="150" rx="70" ry="13"/><ellipse cx="300" cy="146" rx="80" ry="12"/><ellipse cx="210" cy="160" rx="60" ry="9"/></g>
-  <path d="M0 190 L60 150 L120 178 L190 140 L250 172 L320 145 L400 170 V300 H0Z" fill="url(#h2)"/>
-  <path d="M0 240 L70 200 L140 230 L230 190 L300 222 L400 200 V300 H0Z" fill="url(#h3)"/>
-  <path d="M120 300 C150 262 230 262 250 232 C268 206 220 196 238 182" fill="none" stroke="#8b5e3c" stroke-width="40" stroke-linecap="round"/>
-  <path d="M120 300 C150 262 230 262 250 232 C268 206 220 196 238 182" fill="none" stroke="#56575a" stroke-width="30" stroke-linecap="round"/>
-  <path d="M120 300 C150 262 230 262 250 232 C268 206 220 196 238 182" fill="none" stroke="#eee" stroke-width="2" stroke-dasharray="8 10"/>
-  <g transform="translate(118 196)">
-    <rect x="6" y="56" width="132" height="10" fill="#1d1f22"/>
-    <rect x="4" y="26" width="96" height="36" fill="#2f7d4a"/>
-    <rect x="98" y="34" width="46" height="28" fill="#2f7d4a"/>
-    <rect x="4" y="40" width="140" height="4" fill="#f2d24b"/>
-    <rect x="4" y="2" width="96" height="6" fill="#24323a"/>
-    <rect x="8" y="8" width="4" height="20" fill="#2f7d4a"/><rect x="50" y="8" width="4" height="20" fill="#2f7d4a"/><rect x="94" y="8" width="4" height="26" fill="#2f7d4a"/>
-    <rect x="4" y="-6" width="96" height="3" fill="#8a9096"/>
-    <rect x="102" y="12" width="4" height="22" fill="#2f7d4a"/><path d="M98 10 H106 L104 34 H98Z" fill="#a8d0e6" opacity=".8"/>
-    <rect x="22" y="12" width="40" height="7" fill="#ffe14f"/>
-    <circle cx="20" cy="17" r="6" fill="#a86e48"/><circle cx="36" cy="17" r="6" fill="#7a4a2f"/><circle cx="52" cy="17" r="6" fill="#b98260"/><circle cx="68" cy="17" r="6" fill="#8d5a3b"/>
-    <rect x="14" y="22" width="12" height="8" fill="#d94848"/><rect x="30" y="22" width="12" height="8" fill="#2f6fb5"/><rect x="46" y="22" width="12" height="8" fill="#e9b434"/><rect x="62" y="22" width="12" height="8" fill="#f1f1ea"/>
-    <circle cx="140" cy="44" r="5" fill="#fff6cf"/>
-    <circle cx="28" cy="66" r="15" fill="#111"/><circle cx="28" cy="66" r="7" fill="#c9ccd0"/>
-    <circle cx="116" cy="66" r="15" fill="#111"/><circle cx="116" cy="66" r="7" fill="#c9ccd0"/>
-    <path d="M-4 30 A10 10 0 0 1 4 26 V60 H-4Z" fill="#111"/>
+  <rect width="400" height="225" fill="url(#sky)"/>
+  <circle cx="352" cy="62" r="17" fill="#fff4cf"/>
+  <path d="M0 128 L48 90 L92 114 L150 76 L208 108 L262 80 L318 108 L362 86 L400 100 V225 H0Z" fill="url(#h1)"/>
+  <g fill="#fff" opacity=".85"><ellipse cx="90" cy="125" rx="66" ry="9"/><ellipse cx="320" cy="120" rx="72" ry="8"/><ellipse cx="205" cy="131" rx="55" ry="6"/></g>
+  <path d="M0 150 L58 118 L118 142 L190 112 L252 140 L322 116 L400 138 V225 H0Z" fill="url(#h2)"/>
+  <path d="M0 180 L70 152 L140 176 L230 146 L300 168 L400 150 V225 H0Z" fill="url(#h3)"/>
+  <!-- পাহাড়ি রাস্তা -->
+  <path d="M-20 214 C90 214 200 214 290 196 C374 178 318 160 262 150 C236 144 244 134 270 130" fill="none" stroke="#8b5e3c" stroke-width="36" stroke-linecap="round"/>
+  <path d="M-20 214 C90 214 200 214 290 196 C374 178 318 160 262 150 C236 144 244 134 270 130" fill="none" stroke="#55575b" stroke-width="28" stroke-linecap="round"/>
+  <path d="M-20 214 C90 214 200 214 290 196 C374 178 318 160 262 150 C236 144 244 134 270 130" fill="none" stroke="#f1f1f1" stroke-width="2" stroke-dasharray="9 9"/>
+  <!-- চান্দের গাড়ি -->
+  <g transform="translate(112 88)">
+    <ellipse cx="88" cy="121" rx="92" ry="7" fill="#000" opacity=".3"/>
+    <!-- পেছনের অতিরিক্ত চাকা -->
+    <rect x="-8" y="62" width="14" height="40" rx="6" fill="#141414"/>
+    <!-- যাত্রী -->
+    <g>
+      <rect x="10" y="49" width="17" height="20" rx="6" fill="#d94848"/><circle cx="18.5" cy="42" r="8" fill="#a86e48"/><path d="M10.5 41 a8 8 0 0 1 16 0Z" fill="#1b1512"/>
+      <rect x="32" y="49" width="17" height="20" rx="6" fill="#2f6fb5"/><circle cx="40.5" cy="42" r="8" fill="#7a4a2f"/><path d="M28 39 L40.5 30 L53 39Z" fill="#d8b46a"/>
+      <rect x="54" y="49" width="17" height="20" rx="6" fill="#3e9a5a"/><circle cx="62.5" cy="42" r="8" fill="#b98260"/><path d="M54.5 41 a8 8 0 0 1 16 0Z" fill="#1b1512"/>
+      <rect x="82" y="47" width="18" height="22" rx="6" fill="#f1f1ea"/><circle cx="91" cy="40" r="8" fill="#8d5a3b"/><path d="M83 39 a8 8 0 0 1 16 0Z" fill="#1b1512"/>
+    </g>
+    <!-- রোল-কেজ আর ছাদের মালপত্র -->
+    <g fill="#26282c">
+      <rect x="4" y="22" width="4.5" height="46"/><rect x="73" y="22" width="4.5" height="46"/><rect x="2" y="21" width="106" height="5" rx="2.5"/>
+    </g>
+    <rect x="16" y="11" width="30" height="10" rx="4" fill="#c9a25a"/><rect x="50" y="13" width="24" height="8" rx="3" fill="#7a5a38"/>
+    <!-- উইন্ডশিল্ড -->
+    <path d="M107 22 L113 22 L120 68 L114 68Z" fill="#f4b400"/>
+    <path d="M113 26 L124 68 L120 68Z" fill="#bfe3f5" opacity=".9"/>
+    <!-- বডি -->
+    <path d="M2 66 H122 L164 72 Q174 74 174 84 V100 H2Z" fill="#f4b400"/>
+    <rect x="2" y="66" width="120" height="4" fill="#ffd44d"/>
+    <!-- পাশের ফুলের নকশা -->
+    <rect x="6" y="76" width="70" height="11" rx="3" fill="#1f2a30"/>
+    <g fill="#ff5b8a"><circle cx="16" cy="81.5" r="4"/><circle cx="40" cy="81.5" r="4"/><circle cx="64" cy="81.5" r="4"/></g>
+    <g fill="#7ee081"><circle cx="28" cy="81.5" r="3.4"/><circle cx="52" cy="81.5" r="3.4"/></g>
+    <g fill="#fff"><circle cx="16" cy="81.5" r="1.4"/><circle cx="40" cy="81.5" r="1.4"/><circle cx="64" cy="81.5" r="1.4"/></g>
+    <!-- চালকের দরজা, হেডলাইট, বাম্পার -->
+    <rect x="84" y="73" width="30" height="24" rx="3" fill="none" stroke="#9a7100" stroke-width="1.5"/>
+    <g stroke="#9a7100" stroke-width="2"><path d="M138 76 V88 M144 77 V89 M150 78 V90"/></g>
+    <circle cx="170" cy="82" r="5.5" fill="#fff6cf" stroke="#c7cbd0" stroke-width="2"/>
+    <rect x="0" y="96" width="176" height="7" rx="3" fill="#1d1f22"/>
+    <!-- ঝালর -->
+    <path d="M6 26 l4 8 l4 -8Z M20 26 l4 8 l4 -8Z M48 26 l4 8 l4 -8Z M62 26 l4 8 l4 -8Z M90 26 l4 8 l4 -8Z" fill="#d8261e"/>
+    <path d="M13 26 l4 8 l4 -8Z M55 26 l4 8 l4 -8Z M97 26 l4 8 l4 -8Z" fill="#2a9a4a"/>
+    <!-- চাকা -->
+    <g>
+      <path d="M16 103 a22 22 0 0 1 44 0Z M120 103 a22 22 0 0 1 44 0Z" fill="#1d1f22"/>
+      <circle cx="38" cy="103" r="18" fill="#111"/><circle cx="38" cy="103" r="9.5" fill="#f4b400"/><circle cx="38" cy="103" r="4" fill="#d5d8dc"/>
+      <circle cx="142" cy="103" r="18" fill="#111"/><circle cx="142" cy="103" r="9.5" fill="#f4b400"/><circle cx="142" cy="103" r="4" fill="#d5d8dc"/>
+    </g>
   </g>
-  <rect x="20" y="16" width="230" height="58" rx="10" fill="#10221a" opacity=".82"/>
-  <text x="135" y="52" font-family="Tiro Bangla, sans-serif" font-size="30" font-weight="700" fill="#ffd23f" text-anchor="middle">বান্দরবান এক্সপ্রেস</text>
-  <text x="135" y="68" font-family="sans-serif" font-size="11" letter-spacing="2" fill="#bfe8c8" text-anchor="middle">BANDARBAN EXPRESS</text>
+  <!-- নামের বোর্ড: textLength দেওয়া আছে, তাই যে ফন্টই আসুক লেখা বোর্ডের ভেতরে থাকে -->
+  <g>
+    <rect x="50" y="12" width="300" height="60" rx="11" fill="#b8211b"/>
+    <rect x="54" y="16" width="292" height="52" rx="8" fill="#10221a" stroke="#ffd23f" stroke-width="1.5"/>
+    <text x="200" y="48" font-family="'Tiro Bangla','Noto Sans Bengali','Nirmala UI',sans-serif" font-size="29" font-weight="700" fill="#ffd23f" text-anchor="middle" textLength="262" lengthAdjust="spacingAndGlyphs">বান্দরবান এক্সপ্রেস</text>
+    <text x="200" y="63" font-family="sans-serif" font-size="10" font-weight="700" fill="#bfe8c8" text-anchor="middle" textLength="170" lengthAdjust="spacing">BANDARBAN EXPRESS</text>
+  </g>
 </svg>

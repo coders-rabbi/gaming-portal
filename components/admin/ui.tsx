@@ -252,6 +252,7 @@ export function ProgressBar({ value, label }: { value: number; label: string }) 
  * A chosen file plus a blob URL to preview it. The URL is freed when the file
  * is replaced or the component goes away.
  */
+
 export function usePickedFile() {
   const [picked, setPicked] = useState<{ file: File; url: string } | null>(null);
   const urlRef = useRef<string | null>(null);

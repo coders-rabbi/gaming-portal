@@ -825,6 +825,7 @@ function showCrashScreen() {
   updateHud();
   const record = S.score > save.bestScore;
   if (record) { save.bestScore = S.score; persist(); }
+  if (window.KiduLand) KiduLand.reportScore(S.score);
   $('crashInfo').textContent = 'স্কোর: ' + bn(S.score) + ' · ' + bn((S.dist / 1000).toFixed(2)) + ' কিমি';
   $('crashBest').textContent = record ? '🏆 নতুন সর্বোচ্চ স্কোর!' : 'সর্বোচ্চ স্কোর: ' + bn(save.bestScore);
   $('crashCoins').textContent = 'এই দৌড়ে কয়েন: ' + bn(S.runCoins) + ' (তোলা কয়েন জমা থাকবে)';

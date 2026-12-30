@@ -8,6 +8,7 @@ import { usePortal } from '@/components/portal/PortalProvider';
 import { UserSidebar, type DashboardTab } from '@/components/portal/UserSidebar';
 import { GameGrid } from '@/components/games/GameGrid';
 import { TopUpPanel } from '@/components/portal/TopUpPanel';
+import { MyScores } from '@/components/portal/MyScores';
 import { LibraryThumbnail } from '@/components/library/LibraryThumbnail';
 import { useLibrary } from '@/components/library/LibraryProvider';
 import { Button } from '@/components/ui/button';
@@ -15,7 +16,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { gameKey, libraryGameHref, type LibraryGame } from '@/types/gameLibrary';
 
-const TABS: DashboardTab[] = ['overview', 'favorites', 'recent', 'topup', 'profile'];
+const TABS: DashboardTab[] = ['overview', 'scores', 'favorites', 'recent', 'topup', 'profile'];
 
 export default function DashboardPage() {
   // useSearchParams needs a Suspense boundary in a statically rendered page
@@ -145,6 +146,8 @@ function Dashboard() {
                 </div>
               </div>
 
+              <MyScores limit={4} onViewAll={() => setActiveTab('scores')} />
+
               {/* Overview Quick Favorites */}
               <section className="space-y-4">
                 <div className="flex items-center justify-between">
@@ -220,6 +223,8 @@ function Dashboard() {
               </section>
             </>
           )}
+
+          {activeTab === 'scores' && <MyScores />}
 
           {activeTab === 'topup' && <TopUpPanel />}
 

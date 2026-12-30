@@ -23,6 +23,21 @@
   'use strict';
   if (window.GameLevels) return;
 
+  // KiduLand score saving: load the bridge next to this file, once.
+  var scoreSrc = document.currentScript && document.currentScript.src
+    ? document.currentScript.src.replace(/levels\.js(\?.*)?$/, 'kiduland-score.js') : '';
+  var scoreTag = null;
+  if (window.parent !== window && !window.KiduLand && scoreSrc) {
+    scoreTag = document.createElement('script');
+    scoreTag.src = scoreSrc;
+    (document.head || document.documentElement).appendChild(scoreTag);
+  }
+  function reportScore(score, level) {
+    function go() { if (window.KiduLand) window.KiduLand.reportScore(score, { level: level }); }
+    if (window.KiduLand) go();
+    else if (scoreTag) scoreTag.addEventListener('load', go);
+  }
+
   var THEMES = {
     road: { bg: 'linear-gradient(180deg,#a8e07a 0%,#6cc24a 55%,#4fa23a 100%)', road: '#5b616b', edge: '#3c4048', dash: '#ffe066', dashArr: '14 12', deco: ['🌳', '🌴', '🏡', '🌾', '🌲', '🏠', '⛽', '🐄'], node: '#ff4d6d', ink: '#173b12', pin: true },
     space: { bg: 'radial-gradient(circle at 30% 20%,#3b2a7a 0%,#141a4a 45%,#070a22 100%)', road: 'rgba(255,255,255,.18)', edge: 'rgba(255,255,255,.08)', dash: 'rgba(255,255,255,.75)', dashArr: '2 14', deco: ['✨', '⭐', '🪐', '☄️', '🌙', '🛰️', '🌟'], node: '#8b5cf6', ink: '#ffffff', planet: true },
@@ -169,6 +184,25 @@
       for (var k in save.stars) s += save.stars[k] | 0;
       return s;
     };
+    // Each level passed is worth 40 + level*10 + stars*20 (best stars kept),
+    // the same rule as the other level map. The sum is the game's score.
+    api.totalPoints = function () {
+      var p = 0;
+      for (var k in save.stars) {
+        var st = save.stars[k] | 0;
+        if (st > 0 && (k | 0) > 0) p += 40 + (k | 0) * 10 + st * 20;
+      }
+      return p;
+    };
+    function levelsDone() {
+      var top = 0;
+      for (var k in save.stars) if ((save.stars[k] | 0) > 0 && (k | 0) > top) top = k | 0;
+      return top;
+    }
+    function sendScore() {
+      if (opts.score === false) return;
+      reportScore(api.totalPoints(), levelsDone());
+    }
 
     api.setChip = function (text) {
       if (!chipPos) return;
@@ -474,10 +508,12 @@
       save.stars[n] = Math.max(save.stars[n] || 0, stars);
       if (n >= save.unlocked && n < total) save.unlocked = n + 1;
       persist();
+      sendScore();
       setTimeout(function () { resultModal(true, stars, note); }, opts.delay || 350);
     };
 
     api.lose = function (note) {
+      sendScore();
       setTimeout(function () { resultModal(false, 0, note); }, opts.delay || 350);
     };
 

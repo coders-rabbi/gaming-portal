@@ -3203,6 +3203,7 @@ float sk=0.,sp=.05,cl=0.,h=0.,ao=1.;
     S.mode = 'over';
     if (win) sfx('win');
     if (S.score > best) { best = S.score; try { localStorage.setItem(BEST_KEY, String(best)); } catch (e) { /* ignore */ } }
+    if (window.KiduLand) KiduLand.reportScore(S.score, { level: S.stageIdx + 1 });
     document.getElementById('overTitle').textContent = win ? '🏆 Victory!' : '💥 Game Over';
     document.getElementById('overText').textContent = win
       ? 'Boss Bagha is caught and every caged animal is free. The Sundarbans are safe again!'

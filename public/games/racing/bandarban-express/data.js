@@ -23,10 +23,40 @@
       ],
     },
     {
+      id: 'murolong', name: ['মুরোলং পাড়ার পথে', 'To Murolong Para'],
+      from: ['সাড়ে ১১ কিমি', 'Km 11.5'], to: ['মুরোলং পাড়া ছাড়িয়ে', 'Past Murolong'],
+      board: 8, par: 250, sky: 'noon',
+      stops: [{ s: 1200, name: ['মুরোলং পাড়া', 'Murolong Para'], board: 3, leave: 2 }],
+    },
+    {
+      id: 'k16', name: ['পাহাড়ের শিরা ধরে', 'Along the Ridge'],
+      from: ['সাড়ে ১৬ কিমি', 'Km 16.5'], to: ['সাড়ে ১৮ কিমি', 'Km 18.5'],
+      board: 9, par: 250, sky: 'noon',
+      stops: [{ s: 1000, name: ['পাহাড়ি মোড়', 'Hill turn'], board: 2, leave: 3 }],
+    },
+    {
       id: 'chimbuk', name: ['চিম্বুক পাহাড়ের পথে', 'Climbing to Chimbuk'],
       from: ['ওয়াই জংশনের পর', 'Past Y Junction'], to: ['চিম্বুকের রাস্তা', 'Chimbuk road'],
       board: 10, par: 250, sky: 'noon',
       stops: [{ s: 1200, name: ['চা দোকানের মোড়', 'Tea stall corner'], board: 2, leave: 3 }],
+    },
+    {
+      id: 'k26', name: ['বনের ভেতর দিয়ে', 'Through the Forest'],
+      from: ['সাড়ে ২৬ কিমি', 'Km 26.5'], to: ['সাড়ে ২৮ কিমি', 'Km 28.5'],
+      board: 10, par: 250, sky: 'afternoon',
+      stops: [{ s: 900, name: ['বাঁশ বাগান', 'Bamboo grove'], board: 2, leave: 2 }],
+    },
+    {
+      id: 'teastall', name: ['পথের চা দোকান', 'The Roadside Tea Stall'],
+      from: ['৩২ কিমি', 'Km 32'], to: ['৩৪ কিমি', 'Km 34'],
+      board: 9, par: 250, sky: 'morning',
+      stops: [{ s: 1600, name: ['চা দোকান', 'Tea stall'], board: 3, leave: 2 }],
+    },
+    {
+      id: 'k36', name: ['মেঘের কাছাকাছি', 'Near the Clouds'],
+      from: ['সাড়ে ৩৬ কিমি', 'Km 36.5'], to: ['সাড়ে ৩৮ কিমি', 'Km 38.5'],
+      board: 11, par: 250, sky: 'cloud',
+      stops: [{ s: 1100, name: ['উঁচু বাঁক', 'High bend'], board: 2, leave: 3 }],
     },
     {
       id: 'nilgiri', name: ['নীলগিরি — মেঘের রাজ্য', 'Nilgiri — Above the Clouds'],
@@ -35,10 +65,34 @@
       stops: [{ s: 800, name: ['মারমা পাড়া', 'Marma village'], board: 2, leave: 2 }],
     },
     {
+      id: 'k46', name: ['নীলগিরির পরের পাহাড়', 'Beyond the Peaks'],
+      from: ['৪৬ কিমি', 'Km 46'], to: ['৪৮ কিমি', 'Km 48'],
+      board: 10, par: 250, sky: 'cloud',
+      stops: [{ s: 1000, name: ['পাহাড়ি ঢাল', 'Hill slope'], board: 2, leave: 3 }],
+    },
+    {
       id: 'descent', name: ['সাঙ্গুর দিকে খাড়া নামা', 'Steep Descent to Sangu'],
       from: ['নীলগিরি ছাড়িয়ে', 'Beyond Nilgiri'], to: ['উপত্যকা', 'The valley'],
       board: 12, par: 260, sky: 'afternoon',
       stops: [{ s: 1100, name: ['জুম ঘর', 'Jhum hut'], board: 1, leave: 3 }],
+    },
+    {
+      id: 'k55', name: ['সাঙ্গুর কাছাকাছি', 'Near the Sangu'],
+      from: ['৫৫ কিমি', 'Km 55'], to: ['৫৭ কিমি', 'Km 57'],
+      board: 10, par: 250, sky: 'afternoon',
+      stops: [{ s: 1000, name: ['উপত্যকার পাড়া', 'Valley village'], board: 3, leave: 3 }],
+    },
+    {
+      id: 'k60', name: ['লম্বা চড়াই', 'The Long Climb'],
+      from: ['সাড়ে ৬০ কিমি', 'Km 60.5'], to: ['সাড়ে ৬২ কিমি', 'Km 62.5'],
+      board: 9, par: 250, sky: 'noon',
+      stops: [{ s: 1100, name: ['জিরানোর জায়গা', 'Rest spot'], board: 2, leave: 2 }],
+    },
+    {
+      id: 'k65', name: ['থানচির আগের বাঁক', 'Bends before Thanchi'],
+      from: ['সাড়ে ৬৫ কিমি', 'Km 65.5'], to: ['সাড়ে ৬৭ কিমি', 'Km 67.5'],
+      board: 10, par: 250, sky: 'evening',
+      stops: [{ s: 1000, name: ['শেষ পাড়া', 'Last village'], board: 2, leave: 3 }],
     },
     {
       id: 'thanchi', name: ['থানচি — সাঙ্গুর তীরে', 'Thanchi by the Sangu'],

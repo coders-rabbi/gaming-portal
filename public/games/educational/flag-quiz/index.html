@@ -188,6 +188,7 @@
   </section>
 </div>
 
+<script src="../../_shared/kiduland-score.js"></script>
 <script src="countries.js"></script>
 <script>
 (() => {
@@ -464,6 +465,7 @@
     const pct = correct / qs.length;
     const stars = pct >= 0.9 ? 3 : pct >= 0.75 ? 2 : pct >= 0.6 ? 1 : 0;
     if (stars > (progress[current.id] || 0)) { progress[current.id] = stars; saveProgress(); }
+    if (window.KiduLand) KiduLand.reportScore(correct * 10);
     $('rTitle').textContent = stars === 3 ? '🎉 অসাধারণ!' : stars === 2 ? '👏 খুব ভালো!' : stars === 1 ? '🙂 পাস করেছো!' : '💪 আরেকবার চেষ্টা করো!';
     $('rStars').innerHTML = [0, 1, 2].map((k) => `<span class="${k < stars ? '' : 'off'}">⭐</span>`).join('');
     $('rScore').textContent = `${bnNum(qs.length)}টি প্রশ্নের মধ্যে ${bnNum(correct)}টি সঠিক • 🏆 ${bnNum(correct * 10)} পয়েন্ট`;

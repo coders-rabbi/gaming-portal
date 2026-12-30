@@ -7,7 +7,7 @@ import { api } from "@/lib/api/client";
 const VISITOR_ID_KEY = "kiduland_visitor_id_v1";
 
 /** A random id for this browser, kept in localStorage. Holds nothing personal. */
-function visitorId(): string {
+export function visitorId(): string {
   let id = window.localStorage.getItem(VISITOR_ID_KEY);
   if (!id) {
     id = crypto.randomUUID();

@@ -2,8 +2,9 @@ import Link from 'next/link';
 import { Play } from 'lucide-react';
 import { LibraryThumbnail } from '@/components/library/LibraryThumbnail';
 import { GENRE_ICONS } from '@/components/games/icons';
+import { PlayCount } from '@/components/games/PlayCount';
 import { getGenre } from '@/lib/collections';
-import { libraryGameHref, type LibraryGame } from '@/types/gameLibrary';
+import { gameKey, libraryGameHref, type LibraryGame } from '@/types/gameLibrary';
 
 export type GameCardVariant = 'standard' | 'featured' | 'compact';
 
@@ -64,6 +65,11 @@ export function GameCard({
           New
         </span>
       )}
+
+      <PlayCount
+        gameKey={gameKey(game)}
+        className={`absolute right-2.5 top-2.5 ${compact ? 'text-[10px]' : ''}`}
+      />
 
       <div
         className={`absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 ${

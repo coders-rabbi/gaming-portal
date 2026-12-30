@@ -18,6 +18,11 @@ const routeOf = (id) => ROUTE.stages.find((r) => r.id === id);
 const KEY = 'kiduland-bandarban-express';
 const save = Object.assign({ lang: 0, muted: false, money: 0, unlocked: 1, best: {}, paint: 'yellow', horn: 'pip', owned: ['yellow', 'green', 'pip'], view: 'chase', last: 0 }, (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })());
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* প্রাইভেট মোড */ } };
+// আগে ৬টা ধাপ ছিল; মাঝে নতুন ধাপ ঢোকায় পুরোনো সেভের ক্রমিক নম্বর নতুন জায়গায় নেওয়া
+if (save.v !== 2) {
+  const old = ['town', 'falls', 'chimbuk', 'nilgiri', 'descent', 'thanchi'], at = (i) => STAGES.findIndex((s) => s.id === old[Math.max(0, Math.min(old.length - 1, i))]);
+  save.unlocked = at(save.unlocked - 1) + 1; save.last = at(save.last); save.v = 2; store();
+}
 const tr = (k) => T[k][save.lang];
 const nm = (a) => a[save.lang];
 const num = (n) => (save.lang ? String(n) : bnNum(n));
@@ -68,10 +73,10 @@ function loadStage(i) {
   disposeScene();
   const meta = STAGES[i], R = routeOf(meta.id);
   scene = new THREE.Scene();
-  world = buildWorld(scene, R, meta, SKIES[meta.sky], ROAD, MOBILE ? 'low' : 'high');
+  world = buildWorld(scene, R, meta, SKIES[meta.sky], ROAD, MOBILE ? 'low' : 'high', window.OSM[meta.id]);
   S.idx = i; S.meta = meta;
   const paint = PAINTS.find((p) => p.id === save.paint) || PAINTS[0];
-  S.jeep = jeep(paint, { name: save.lang ? 'Bandarban Express' : 'বান্দরবান এক্সপ্রেস', mirror: mirrorRT.texture });
+  S.jeep = jeep(paint, { name: save.lang ? 'Bandarban Express' : 'বান্দরবান এক্সপ্রেস', motto: save.lang ? 'Drive Safely' : 'নিরাপদে চলুন', mirror: mirrorRT.texture });
   scene.add(S.jeep);
   dust = new Dust(scene, MOBILE ? 260 : 520);
   dust.tint([0.72, 0.55, 0.42], scene.fog, DUST_LIGHT[meta.sky] || 1);
@@ -346,7 +351,7 @@ function autopilot() {
 function startStage(i) {
   loadStage(i);
   const meta = S.meta;
-  Object.assign(S, { phase: 'intro', ann: {}, paid: false, arriveT: 0, hotWarn: false, t: 0, pax: meta.board, comfort: 100, fares: 0, tips: 0, falls: 0, crashes: 0, missed: 0, hornBonus: 0, stopIdx: 0, boardS: Array(meta.board).fill(0), keepT: 0, bubbleT: 0, happyT: 8 });
+  Object.assign(S, { phase: 'intro', paused: false, ann: {}, paid: false, arriveT: 0, hotWarn: false, t: 0, pax: meta.board, comfort: 100, fares: 0, tips: 0, falls: 0, crashes: 0, missed: 0, hornBonus: 0, stopIdx: 0, boardS: Array(meta.board).fill(0), keepT: 0, bubbleT: 0, happyT: 8 });
   initTraffic();
   seatPax();
   save.last = i; store();
@@ -448,7 +453,7 @@ function finish(ok) {
 /* ------------------------------------------------------------------ ক্যামেরা আর দৃশ্য */
 let shakeA = 0; const shake = (a) => (shakeA = Math.max(shakeA, a));
 const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), tmpV = new THREE.Vector3();
-function placeJeep() {
+function placeJeep(dt = 1 / 60) {
   const c = car, j = S.jeep, u = j.userData;
   j.position.set(c.x, c.y, c.z);
   j.rotation.order = 'YXZ';
@@ -458,10 +463,15 @@ function placeJeep() {
   u.body.rotation.set(c.dive + c.bump, 0, c.lean + c.bump * 0.6);
   u.body.position.y = Math.abs(c.bump) * 0.6;
   for (const w of u.wheels) { w.spin.rotation.x = c.spin; if (w.front) w.pivot.rotation.y = c.steer; }
-  if (u.sw) u.sw.rotation.z = c.steer * 5;
+  // স্টিয়ারিং চাকা মানুষের হাতের গতিতে ঘোরে (চালকের দিক থেকে: বাঁয়ে মোড় = ঘড়ির উল্টো দিকে)
+  c.wheel = c.wheel || 0;
+  c.wheel += clamp(-c.steer * 3.4 - c.wheel, -3.6 * dt, 3.6 * dt);
+  if (u.sw) u.sw.rotation.z = c.wheel;
   const cab = save.view === 'cab';
+  document.body.classList.toggle('cab', cab);
   u.driver.visible = !cab;
-  if (u.arms) { u.arms.visible = cab; if (cab) u.poseArms(c.steer * 5); }
+  u.backBoard.visible = !cab;
+  if (u.arms) { u.arms.visible = cab; if (cab) u.poseArms(c.wheel, dt); }
   if (u.needles) for (const n of u.needles) {
     const t = n.kind === 'speed' ? clamp(Math.abs(c.v) * 3.6 / 80, 0, 1) : clamp((c.temp - 40) / 360, 0, 1);
     n.nd.rotation.z = -(Math.PI * 0.75 + Math.PI * 1.5 * t) - Math.PI / 2;
@@ -478,9 +488,9 @@ function updateCamera(dt, snap) {
     return;
   }
   if (save.view === 'cab') {
-    tmpV.set(-0.42, 2.03, -0.14); S.jeep.userData.body.localToWorld(tmpV);
+    tmpV.set(-0.42, 2.09, -0.25); S.jeep.userData.body.localToWorld(tmpV);
     camera.position.copy(tmpV);
-    camLook.set(tmpV.x + fx * 10, tmpV.y - 0.75 + Math.tan(c.pitch) * 10, tmpV.z + fz * 10);
+    camLook.set(tmpV.x + fx * 10, tmpV.y - 1.85 + Math.tan(c.pitch) * 10, tmpV.z + fz * 10);
     camera.lookAt(camLook);
     camera.fov = camera.aspect < 1 ? 85 : 70;
   } else {
@@ -519,7 +529,7 @@ function frame(dt) {
   let n = 0;
   while (acc >= STEP && n++ < 12) { step(STEP); acc -= STEP; }
   if (!world) return;
-  placeJeep();
+  placeJeep(dt);
   updateCamera(dt);
   world.follow(S.jeep.position);
   world.update(dt);
@@ -572,32 +582,21 @@ function loop(now) {
 }
 
 /* ------------------------------------------------------------------ HUD */
-const hudEls = {};
 function hud(on) {
   $('hud').hidden = !on; $('ctl').hidden = !on || !MOBILE;
-  if (!on) return;
-  const meta = S.meta, L = world.road.len;
-  $('stage').textContent = nm(meta.name);
-  const bar = $('prog');
-  bar.innerHTML = '<i></i>' + meta.stops.map((st) => `<b style="left:${(st.s / L) * 100}%"></b>`).join('') + '<u></u>';
-  hudEls.fill = bar.querySelector('i'); hudEls.car = bar.querySelector('u');
-  drawMiniBase();
+  if (on) drawMiniBase();
 }
 let hudT = 0;
 function drawHud(dt) {
   if ($('hud').hidden || !world) return;
   hudT -= dt;
-  const c = car, L = world.road.len;
-  hudEls.fill.style.width = clamp((c.s / L) * 100, 0, 100) + '%';
-  hudEls.car.style.left = clamp((c.s / L) * 100, 0, 100) + '%';
+  const c = car;
   if (hudT > 0) { drawMini(); return; }
   hudT = 0.1;
   $('spd').textContent = num(Math.round(Math.abs(c.v) * 3.6));
   $('gear').textContent = c.gear < 0 ? 'R' : num(c.gear);
   $('alt').textContent = num(Math.round(c.y)) + ' ' + tr('m');
   $('grade').textContent = (c.grade > 0.01 ? '▲ ' : c.grade < -0.01 ? '▼ ' : '') + num(Math.abs(Math.round(c.grade * 100))) + '%';
-  const st = S.meta.stops[S.stopIdx];
-  $('next').textContent = st ? `${tr('next_stop')}: ${nm(st.name)} · ${num(Math.max(0, Math.round(st.s - c.s)))} ${tr('m')}` : `${tr('finish')}: ${nm(S.meta.to)} · ${num(Math.max(0, Math.round(L - c.s)))} ${tr('m')}`;
   const cf = Math.round(S.comfort);
   $('comf').style.width = cf + '%'; $('comf').style.background = cf > 70 ? '#5cd65c' : cf > 40 ? '#f2c230' : '#ef5350';
   $('comfE').textContent = cf > 75 ? '😊' : cf > 45 ? '😐' : cf > 20 ? '😟' : '😠';
@@ -610,28 +609,109 @@ function drawHud(dt) {
   $('brkW').classList.toggle('hot', c.temp > 330);
   drawMini();
 }
-// ছোট মানচিত্র
-let miniPath = null, miniK = 1, miniC = [0, 0];
+// ছোট মানচিত্র: OSM-এর আসল রাস্তা, ঘর, পানি আর জায়গার নাম; গাড়ি মাঝখানে, উত্তর উপরে
+const MINI_VIEW = 180; // মাঝখান থেকে কিনারা, মিটার
+let miniMap = null, miniK = 1, miniC = [0, 0];
 function drawMiniBase() {
-  const r = world.road, cv = $('mini'), [x0, x1, z0, z1] = r.bb, size = cv.width, pad = 10;
-  miniK = (size - pad * 2) / Math.max(x1 - x0, z1 - z0); miniC = [(x0 + x1) / 2, (z0 + z1) / 2];
-  miniPath = new Path2D();
-  for (let i = 0; i < r.n; i += 2) { const [px, pz] = mp(r.x[i], r.z[i]); i ? miniPath.lineTo(px, pz) : miniPath.moveTo(px, pz); }
+  const r = world.road, o = window.OSM[S.meta.id], [x0, x1, z0, z1] = r.bb, pad = MINI_VIEW + 40;
+  miniK = $('mini').width / 2 / MINI_VIEW; miniC = [x0 - pad, z0 - pad];
+  const k = Math.min(miniK, 2600 / Math.max(x1 - x0 + 2 * pad, z1 - z0 + 2 * pad)); // খুব বড় ক্যানভাস নয় (মোবাইল)
+  miniMap = document.createElement('canvas'); miniMap.width = Math.ceil((x1 - x0 + 2 * pad) * k); miniMap.height = Math.ceil((z1 - z0 + 2 * pad) * k);
+  miniMap.k = k;
+  const g = miniMap.getContext('2d'); g.scale(k, k); g.translate(-miniC[0], -miniC[1]);
+  paintMap(g);
 }
-const mp = (x, z) => { const s = $('mini').width / 2; return [s + (x - miniC[0]) * miniK, s + (z - miniC[1]) * miniK]; };
-function drawMini() {
-  const cv = $('mini'), g = cv.getContext('2d'), s = cv.width;
-  g.clearRect(0, 0, s, s);
-  g.fillStyle = 'rgba(15,35,22,.72)'; g.beginPath(); g.arc(s / 2, s / 2, s / 2 - 1, 0, Math.PI * 2); g.fill();
+// u = পর্দার এক পিক্সেলে কত মিটার (দূর থেকে দেখলেও সরু রাস্তা যেন দেখা যায়)
+function paintMap(g, u = 0) {
+  const r = world.road, o = window.OSM[S.meta.id];
   g.lineCap = g.lineJoin = 'round';
-  g.strokeStyle = '#1b1b1b'; g.lineWidth = 6; g.stroke(miniPath);
-  g.strokeStyle = '#d8d2bd'; g.lineWidth = 3; g.stroke(miniPath);
-  for (const st of world.stops) { const [px, pz] = mp(st.x, st.z); g.fillStyle = '#ffd400'; g.beginPath(); g.arc(px, pz, 4.5, 0, Math.PI * 2); g.fill(); }
-  const r = world.road, [ex, ez] = mp(r.x[r.n - 1], r.z[r.n - 1]); g.fillStyle = '#ff5a5f'; g.fillRect(ex - 4, ez - 4, 8, 8);
-  for (const v of traffic) if (v.s > -1e5) { const [px, pz] = mp(v.x, v.z); g.fillStyle = '#9ad'; g.fillRect(px - 2, pz - 2, 4, 4); }
-  const [cx, cz] = mp(car.x, car.z), a = car.yaw;
-  g.save(); g.translate(cx, cz); g.rotate(-a); g.fillStyle = '#fff'; g.strokeStyle = '#000'; g.lineWidth = 1.5;
-  g.beginPath(); g.moveTo(0, 7); g.lineTo(5, -5); g.lineTo(-5, -5); g.closePath(); g.fill(); g.stroke(); g.restore();
+  const line = (p, w, color) => { g.beginPath(); for (let i = 0; i < p.length; i += 2) i ? g.lineTo(p[i], p[i + 1]) : g.moveTo(p[i], p[i + 1]); g.lineWidth = w; g.strokeStyle = color; g.stroke(); };
+  g.fillStyle = '#4f93c9';
+  for (const p of o.ponds) { g.beginPath(); for (let i = 0; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]); g.fill(); }
+  for (const s of o.streams) line(s.p, Math.max(5, s.w, 2 * u), '#4f93c9');
+  for (const s of o.roads) line(s.p, s.big ? Math.max(7, 2.5 * u) : Math.max(3.5, 1.4 * u), s.big ? '#c9c2ac' : '#a8875c');
+  g.fillStyle = '#d98d5f';
+  for (const [x, z, w, d, a] of o.buildings) { g.save(); g.translate(x, z); g.rotate(a); g.fillRect(-w / 2, -d / 2, w, d); g.restore(); }
+  const main = []; for (let i = 0; i < r.n; i++) main.push(r.x[i], r.z[i]);
+  line(main, Math.max(16, 9 * u), '#1b1b1b'); line(main, Math.max(9, 5 * u), '#ffe9a8');
+}
+
+/* বড় ম্যাপ: পুরো ধাপ, শুরু, স্টপ আর গন্তব্যে পিন; খোলা থাকলে খেলা থেমে থাকে */
+let mapOpen = false;
+function openMap() {
+  if (mapOpen || S.paused || !['drive', 'stop', 'arrive'].includes(S.phase)) return;
+  mapOpen = S.paused = true; Sound.stopEngine(); $('bigmap').hidden = false; drawBigMap();
+}
+function closeMap() {
+  if (!mapOpen) return;
+  mapOpen = false; $('bigmap').hidden = true; resume();
+}
+function drawBigMap() {
+  const r = world.road, cv = $('mapCv'), [x0, x1, z0, z1] = r.bb, margin = 130;
+  const left = Math.max(0, Math.round(r.len - car.s));
+  $('mapTitle').textContent = `🏁 ${tr('finish')}: ${nm(S.meta.to)} · ${num(left)} ${tr('m')}`;
+  const W = Math.min(innerWidth - 44, 720), H = Math.max(160, Math.min(innerHeight - 110, 640));
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  const k = Math.min(W / (x1 - x0 + 2 * margin), H / (z1 - z0 + 2 * margin)), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+  const at = (x, z) => [W / 2 + (x - cx) * k, H / 2 + (z - cz) * k];
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.fillStyle = '#1d3b27'; g.fillRect(0, 0, W, H);
+  g.save(); g.translate(W / 2, H / 2); g.scale(k, k); g.translate(-cx, -cz); paintMap(g, 1 / k); g.restore();
+
+  g.textAlign = 'center'; g.lineJoin = 'round';
+  const label = (text, x, y, size) => {
+    g.font = `bold ${size}px system-ui, sans-serif`;
+    const half = g.measureText(text).width / 2 + 4, tx = Math.max(half, Math.min(W - half, x)), ty = Math.max(size + 2, Math.min(H - 4, y));
+    g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText(text, tx, ty); g.fillStyle = '#fff'; g.fillText(text, tx, ty);
+  };
+  // পিন: সুচালো ডগাটা ঠিক জায়গায়
+  const pin = (x, y, R, color) => {
+    g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x - R * 0.3, y - R * 0.9, x - R, y - R * 1.3, x - R, y - R * 2);
+    g.arc(x, y - R * 2, R, Math.PI, 0); g.bezierCurveTo(x + R, y - R * 1.3, x + R * 0.3, y - R * 0.9, x, y);
+    g.fillStyle = color; g.fill(); g.lineWidth = 2; g.strokeStyle = '#fff'; g.stroke();
+    g.beginPath(); g.arc(x, y - R * 2, R * 0.38, 0, Math.PI * 2); g.fillStyle = '#fff'; g.fill();
+  };
+  for (const p of window.OSM[S.meta.id].places) {
+    const [x, y] = at(p.x, p.z);
+    if (x < 0 || x > W || y < 0 || y > H || world.stops.some((st) => st.name[0] === p.n[0])) continue;
+    g.beginPath(); g.arc(x, y, 3, 0, Math.PI * 2); g.fillStyle = '#fff'; g.fill(); label(p.n[save.lang], x, y - 6, 11);
+  }
+  const [sx, sy] = at(r.x[0], r.z[0]); pin(sx, sy, 8, '#3f8cff'); label(nm(S.meta.from), sx, sy + 15, 12);
+  for (const st of world.stops) { const [x, y] = at(st.x, st.z); pin(x, y, 8, '#e0a800'); label(nm(st.name), x, y + 15, 12); }
+  const [ex, ey] = at(r.x[r.n - 1], r.z[r.n - 1]); pin(ex, ey, 12, '#e5383b'); label(nm(S.meta.to), ex, ey + 18, 14);
+  // নিজের গাড়ি
+  const [px, py] = at(car.x, car.z);
+  g.save(); g.translate(px, py); g.rotate(-car.yaw); g.fillStyle = '#35e06f'; g.strokeStyle = '#000'; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(0, 11); g.lineTo(8, -8); g.lineTo(0, -4); g.lineTo(-8, -8); g.closePath(); g.fill(); g.stroke(); g.restore();
+}
+$('miniBtn').addEventListener('click', (e) => { e.currentTarget.blur(); openMap(); }); // ফোকাস রাখলে স্পেস চাপলে আবার খুলে যায়
+$('mapClose').addEventListener('click', closeMap);
+$('bigmap').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeMap(); });
+addEventListener('resize', () => { if (mapOpen) drawBigMap(); });
+
+const mp = (x, z) => { const s = $('mini').width / 2; return [s + (x - car.x) * miniK, s + (z - car.z) * miniK]; };
+function drawMini() {
+  const cv = $('mini'), g = cv.getContext('2d'), s = cv.width, k = miniMap.k;
+  g.clearRect(0, 0, s, s);
+  g.save(); g.beginPath(); g.arc(s / 2, s / 2, s / 2 - 1, 0, Math.PI * 2); g.clip();
+  g.fillStyle = 'rgba(22,48,30,.88)'; g.fillRect(0, 0, s, s);
+  const [ox, oz] = mp(miniC[0], miniC[1]);
+  g.drawImage(miniMap, ox, oz, (miniMap.width / k) * miniK, (miniMap.height / k) * miniK);
+  for (const st of world.stops) { const [px, pz] = mp(st.x, st.z); g.fillStyle = '#ffd400'; g.beginPath(); g.arc(px, pz, 9, 0, Math.PI * 2); g.fill(); }
+  const r = world.road, [ex, ez] = mp(r.x[r.n - 1], r.z[r.n - 1]); g.fillStyle = '#ff5a5f'; g.fillRect(ex - 6, ez - 6, 12, 12);
+  for (const v of traffic) if (v.s > -1e5) { const [px, pz] = mp(v.x, v.z); g.fillStyle = '#9ad'; g.fillRect(px - 3, pz - 3, 6, 6); }
+  // কাছের জায়গার নাম
+  g.font = `bold ${Math.round(s / 13)}px system-ui, sans-serif`; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.85)'; g.fillStyle = '#fff';
+  for (const p of window.OSM[S.meta.id].places) {
+    const [px, pz] = mp(p.x, p.z);
+    if (Math.hypot(px - s / 2, pz - s / 2) > s / 2) continue;
+    const name = p.n[save.lang], tx = Math.max(s * 0.24, Math.min(s * 0.76, px));
+    g.beginPath(); g.arc(px, pz, 3, 0, Math.PI * 2); g.fill(); g.strokeText(name, tx, pz - 7); g.fillText(name, tx, pz - 7);
+  }
+  const a = car.yaw;
+  g.translate(s / 2, s / 2); g.rotate(-a); g.fillStyle = '#fff'; g.strokeStyle = '#000'; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(0, 10); g.lineTo(7, -7); g.lineTo(-7, -7); g.closePath(); g.fill(); g.stroke(); g.restore();
 }
 
 let toastT = 0;
@@ -651,6 +731,8 @@ addEventListener('keydown', (e) => {
   if (KEYS[e.code]) { input[KEYS[e.code]] = 1; e.preventDefault(); }
   if ((e.code === 'Space' || e.code === 'KeyH') && !e.repeat) { honk(); e.preventDefault(); }
   if (e.code === 'KeyC' && !e.repeat) toggleView();
+  if (mapOpen) { if ((e.code === 'Escape' || e.code === 'KeyM') && !e.repeat) closeMap(); return; }
+  if (e.code === 'KeyM' && !e.repeat) openMap();
   if ((e.code === 'Escape' || e.code === 'KeyP') && !e.repeat && ['drive', 'stop', 'arrive'].includes(S.phase)) S.paused ? resume() : pause();
 });
 addEventListener('keyup', (e) => { if (KEYS[e.code]) input[KEYS[e.code]] = 0; });
@@ -694,7 +776,7 @@ function swapJeep() {
   const old = S.jeep; scene.remove(old);
   old.traverse((o) => { if (o.material) for (const m of [].concat(o.material)) m.dispose(); });
   const paint = PAINTS.find((p) => p.id === save.paint) || PAINTS[0];
-  S.jeep = jeep(paint, { name: save.lang ? 'Bandarban Express' : 'বান্দরবান এক্সপ্রেস', mirror: mirrorRT.texture });
+  S.jeep = jeep(paint, { name: save.lang ? 'Bandarban Express' : 'বান্দরবান এক্সপ্রেস', motto: save.lang ? 'Drive Safely' : 'নিরাপদে চলুন', mirror: mirrorRT.texture });
   scene.add(S.jeep); seatPax(); placeJeep();
 }
 const pages = {

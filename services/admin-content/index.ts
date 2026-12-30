@@ -1,12 +1,15 @@
 /**
- * The admin dashboard numbers and game uploads.
- * Server side: kiduland-server modules admin-dashboard, admin-game.
+ * The admin dashboard numbers, game uploads and video courses.
+ * Server side: kiduland-server modules admin-dashboard, admin-game, admin-course.
  */
-import { api } from "@/lib/api/client";
+import { api, putFile } from "@/lib/api/client";
 import type { ApiResponse } from "@/types/auth";
 import type {
   AdminActivity,
   AdminStats,
+  Course,
+  CourseLesson,
+  CourseUploadPayload,
   GameUploadPayload,
   UploadedGame,
 } from "@/types/admin";
@@ -17,6 +20,7 @@ export const ENDPOINTS = {
   activity: "/admin/activity",
   liveUsers: "/admin/live-users",
   games: "/admin/games",
+  courses: "/admin/courses",
 } as const;
 
 const AUTH = { auth: "admin" } as const;
@@ -55,6 +59,78 @@ export const adminGameService = {
         onUploadProgress: onProgress,
       })
       .then(unwrap);
+  },
+};
+
+/* ------------------------------------------------------------------ courses */
+
+export const adminCourseService = {
+  /** Newest first, each with its lessons in order. */
+  list: (): Promise<Course[]> =>
+    api.get<ApiResponse<Course[]>>(ENDPOINTS.courses, AUTH).then(unwrap),
+
+  /**
+   * Saves the course as a draft, uploads the video as its first lesson, then
+   * publishes it if asked. So a course is never public without its video, and a
+   * failed upload leaves nothing behind.
+   *
+   * On the live server the video goes from the browser straight to the storage
+   * bucket; a server that keeps files on its own disk gets it with the lesson.
+   */
+  create: async (
+    { thumbnail, video, durationSeconds, status, tags, ...text }: CourseUploadPayload,
+    onProgress?: (fraction: number) => void,
+  ): Promise<Course> => {
+    const form = new FormData();
+    for (const [key, value] of Object.entries(text)) form.append(key, value);
+    form.append("tags", JSON.stringify(tags));
+    form.append("thumbnail", thumbnail);
+    const course = await api.post<ApiResponse<Course>>(ENDPOINTS.courses, form, AUTH).then(unwrap);
+    const url = `${ENDPOINTS.courses}/${course.id}`;
+
+    let lesson: CourseLesson;
+    try {
+      const direct = await api
+        .post<ApiResponse<{ uploadUrl: string; videoKey: string } | undefined>>(
+          `${url}/lessons/upload-url`,
+          { contentType: video.type, size: video.size },
+          AUTH,
+        )
+        .then(unwrap);
+      const details = { title: text.title, durationSeconds };
+      if (direct) {
+        await putFile(direct.uploadUrl, video, onProgress);
+        lesson = await api
+          .post<ApiResponse<CourseLesson>>(
+            `${url}/lessons`,
+            { ...details, videoKey: direct.videoKey, fileName: video.name.slice(-191) },
+            AUTH,
+          )
+          .then(unwrap);
+      } else {
+        const lessonForm = new FormData();
+        lessonForm.append("title", details.title);
+        if (durationSeconds) lessonForm.append("durationSeconds", String(durationSeconds));
+        lessonForm.append("video", video);
+        lesson = await api
+          .post<ApiResponse<CourseLesson>>(`${url}/lessons`, lessonForm, {
+            ...AUTH,
+            onUploadProgress: onProgress,
+          })
+          .then(unwrap);
+      }
+    } catch (err) {
+      await api.delete(url, AUTH).catch(() => undefined);
+      throw err;
+    }
+
+    const draft = { ...course, lessons: [lesson] };
+    if (status === "draft") return draft;
+    // The video is safely stored: if only publishing fails, keep the draft
+    return api
+      .patch<ApiResponse<Course>>(url, { status }, AUTH)
+      .then(unwrap)
+      .catch(() => draft);
   },
 };
 

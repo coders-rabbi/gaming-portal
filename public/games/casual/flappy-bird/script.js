@@ -165,6 +165,7 @@
     $("finalScore").textContent = score;
     $("finalBest").textContent = best;
     $("newBest").classList.toggle("hidden", !isBest);
+    if (window.KiduLand) KiduLand.reportScore(score, { level: level + 1 });
     LV.lose(level, "You flew past " + score + " of " + goal() + " pipes.");
   }
 
@@ -205,7 +206,7 @@
         p.scored = true;
         score++;
         sound.point();
-        if (score >= goal()) { state = "over"; overAt = performance.now(); if (score > best) { best = score; store.set(BEST_KEY, String(best)); } LV.win(level, tries === 1 ? 3 : tries === 2 ? 2 : 1); tries = 0; return; }
+        if (score >= goal()) { state = "over"; overAt = performance.now(); if (score > best) { best = score; store.set(BEST_KEY, String(best)); } if (window.KiduLand) KiduLand.reportScore(score, { level: level + 1 }); LV.win(level, tries === 1 ? 3 : tries === 2 ? 2 : 1); tries = 0; return; }
       }
       // Circle vs rect collision (top pipe and bottom pipe)
       if (hitRect(BIRD_X, bird.y, BIRD_R - 2, p.x, -100, PIPE_W, p.top + 100) ||

@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-import { PlaceholderScreen } from '@/components/admin/screens/PlaceholderScreen';
+import { CourseTableScreen } from '@/components/admin/screens/CourseTableScreen';
 
-export const metadata: Metadata = { title: 'Course' };
+export const metadata: Metadata = { title: 'Courses' };
 
 export default function CoursePage() {
-  return <PlaceholderScreen section="course" />;
+  return <CourseTableScreen />;
 }

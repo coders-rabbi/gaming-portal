@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Body Buddy — আমার শরীর</title>
+  <meta name="description" content="আমার শরীর — মুখ, শরীরের অংশ, পাঁচ ইন্দ্রিয়, ভেতরের অঙ্গ আর সুস্থ থাকার অভ্যাস শেখার মজার খেলা। Learn your body in Bangla and English.">
+  <link rel="stylesheet" href="../../_shared/tiro-bangla.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%AB%80%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script>document.fonts && document.fonts.load('16px "Tiro Bangla"', '\u0985');</script>
+  <script src="../../_shared/native-ad.js"></script>
+</head>
+<body>
+  <!-- home -->
+  <section id="home" class="screen">
+    <div class="mascot" aria-hidden="true">🦜<small>🩺</small></div>
+    <h1>Body Buddy</h1>
+    <div class="sub">আমার শরীর</div>
+    <p class="tag">ডাক্তার টিয়ার সাথে নিজের শরীর চেনো — মুখ, হাত-পা, পাঁচ ইন্দ্রিয়, ভেতরের অঙ্গ আর সুস্থ থাকার অভ্যাস!<br><span style="opacity:.8">Explore your body with Dr. Tia the parrot.</span></p>
+    <button id="startBtn" class="big" type="button">খেলি! <small>Let's play</small></button>
+    <div id="homeStars" class="starsum">⭐ ০ / ৫৪</div>
+  </section>
+
+  <!-- map -->
+  <section id="map" class="screen hide">
+    <div class="mapHead">
+      <button id="homeBtn" class="round" type="button" aria-label="home">🏠</button>
+      <h2>কী শিখব আজ?<small>Pick a world and a level</small></h2>
+      <span id="mapStars" class="pill">⭐ ০</span>
+      <button class="round sndBtn" type="button" aria-label="sound">🔊</button>
+    </div>
+    <div id="worlds"></div>
+  </section>
+
+  <!-- play -->
+  <section id="play" class="screen hide">
+    <div class="top">
+      <button id="backBtn" class="round" type="button" aria-label="map">🗺️</button>
+      <div id="lvlName" class="lvlName"></div>
+      <span class="pill">⭐ <b id="pts">0</b></span>
+      <button class="round sndBtn" type="button" aria-label="sound">🔊</button>
+    </div>
+    <div id="dots"></div>
+    <div id="prompt">
+      <div class="doc" aria-hidden="true">🦜</div>
+      <div class="txt"><div id="pbn"></div><div id="pen"></div></div>
+      <button id="sayBtn" type="button" aria-label="read aloud">🗣️</button>
+    </div>
+    <div id="stage"></div>
+  </section>
+
+  <div id="sheet" aria-live="polite">
+    <div class="fx"><div class="h" id="sh"></div><div class="fb" id="sbn"></div><div class="fe" id="sen"></div></div>
+    <button id="nextBtn" type="button">পরের ▶</button>
+  </div>
+
+  <!-- result -->
+  <section id="result" class="screen hide">
+    <div class="resCard">
+      <div class="resStars" id="resStars"></div>
+      <h3 id="resTitle"></h3>
+      <p id="resSub"></p>
+      <div class="resPts" id="resPts"></div>
+      <div class="resBtns">
+        <button id="resNext" class="big green" type="button">পরের লেভেল ▶ <small>Next level</small></button>
+        <div class="row">
+          <button id="resAgain" class="big ghost" type="button" style="color:#4c1d95">🔁 আবার</button>
+          <button id="resMap" class="big ghost" type="button" style="color:#4c1d95">🗺️ ম্যাপ</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script src="../../_shared/kiduland-score.js"></script>
+  <script src="data.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

@@ -574,6 +574,7 @@
       best = score;
       localStorage.setItem('turbo-best-score', String(best));
     }
+    if (window.KiduLand) KiduLand.reportScore(score);
     $('finalScore').textContent = bn(score);
     $('finalDistance').textContent = bn(distance.toFixed(2));
     $('bestOver').textContent = bn(best);

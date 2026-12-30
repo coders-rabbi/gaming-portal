@@ -7,20 +7,30 @@ import { ArrowLeft, CheckCircle2, Mail } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { learnerLoginService } from '@/services/learner-login';
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
   const [error, setError] = useState('');
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.trim() || !email.includes('@')) {
       setError('Please enter a valid email address.');
       return;
     }
     setError('');
-    setSent(true);
+    setSending(true);
+    try {
+      await learnerLoginService.forgotPassword(email.trim());
+      setSent(true);
+    } catch (err) {
+      setError(err instanceof Error && err.message ? err.message : 'Could not send the email. Please try again.');
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -43,7 +53,7 @@ export default function ForgotPasswordPage() {
             Reset Your Password
           </h1>
           <p className="mt-1 text-sm text-subtle">
-            Enter the email linked to your KiduLand account and we&apos;ll send a reset preview link.
+            Enter the email linked to your KiduLand account and we&apos;ll email you a link to set a new password.
           </p>
         </div>
 
@@ -54,7 +64,7 @@ export default function ForgotPasswordPage() {
               Check Your Inbox
             </h2>
             <p className="text-xs sm:text-sm text-subtle">
-              If an account exists for <strong>{email}</strong>, password reset instructions would arrive shortly.
+              If an account exists for <strong>{email}</strong>, a reset link is on its way. Open it within 30 minutes. Not there? Check your spam folder.
             </p>
             <Link
               href="/learner-login"
@@ -89,9 +99,10 @@ export default function ForgotPasswordPage() {
 
             <Button
               type="submit"
-              className="w-full h-11 rounded-xl bg-kl-violet hover:bg-[#9D74F8] text-white font-semibold cursor-pointer"
+              disabled={sending}
+              className="w-full h-11 rounded-xl bg-kl-violet hover:bg-[#9D74F8] text-white font-semibold cursor-pointer disabled:opacity-70"
             >
-              Send Reset Link
+              {sending ? 'Sending…' : 'Send Reset Link'}
             </Button>
           </form>
         )}

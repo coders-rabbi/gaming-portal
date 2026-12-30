@@ -175,6 +175,7 @@
     $("newBest").classList.toggle("hidden", !isBest || score === 0);
     if (won) sound.win();
     updateHud();
+    if (window.KiduLand) KiduLand.reportScore(score, { level: level + 1 });
     setTimeout(() => (won ? LV.win(level, lives >= START_LIVES ? 3 : lives >= 2 ? 2 : 1) : LV.lose(level, "Score: " + score + ". The ball got away!")), won ? 600 : 400);
   }
 

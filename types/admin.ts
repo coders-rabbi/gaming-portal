@@ -45,6 +45,70 @@ export interface UploadedGame {
   playUrl: string;
 }
 
+/* ------------------------------------------------------------------ courses */
+
+export type CourseStatus = "draft" | "published";
+
+/** One video of a course (`course_lessons` table). */
+export interface CourseLesson {
+  id: string;
+  title: string;
+  /** 1-based position inside the course. */
+  order: number;
+  videoUrl: string;
+  fileName: string;
+  /** Bytes. */
+  fileSize: number;
+  durationSeconds: number | null;
+}
+
+/** A video course as the API returns it (`courses` table). */
+export interface Course {
+  id: string;
+  title: string;
+  /** Web address: /courses/<slug>. */
+  slug: string;
+  shortDescription: string;
+  /** Longer text for the course page. */
+  about: string | null;
+  category: string;
+  /** "5-7", "8-10", "11-13" or "14-17". */
+  ageGroup: string;
+  /** Kind of video, e.g. "Animation". */
+  type: string;
+  language: string;
+  tags: string[];
+  thumbnailUrl: string | null;
+  status: CourseStatus;
+  /** ISO date of the first publish. */
+  publishedAt: string | null;
+  /** Search result title and text. Null = the title and short description are used. */
+  seoTitle: string | null;
+  seoDescription: string | null;
+  lessons: CourseLesson[];
+  /** ISO dates. */
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CourseUploadPayload {
+  title: string;
+  slug: string;
+  shortDescription: string;
+  about: string;
+  category: string;
+  ageGroup: string;
+  type: string;
+  language: string;
+  tags: string[];
+  seoTitle: string;
+  seoDescription: string;
+  status: CourseStatus;
+  thumbnail: File;
+  video: File;
+  durationSeconds?: number;
+}
+
 /* ----------------------------------------------------------------- overview */
 
 export interface AdminStats {

@@ -115,9 +115,19 @@ export const GAME_SEO: Record<string, SeoOverride> = {
     description:
       'শব্দ গড়ো — এলোমেলো অক্ষর সাজিয়ে সঠিক শব্দ বানাও। Free Bangla and English word puzzle with 20 levels each.',
   },
+  'educational/body-buddy': {
+    title: 'Body Buddy — আমার শরীর',
+    description:
+      'আমার শরীর — মুখ, শরীরের অংশ, পাঁচ ইন্দ্রিয়, ভেতরের অঙ্গ আর সুস্থ থাকার অভ্যাস শেখো। A free human body and health game for kids: 6 worlds, 18 levels, Bangla and English.',
+  },
   'casual/combo-kings': {
     title: 'Combo Kings',
     description: 'Combo Kings — a one-on-one kung fu tournament for kids. A free fighting game: chain punches and kicks into combos, juggle your rival in the air and finish with a super special.',
+  },
+  'casual/pen-fight': {
+    title: 'কলম যুদ্ধ (Pen Fight)',
+    description:
+      'কলম যুদ্ধ — টোকা দিয়ে বন্ধুর কলম টেবিল থেকে ফেলে দাও! Free pen fight game: 20 levels against the computer or 2–4 players on one phone.',
   },
   'casual/paper-football': {
     title: 'কাগজের ফুটবল (Paper Football)',
@@ -134,15 +144,15 @@ export const GAME_SEO: Record<string, SeoOverride> = {
     description:
       'Sundarban Rangers — rangers take on a poaching gang in the Sundarbans. A free side-scrolling action game: combos, weapons, a jeep chase and a boss fight.',
   },
-  'racing/bike-racing': {
-    title: 'Bike Racing 3D',
-    description:
-      'বাইক রেসিং 3D — গাড়ি এড়িয়ে, কয়েন তুলে সর্বোচ্চ স্কোর করো! A free endless 3D bike racing game in your browser.',
-  },
   'racing/bandarban-express': {
     title: 'বান্দরবান এক্সপ্রেস (Bandarban Express)',
     description:
       'বান্দরবান এক্সপ্রেস — চান্দের গাড়ি চালিয়ে আসল বান্দরবান–থানচি পাহাড়ি রাস্তায় যাত্রী পৌঁছে দাও! Free 3D hill-road driving game: the real road and hills via Chimbuk and Nilgiri to Thanchi.',
+  },
+  'racing/bike-racing': {
+    title: 'Bike Racing 3D',
+    description:
+      'বাইক রেসিং 3D — গাড়ি এড়িয়ে, কয়েন তুলে সর্বোচ্চ স্কোর করো! A free endless 3D bike racing game in your browser.',
   },
   'racing/car-racing': {
     title: 'Bangladesh Highway — 3D Car Racing',

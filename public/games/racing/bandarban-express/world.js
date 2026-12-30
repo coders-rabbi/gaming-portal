@@ -341,7 +341,7 @@ function hillMaterial(map) {
 const paintG = (geo, color) => { const c = new THREE.Color(color), n = geo.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; } geo.setAttribute('color', new THREE.BufferAttribute(a, 3)); return geo.index ? geo.toNonIndexed() : geo; };
 
 /* ------------------------------------------------------------------ পৃথিবী */
-export function buildWorld(scene, R, meta, skyCfg, ROAD, quality) {
+export function buildWorld(scene, R, meta, skyCfg, ROAD, quality, osm) {
   const road = new Road(R.road, 5), dem = R.dem, hi = quality === 'high';
   const W2 = ROAD.W / 2, SH = W2 + ROAD.SHOULDER, FLAT = SH + 1.6, BLEND = 16;
   const seed = [...meta.id].reduce((a, ch) => a * 31 + ch.charCodeAt(0), 7);
@@ -777,7 +777,6 @@ export function buildWorld(scene, R, meta, skyCfg, ROAD, quality) {
   }
 
   /* ---------- স্টপেজ: যাত্রী ছাউনি, অপেক্ষমাণ মানুষ, মাচাং ঘর */
-  const houses = [];
   for (const st of meta.stops) {
     const o = road.at(st.s), lx = o.fz, lz = -o.fx, x = o.x + lx * (SH + 3.2), z = o.z + lz * (SH + 3.2);
     const sh = shed(st.name[0]); sh.position.set(x, Math.min(world.groundAt(x, z), o.y + 0.3), z); sh.rotation.y = Math.atan2(-lx, -lz); scene.add(sh);
@@ -790,26 +789,107 @@ export function buildWorld(scene, R, meta, skyCfg, ROAD, quality) {
       p.position.set(x - o.fx * a - lx * 0.6, sh.position.y, z - o.fz * a - lz * 0.6); p.rotation.y = Math.atan2(-lx, -lz); scene.add(p); people.push(p);
     }
     world.stops.push({ ...st, people, mark, x: o.x, z: o.z });
-    for (let h = 0; h < 2; h++) houses.push({ s: st.s + (h ? 30 : -25), side: 1, off: 14 + rand() * 10 });
     if (st.falls) addFalls(st.s);
   }
-  // আরো কিছু পাহাড়ি পাড়া
-  for (let s = 400; s < road.len - 200; s += 700 + rand() * 500) houses.push({ s, side: rand() < 0.5 ? 1 : -1, off: 15 + rand() * 14 });
-  for (const h of houses) {
-    const o = road.at(h.s), lx = o.fz * h.side, lz = -o.fx * h.side, x = o.x + lx * h.off, z = o.z + lz * h.off, gy = heightAt(x, z);
-    if (Math.abs(gy - o.y) > 9) continue;
-    const m = stiltHouse(); m.position.set(x, gy, z); m.rotation.y = Math.atan2(-lx, -lz); scene.add(m);
-  }
-  // শহর: শুরুতে দোকানপাট আর স্বাগত বোর্ড
+  const built = new Set(), isBuilt = (x, z) => built.has(Math.floor(x / 4) * 100003 + Math.floor(z / 4));
+  addOsm();
+  // শহরের শুরুতে স্বাগত বোর্ড
   if (meta.town) {
-    for (let s = 0; s < 520; s += 11 + rand() * 6) for (const side of [1, -1]) {
-      if (rand() < 0.25) continue;
-      const o = road.at(s), lx = o.fz * side, lz = -o.fx * side, off = SH + 5 + rand() * 3, x = o.x + lx * off, z = o.z + lz * off, gy = heightAt(x, z);
-      if (Math.abs(gy - o.y) > 4) continue;
-      const m = townHouse(); m.position.set(x, Math.min(gy, o.y) - 0.3, z); m.rotation.y = Math.atan2(-lx, -lz); scene.add(m);
-    }
     const o = road.at(40), lx = o.fz, lz = -o.fx;
     plate(signTex('welcome', 'বান্দরবান–থানচি|সড়ক|সাবধানে চালান'), 2.6, 2.6, o.x + lx * (SH + 1.5), 3.6, o.z + lz * (SH + 1.5), -o.fx, -o.fz);
+  }
+
+  /* ---------- OpenStreetMap: আসল ঘরবাড়ি, পাশের রাস্তা, খাল-পুকুর আর জায়গার নাম */
+  function addOsm() {
+    const q = { i: 0 }, key = (x, z) => Math.floor(x / 4) * 100003 + Math.floor(z / 4);
+    const mark = (x, z, r) => { for (let dx = -r; dx <= r; dx += 3) for (let dz = -r; dz <= r; dz += 3) if (dx * dx + dz * dz <= r * r) built.add(key(x + dx, z + dz)); };
+
+    // ঘর: কয়েক রকম নমুনা বানিয়ে প্রতিটা আসল জায়গায়, আসল মাপে আর দিকে বসানো (Instanced)
+    const protos = [...Array(5).fill(townHouse), ...Array(3).fill(stiltHouse)].map((make) => {
+      const g = make(); g.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(g), size = box.getSize(new THREE.Vector3());
+      return { g, size, list: [] };
+    });
+    const m4 = new THREE.Matrix4(), qn = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
+    osm.buildings.forEach(([bx, bz, bw, bd, ang], n) => {
+      let x = bx, z = bz;
+      const long = Math.min(26, Math.max(3.5, bw)), short = Math.min(16, Math.max(3, bd));
+      road.nearest(x, z, q);
+      const min = SH + short / 2 + 1.2; // মসৃণ করা রাস্তার উপর পড়লে একটু সরানো
+      if (q.dist < min) {
+        const o = road.at(road.s[q.i]); let side = (x - o.x) * o.fz - (z - o.z) * o.fx >= 0 ? 1 : -1;
+        x = o.x + o.fz * min * side; z = o.z - o.fx * min * side; road.nearest(x, z, q);
+        if (q.dist < min - 1) return;
+      }
+      const town = meta.town || long * short > 120, p = protos[town ? n % 5 : 5 + (n % 3)];
+      let yaw = -ang;
+      const o = road.at(road.s[q.i]);
+      if (Math.sin(yaw) * (o.x - x) + Math.cos(yaw) * (o.z - z) < 0) yaw += Math.PI; // দরজা রাস্তার দিকে
+      const gy = heightAt(x, z), y = (q.dist < 14 ? Math.min(gy, q.y) : gy) - 0.3;
+      qn.setFromAxisAngle(up, yaw);
+      p.list.push(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), qn, new THREE.Vector3(long / p.size.x, 1, short / p.size.z)));
+      mark(x, z, Math.hypot(long, short) / 2 + 2.5);
+    });
+    for (const p of protos) {
+      if (!p.list.length) continue;
+      p.g.traverse((part) => {
+        if (!part.isMesh) return;
+        const im = new THREE.InstancedMesh(part.geometry, part.material, p.list.length);
+        p.list.forEach((m, i) => im.setMatrixAt(i, m4.multiplyMatrices(m, part.matrixWorld)));
+        im.castShadow = im.receiveShadow = true; scene.add(im);
+      });
+    }
+
+    // মাটির গায়ে লেগে থাকা ফিতা: পাশের রাস্তা আর খাল। মূল রাস্তার উপর পড়া অংশ বাদ
+    const ribbon = (lines, material, lift) => {
+      const pos = [], ind = [];
+      for (const { p, w: width } of lines) {
+        let prev = -1;
+        for (let i = 0; i + 3 < p.length; i += 2) {
+          const dx = p[i + 2] - p[i], dz = p[i + 3] - p[i + 1], L = Math.hypot(dx, dz), steps = Math.ceil(L / 4);
+          if (!L) continue;
+          for (let k = prev < 0 ? 0 : 1; k <= steps; k++) {
+            const x = p[i] + (dx * k) / steps, z = p[i + 1] + (dz * k) / steps;
+            if (road.cellDist(x, z) > RAD) { prev = -1; continue; }
+            road.nearest(x, z, q);
+            if (q.dist < SH + 0.2) { prev = -1; continue; }
+            const at = pos.length / 3, nx = (-dz / L) * (width / 2), nz = (dx / L) * (width / 2);
+            for (const s of [1, 0, -1]) { const vx = x + nx * s, vz = z + nz * s; pos.push(vx, heightAt(vx, vz) + lift + (s ? 0 : 0.05), vz); }
+            mark(x, z, width / 2 + 1.5);
+            if (prev >= 0) for (const c of [0, 1]) ind.push(prev + c, at + c, prev + c + 1, prev + c + 1, at + c, at + c + 1);
+            prev = at;
+          }
+        }
+      }
+      if (!ind.length) return;
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(ind); geo.computeVertexNormals();
+      const mesh = new THREE.Mesh(geo, material); mesh.receiveShadow = true; scene.add(mesh);
+    };
+    const flat = (color) => new THREE.MeshLambertMaterial({ color, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3 });
+    ribbon(osm.roads.filter((r) => r.big).map((r) => ({ p: r.p, w: 4 })), flat(0x6f6a62), 0.3);
+    ribbon(osm.roads.filter((r) => !r.big).map((r) => ({ p: r.p, w: 1.8 })), flat(0x9a6b45), 0.28);
+    const water = new THREE.MeshPhongMaterial({ color: 0x4f7f78, shininess: 90, specular: 0x88aaaa, side: THREE.DoubleSide });
+    ribbon(osm.streams, water, 0.2);
+    for (const p of osm.ponds) {
+      const shape = new THREE.Shape(); let y = Infinity, cx = 0, cz = 0;
+      for (let i = 0; i < p.length; i += 2) { i ? shape.lineTo(p[i], p[i + 1]) : shape.moveTo(p[i], p[i + 1]); y = Math.min(y, heightAt(p[i], p[i + 1])); cx += (p[i] * 2) / p.length; cz += (p[i + 1] * 2) / p.length; }
+      if (road.cellDist(cx, cz) > RAD) continue;
+      const mesh = new THREE.Mesh(new THREE.ShapeGeometry(shape).rotateX(Math.PI / 2), water); mesh.position.y = y + 0.35; scene.add(mesh);
+      for (let i = 0; i < p.length; i += 2) mark((p[i] + cx) / 2, (p[i + 1] + cz) / 2, 9);
+    }
+
+    // রাস্তার ধারে আসল জায়গার নামফলক
+    const taken = meta.stops.map((s) => s.name[0]);
+    let last = -999;
+    for (const place of osm.places.filter((p) => p.d < 60 && !taken.includes(p.n[0])).sort((a, b) => a.x - b.x)) {
+      road.nearest(place.x, place.z, q);
+      const s = Math.min(road.len - 15, Math.max(25, road.s[q.i]));
+      if (Math.abs(s - last) < 40) continue;
+      last = s;
+      const o = road.at(s), lx = o.fz, lz = -o.fx;
+      plate(signTex('welcome', place.n[0]), 1.7, 1.7, o.x + lx * (SH + 1.2), 2.3, o.z + lz * (SH + 1.2), -o.fx, -o.fz);
+    }
   }
 
   function addFalls(s) {
@@ -855,13 +935,13 @@ export function buildWorld(scene, R, meta, skyCfg, ROAD, quality) {
       const x = bx0 - RAD + rand() * (bx1 - bx0 + 2 * RAD), z = bz0 - RAD + rand() * (bz1 - bz0 + 2 * RAD);
       if (road.cellDist(x, z) > RAD + 20) continue;
       road.nearest(x, z, q);
-      if (q.dist < SH + 4 + rand() * 4 || q.dist > RAD - 5) continue;
+      if (q.dist < SH + 4 + rand() * 4 || q.dist > RAD - 5 || isBuilt(x, z)) continue;
       const dens = fbm(x / 110, z / 110, 3), jn = fbm(x / 150 + 40, z / 150 - 13, 2);
       const y = heightAt(x, z, q), nearStop = stopsXZ.some(([sx, sz]) => Math.hypot(sx - x, sz - z) < 70);
       // জুমের খোলা ঢালে আর গ্রামের পাশে কলাবাগান (৩–৬টা একসাথে)
       if ((nearStop && rand() < 0.3) || (jn > 0.62 && q.dist < 120 && rand() < 0.05)) {
         const n = 3 + Math.floor(rand() * 4);
-        for (let b = 0; b < n; b++) { const bx = x + (rand() - 0.5) * 9, bz = z + (rand() - 0.5) * 9; road.nearest(bx, bz, q); if (q.dist > SH + 3) bananaAt(bx, bz, q.dist); }
+        for (let b = 0; b < n; b++) { const bx = x + (rand() - 0.5) * 9, bz = z + (rand() - 0.5) * 9; road.nearest(bx, bz, q); if (q.dist > SH + 3 && !isBuilt(bx, bz)) bananaAt(bx, bz, q.dist); }
         placed += n; continue;
       }
       if (dens < 0.36 || (jn > 0.66 && rand() < 0.85)) continue;
@@ -877,7 +957,7 @@ export function buildWorld(scene, R, meta, skyCfg, ROAD, quality) {
     for (let n = 0, t = 0; n < (hi ? 1400 : 600) && t < 20000; t++) {
       const o = road.at(rand() * road.len), side = rand() < 0.5 ? 1 : -1, d = SH + 2.5 + Math.pow(rand(), 1.6) * 90;
       const x = o.x + o.fz * d * side, z = o.z - o.fx * d * side;
-      road.nearest(x, z, q); if (q.dist < SH + 2) continue;
+      road.nearest(x, z, q); if (q.dist < SH + 2 || isBuilt(x, z)) continue;
       kinds[q.dist < 45 ? 'shrub' : 'shrubLo'].push([x, heightAt(x, z, q) - 0.1, z, 1.3 + rand() * 1.6, rand() * 6.28]); n++;
     }
     // দূরের পাহাড়ে সরল গাছ

@@ -18,12 +18,15 @@ import {
   Share2,
   Sparkles,
   Star,
+  Trophy,
 } from "lucide-react";
 import { LibraryThumbnail } from "@/components/library/LibraryThumbnail";
 import { GameLoadingBar } from "@/components/portal/GameLoadingBar";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { GameShelf } from "@/components/games/GameShelf";
 import { NativeAd } from "@/components/ads/NativeAd";
+import { gameStatsService } from "@/services/game-stats";
+import { useGameScores } from "@/components/library/useGameScores";
 import { GENRE_ICONS } from "@/components/games/icons";
 import { gameSkills, genreHref, getGenre } from "@/lib/collections";
 import type { Genre } from "@/data/collections";
@@ -110,8 +113,9 @@ export function LibraryGamePlayer({ game, moreGames }: LibraryGamePlayerProps) {
   const [linkCopied, setLinkCopied] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
-  const { isFavorite, toggleFavorite, recordGamePreview } = usePortal();
+  const { isFavorite, toggleFavorite, recordGamePreview, isLoggedIn } = usePortal();
   const key = gameKey(game);
+  const { myBest, notice } = useGameScores(key, iframeRef, isLoggedIn);
   const favorited = isFavorite(key);
   const genres = (game.genres ?? [])
     .map(getGenre)
@@ -123,6 +127,13 @@ export function LibraryGamePlayer({ game, moreGames }: LibraryGamePlayerProps) {
   useEffect(() => {
     recordGamePreview(key);
   }, [key, recordGamePreview]);
+
+  // Count a play each time the game starts (Play Now or Restart). A lost
+  // count never bothers the player; the server skips quick repeats.
+  useEffect(() => {
+    if (!isPlaying) return;
+    gameStatsService.recordPlay(key).catch(() => undefined);
+  }, [isPlaying, reloadKey, key]);
 
   useEffect(() => {
     const onChange = () => {
@@ -259,7 +270,10 @@ export function LibraryGamePlayer({ game, moreGames }: LibraryGamePlayerProps) {
     ? "relative w-full h-full"
     : expanded
       ? // Covers the whole screen; dvh follows the phone's moving address bar
-        "fixed inset-0 z-[9999] h-[100dvh] w-screen"
+        game.orientation === "landscape"
+        ? // ...and on a phone held upright a landscape game is turned on its side
+          "fixed inset-0 z-[9999] h-[100dvh] w-screen pointer-coarse:portrait:inset-auto pointer-coarse:portrait:left-full pointer-coarse:portrait:top-0 pointer-coarse:portrait:h-[100vw] pointer-coarse:portrait:w-[100dvh] pointer-coarse:portrait:origin-top-left pointer-coarse:portrait:rotate-90"
+        : "fixed inset-0 z-[9999] h-[100dvh] w-screen"
       : isPlaying && game.orientation !== "landscape"
         ? "relative w-full h-[76svh] min-h-[480px] max-h-[800px]"
         : "relative w-full aspect-[4/3] sm:aspect-video";
@@ -332,6 +346,35 @@ export function LibraryGamePlayer({ game, moreGames }: LibraryGamePlayerProps) {
                     sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads"
                     className="absolute inset-0 h-full w-full border-0 bg-[#0e131b]"
                   />
+                  {notice && (
+                    <div
+                      role="status"
+                      className="pointer-events-none absolute inset-x-0 top-3 z-20 flex justify-center px-3"
+                    >
+                      {notice.kind === "login" ? (
+                        <Link
+                          href="/learner-login"
+                          className="pointer-events-auto inline-flex items-center gap-2 rounded-full bg-[#0B1024]/90 px-4 py-2 text-sm font-bold text-white shadow-lg ring-1 ring-kl-sky/50 backdrop-blur-sm hover:bg-[#0B1024]"
+                        >
+                          <Trophy className="h-4 w-4 text-kl-sky" aria-hidden="true" />
+                          Log in to save your score
+                        </Link>
+                      ) : (
+                        <span
+                          className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-extrabold shadow-lg backdrop-blur-sm ${
+                            notice.kind === "best"
+                              ? "bg-kl-yellow text-[#3B2A00] ring-2 ring-white/50"
+                              : "bg-[#0B1024]/90 text-white ring-1 ring-white/20"
+                          }`}
+                        >
+                          <Trophy className="h-4 w-4" aria-hidden="true" />
+                          {notice.kind === "best"
+                            ? `New best! ${notice.score.toLocaleString("en-US")}`
+                            : `Score saved: ${notice.score.toLocaleString("en-US")}`}
+                        </span>
+                      )}
+                    </div>
+                  )}
                   {expandedNow && (
                     // In fullscreen the controls bar below is hidden: this is the way out
                     <button
@@ -428,6 +471,15 @@ export function LibraryGamePlayer({ game, moreGames }: LibraryGamePlayerProps) {
                       </Link>
                     );
                   })}
+                  {myBest && (
+                    <span
+                      className="inline-flex items-center gap-1 rounded-full bg-kl-yellow/15 px-2 py-0.5 text-xs font-extrabold text-kl-yellow ring-1 ring-kl-yellow/40"
+                      title={`Played ${myBest.plays} ${myBest.plays === 1 ? "time" : "times"}`}
+                    >
+                      <Trophy className="h-3 w-3" aria-hidden="true" />
+                      Your best: {myBest.bestScore.toLocaleString("en-US")}
+                    </span>
+                  )}
                   {genres.length === 0 && (
                     <Link
                       href={libraryCategoryHref(game.categorySlug)}

@@ -13,6 +13,19 @@
 (function () {
   "use strict";
 
+  // KiduLand score saving: load the site's bridge (games/_shared) once.
+  let scoreTag = null;
+  if (window.parent !== window && !window.KiduLand && document.currentScript && document.currentScript.src) {
+    scoreTag = document.createElement("script");
+    scoreTag.src = new URL("../../_shared/kiduland-score.js", document.currentScript.src).href;
+    (document.head || document.documentElement).appendChild(scoreTag);
+  }
+  function reportScore(score, level) {
+    const go = () => { if (window.KiduLand) window.KiduLand.reportScore(score, { level }); };
+    if (window.KiduLand) go();
+    else if (scoreTag) scoreTag.addEventListener("load", go);
+  }
+
   const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // ─────────────────────────── storage ───────────────────────────
@@ -614,6 +627,10 @@
         prog[curLevel] = { s: Math.max(prev.s, stars), p: Math.max(prev.p, earned) };
         st.set("levels", prog);
       }
+      // The game's score is the Total points; the level is the highest one passed.
+      let top = 0;
+      prog.forEach((x, i) => { if (x && x.s > 0) top = i + 1; });
+      reportScore(totalPoints(), top);
       result.innerHTML =
         '<div class="kit-card kit-level-card ' + (win ? "win" : "lose") + '">' +
         '<div class="kit-ribbon">' + (win ? "Level " + n + " complete!" : "Level " + n) + "</div>" +

@@ -31,6 +31,7 @@
   .hide{display:none!important}
 </style>
 <script src="../../_shared/native-ad.js"></script>
+<script src="../../_shared/kiduland-score.js"></script>
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -222,6 +223,7 @@
     var d = Math.floor(S.dist), sc = score(), isBest = sc > (save.bestScore || 0);
     save.best = Math.max(save.best, d); save.bestScore = Math.max(save.bestScore || 0, sc); save.coins += S.coins;
     try { localStorage.setItem(STORE, JSON.stringify(save)); } catch(e){}
+    if (window.KiduLand) KiduLand.reportScore(sc);
     var run = S;
     setTimeout(function(){
       if (S !== run) return;
