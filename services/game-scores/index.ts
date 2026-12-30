@@ -2,7 +2,7 @@
  * A logged-in learner's saved game scores. Server side: kiduland-server
  * module game-scores. Every call needs the learner's login.
  */
-import { api } from "@/lib/api/client";
+import { apiClient } from "../apiClient";
 
 export interface GameScoreRecord {
   /** "<category>/<slug>", e.g. "casual/combo-kings" */
@@ -24,19 +24,33 @@ export interface SubmitScoreResult {
   score?: GameScoreRecord;
 }
 
-export const gameScoresService = {
-  submit: (game: string, score: number, level?: number): Promise<SubmitScoreResult> =>
-    api
-      .post<{ data?: SubmitScoreResult }>("/game-scores", { game, score, level }, { auth: true })
-      .then((res) => res.data ?? { saved: false }),
+export const submitGameScore = async (
+  game: string,
+  score: number,
+  level?: number,
+): Promise<SubmitScoreResult> => {
+  const data = await apiClient<SubmitScoreResult | undefined>("/game-scores", {
+    method: "POST",
+    auth: true,
+    body: JSON.stringify({ game, score, level }),
+  });
+  return data ?? { saved: false };
+};
 
-  /** All the learner's scores, most recently played first. */
-  mine: (): Promise<GameScoreRecord[]> =>
-    api.get<{ data?: GameScoreRecord[] }>("/game-scores/me", { auth: true }).then((res) => res.data ?? []),
+/** All the learner's scores, most recently played first. */
+export const getMyScores = async (): Promise<GameScoreRecord[]> => {
+  const data = await apiClient<GameScoreRecord[] | undefined>("/game-scores/me", {
+    method: "GET",
+    auth: true,
+  });
+  return data ?? [];
+};
 
-  /** The learner's scores in one game; null before the first saved score. */
-  forGame: (game: string): Promise<GameScoreRecord | null> =>
-    api
-      .get<{ data?: GameScoreRecord }>(`/game-scores/me/${game}`, { auth: true })
-      .then((res) => res.data ?? null),
+/** The learner's scores in one game; null before the first saved score. */
+export const getMyGameScore = async (game: string): Promise<GameScoreRecord | null> => {
+  const data = await apiClient<GameScoreRecord | undefined>(`/game-scores/me/${game}`, {
+    method: "GET",
+    auth: true,
+  });
+  return data ?? null;
 };

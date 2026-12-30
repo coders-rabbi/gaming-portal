@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { presenceService } from "@/services/presence";
+import { pingPresence } from "@/services/presence";
 
 /** How often an open, visible tab tells the server the visitor is still here. */
 const PING_EVERY_MS = 30 * 1000;
@@ -12,7 +12,7 @@ export function PresencePing() {
     const ping = () => {
       if (document.visibilityState !== "visible") return;
       // Losing a ping only makes the count a little low: never bother the visitor
-      presenceService.ping().catch(() => undefined);
+      pingPresence().catch(() => undefined);
     };
     ping();
     const timer = window.setInterval(ping, PING_EVERY_MS);

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Trophy } from "lucide-react";
 import { useLibrary } from "@/components/library/LibraryProvider";
 import { LibraryThumbnail } from "@/components/library/LibraryThumbnail";
-import { gameScoresService, type GameScoreRecord } from "@/services/game-scores";
+import { getMyScores, type GameScoreRecord } from "@/services/game-scores";
 import { libraryGameHref } from "@/types/gameLibrary";
 
 /** "just now", "5 min ago", "3 h ago", "2 days ago", or a date. */
@@ -36,8 +36,7 @@ export function MyScores({ limit, onViewAll }: { limit?: number; onViewAll?: () 
 
   useEffect(() => {
     let alive = true;
-    gameScoresService
-      .mine()
+    getMyScores()
       .then((rows) => {
         if (!alive) return;
         setScores(rows);

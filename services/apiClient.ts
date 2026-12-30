@@ -1,14 +1,16 @@
-/**
- * Tiny fetch-based API client. Every frontend service goes through this, so
- * the base URL, JSON handling and error shape live in one place.
- *
- * Base URL comes from NEXT_PUBLIC_API_URL (see .env.example).
- */
 import { adminSession } from "@/lib/auth/adminSession";
 import { learnerSession } from "@/lib/auth/session";
 import type { TokenStore } from "@/lib/auth/tokenStore";
 
 const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/+$/, "");
+
+/** Envelope every successful API response uses. */
+export type ApiResponse<T> = {
+  statusCode: number;
+  success: boolean;
+  message?: string;
+  data: T;
+};
 
 export class ApiError extends Error {
   readonly status: number;
@@ -23,14 +25,11 @@ export class ApiError extends Error {
   }
 }
 
-type Query = Record<string, string | number | boolean | null | undefined>;
-
 /** Whose tokens a request carries. */
 export type AuthRealm = "learner" | "admin";
 
-export interface RequestOptions extends Omit<RequestInit, "body" | "method"> {
-  /** Appended to the URL as ?key=value (empty values are skipped). */
-  query?: Query;
+/** The usual fetch options (method, headers, body...) plus what KiduLand needs. */
+export interface ApiOptions extends RequestInit {
   /**
    * Send an access token and refresh it once if it has expired.
    * `true` means the learner's; `"admin"` the administrator's.
@@ -62,23 +61,9 @@ const REALMS: Record<AuthRealm, RealmConfig> = {
   },
 };
 
-function realmOf(auth: RequestOptions["auth"]): RealmConfig | null {
+function realmOf(auth: ApiOptions["auth"]): RealmConfig | null {
   if (!auth) return null;
   return REALMS[auth === true ? "learner" : auth];
-}
-
-function buildUrl(path: string, query?: Query): string {
-  const url = `${API_BASE_URL}${path.startsWith("/") ? path : `/${path}`}`;
-  if (!query) return url;
-
-  const params = new URLSearchParams();
-  for (const [key, value] of Object.entries(query)) {
-    if (value !== null && value !== undefined && value !== "") {
-      params.set(key, String(value));
-    }
-  }
-  const qs = params.toString();
-  return qs ? `${url}?${qs}` : url;
 }
 
 async function parseBody(res: Response): Promise<unknown> {
@@ -161,33 +146,26 @@ export async function putFile(
 }
 
 async function send(
-  method: string,
-  path: string,
-  body: unknown,
-  { query, headers, auth, onUploadProgress, ...init }: RequestOptions,
+  endpoint: string,
+  { headers, auth, onUploadProgress, body, method = "GET", ...init }: ApiOptions,
 ): Promise<Response> {
   const token = realmOf(auth)?.store.get()?.accessToken;
   const isForm = typeof FormData !== "undefined" && body instanceof FormData;
   const finalHeaders: Record<string, string> = {
     Accept: "application/json",
     // FormData sets its own multipart boundary
-    ...(body !== undefined && !isForm ? { "Content-Type": "application/json" } : {}),
+    ...(body != null && !isForm ? { "Content-Type": "application/json" } : {}),
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...(headers as Record<string, string> | undefined),
   };
-  const url = buildUrl(path, query);
+  const url = `${API_BASE_URL}${endpoint}`;
 
   if (isForm && onUploadProgress) {
-    return sendWithProgress(method, url, body, finalHeaders, onUploadProgress, init.signal);
+    return sendWithProgress(method, url, body as FormData, finalHeaders, onUploadProgress, init.signal);
   }
 
   try {
-    return await fetch(url, {
-      ...init,
-      method,
-      headers: finalHeaders,
-      body: isForm ? body : body !== undefined ? JSON.stringify(body) : undefined,
-    });
+    return await fetch(url, { ...init, method, headers: finalHeaders, body });
   } catch (err) {
     if (err instanceof DOMException && err.name === "AbortError") throw err;
     // Network down, CORS blocked, server unreachable...
@@ -208,12 +186,10 @@ function refreshSession(realm: RealmConfig, staleAccessToken: string): Promise<b
     // Another request or tab already refreshed
     if (session.accessToken !== staleAccessToken) return true;
 
-    const res = await send(
-      "POST",
-      realm.refreshPath,
-      { refreshToken: session.refreshToken },
-      {},
-    );
+    const res = await send(realm.refreshPath, {
+      method: "POST",
+      body: JSON.stringify({ refreshToken: session.refreshToken }),
+    });
     const data = (await parseBody(res)) as
       | { token?: { accessToken: string; refreshToken: string } }
       | undefined;
@@ -234,43 +210,37 @@ function refreshSession(realm: RealmConfig, staleAccessToken: string): Promise<b
   return pending;
 }
 
-async function request<T>(
-  method: string,
-  path: string,
-  body?: unknown,
-  options: RequestOptions = {},
-): Promise<T> {
+export const apiClientRaw = async <T>(
+  endpoint: string,
+  options: ApiOptions = {},
+): Promise<ApiResponse<T>> => {
   const realm = realmOf(options.auth);
   const usedToken = realm?.store.get()?.accessToken;
-  let res = await send(method, path, body, options);
+  let res = await send(endpoint, options);
 
   if (res.status === 401 && realm && usedToken) {
     if (await refreshSession(realm, usedToken)) {
-      res = await send(method, path, body, options);
+      res = await send(endpoint, options);
     }
     if (res.status === 401) realm.store.expire();
   }
 
-  const data = await parseBody(res);
+  const json = await parseBody(res);
   if (!res.ok) {
     throw new ApiError(
-      errorMessage(data, `Request failed (${res.status})`),
+      errorMessage(json, `Request failed (${res.status})`),
       res.status,
-      data,
+      json,
     );
   }
-  return data as T;
-}
+  return json as ApiResponse<T>;
+};
 
-export const api = {
-  get: <T>(path: string, options?: RequestOptions) =>
-    request<T>("GET", path, undefined, options),
-  post: <T>(path: string, body?: unknown, options?: RequestOptions) =>
-    request<T>("POST", path, body, options),
-  put: <T>(path: string, body?: unknown, options?: RequestOptions) =>
-    request<T>("PUT", path, body, options),
-  patch: <T>(path: string, body?: unknown, options?: RequestOptions) =>
-    request<T>("PATCH", path, body, options),
-  delete: <T>(path: string, options?: RequestOptions) =>
-    request<T>("DELETE", path, undefined, options),
+/** Just the `data` of the response; undefined when the server sent none. */
+export const apiClient = async <T>(
+  endpoint: string,
+  options?: ApiOptions,
+): Promise<T> => {
+  const json = await apiClientRaw<T>(endpoint, options);
+  return json?.data as T;
 };

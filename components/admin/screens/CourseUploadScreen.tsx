@@ -22,9 +22,9 @@ import {
 } from '@/components/admin/ui';
 import { COURSE_AGE_GROUPS, COURSE_CATEGORIES, COURSE_LANGUAGES, COURSE_TYPES } from '@/lib/admin/courseOptions';
 import { formatBytes, formatDuration, slugify } from '@/lib/admin/format';
-import { ApiError } from '@/lib/api/client';
+import { ApiError } from '@/services/apiClient';
 import { SITE_CONFIG, SITE_URL, clip } from '@/lib/seo';
-import { adminCourseService } from '@/services/admin-content';
+import { createCourse } from '@/services/admin-course';
 import type { Course, CourseStatus } from '@/types/admin';
 
 const VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/quicktime'];
@@ -144,7 +144,7 @@ export function CourseUploadScreen() {
     setServerError('');
     setProgress(0);
     try {
-      const course = await adminCourseService.create(
+      const course = await createCourse(
         {
           title,
           slug,

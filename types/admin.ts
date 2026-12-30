@@ -1,4 +1,5 @@
-import type { ApiResponse, AuthTokens } from "@/types/auth";
+import type { ApiResponse } from "@/services/apiClient";
+import type { AuthTokens } from "@/types/auth";
 
 /** The user object in the admin login response (`administrators` table, no password). */
 export interface AdminUser {

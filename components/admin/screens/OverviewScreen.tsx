@@ -14,7 +14,7 @@ import { useLibrary } from '@/components/library/LibraryProvider';
 import { useAdminAuth } from '@/components/admin/AdminAuthProvider';
 import { AdminPageHeader, EmptyState, Panel, useAdminData } from '@/components/admin/ui';
 import { timeAgo } from '@/lib/admin/format';
-import { adminOverviewService } from '@/services/admin-content';
+import { getAdminActivity, getAdminStats, getLiveUsers } from '@/services/admin-dashboard';
 import type { AdminActivity, AdminActivityKind } from '@/types/admin';
 
 /** How often the live users card asks the server again. */
@@ -34,8 +34,8 @@ export function OverviewScreen() {
   const load = useCallback(
     () =>
       Promise.all([
-        adminOverviewService.stats({ games: games.length, categories: categories.length }),
-        adminOverviewService.activity(8),
+        getAdminStats({ games: games.length, categories: categories.length }),
+        getAdminActivity(8),
       ]),
     [games.length, categories.length],
   );
@@ -177,7 +177,7 @@ function useLiveUsers(): number | null | undefined {
   useEffect(() => {
     let alive = true;
     const load = () =>
-      adminOverviewService.liveUsers().then(
+      getLiveUsers().then(
         (n) => alive && setCount(n),
         () => alive && setCount(null),
       );

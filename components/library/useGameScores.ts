@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
-import { gameScoresService, type GameScoreRecord } from "@/services/game-scores";
+import { getMyGameScore, submitGameScore, type GameScoreRecord } from "@/services/game-scores";
 
 /** A short message shown over the game after it reports a score. */
 export type ScoreNotice =
@@ -74,8 +74,7 @@ export function useGameScores(
       return;
     }
     let alive = true;
-    gameScoresService
-      .forGame(gameKey)
+    getMyGameScore(gameKey)
       .then((rec) => {
         if (!alive) return;
         remember(rec);
@@ -111,8 +110,7 @@ export function useGameScores(
 
       const lv = typeof level === "number" && level >= 0 ? Math.floor(level) : undefined;
       const submit = (retry: boolean) =>
-        gameScoresService
-          .submit(gameKey, Math.floor(score), lv)
+        submitGameScore(gameKey, Math.floor(score), lv)
           .then((res) => {
             if (res.saved && res.score) {
               remember(res.score);

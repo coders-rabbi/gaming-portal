@@ -25,7 +25,7 @@ import { GameLoadingBar } from "@/components/portal/GameLoadingBar";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { GameShelf } from "@/components/games/GameShelf";
 import { NativeAd } from "@/components/ads/NativeAd";
-import { gameStatsService } from "@/services/game-stats";
+import { recordPlay } from "@/services/game-stats";
 import { useGameScores } from "@/components/library/useGameScores";
 import { GENRE_ICONS } from "@/components/games/icons";
 import { gameSkills, genreHref, getGenre } from "@/lib/collections";
@@ -132,7 +132,7 @@ export function LibraryGamePlayer({ game, moreGames }: LibraryGamePlayerProps) {
   // count never bothers the player; the server skips quick repeats.
   useEffect(() => {
     if (!isPlaying) return;
-    gameStatsService.recordPlay(key).catch(() => undefined);
+    recordPlay(key).catch(() => undefined);
   }, [isPlaying, reloadKey, key]);
 
   useEffect(() => {

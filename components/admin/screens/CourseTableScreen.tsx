@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { AdminPageHeader, EmptyState, FormError, selectClass, useAdminData } from '@/components/admin/ui';
 import { COURSE_CATEGORIES } from '@/lib/admin/courseOptions';
 import { formatDuration } from '@/lib/admin/format';
-import { adminCourseService } from '@/services/admin-content';
+import { getAllCourses } from '@/services/admin-course';
 import type { Course, CourseStatus } from '@/types/admin';
 
 const HEAD = 'px-4 py-3 text-xs font-extrabold uppercase tracking-wider text-subtle';
@@ -22,7 +22,7 @@ const courseLength = (course: Course) =>
 const NO_COURSES: Course[] = [];
 
 export function CourseTableScreen() {
-  const { data, error, loading } = useAdminData(adminCourseService.list);
+  const { data, error, loading } = useAdminData(getAllCourses);
   const courses = data ?? NO_COURSES;
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('');

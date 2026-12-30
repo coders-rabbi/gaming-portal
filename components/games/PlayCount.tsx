@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Users } from "lucide-react";
-import { formatPlayCount, gameStatsService } from "@/services/game-stats";
+import { formatPlayCount, getPlayCounts } from "@/services/game-stats";
 
 /**
  * "👥 0.2k" over a game card: how many times the game was played. Shows
@@ -13,8 +13,7 @@ export function PlayCount({ gameKey, className = "" }: { gameKey: string; classN
 
   useEffect(() => {
     let alive = true;
-    gameStatsService
-      .getPlayCounts()
+    getPlayCounts()
       .then((counts) => {
         if (alive) setPlays(counts[gameKey] ?? 0);
       })

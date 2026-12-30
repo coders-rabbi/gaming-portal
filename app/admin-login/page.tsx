@@ -12,8 +12,8 @@ import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/ui/password-input";
 import { useAdminAuth } from "@/components/admin/AdminAuthProvider";
 import { safeAdminRedirect } from "@/components/admin/RequireAdmin";
-import { ApiError } from "@/lib/api/client";
-import { adminAuthService } from "@/services";
+import { ApiError } from "@/services/apiClient";
+import { adminLogin } from "@/services/admin-auth";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -46,7 +46,7 @@ export default function AdminLoginPage() {
     setServerError("");
     setSubmitting(true);
     try {
-      const res = await adminAuthService.login({ email: email.trim(), password });
+      const res = await adminLogin({ email: email.trim(), password });
       logIn(res.data.user, res.token);
     } catch (err) {
       setServerError(

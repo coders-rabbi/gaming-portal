@@ -10,9 +10,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/ui/password-input";
 import { usePortal } from "@/components/portal/PortalProvider";
-import { ApiError } from "@/lib/api/client";
+import { ApiError } from "@/services/apiClient";
 import { setSession } from "@/lib/auth/session";
-import { learnerLoginService } from "@/services";
+import { learnerLogin } from "@/services/learner-login";
 
 export default function LearnerLoginPage() {
   const router = useRouter();
@@ -50,7 +50,7 @@ export default function LearnerLoginPage() {
     setServerError("");
     setSubmitting(true);
     try {
-      const res = await learnerLoginService.login(payload);
+      const res = await learnerLogin(payload);
       setSession(res.token);
       logIn(res.data.user);
     } catch (err) {

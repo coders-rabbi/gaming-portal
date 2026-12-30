@@ -2,7 +2,7 @@
  * Tells the server this visitor is on the site, so the admin dashboard can
  * count live users. Server side: kiduland-server module presence.
  */
-import { api } from "@/lib/api/client";
+import { apiClientRaw } from "../apiClient";
 
 const VISITOR_ID_KEY = "kiduland_visitor_id_v1";
 
@@ -16,6 +16,9 @@ export function visitorId(): string {
   return id;
 }
 
-export const presenceService = {
-  ping: (): Promise<unknown> => api.post("/presence/ping", { visitorId: visitorId() }),
+export const pingPresence = async (): Promise<void> => {
+  await apiClientRaw("/presence/ping", {
+    method: "POST",
+    body: JSON.stringify({ visitorId: visitorId() }),
+  });
 };

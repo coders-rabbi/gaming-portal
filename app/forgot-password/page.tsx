@@ -7,7 +7,7 @@ import { ArrowLeft, CheckCircle2, Mail } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { learnerLoginService } from '@/services/learner-login';
+import { forgotPassword } from '@/services/learner-login';
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
@@ -24,7 +24,7 @@ export default function ForgotPasswordPage() {
     setError('');
     setSending(true);
     try {
-      await learnerLoginService.forgotPassword(email.trim());
+      await forgotPassword(email.trim());
       setSent(true);
     } catch (err) {
       setError(err instanceof Error && err.message ? err.message : 'Could not send the email. Please try again.');

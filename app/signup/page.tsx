@@ -18,8 +18,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Separator } from "@/components/ui/separator";
-import { ApiError } from "@/lib/api/client";
-import { learnerLoginService } from "@/services";
+import { ApiError } from "@/services/apiClient";
+import { learnerSignup } from "@/services/learner-login";
 
 const RELATIONSHIPS = ["Mother", "Father", "Guardian", "Other"] as const;
 const LANGUAGES = ["Bangla", "English"] as const;
@@ -109,7 +109,7 @@ export default function SignUpPage() {
     setServerError("");
     setSubmitting(true);
     try {
-      await learnerLoginService.signup(payload);
+      await learnerSignup(payload);
       setSubmitted(true);
     } catch (err) {
       setServerError(

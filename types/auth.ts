@@ -1,3 +1,5 @@
+import type { ApiResponse } from "@/services/apiClient";
+
 /** Body of the signup request (password is plain text over HTTPS; the server hashes it). */
 export interface SignupPayload {
   learnerName: string;
@@ -36,14 +38,6 @@ export type LearnerUser = Pick<
 export interface AuthTokens {
   accessToken: string;
   refreshToken: string;
-}
-
-/** Envelope every successful API response uses. */
-export interface ApiResponse<T> {
-  success: boolean;
-  statusCode: number;
-  message?: string;
-  data: T;
 }
 
 export type LearnerLoginResponse = ApiResponse<{ user: LearnerUser }> & {

@@ -15,7 +15,7 @@ import {
   DEMO_WALLET,
 } from '@/data/educational';
 import { clearSession, hasLiveSession, onSessionExpired, SESSION_STORAGE_KEY } from '@/lib/auth/session';
-import { learnerLoginService } from '@/services/learner-login';
+import { learnerLogout } from '@/services/learner-login';
 import type { LearnerUser } from '@/types/auth';
 import type { RecentPlayRecord, UserProfile, Wallet, WalletTransaction } from '@/types/portal';
 
@@ -227,7 +227,7 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
 
   const logOut = useCallback(async () => {
     try {
-      await learnerLoginService.logout();
+      await learnerLogout();
     } catch {
       // Server unreachable or session already gone: still log out here
     }

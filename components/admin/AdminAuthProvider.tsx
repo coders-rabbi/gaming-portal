@@ -16,7 +16,7 @@ import {
   getAdminUser,
   setAdminUser,
 } from "@/lib/auth/adminSession";
-import { adminAuthService } from "@/services/admin-auth";
+import { adminLogout } from "@/services/admin-auth";
 import type { AuthTokens } from "@/types/auth";
 import type { AdminUser } from "@/types/admin";
 
@@ -82,7 +82,7 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
 
   const logOut = useCallback(async () => {
     try {
-      await adminAuthService.logout();
+      await adminLogout();
     } catch {
       // Server unreachable or session already gone: still log out here
     }

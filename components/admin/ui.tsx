@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { UploadCloud } from 'lucide-react';
-import { ApiError } from '@/lib/api/client';
+import { ApiError } from '@/services/apiClient';
 import { cn } from '@/lib/utils';
 
 /* ------------------------------------------------------------------ layout */

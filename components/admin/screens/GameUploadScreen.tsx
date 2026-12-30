@@ -23,7 +23,7 @@ import {
   usePickedFile,
 } from '@/components/admin/ui';
 import { formatBytes, slugify } from '@/lib/admin/format';
-import { adminGameService } from '@/services/admin-content';
+import { uploadGame } from '@/services/admin-game';
 import type { GameMeta, GameSource, UploadedGame } from '@/types/admin';
 
 const NEW_CATEGORY = '__new__';
@@ -156,7 +156,7 @@ export function GameUploadScreen() {
     setServerError('');
     setProgress(0);
     try {
-      const result = await adminGameService.upload(
+      const result = await uploadGame(
         {
           categorySlug,
           newCategoryName: category === NEW_CATEGORY ? newCategoryName.trim() : undefined,

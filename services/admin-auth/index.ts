@@ -1,17 +1,18 @@
-import { api } from "@/lib/api/client";
+/** Admin login. Server side: kiduland-server module admin-auth. */
+import { apiClientRaw } from "../apiClient";
 import type { LoginPayload } from "@/types/auth";
 import type { AdminLoginResponse } from "@/types/admin";
 
-/** Admin auth endpoints (relative to NEXT_PUBLIC_API_URL); see kiduland-server admin-auth module. */
-const ENDPOINTS = {
-  login: "/admin-auth/login",
-  logout: "/admin-auth/logout",
-} as const;
+export const adminLogin = async (
+  payload: LoginPayload,
+): Promise<AdminLoginResponse> => {
+  return apiClientRaw<AdminLoginResponse["data"]>("/admin-auth/login", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  }) as Promise<AdminLoginResponse>; // login also sends `token`
+};
 
-export const adminAuthService = {
-  login: (payload: LoginPayload) =>
-    api.post<AdminLoginResponse>(ENDPOINTS.login, payload),
-
-  /** Revokes the admin session on the server. */
-  logout: () => api.post<unknown>(ENDPOINTS.logout, undefined, { auth: "admin" }),
+/** Revokes the admin session on the server. */
+export const adminLogout = async (): Promise<void> => {
+  await apiClientRaw("/admin-auth/logout", { method: "POST", auth: "admin" });
 };

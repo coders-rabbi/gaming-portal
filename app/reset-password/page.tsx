@@ -8,7 +8,7 @@ import { ArrowLeft, CheckCircle2, Loader2, Lock, TriangleAlert } from 'lucide-re
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { PasswordInput } from '@/components/ui/password-input';
-import { learnerLoginService } from '@/services/learner-login';
+import { checkResetToken, resetPassword } from '@/services/learner-login';
 
 /** Same rule as signup and the server. */
 const MIN_PASSWORD = 6;
@@ -58,8 +58,7 @@ function ResetPasswordCard() {
       setLinkState('invalid');
       return;
     }
-    learnerLoginService
-      .checkResetToken(token)
+    checkResetToken(token)
       .then((ok) => alive && setLinkState(ok ? 'valid' : 'invalid'))
       // The server could not be reached: let them try, the submit says why it fails.
       .catch(() => alive && setLinkState('valid'));
@@ -80,7 +79,7 @@ function ResetPasswordCard() {
 
     setSaving(true);
     try {
-      await learnerLoginService.resetPassword(token, password, confirm);
+      await resetPassword(token, password, confirm);
       setDone(true);
     } catch (err) {
       const msg = err instanceof Error && err.message ? err.message : 'Could not change the password. Please try again.';

@@ -2,32 +2,33 @@
  * How many times each game was played. Server side: kiduland-server module
  * game-stats. The counts are read once per page load and shared by every card.
  */
-import { api } from "@/lib/api/client";
-import { visitorId } from "@/services/presence";
+import { apiClient, apiClientRaw } from "../apiClient";
+import { visitorId } from "../presence";
 
 export type PlayCounts = Record<string, number>;
 
 let cached: Promise<PlayCounts> | null = null;
 
-export const gameStatsService = {
-  /** Every game's play count, keyed by "<category>/<slug>". Fetched once per page load. */
-  getPlayCounts(): Promise<PlayCounts> {
-    if (!cached) {
-      cached = api
-        .get<{ data?: PlayCounts }>("/game-stats")
-        .then((res) => res.data ?? {})
-        .catch((err) => {
-          // Let a later card try again (e.g. the server was briefly down)
-          cached = null;
-          throw err;
-        });
-    }
-    return cached;
-  },
+/** Every game's play count, keyed by "<category>/<slug>". Fetched once per page load. */
+export const getPlayCounts = (): Promise<PlayCounts> => {
+  if (!cached) {
+    cached = apiClient<PlayCounts | undefined>("/game-stats", { method: "GET" })
+      .then((data) => data ?? {})
+      .catch((err) => {
+        // Let a later card try again (e.g. the server was briefly down)
+        cached = null;
+        throw err;
+      });
+  }
+  return cached;
+};
 
-  /** Counts one play of a game. The server ignores quick repeats from the same browser. */
-  recordPlay: (game: string): Promise<unknown> =>
-    api.post("/game-stats/play", { game, visitorId: visitorId() }),
+/** Counts one play of a game. The server ignores quick repeats from the same browser. */
+export const recordPlay = async (game: string): Promise<void> => {
+  await apiClientRaw("/game-stats/play", {
+    method: "POST",
+    body: JSON.stringify({ game, visitorId: visitorId() }),
+  });
 };
 
 /** 7 → "7", 245 → "0.2k", 1530 → "1.5k", 12400 → "12k", 2_300_000 → "2.3M". */
