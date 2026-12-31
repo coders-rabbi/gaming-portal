@@ -106,7 +106,9 @@ export interface CourseUploadPayload {
   seoDescription: string;
   status: CourseStatus;
   thumbnail: File;
-  video: File;
+  /** The video is either a file to upload, or one already on the YouTube channel. */
+  video?: File;
+  youtubeId?: string;
   durationSeconds?: number;
 }
 

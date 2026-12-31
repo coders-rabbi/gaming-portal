@@ -133,16 +133,17 @@ function sendWithProgress(
 }
 
 /**
- * Sends one file straight to the storage bucket, using an upload address the
- * API handed out. No token goes along: the address itself carries the permission.
+ * Sends one file straight to the storage bucket or YouTube, using an upload
+ * address the API handed out. No token goes along: the address itself carries the permission.
  */
 export async function putFile(
   uploadUrl: string,
   file: File,
   onProgress: (fraction: number) => void = () => {},
-): Promise<void> {
+): Promise<Response> {
   const res = await sendWithProgress("PUT", uploadUrl, file, { "Content-Type": file.type }, onProgress);
   if (!res.ok) throw new ApiError("The storage refused the file. Please try again.", res.status);
+  return res;
 }
 
 async function send(

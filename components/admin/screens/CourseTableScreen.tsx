@@ -5,7 +5,9 @@ import Link from 'next/link';
 import { Clapperboard, Plus, Search } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { AdminPageHeader, EmptyState, FormError, selectClass, useAdminData } from '@/components/admin/ui';
+import { YouTubePlayer } from '@/components/courses/YouTubePlayer';
 import { COURSE_CATEGORIES } from '@/lib/admin/courseOptions';
+import { youtubeId } from '@/lib/youtube';
 import { formatDuration } from '@/lib/admin/format';
 import { getAllCourses } from '@/services/admin-course';
 import type { Course, CourseStatus } from '@/types/admin';
@@ -26,6 +28,7 @@ export function CourseTableScreen() {
   const courses = data ?? NO_COURSES;
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('');
+  const [watching, setWatching] = useState<Course | null>(null);
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -82,6 +85,8 @@ export function CourseTableScreen() {
         </p>
       </div>
 
+      {watching && <CourseVideo course={watching} onClose={() => setWatching(null)} />}
+
       {error ? (
         <FormError message={error} />
       ) : loading ? (
@@ -127,6 +132,15 @@ export function CourseTableScreen() {
                         </span>
                         <div className="min-w-0">
                           <p className="truncate text-sm font-bold text-ink">{course.title}</p>
+                          {course.lessons[0] && (
+                            <button
+                              type="button"
+                              onClick={() => setWatching(course)}
+                              className="text-xs font-semibold text-link hover:underline"
+                            >
+                              Watch video
+                            </button>
+                          )}
                           <p className="hidden truncate text-xs text-subtle md:block">{course.shortDescription}</p>
                           <p className="truncate text-xs text-subtle md:hidden">
                             {course.category} · {age} years
@@ -152,6 +166,27 @@ export function CourseTableScreen() {
         </div>
       )}
     </>
+  );
+}
+
+/** The course's first video: from YouTube, or a file on the server or bucket. */
+function CourseVideo({ course, onClose }: { course: Course; onClose: () => void }) {
+  const url = course.lessons[0].videoUrl;
+  const id = youtubeId(url);
+  return (
+    <div className="mb-4 max-w-2xl space-y-2 rounded-2xl border border-line bg-surface p-3">
+      <div className="flex items-center justify-between gap-3">
+        <p className="truncate text-sm font-bold text-ink">{course.title}</p>
+        <button type="button" onClick={onClose} className="text-xs font-semibold text-link hover:underline">
+          Close
+        </button>
+      </div>
+      {id ? (
+        <YouTubePlayer videoId={id} title={course.title} />
+      ) : (
+        <video src={url} controls className="aspect-video w-full rounded-xl bg-black" />
+      )}
+    </div>
   );
 }
 

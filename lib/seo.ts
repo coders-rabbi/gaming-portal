@@ -67,6 +67,10 @@ export const PAGE_SEO = {
     description:
       'Browse KiduLand games by category — casual, educational and racing games for children.',
   },
+  courses: {
+    title: 'Video Courses',
+    description: 'Free video lessons, stories, songs and experiments for children on KiduLand.',
+  },
   // Private pages: these are never shown in search results (see NO_INDEX below).
   dashboard: {
     title: 'My Dashboard',

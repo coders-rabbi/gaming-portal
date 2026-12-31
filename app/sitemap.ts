@@ -5,9 +5,15 @@ import { GENRES } from '@/data/collections';
 import { genreGames } from '@/lib/collections';
 import { SITEMAP_INFO_PAGES, absoluteUrl } from '@/lib/seo';
 import { libraryCategoryHref, libraryGameHref } from '@/types/gameLibrary';
+import { getPublishedCourses } from '@/services/course';
+
+/** Courses come from the API, so the sitemap is rebuilt hourly. */
+export const revalidate = 3600;
 
 /** Served at /sitemap.xml. New game folders are added automatically on the next build. */
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  // Without the API the sitemap still lists everything else
+  const courses = await getPublishedCourses().catch(() => []);
   const categories = getGameLibrary();
   const games = getCatalogGames();
   const genrePages = GENRES.filter((g) => !g.categorySlug && genreGames(games, g).length > 0);
@@ -25,6 +31,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
         url: absoluteUrl(libraryGameHref(g)),
         ...(g.thumbnailUrl ? { images: [absoluteUrl(g.thumbnailUrl)] } : {}),
       })),
+    { url: absoluteUrl('/courses') },
+    ...courses.map((c) => ({ url: absoluteUrl(`/courses/${c.slug}`), lastModified: c.updated_at })),
     ...SITEMAP_INFO_PAGES.map((slug) => ({ url: absoluteUrl(`/info/${slug}`) })),
   ];
 }

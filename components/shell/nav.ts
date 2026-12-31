@@ -1,4 +1,4 @@
-import { Flame, Gamepad2, GraduationCap, House, LayoutGrid, Sparkles, UserRound, type LucideIcon } from 'lucide-react';
+import { Clapperboard, Flame, Gamepad2, GraduationCap, House, LayoutGrid, Sparkles, UserRound, type LucideIcon } from 'lucide-react';
 
 export interface NavItem {
   href: string;
@@ -17,6 +17,7 @@ export const PRIMARY_NAV: NavItem[] = [
   { href: '/categories/educational', label: 'Educational Games', short: 'Learn', icon: GraduationCap, tint: '#A3E635' },
   { href: '/collections/popular', label: 'Popular Games', short: 'Popular', icon: Flame, tint: '#FB923C' },
   { href: '/collections/new', label: 'New Games', short: 'New', icon: Sparkles, tint: '#FACC15' },
+  { href: '/courses', label: 'Video Courses', short: 'Courses', icon: Clapperboard, tint: '#2DD4BF' },
 ];
 
 export const ACCOUNT_NAV: NavItem = {

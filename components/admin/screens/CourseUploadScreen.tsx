@@ -23,6 +23,8 @@ import {
 import { COURSE_AGE_GROUPS, COURSE_CATEGORIES, COURSE_LANGUAGES, COURSE_TYPES } from '@/lib/admin/courseOptions';
 import { formatBytes, formatDuration, slugify } from '@/lib/admin/format';
 import { ApiError } from '@/services/apiClient';
+import { YouTubePlayer } from '@/components/courses/YouTubePlayer';
+import { youtubeId } from '@/lib/youtube';
 import { SITE_CONFIG, SITE_URL, clip } from '@/lib/seo';
 import { createCourse } from '@/services/admin-course';
 import type { Course, CourseStatus } from '@/types/admin';
@@ -64,6 +66,7 @@ export function CourseUploadScreen() {
   const [video, pickVideo] = usePickedFile();
   const [duration, setDuration] = useState<number>();
   const [unplayable, setUnplayable] = useState(false);
+  const [link, setLink] = useState('');
   const [thumbnail, pickThumbnail] = usePickedFile();
   const [thumbnailWidth, setThumbnailWidth] = useState<number>();
   const [errors, setErrors] = useState<Errors>({});
@@ -71,6 +74,7 @@ export function CourseUploadScreen() {
   const [progress, setProgress] = useState<number | null>(null);
   const [added, setAdded] = useState<Course | null>(null);
 
+  const linkId = youtubeId(link);
   const title = values.title.trim();
   const shortDescription = values.shortDescription.trim();
   const slug = slugTouched ? values.slug : slugify(values.title);
@@ -116,7 +120,8 @@ export function CourseUploadScreen() {
 
   const validate = (): Errors => {
     const next: Errors = {};
-    if (!video) next.video = 'Choose the course video.';
+    if (link.trim() && !linkId) next.video = 'This is not a YouTube video link.';
+    else if (!video && !linkId) next.video = 'Choose the course video or paste its YouTube link.';
     if (!thumbnail) next.thumbnail = 'Add a thumbnail. Google needs one to show the video in search.';
     if (title.length < 3) next.title = 'Enter the course title.';
     if (shortDescription.length < 20) next.shortDescription = 'Describe the course in at least 20 characters.';
@@ -139,7 +144,7 @@ export function CourseUploadScreen() {
       document.getElementById(`course-${first}`)?.focus();
       return;
     }
-    if (!video || !thumbnail) return;
+    if ((!video && !linkId) || !thumbnail) return;
 
     setServerError('');
     setProgress(0);
@@ -159,7 +164,8 @@ export function CourseUploadScreen() {
           seoDescription: values.seoDescription.trim(),
           status,
           thumbnail: thumbnail.file,
-          video: video.file,
+          video: video?.file,
+          youtubeId: linkId ?? undefined,
           // Some recordings report an endless length
           durationSeconds: duration && Number.isFinite(duration) ? Math.round(duration) : undefined,
         },
@@ -184,6 +190,7 @@ export function CourseUploadScreen() {
     setSlugTouched(false);
     setStatus('draft');
     pickVideo(null);
+    setLink('');
     pickThumbnail(null);
     setDuration(undefined);
     setUnplayable(false);
@@ -199,6 +206,11 @@ export function CourseUploadScreen() {
         <Panel className="mx-auto max-w-2xl text-center">
           <CheckCircle2 className="mx-auto h-12 w-12 text-kl-lime" aria-hidden="true" />
           <h2 className="mt-3 font-heading text-xl font-bold text-ink">{added.title} is saved</h2>
+          {youtubeId(added.lessons[0]?.videoUrl ?? '') && (
+            <div className="mt-4">
+              <YouTubePlayer videoId={youtubeId(added.lessons[0].videoUrl)!} title={added.title} />
+            </div>
+          )}
           <p className="mt-2 text-sm text-subtle">
             {added.status === 'published'
               ? 'The course is published.'
@@ -266,6 +278,8 @@ export function CourseUploadScreen() {
                     </p>
                   )}
                 </>
+              ) : linkId ? (
+                <YouTubePlayer videoId={linkId} title="YouTube video preview" />
               ) : (
                 <FileDrop
                   id="course-video"
@@ -274,6 +288,18 @@ export function CourseUploadScreen() {
                   hint={`MP4, WebM or MOV, up to ${formatBytes(MAX_VIDEO_BYTES)}`}
                   invalid={Boolean(errors.video)}
                   onFiles={([file]) => chooseVideo(file)}
+                />
+              )}
+              {!video && (
+                <Input
+                  aria-label="YouTube video link"
+                  value={link}
+                  onChange={(e) => {
+                    setLink(e.target.value);
+                    setError('video');
+                  }}
+                  placeholder="Or paste an unlisted YouTube link"
+                  className={inputClass}
                 />
               )}
               {errors.video && <p className="text-xs font-medium text-danger">{errors.video}</p>}
@@ -426,7 +452,7 @@ export function CourseUploadScreen() {
         </Panel>
 
         {progress !== null && (
-          <ProgressBar value={progress} label={progress < 1 ? 'Uploading video' : 'Saving course'} />
+          <ProgressBar value={progress} label={progress < 1 && !linkId ? 'Uploading video' : 'Saving course'} />
         )}
         <FormError message={serverError} />
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">

@@ -15,7 +15,7 @@ export function MobileTabBar() {
     PRIMARY_NAV[1], // All Games
     PRIMARY_NAV[2], // Categories
     ...(hasEducational ? [PRIMARY_NAV[3]] : [PRIMARY_NAV[5]]), // Learn (or New)
-    PRIMARY_NAV[4], // Popular
+    PRIMARY_NAV[6], // Video Courses
   ];
 
   return (
